@@ -93,7 +93,9 @@ $num = fn($n) => rtrim(rtrim(number_format((float) $n, 1), '0'), '.');
     if ($s['empty']) {
         $slides[] = ['g1', '<p class="kicker">m190 Wrapped ' . $s['year'] . '</p><h1>Hey ' . $first . '.</h1><p class="big-line">Nothing to wrap up yet.</p><p>Once you\'ve watched a few things on m190 this year, your Wrapped will fill itself in. Check back soon.</p><p><a class="cta" href="https://logansandivar.duckdns.org" rel="noopener">Open Jellyfin</a></p>'];
     } else {
-        $slides[] = ['g1', '<p class="kicker">m190 Wrapped ' . $s['year'] . '</p><h1>Hey ' . $first . '.</h1><p class="big-line">Let\'s look back at your year on m190.</p><p class="hint">Tap to continue</p>'];
+        $slides[] = ['g1', '<p class="kicker">m190 Wrapped ' . $s['year'] . '</p><h1>Hey ' . $first . '.</h1><p class="big-line">Let\'s look back at your year on m190.</p>'
+            . (!empty($s['theme']) ? '<p class="soundtrack">&#9835; Soundtrack: the <b>' . e($s['theme']['name']) . '</b> theme. Sound on.</p>' : '')
+            . '<p class="hint">Tap to continue</p>'];
         $slides[] = ['g2', '<p class="kicker">You watched</p><p class="mega">' . $num($s['hours']) . '</p><p class="mega-unit">hours</p>'
             . '<p>That\'s <strong>' . $num($s['days']) . ' days</strong> of non-stop screen time.</p>'
             . '<ul class="chips"><li><b>' . $s['episodes'] . '</b> episodes</li><li><b>' . $s['shows'] . '</b> shows</li><li><b>' . $s['movies'] . '</b> movies</li></ul>'];
@@ -158,6 +160,10 @@ $num = fn($n) => rtrim(rtrim(number_format((float) $n, 1), '0'), '.');
     <input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="action" value="logout">
     <button type="submit" aria-label="Sign out">Sign out</button>
   </form>
+  <?php if (!empty($s['theme'])): ?>
+  <audio id="theme" src="/wrapped/theme.php?v=<?= (int) $s['theme']['tvdb'] ?>" preload="auto" loop></audio>
+  <button class="sound" id="sound" type="button" aria-pressed="false" aria-label="Play music" title="<?= e($s['theme']['name']) ?> theme">&#9834; Play music</button>
+  <?php endif; ?>
   <?php foreach ($slides as $i => [$cls, $html]): ?>
   <section class="slide <?= e($cls) ?><?= $i === 0 ? ' active' : '' ?>" aria-roledescription="slide" aria-label="<?= $i + 1 ?> of <?= count($slides) ?>">
     <div class="slide-inner"><?= $html ?></div>

@@ -120,3 +120,9 @@ p strong, p b { color: #fff; }
   background: linear-gradient(150deg, #ff3d7f, #5b2bd6); }
 .thumb.blank { font-size: 1.6rem; }
 .poster.hero.blank { font-size: 6rem; }
+
+/* theme music */
+.soundtrack { font-size: .95rem; margin-top: 18px; }
+.sound { position: absolute; top: 24px; left: 14px; z-index: 6; font: inherit; font-size: .75rem; color: rgba(255,255,255,.85);
+  background: rgba(0,0,0,.25); border: 1px solid rgba(255,255,255,.2); border-radius: 999px; padding: 5px 11px; cursor: pointer; }
+.sound[aria-pressed="true"] { background: rgba(255,255,255,.18); }

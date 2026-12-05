@@ -29,4 +29,45 @@
     if (Math.abs(dx) > 50) { dx < 0 ? next() : prev(); }
   });
   show(0);
+
+  // Theme music: browsers only allow sound after a tap/key, so it starts on the
+  // first interaction (unless the person has turned it off) and fades in.
+  var audio = document.getElementById('theme');
+  var btn = document.getElementById('sound');
+  if (!audio || !btn) return;
+  var wanted = true, started = false, fade = null;
+  function label(on) {
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.setAttribute('aria-label', on ? 'Mute music' : 'Play music');
+    btn.textContent = on ? '♪ Mute' : '♪ Play music';
+  }
+  function play() {
+    audio.volume = 0;
+    var p = audio.play();
+    if (p && p.catch) p.catch(function () { label(false); });
+    label(true);
+    clearInterval(fade);
+    fade = setInterval(function () {
+      audio.volume = Math.min(0.6, audio.volume + 0.05);
+      if (audio.volume >= 0.6) clearInterval(fade);
+    }, 120);
+  }
+  function stop() { clearInterval(fade); audio.pause(); label(false); }
+  function firstTouch() {
+    if (started) return;
+    started = true;
+    if (wanted) play();
+  }
+  btn.addEventListener('click', function (e) {
+    e.stopPropagation(); started = true;
+    wanted = audio.paused;
+    wanted ? play() : stop();
+  });
+  story.addEventListener('click', firstTouch);
+  story.addEventListener('touchend', firstTouch);
+  document.addEventListener('keydown', firstTouch);
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { if (!audio.paused) audio.pause(); }
+    else if (started && wanted) audio.play().catch(function () {});
+  });
 })();

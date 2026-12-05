@@ -238,6 +238,7 @@ function wr_stats_for(string $uid, ?int $year = null): array {
             if ($hit) { $stats[$list][$n]['id'] = $hit['id']; $stats[$list][$n]['tag'] = $hit['tag']; }
         }
     }
+    if (empty($stats['empty'])) $stats['theme'] = wr_theme_for($stats['topShows'] ?? []);
     wr_cache_write($file, $stats);
     return $stats;
 }
@@ -371,4 +372,79 @@ function wr_compute(array $events, array $items, int $year): array {
         'lateNight' => $lateNight,
         'first' => ['title' => $first['title'], 'date' => $first['start']->format('Y-m-d')],
     ];
+}
+
+// ---------------------------------------------------------------- theme music
+//
+// The soundtrack is the TV theme of the person's most-watched show that has one,
+// from Plex's public TV-theme library (keyed by TheTVDB id; the same source
+// Jellyfin's theme-song plugins use). There is no equivalent source for movies.
+// Files are downloaded server-side once and served from wrapped/data/themes, so
+// visitors' browsers never contact a third party.
+
+const WR_THEME_SRC = 'https://tvthemes.plexapp.com/%d.mp3';
+const WR_THEME_MAX_BYTES = 8 * 1024 * 1024;
+const WR_THEME_RETRY = 7 * 86400;   // re-check shows with no theme after a week
+
+/** GET an external https URL; body (string) or null. */
+function wr_fetch_url(string $url, int $maxBytes = 1048576): ?string {
+    if (function_exists('curl_init')) {
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => false,
+            CURLOPT_CONNECTTIMEOUT => 5, CURLOPT_TIMEOUT => 15, CURLOPT_MAXFILESIZE => $maxBytes,
+            CURLOPT_SSL_VERIFYPEER => true, CURLOPT_SSL_VERIFYHOST => 2, CURLOPT_USERAGENT => 'm190-wrapped/1.0']);
+        $out = curl_exec($ch);
+        $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+    } else {
+        $ctx = stream_context_create(['http' => ['timeout' => 15, 'ignore_errors' => true, 'user_agent' => 'm190-wrapped/1.0']]);
+        $out = @file_get_contents($url, false, $ctx, 0, $maxBytes + 1);
+        $status = 0;
+        foreach ($http_response_header ?? [] as $h) if (preg_match('#^HTTP/\S+\s+(\d+)#', $h, $m)) $status = (int) $m[1];
+    }
+    if (!is_string($out) || $status !== 200 || strlen($out) > $maxBytes) return null;
+    return $out;
+}
+
+/** TheTVDB id for a show: from Jellyfin if it is still in the library, else TVmaze by name. */
+function wr_show_tvdb(array $show): int {
+    if (($show['id'] ?? '') !== '' && wr_valid_id($show['id'])) {
+        $r = jf_get('/Items', ['Ids' => $show['id'], 'Fields' => 'ProviderIds']);
+        $tvdb = (int) ($r['data']['Items'][0]['ProviderIds']['Tvdb'] ?? 0);
+        if ($tvdb > 0) return $tvdb;
+    }
+    if (($show['name'] ?? '') === '') return 0;
+    $raw = wr_fetch_url('https://api.tvmaze.com/singlesearch/shows?q=' . rawurlencode(wr_cut($show['name'], 100)));
+    $d = $raw ? json_decode($raw, true) : null;
+    if (!is_array($d) || strcasecmp((string) ($d['name'] ?? ''), $show['name']) !== 0) return 0;
+    return max(0, (int) ($d['externals']['thetvdb'] ?? 0));
+}
+
+function wr_theme_path(int $tvdb): string {
+    return WR_DATA_DIR . '/themes/' . $tvdb . '.mp3';
+}
+
+/** Make sure the theme for $tvdb is cached locally; true if it is available. */
+function wr_theme_cache(int $tvdb): bool {
+    if ($tvdb <= 0) return false;
+    $path = wr_theme_path($tvdb); $none = WR_DATA_DIR . '/themes/' . $tvdb . '.none';
+    if (is_file($path) && filesize($path) > 0) return true;
+    if (is_file($none) && time() - filemtime($none) < WR_THEME_RETRY) return false;
+    if (!is_dir(dirname($path))) @mkdir(dirname($path), 0755, true);
+    $mp3 = wr_fetch_url(sprintf(WR_THEME_SRC, $tvdb), WR_THEME_MAX_BYTES);
+    // Accept only real MP3 data (ID3 tag or MPEG frame sync).
+    if ($mp3 === null || !(str_starts_with($mp3, 'ID3') || (strlen($mp3) > 1 && ord($mp3[0]) === 0xFF && (ord($mp3[1]) & 0xE0) === 0xE0))) {
+        @touch($none);
+        return false;
+    }
+    return @file_put_contents($path, $mp3, LOCK_EX) !== false;
+}
+
+/** ['tvdb','name'] of the most-watched show with a theme song, or null. */
+function wr_theme_for(array $topShows): ?array {
+    foreach (array_slice($topShows, 0, 5) as $show) {
+        $tvdb = wr_show_tvdb($show);
+        if (wr_theme_cache($tvdb)) return ['tvdb' => $tvdb, 'name' => (string) $show['name']];
+    }
+    return null;
 }
