@@ -221,7 +221,7 @@ function wr_find_by_name(string $name, string $type): ?array {
 /** Stats for one user, cached for an hour. */
 function wr_stats_for(string $uid, ?int $year = null): array {
     $year = $year ?? (int) (new DateTimeImmutable('now', new DateTimeZone(WR_TZ)))->format('Y');
-    $file = "u-$uid-$year.json";
+    $file = "u2-$uid-$year.json";   // bump the prefix when the stats shape changes
     $cached = wr_cache_read($file, WR_STATS_TTL);
     if ($cached !== null) return $cached;
     $events = array_values(array_filter(wr_fetch_events($year), fn($e) => $e['user'] === $uid));
