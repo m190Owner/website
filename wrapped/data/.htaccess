@@ -1,0 +1,6 @@
+# Wrapped stats caches and login-failure counters live here. Never serve them over the web.
+Require all denied
+<IfModule !mod_authz_core.c>
+  Order allow,deny
+  Deny from all
+</IfModule>

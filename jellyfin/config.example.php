@@ -7,6 +7,9 @@
 return [
     'url'     => 'https://your-jellyfin-host.example.com',  // base URL, no trailing slash
     'api_key' => 'YOUR_JELLYFIN_API_KEY',
+    // Optional: the URL browsers use for poster images (m190 Wrapped), if it
+    // differs from 'url' (e.g. 'url' is an internal address). Defaults to 'url'.
+    // 'public_url' => 'https://your-jellyfin-host.example.com',
 
     // Optional: shared secret for the media-server status agent (the "Stack"
     // panel). Must match setup/status-agent.conf on the box. Leave empty to

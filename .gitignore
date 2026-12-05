@@ -47,6 +47,10 @@ jellyfin/config.php
 jellyfin/data/*
 !jellyfin/data/.htaccess
 
+# m190 Wrapped per-user stats caches + login-failure counters — keep the deny .htaccess
+wrapped/data/*
+!wrapped/data/.htaccess
+
 # Threat map runtime cache (aggregated public feeds) — keep the deny .htaccess
 threatmap/data/*
 !threatmap/data/.htaccess
