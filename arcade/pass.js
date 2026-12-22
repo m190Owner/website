@@ -1859,6 +1859,17 @@
     '#74eadb',
     'dew',
   ]);
+  rows.push([
+    'parcel',
+    'Parcel Pact',
+    'Strategy',
+    'Split four parcels into two bundles. Your rival picks first. Trade roles across eight ports or share a game with a friend.',
+    'wins',
+    12,
+    'Harbor Broker',
+    '#e6adf8',
+    'parcel',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

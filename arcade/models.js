@@ -2,6 +2,14 @@
 (function (root) {
   const games = {};
   const start = {
+    parcel: () => ({
+      page: 0,
+      edition: 0,
+      duo: false,
+      wins: 0,
+      logs: Array.from({ length: 48 }, () => []),
+      drafts: Array(48).fill(3),
+    }),
     dew: () => ({
       page: 0,
       practice: false,
@@ -2784,6 +2792,17 @@
               a.length === 20 &&
               a.every((v) => Array.isArray(v) && v.length <= 500 && v.every((n) => int(n, 121))),
           )
+        );
+      case 'parcel':
+        return (
+          int(s.page, 7) &&
+          int(s.edition, 2) &&
+          typeof s.duo === 'boolean' &&
+          int(s.wins, 16777215) &&
+          list(s.drafts, 48, 30) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 48 &&
+          s.logs.every((v) => Array.isArray(v) && v.length <= 6 && v.every((n) => int(n, 14) && n > 0))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

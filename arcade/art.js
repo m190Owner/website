@@ -3092,6 +3092,24 @@ function cover(canvas, id, color) {
       }
     return;
   }
+  if (id === 'parcel') {
+    for (let i = 0; i < 4; i++) {
+      const x = 21 + 52 * i,
+        y = i < 2 ? 26 : 48,
+        col = ['#9be3b8', '#efa5dc', '#ffd477', '#90cfff'][i];
+      r(x, y, 44, 42, dark);
+      r(x + 2, y + 3, 40, 36, col);
+      r(x + 17, y, 9, 40, white);
+      r(x, y + 12, 44, 8, white);
+      dot(x + 12, y, 7, col);
+      dot(x + 29, y, 7, col);
+    }
+    r(20, 74, 95, 5, lime);
+    r(125, 96, 96, 5, gold);
+    txt('A', 69, 98, 18, white);
+    txt('B', 173, 30, 18, white);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

@@ -8905,6 +8905,131 @@ test('dew wind, mass, edge bonuses, loss of water and bypass geometry', () => {
   assert.ok(G.move(G.gardens[3], G.start(), 30).v > 0);
   assert.ok(G.move(f, G.start(), 60).v > G.move(f, { ...G.start(), mass: 10 }, 60).v);
 });
+test('parcel every deal is winnable and losable, with optimal advice checked against every complete line', () => {
+  const G = require('../arcade/packs/parcel.js');
+  for (const f of G.routes)
+    for (let e = 0; e < 3; e++) {
+      const deck = G.manifest(f, e),
+        brain = G.planner(f, deck);
+      let min = Infinity,
+        max = -Infinity,
+        count = 0;
+      function check(r, bags) {
+        if (r === 6) {
+          count++;
+          const lead = G.gap(f, bags);
+          min = Math.min(min, lead);
+          max = Math.max(max, lead);
+          return;
+        }
+        const options = G.choices(r, bags, brain);
+        assert.equal(options.length, r % 2 ? 2 : 7);
+        for (const m of options) check(r + 1, G.deal(deck, r, bags, m));
+      }
+      check(0, G.empty());
+      assert.equal(count, 2744);
+      assert.ok(max > 0 && min < 0, f.name);
+      assert.equal(G.advice(0, G.empty(), brain, f).value, max);
+    }
+});
+test('parcel all twenty-four solo victories survive undo, manifest view, device switches and reloads', () => {
+  const G = require('../arcade/packs/parcel.js'),
+    keys = {};
+  let s = M.start.parcel();
+  function restore() {
+    s = JSON.parse(JSON.stringify(s));
+    return cabinet(A.get('parcel'), s, keys);
+  }
+  let click = restore();
+  for (const [i, f] of G.routes.entries()) {
+    for (let e = 0; e < 3; e++) {
+      const deck = G.manifest(f, e),
+        b = G.planner(f, deck),
+        k = i * 3 + e;
+      let row = G.empty();
+      for (let r = 0; r < 6; r++) {
+        const { mask } = G.advice(r, row, b, f);
+        keys.m();
+        keys.o();
+        keys.a();
+        assert.equal(s.logs[k].length, r);
+        keys.m();
+        if (r % 2) keys[b.divide(row, r) === mask ? 'a' : 'b']();
+        else {
+          const required = mask & 1 ? mask : 15 - mask;
+          for (let j = 0; j < 4; j++) if (((3 ^ required) >> j) & 1) keys[j + 1]();
+          keys.o();
+        }
+        row = G.deal(deck, r, row, mask);
+        assert.deepEqual(G.replay(deck, s.logs[k]), row);
+        click = restore();
+      }
+      assert.ok(G.gap(f, row) > 0);
+      assert.ok(s.wins & (1 << k));
+      keys.u();
+      assert.equal(s.logs[k].length, 5);
+      click('Advice');
+      assert.ok(s.wins & (1 << k));
+      click('Deal ' + 'ABC'[e] + ' ↻ ✓');
+    }
+    click('Next port');
+  }
+  assert.equal(s.wins, 16777215);
+  assert.equal(s.page, 0);
+});
+test('parcel local draft alternates roles, an empty bundle cannot be offered and records are isolated', () => {
+  const G = require('../arcade/packs/parcel.js'),
+    keys = {},
+    surfaces = [],
+    s = M.start.parcel(),
+    click = cabinet(A.get('parcel'), s, keys, [], surfaces);
+  click('Two players');
+  keys[1]();
+  keys[2]();
+  keys.o();
+  keys.b();
+  assert.equal(s.logs[24].length, 0);
+  surfaces[0].onpointerdown([111, 371]);
+  keys.o();
+  keys.u();
+  keys.o();
+  keys.b();
+  assert.deepEqual(s.logs[24], [1]);
+  keys.o();
+  keys.b();
+  assert.deepEqual(s.logs[24], [1, 12]);
+  for (let j = 0; j < 4; j++) {
+    keys.o();
+    keys.a();
+  }
+  assert.equal(s.wins, 0);
+  assert.equal(s.logs[24].length, 6);
+  click('Solo');
+  assert.equal(s.logs[0].length, 0);
+  assert.equal(G.tally(G.routes[0], 0, [2, 2, 2, 2]).total, 26);
+  assert.equal(G.tally(G.routes[1], 0, [4, 3, 2, 1]).extra, 10);
+  assert.equal(G.tally(G.routes[2], 0, [4, 3, 2, 1]).extra, 8);
+  s.logs[0] = [15];
+  assert.ok(!M.valid('parcel', s));
+});
+test('parcel restores an offered local split and unfinished solo draft separately', () => {
+  const s = M.start.parcel(),
+    keys = {};
+  let click = cabinet(A.get('parcel'), s, keys);
+  keys[4]();
+  click('Two players');
+  keys[1]();
+  keys.o();
+  click = cabinet(A.get('parcel'), s, keys);
+  click('Take A');
+  assert.deepEqual(s.logs[24], [13]);
+  click('Solo');
+  assert.equal(s.drafts[0], 11);
+  keys.o();
+  assert.ok([4, 11].includes(s.logs[0][0]));
+  click('Rematch');
+  assert.equal(s.drafts[0], 3);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

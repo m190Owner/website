@@ -137,6 +137,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 166 | The Borrowed Hour. Six traders, eighteen exchanges, nine endings, a route album, hints and a hidden final stall. |
 | 167 | Fuse Festival. Twelve branching rigs with timed matches, step-by-step shows, arrival forecasts, clues and perfect timing records. |
 | 168 | Dewdrop Drift. Ten greenhouse descents with momentum, splitting, thorn bypasses, wind, pace ghosts and half-speed practice. Backup checks cover 165–168 and Batlight. |
+| 169 | Parcel Pact. Eight ports, twenty-four deals, alternating split and pick turns, three collection rules, local matches, a cargo manifest and forward-looking advice. |
 
 ## First 35 concepts
 
