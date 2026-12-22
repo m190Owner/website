@@ -1166,6 +1166,17 @@
     '#ffcf70',
     'mint',
   ]);
+  rows.push([
+    'bowl',
+    'Neon Lanes',
+    'Action',
+    'Hook a bowling ball across five changing lanes. Chase 150, play a friend or master eleven spare challenges.',
+    'points',
+    100,
+    'Century Club',
+    '#6dedf2',
+    'bowl',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

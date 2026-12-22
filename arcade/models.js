@@ -2,6 +2,14 @@
 (function (root) {
   const games = {};
   const start = {
+    bowl: () => ({
+      mode: 0,
+      page: 0,
+      clear: 0,
+      best: 0,
+      logs: [[], []],
+      drafts: Array.from({ length: 4 }, () => [0, 0, 0, 300]),
+    }),
     mint: () => ({
       page: 0,
       seeds: [3, 0, 6, 9, 4, 18, 7, 12, 34, 64],
@@ -1523,6 +1531,31 @@
             );
           })
         );
+      case 'bowl':
+        return (() => {
+          const shot = (v) =>
+            Array.isArray(v) &&
+            v.length === 4 &&
+            v.every(Number.isInteger) &&
+            int(v[0] + 100, 200) &&
+            v[0] % 10 === 0 &&
+            int(v[1] + 120, 240) &&
+            v[1] % 10 === 0 &&
+            int(v[2] + 3, 6) &&
+            [240, 300, 360].includes(v[3]);
+          return (
+            int(s.mode, 2) &&
+            int(s.page, 10) &&
+            int(s.clear, 2047) &&
+            int(s.best, 150) &&
+            Array.isArray(s.drafts) &&
+            s.drafts.length === 4 &&
+            s.drafts.every(shot) &&
+            Array.isArray(s.logs) &&
+            s.logs.length === 2 &&
+            s.logs.every((l, i) => Array.isArray(l) && l.length <= 11 * (1 + i) && l.every(shot))
+          );
+        })();
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
       case 'tilt':

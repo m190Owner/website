@@ -1842,6 +1842,26 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'bowl') {
+    r(46, 0, 148, 120, '#341b46');
+    for (let i = 0; i < 10; i++) r(60 + i * 12, 0, 12, 120, i % 2 ? '#cb8850' : '#e7a15c');
+    for (let i = 0; i < 4; i++)
+      for (let j = 0; j <= i; j++) {
+        const x = 120 + (j - i / 2) * 26,
+          y = 71 - i * 19;
+        dot(x, y, 10, dark);
+        dot(x, y, 8, white);
+        dot(x, y, 5, pink);
+        dot(x, y, 2, white);
+      }
+    dot(138, 99, 21, dark);
+    dot(138, 99, 18, blue);
+    dot(131, 91, 5, white);
+    dot(143, 95, 3, dark);
+    dot(148, 101, 3, dark);
+    dot(140, 105, 3, dark);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

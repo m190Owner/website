@@ -3417,6 +3417,106 @@ test('mint opposite forgeries can cancel on the same pan or reinforce across pan
   assert.equal(s.pans[0], '1000');
   assert.equal(s.logs[9].length, 1);
 });
+test('bowling perfect game through all five lane surfaces restores after every roll', () => {
+  const G = require('../arcade/packs/bowl.js');
+  let s = M.start.bowl(),
+    keys = {},
+    frames = [],
+    surfaces = [];
+  let click = cabinet(A.get('bowl'), s, keys, frames, surfaces);
+  for (const [j, [aim, hook]] of [
+    [-10, 0],
+    [-10, 1],
+    [-10, 0],
+    [-40, 0],
+    [-10, 0],
+    [-10, 0],
+    [-10, 0],
+  ].entries()) {
+    surfaces.at(-1).onpointerdown([165 + aim, 150]);
+    while (s.drafts[0][2] !== hook) keys[s.drafts[0][2] < hook ? 'e' : 'q']();
+    click('Roll');
+    keys.m();
+    keys.x();
+    keys.s();
+    for (let i = 0; i < 22; i++) frames.at(-1)(0.08);
+    assert.equal(s.logs[0].length, j + 1);
+    assert.equal(s.mode, 0);
+    s = JSON.parse(JSON.stringify(s));
+    frames = [];
+    click = cabinet(A.get('bowl'), s, keys, frames, surfaces);
+  }
+  assert.deepEqual(G.tally(G.match(false, s.logs[0]).cards[0]), [30, 60, 90, 120, 150]);
+  assert.equal(s.best, 150);
+  click('New game');
+  assert.equal(s.logs[0].length, 0);
+  assert.equal(s.best, 150);
+});
+test('bowling spare club has eleven achievable racks and stores duel turns separately', () => {
+  const s = M.start.bowl(),
+    keys = {},
+    frames = [],
+    surfaces = [];
+  const click = cabinet(A.get('bowl'), s, keys, frames, surfaces);
+  const roll = () => {
+    keys.x();
+    for (let i = 0; i < 23; i++) frames[0](0.08);
+  };
+  keys.m();
+  keys.ArrowLeft();
+  roll();
+  keys.a();
+  assert.deepEqual(s.drafts[2], [-10, 0, 0, 300]);
+  keys.m();
+  for (const [j, [aim, hook]] of [
+    [0, 0],
+    [-10, 0],
+    [20, -1],
+    [0, -1],
+    [-10, -1],
+    [30, 0],
+    [0, 1],
+    [-10, -1],
+    [-10, 2],
+    [60, -1],
+    [50, -3],
+  ].entries()) {
+    click('Reset aim');
+    surfaces[0].onpointerdown([165 + aim, 203]);
+    for (let i = 0; i < Math.abs(hook); i++) keys[hook > 0 ? 'e' : 'q']();
+    roll();
+    assert.ok(s.clear & (1 << j), 'Rack ' + j);
+    keys[']']();
+  }
+  assert.equal(s.clear, 2047);
+  assert.equal(s.logs[0].length, 0);
+  assert.deepEqual(s.logs[1], [[0, -10, 0, 300]]);
+  for (const bad of [[0, 130, 0, 240], [null, 0, 0, 300], [0, 0, 0, 0], true]) {
+    s.drafts[0] = bad;
+    assert.equal(M.valid('bowl', s), false);
+  }
+});
+test('bowling scores pending bonuses, split racks, gutters and final spares', () => {
+  const G = require('../arcade/packs/bowl.js'),
+    card = G.sheet();
+  G.record(card, 0);
+  G.record(card, 3);
+  assert.deepEqual(G.tally(card), []);
+  G.record(card, 0);
+  assert.deepEqual(G.tally(card), [20]);
+  G.record(card, 1023);
+  G.record(card, 1023);
+  G.record(card, 7);
+  G.record(card, 1);
+  G.record(card, 1);
+  G.record(card, 0);
+  assert.equal(card.mask, 1023);
+  G.record(card, 0);
+  assert.deepEqual(G.tally(card), [20, 30, 30, 39, 59]);
+  assert.equal(G.symbols(card.frames[4]), '9 / X');
+  assert.equal(G.symbols([10, 0, 10]), 'X – /');
+  assert.equal(G.simulate(1023, 2, [100, 120, 3, 240]), 1023);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();
