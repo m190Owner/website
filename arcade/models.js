@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    shuttle: () => ({ page: 0, local: false, wins: 0, logs: Array.from({ length: 9 }, () => []) }),
     twins: () => ({
       page: 0,
       edition: 0,
@@ -2833,6 +2834,15 @@
               int(v.errors, 18) &&
               int(v.hints, 8),
           )
+        );
+      case 'shuttle':
+        return (
+          int(s.page, 7) &&
+          typeof s.local === 'boolean' &&
+          int(s.wins, 255) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 9 &&
+          s.logs.every((v) => Array.isArray(v) && v.length <= 126 && v.every((n) => int(n, 32)))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

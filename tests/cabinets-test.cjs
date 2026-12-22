@@ -9139,6 +9139,96 @@ test('twins keyboard, misses, hints and switching views do not duplicate penalti
   s.rounds[0].missed = 2;
   assert.ok(!M.valid('twins', s));
 });
+test('shuttle beats every rival from both service orders through the controls and reloads at each point', () => {
+  const G = require('../arcade/packs/shuttle.js'),
+    keys = {},
+    frames = [];
+  let s = M.start.shuttle();
+  function restore() {
+    frames.length = 0;
+    s = JSON.parse(JSON.stringify(s));
+    return cabinet(A.get('shuttle'), s, keys, frames);
+  }
+  let click = restore();
+  for (let i = 0; i < 8; i++) {
+    let r = G.serve();
+    for (let j = 0; j < 5; j++) {
+      const path = G.coach(r, i);
+      assert.ok(path);
+      for (const m of path) {
+        if (!r.turn) {
+          keys[1 + Math.floor(m / 9)]();
+          if (m >= 30) keys.d();
+          if (m % 3 !== 1) keys[m % 3 ? 'ArrowRight' : 'ArrowLeft']();
+          keys.f();
+          for (let k = 0; k < 11; k++) frames[0](0.075);
+        } else assert.equal(G.reply(r, i), m);
+        r = G.flight(r, m);
+      }
+      assert.equal(r.points[0], j + 1);
+      // A rival on serve immediately starts the next point.
+      if (r.turn && j < 4) r = G.flight(r, G.reply(r, i));
+      assert.deepEqual(G.replay(s.logs[i]).r, r);
+      click = restore();
+    }
+    assert.equal(s.wins, (2 << i) - 1);
+    click('Replay');
+    click('Step');
+    click('Back');
+    click('Return');
+    click('Undo');
+    assert.equal(s.wins, (2 << i) - 1);
+    click('Next club');
+  }
+  assert.equal(s.wins, 255);
+});
+test('shuttle serve, reach, recovery and exhaustion change the available strokes', () => {
+  const G = require('../arcade/packs/shuttle.js'),
+    r = G.serve();
+  assert.equal(G.flight(r, 21), r);
+  assert.equal(G.flight(r, 27), r);
+  const a = G.flight(r, 6);
+  assert.deepEqual(a.energy, [4, 3]);
+  assert.ok(!G.options(a).includes(27));
+  const b = G.flight(a, 8);
+  assert.deepEqual(b.pos, [8, 3]);
+  assert.ok(G.options(b).includes(27));
+  const c = G.flight(b, 27);
+  assert.deepEqual(c.energy, [1, 2]);
+  assert.ok(c.stretched);
+  assert.equal(c.high, false);
+  const loss = G.flight({ ...b, energy: [4, 0] }, 27);
+  assert.equal(loss.winner, 0);
+  const tie = G.flight({ ...b, beat: 13, energy: [4, 4] }, 6);
+  assert.equal(tie.reason, 'Endurance');
+  assert.equal(tie.winner, 0);
+  assert.equal(G.replay([6, 0, 4]).used, 1);
+});
+test('shuttle local and solo games have independent undo, coaching and touch targets', () => {
+  const s = M.start.shuttle(),
+    keys = {},
+    surfaces = [],
+    click = cabinet(A.get('shuttle'), s, keys, [], surfaces);
+  keys.h();
+  keys.f();
+  assert.deepEqual(s.logs[0], [6, 8]);
+  click('Local duel');
+  const tap = (x, y) => surfaces[0].onpointerdown([x, y]);
+  tap(210, 86);
+  tap(210, 86);
+  assert.deepEqual(s.logs[8], [6]);
+  tap(470, 458);
+  keys.f();
+  assert.deepEqual(s.logs[8], [6, 8]);
+  keys.u();
+  assert.deepEqual(s.logs[8], [6]);
+  click('Club games');
+  keys.u();
+  assert.deepEqual(s.logs[0], []);
+  assert.deepEqual(s.logs[8], [6]);
+  s.logs[8].push(100);
+  assert.ok(!M.valid('shuttle', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

@@ -1881,6 +1881,17 @@
     '#89dcf4',
     'twins',
   ]);
+  rows.push([
+    'shuttle',
+    'Shuttle Club',
+    'Strategy',
+    'Alternate clears, drops and drives to wear down eight badminton rivals. Set up a smash or challenge a friend.',
+    'clubs',
+    8,
+    'Court Champion',
+    '#84f4cf',
+    'shuttle',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

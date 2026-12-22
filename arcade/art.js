@@ -3129,6 +3129,22 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'shuttle') {
+    r(20, 9, 200, 102, '#267468');
+    for (const x of [20, 58, 178, 220]) line(x, 9, x, 111, white, 2);
+    for (const y of [9, 60, 111]) line(20, y, 220, y, white, 2);
+    for (let y = 5; y < 120; y += 6) r(116, y, 9, 4, dark);
+    line(49, 95, 70, 73, gold, 6);
+    dot(76, 67, 22, lime);
+    dot(76, 67, 18, dark);
+    for (let i = -1; i <= 1; i++) {
+      line(62, 67 + 7 * i, 90, 67 + 7 * i, white);
+      line(76 + 7 * i, 52, 76 + 7 * i, 82, white);
+      line(147, 46, 171 + i * 8, 21 + i * 6, white, 5);
+    }
+    dot(147, 46, 7, gold);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

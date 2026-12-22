@@ -139,6 +139,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 168 | Dewdrop Drift. Ten greenhouse descents with momentum, splitting, thorn bypasses, wind, pace ghosts and half-speed practice. Backup checks cover 165–168 and Batlight. |
 | 169 | Parcel Pact. Eight ports, twenty-four deals, alternating split and pick turns, three collection rules, local matches, a cargo manifest and forward-looking advice. |
 | 170 | Second Glance. Ten illustrated streets with thirty pairs of scenes, twenty-four types of detail, single-picture comparison, contextual clues and clean-run medals. |
+| 171 | Shuttle Club. Eight badminton rivals, stamina and reach, four shot types, a rally coach, shot-by-shot replay and a local duel. |
 
 ## First 35 concepts
 
