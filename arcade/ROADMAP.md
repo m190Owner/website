@@ -1,0 +1,51 @@
+# Micro Arcade releases
+
+The playable catalogue in `pass.js` is the source of the game count. Each numbered game needs its own rules, controls, artwork, goal, replay path, and tests. Rooms, difficulty modes and cosmetic variations count as part of one game. Check new games in a browser and run the full test suite before a release. Verify deployed public assets against the commit.
+
+## Release log
+
+| Games | Coverage |
+| --- | --- |
+| 01–20 | Original library through Pulse Stop |
+| 21–24 | Sand Engine, Gravity Is Optional, Black Hole Janitor, Liquid Desktop. Eight recipes, 24 solved rooms, five contracts and six perfect routes. |
+| 25–26 | Undo Universe and Resize Reality. Twelve echo replays and sixteen grid solutions. |
+
+## First 35 concepts
+
+- [x] Sand Engine
+- [x] Gravity Is Optional
+- [x] Black Hole Janitor
+- [x] Liquid Desktop
+- [x] Undo Universe
+- [x] Resize Reality
+- [ ] The Website Is Melting
+- [ ] Tab Wars
+- [ ] The Website Remembers
+- [ ] Window Walker
+- [ ] The Loading Screen
+- [ ] One Shared Island
+- [ ] The Last Tree
+- [ ] Internet Aquarium
+- [ ] The Infinite Tower
+- [ ] Civilization.exe
+- [ ] Messages in Bottles
+- [ ] The Eternal Train
+- [ ] Grow a Mountain
+- [ ] Boil the Ocean
+- [ ] One Billion Pixels
+- [ ] The Longest Walk
+- [ ] Build a Computer From Sand
+- [ ] Paint the Moon
+- [ ] The 100-Year Game
+- [ ] Pocket Universe
+- [ ] Recursive Rooms
+- [ ] Time Sculptor
+- [ ] Do Not Look Away
+- [ ] Something Lives in Your Desktop
+- [ ] The Interview
+- [ ] You Are the NPC
+- [ ] The Forgotten Server
+- [ ] Please Remain Still
+- [ ] The Museum of You
+
+The longer-term target is 1,000 games. Keep new records and save formats compatible with earlier releases.

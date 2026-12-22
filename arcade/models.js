@@ -2,6 +2,8 @@
 (function (root) {
   const games = {};
   const start = {
+    undo: () => ({ cleared: 0, room: 0, best: Array(12).fill(0) }),
+    resize: () => ({ cleared: 0, room: 0, perfect: 0 }),
     sand: () => ({ world: [], discoveries: 0 }),
     tilt: () => ({ cleared: 0, room: 0, stars: Array(24).fill(0) }),
     janitor: () => ({ contracts: 0, best: 0 }),
@@ -66,6 +68,14 @@
       return false;
     if ('last' in s && (!Number.isSafeInteger(s.last) || s.last < 0)) return false;
     switch (id) {
+      case 'undo':
+        return int(s.cleared, 12) && int(s.room, Math.min(11, s.cleared)) && list(s.best, 12, 84);
+      case 'resize':
+        return (
+          int(s.cleared, 16) &&
+          int(s.room, Math.min(15, s.cleared)) &&
+          int(s.perfect, (1 << s.cleared) - 1)
+        );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
       case 'tilt':

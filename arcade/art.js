@@ -269,6 +269,37 @@ function cover(canvas, id, color) {
     for (let i = 0; i < 9; i++)
       r(19 + i * 23, 12 + ((i * 33) % 93), 5 + (i % 4), 6, i % 3 ? gold : pink);
   }
+  if (id === 'undo') {
+    for (let i = 0; i < 4; i++) {
+      let x = 40 + 42 * i,
+        y = 44 + Math.round(Math.sin(i * 1.7) * 22);
+      if (i) line(x - 24, y + 14, x - 4, y + 14, '#ffe4ff', 3);
+      sprite(
+        ['xxxxxxx', 'xooooox', 'xowowox', 'xooooox', 'xxxxxxx', ' x   x '],
+        x,
+        y,
+        5,
+        ['#73ebca', '#ffac71', '#da94ff', white][i],
+      );
+    }
+    txt('↶', 126, 37, 42, white);
+  }
+  if (id === 'resize') {
+    r(47, 15, 145, 90, dark);
+    r(47, 15, 145, 13, blue);
+    for (let i = 0; i < 15; i++)
+      r(
+        52 + (i % 5) * 27,
+        33 + Math.floor(i / 5) * 23,
+        24,
+        20,
+        [1, 8, 9, 13].includes(i) ? '#453f6a' : '#21486b',
+      );
+    for (const [j, k] of [2, 5, 14].entries())
+      txt(j + 1, 64 + (k % 5) * 27, 49 + Math.floor(k / 5) * 23, 17, [gold, lime, white][j]);
+    r(184, 41, 30, 50, blue);
+    txt('↔', 199, 72, 23, dark);
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

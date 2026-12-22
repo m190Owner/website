@@ -249,6 +249,30 @@
       'liquid',
     ],
   );
+  rows.push(
+    [
+      'undo',
+      'Undo Universe',
+      'Puzzle',
+      'Rewind your route. Coordinate three past selves to unlock the door home.',
+      'rooms',
+      12,
+      'Time chorus',
+      '#bd9bff',
+      'undo',
+    ],
+    [
+      'resize',
+      'Resize Reality',
+      'Puzzle',
+      'Drag a window edge to fold the path and recover three scattered files.',
+      'pages',
+      16,
+      'Perfect fit',
+      '#83eaff',
+      'resize',
+    ],
+  );
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
