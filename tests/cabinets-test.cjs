@@ -3951,6 +3951,70 @@ test('archery gate and boundary misses stay reproducible across timing changes',
   assert.equal(G.flight(11, 40, 35, 70).points, 10);
   assert.notEqual(G.flight(11, 0, 35, 70).points, 10);
 });
+test('inn has exactly one solution per night among all potentially reachable room arrangements', () => {
+  const G = require('../arcade/packs/inn.js');
+  const queue = ['012345678'],
+    seen = new Set(queue);
+  for (const v of queue)
+    for (let i = 0; i < 12; i++) {
+      const next = G.slide(v, i);
+      if (!seen.has(next)) {
+        seen.add(next);
+        queue.push(next);
+      }
+    }
+  assert.equal(queue.length, 181440);
+  for (const [name, rules, p, limit, end] of G.nights) {
+    assert.ok(G.check(end, rules).every(Boolean));
+    const unique = queue.filter((v) => G.check([...v].map((i) => p[i]).join(''), rules).every(Boolean));
+    assert.equal(unique.length, 1, name);
+    assert.equal(G.route(p, end).length, limit);
+  }
+});
+test('inn shifts solve every night at par with guest inspections, hints and saved positions', () => {
+  const G = require('../arcade/packs/inn.js'),
+    keys = {},
+    surfaces = [];
+  let s = M.start.inn();
+  cabinet(A.get('inn'), s, keys, [], surfaces);
+  for (const [i, [name, rules, p, par, end]] of G.nights.entries()) {
+    const path = G.route(p, end);
+    surfaces.at(-1).onpointerdown([106, 121]);
+    keys.h();
+    for (const [j, ch] of [...path].entries()) {
+      keys['qawsedrftgyu'[parseInt(ch, 12)]]();
+      if (j === 0) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('inn'), s, keys, [], surfaces);
+      }
+    }
+    assert.equal(s.best[i], par);
+    assert.equal(G.replay(i, s.logs[i]), end);
+    keys.ArrowRight();
+  }
+});
+test('inn uses wall distance without wrapping and a three-shift cycle restores the floor', () => {
+  const G = require('../arcade/packs/inn.js'),
+    p = '012345678';
+  assert.deepEqual(G.check(p, 'BCaH').slice(0, 4), [true, true, false, false]);
+  assert.equal(G.check(p, 'i')[0], true);
+  assert.equal(G.check(p, 'C')[0], false);
+  for (let i = 0; i < 12; i++) {
+    const a = G.slide(p, i);
+    assert.equal(G.slide(a, i ^ 1), p);
+    assert.equal(G.slide(G.slide(a, i), i), p);
+  }
+  const s = M.start.inn(),
+    keys = {},
+    surfaces = [];
+  cabinet(A.get('inn'), s, keys, [], surfaces);
+  surfaces[0].onpointerdown([417, 120]);
+  assert.equal(s.logs[0], '1');
+  keys.z();
+  assert.equal(s.logs[0], '');
+  s.logs[0] = 'c';
+  assert.equal(M.valid('inn', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

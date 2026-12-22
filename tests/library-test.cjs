@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 111);
+  assert.equal(A.games.length, 112);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -367,6 +367,35 @@ test('Arcade Pass restores a balance, a spare, a fragile bridge and stacked frog
   const T = require('../arcade/packs/toads.js');
   assert.equal(T.landing(T.replay(0, read('toads').logs[0]), 1).stack, '02');
   assert.deepEqual(read('fence').logs[0], [0, 1]);
+});
+test('Arcade Pass restores a fire front, a purchased module, an arrow, a floor shift and a frog race', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['ember', 'haul', 'archery', 'inn', 'toads'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  saves.ember.page = 1;
+  saves.ember.logs[1] = [89];
+  saves.haul.logs[0] = [19];
+  saves.archery.logs[0] = [[0, 24, 75]];
+  saves.inn.logs[0] = '1';
+  saves.toads.logs[0] = '33';
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, 0, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  assert.deepEqual(JSON.parse(dest.getItem(A.key)).installed, pass.installed);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  const E = require('../arcade/packs/ember.js');
+  assert.equal(E.trees(E.replay(1, read('ember').logs[1])), 43);
+  assert.equal(require('../arcade/packs/haul.js').replay(0, read('haul').logs[0]).hand[0], 6);
+  assert.equal(require('../arcade/packs/archery.js').total(0, read('archery').logs[0]), 10);
+  assert.equal(require('../arcade/packs/inn.js').replay(0, read('inn').logs[0]), '746302815');
+  assert.deepEqual(read('toads').logs[0], '33');
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),

@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    inn: () => ({ page: 0, logs: Array(13).fill(''), best: Array(13).fill(0) }),
     archery: () => ({
       page: 0,
       logs: Array.from({ length: 12 }, () => []),
@@ -1642,6 +1643,14 @@
               new Set(l.map((x) => x[2])).size === l.length
             );
           })
+        );
+      case 'inn':
+        return (
+          int(s.page, 12) &&
+          list(s.best, 13, 150) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 13 &&
+          s.logs.every((l) => typeof l === 'string' && /^[0-9ab]{0,150}$/.test(l))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

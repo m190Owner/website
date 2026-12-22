@@ -1954,6 +1954,22 @@ function cover(canvas, id, color) {
       r(202, 63 - w, 21, w * 2, col);
     return;
   }
+  if (id === 'inn') {
+    r(25, 20, 190, 100, '#49365f');
+    r(17, 12, 206, 10, '#ab78ad');
+    for (let j = 0; j < 2; j++)
+      for (let i = 0; i < 4; i++) {
+        const x = 52 + i * 45,
+          y = 48 + j * 45;
+        r(x - 17, y - 19, 34, 39, dark);
+        const hue = [pink, blue, gold, lime][(i + j) % 4];
+        dot(x, y - 3, 11, hue);
+        r(x - 11, y - 2, 22, 12, hue);
+        for (let d of [-1, 1]) r(x + d * 5 - 2, y - 5, 4, 6, dark);
+        r(x - 17, y + 17, 34, 3, white);
+      }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

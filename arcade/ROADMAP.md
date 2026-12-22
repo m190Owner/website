@@ -80,6 +80,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 109 | Ember Watch. Twelve wildfire scenarios with shifting wind, water drops, permanent firebreaks, cabin rescues and forest conservation targets. |
 | 110 | Freight of Stars. Ten deck-building voyages with sixteen modules, turn-by-turn shopping, shield and damage previews and a draw pile inspector. |
 | 111 | Crescent Archery. Twelve timed ranges with adjustable aim and draw, moving gates, curved trajectories, replays and optional traces. Also retain the turn limit on finished Freight of Stars voyages. |
+| 112 | The Restless Inn. Thirteen haunted hotel arrangements with nine linked room requests, rotating rows and columns, and shortest path hints. |
 
 ## First 35 concepts
 

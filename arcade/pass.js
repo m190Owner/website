@@ -1232,6 +1232,17 @@
     '#ffe387',
     'archery',
   ]);
+  rows.push([
+    'inn',
+    'The Restless Inn',
+    'Puzzle',
+    'Slide whole floors and columns of a haunted hotel. Read nine ghosts’ room requests and put everyone to sleep on thirteen strange nights.',
+    'nights',
+    13,
+    'Night Porter',
+    '#bba5ff',
+    'inn',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
