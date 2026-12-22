@@ -5249,6 +5249,117 @@ test('shoves duel has separate moves, directional taps and single turn undo', ()
   s.logs[8].push(114);
   assert.ok(!M.valid('shoves', s));
 });
+test('pinball four complete three-ball victories with active flippers, resume and best-run replay', () => {
+  const G = require('../arcade/packs/pinball.js'),
+    keys = {},
+    frames = [],
+    plans = [
+      { power: 1, y: 445, hits: [9543, 14950, 15558], age: 985, points: 782 },
+      { power: 5, y: 435, hits: [3782, 10103, 16695, 17398], age: 1102, points: 1233 },
+      { power: 5, y: 445, hits: [4743, 12950, 14422], age: 914, points: 768 },
+      { power: 2, y: 420, hits: [1399, 2534, 12455, 12839], age: 813, points: 1098 },
+    ];
+  let s = M.start.pinball();
+  for (const [k, { power, age, hits }] of plans.entries()) {
+    cabinet(A.get('pinball'), s, keys, frames);
+    while (s.power !== power) keys.v();
+    const run = (n) => {
+      for (let j = 0; j < n; j++) frames.at(-1)(1 / 120);
+    };
+    for (let i = 0; i < 3; i++) {
+      keys.x();
+      let at = 0;
+      for (const m of hits) {
+        const a = Math.floor(m / 16);
+        run(a - at);
+        at = a;
+        keys[m % 16 === 6 ? 'a' : 'd']();
+        if (i === 0 && m === hits[0]) {
+          s = JSON.parse(JSON.stringify(s));
+          cabinet(A.get('pinball'), s, keys, frames);
+          keys.x();
+        }
+      }
+      run(age - at);
+    }
+    const t = G.replay(k, s.logs[k], s.age[k]);
+    assert.ok(t.over);
+    assert.ok(t.points >= G.tables[k][2]);
+    assert.equal(t.points, s.best[k]);
+    assert.equal(G.replay(k, s.record[k][1], s.record[k][0]).points, t.points);
+    const before = JSON.stringify(s);
+    keys.b();
+    run(3 * age + 2);
+    keys.x();
+    assert.equal(JSON.stringify(s), before);
+    keys.n();
+  }
+});
+test('pinball impacts, score multipliers, all-lamp award and timer limit', () => {
+  const G = require('../arcade/packs/pinball.js'),
+    t = G.start(0);
+  G.action(t, 2);
+  for (const [x, y] of G.tables[0][1]) {
+    Object.assign(t, { x, y: y - 39, vx: 0, vy: 480 });
+    G.frame(t);
+    assert.ok(t.vy < 0);
+  }
+  assert.equal(t.lamps, 0);
+  assert.equal(t.points, 525);
+  assert.equal(t.tilts, 3);
+  t.frame = 7199;
+  G.frame(t);
+  assert.equal(t.lives, 2);
+  assert.equal(t.waiting, true);
+});
+test('pinball touch flippers and nudges preserve a paused run across practice mode', () => {
+  const keys = {},
+    surfaces = [],
+    frames = [],
+    s = M.start.pinball();
+  cabinet(A.get('pinball'), s, keys, frames, surfaces);
+  const tap = (x) => surfaces[0].onpointerdown([x, 520]);
+  tap(320);
+  tap(64);
+  tap(614);
+  keys.q();
+  keys.e();
+  keys.q();
+  assert.deepEqual(s.logs[0], [2, 6, 7, 9, 10]);
+  keys.x();
+  frames[0](0.08);
+  assert.equal(s.age[0], 0);
+  keys.m();
+  tap(300);
+  tap(300);
+  assert.deepEqual(s.logs[4], [2, 8]);
+  keys.m();
+  assert.equal(s.logs[0].length, 5);
+  s.logs[0].push(15);
+  assert.equal(M.valid('pinball', s), false);
+});
+test('pinball no sequence of three unattended launches can clear a table', () => {
+  const G = require('../arcade/packs/pinball.js');
+  for (const [k, table] of G.tables.entries()) {
+    const seen = new Map();
+    function max(t) {
+      const id = t.lives * 128 + t.lamps;
+      if (seen.has(id)) return seen.get(id);
+      let best = 0;
+      for (let p = 1; p <= 5; p++) {
+        const a = structuredClone(t);
+        a.points = 0;
+        G.action(a, p);
+        while (!a.waiting) G.frame(a);
+        best = Math.max(best, a.points + (a.over ? 0 : max(a)));
+      }
+      seen.set(id, best);
+      return best;
+    }
+    const n = max(G.start(k));
+    assert.ok(n < table[2], table[0] + ' ' + n);
+  }
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

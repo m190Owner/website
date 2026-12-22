@@ -2240,6 +2240,26 @@ function cover(canvas, id, color) {
     for (let d of [-1, 1]) line(165, 60 + d * 12, 183, 60, white, 4);
     return;
   }
+  if (id === 'pinball') {
+    for (const [x, y] of [
+      [57, 40],
+      [119, 25],
+      [175, 56],
+      [107, 64],
+    ]) {
+      dot(x, y, 18, blue);
+      dot(x, y, 13, dark);
+      dot(x, y, 7, gold);
+    }
+    for (const d of [-1, 1]) {
+      line(120 + d * 102, 25, 120 + d * 102, 70, color, 5);
+      line(120 + d * 102, 70, 120 + d * 56, 94, color, 5);
+      line(120 + d * 56, 94, 120 + d * 14, 107, pink, 10);
+    }
+    line(185, 14, 148, 47, white, 2);
+    dot(146, 48, 10, white);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

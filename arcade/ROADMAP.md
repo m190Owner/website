@@ -97,6 +97,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 126 | Silverline. Ten catch-and-release waters with surge forecasts, line and grip management, turn-based coaching, timed play and separate saves. |
 | 127 | Marquee Maker. Eighteen circuit challenges with reusable outputs, five gate types, eight-channel previews, shortest circuit search and a chase display. |
 | 128 | Ring Rush. Eight hex duels with shoves, pits, three computer levels, move previews, local matches and tactical hints. Backup checks cover 125–128 and Parallax Atlas. |
+| 129 | Prism Pinball. Four neon tables with flipper physics, lit bumper combos, nudges, variable launch power, independent half-speed runs and recorded replays. |
 
 ## First 35 concepts
 

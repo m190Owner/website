@@ -2,6 +2,15 @@
 (function (root) {
   const games = {};
   const start = {
+    pinball: () => ({
+      page: 0,
+      slow: false,
+      power: 2,
+      age: Array(8).fill(0),
+      logs: Array.from({ length: 8 }, () => []),
+      best: Array(8).fill(0),
+      record: Array.from({ length: 8 }, () => [0, []]),
+    }),
     shoves: () => ({
       page: 0,
       local: false,
@@ -1900,6 +1909,26 @@
           Array.isArray(s.logs) &&
           s.logs.length === 16 &&
           s.logs.every((a) => Array.isArray(a) && a.length <= 40 && a.every((m) => int(m, 113)))
+        );
+      case 'pinball':
+        return (
+          int(s.page, 3) &&
+          typeof s.slow === 'boolean' &&
+          int(s.power, 5) &&
+          s.power > 0 &&
+          list(s.age, 8, 21600) &&
+          list(s.best, 8, 1e8) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 8 &&
+          Array.isArray(s.record) &&
+          s.record.length === 8 &&
+          s.record.every((v) => Array.isArray(v) && v.length === 2 && int(v[0], 21600)) &&
+          [...s.logs, ...s.record.map((v) => v[1])].every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length <= 4400 &&
+              a.every((m) => int(m, 345610) && m % 16 >= 1 && m % 16 <= 10),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

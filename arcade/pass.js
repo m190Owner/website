@@ -1419,6 +1419,17 @@
     '#86f0ca',
     'shoves',
   ]);
+  rows.push([
+    'pinball',
+    'Prism Pinball',
+    'Action',
+    'Light every bumper, build a combo and keep three balls alive across four neon tables.',
+    'tables',
+    4,
+    'Flipper Ace',
+    '#83dcff',
+    'pinball',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
