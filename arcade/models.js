@@ -2,6 +2,11 @@
 (function (root) {
   const games = {};
   const start = {
+    rescue: () => ({
+      page: 0,
+      medals: Array(12).fill(0),
+      runs: Array.from({ length: 12 }, () => ({ mask: 0, pins: [], won: false, help: false })),
+    }),
     rally: () => ({ page: 0, ghost: 0, logs: Array(12).fill(''), best: Array(12).fill('') }),
     grove: () => ({ page: 0, won: 0, logs: Array(8).fill(''), best: Array(8).fill(0) }),
     loom: () => ({
@@ -730,6 +735,25 @@
               Array.isArray(a) &&
               a.length === 12 &&
               a.every((r) => typeof r === 'string' && /^[1-9]{0,120}$/.test(r)),
+          )
+        );
+      case 'rescue':
+        return (
+          int(s.page, 11) &&
+          list(s.medals, 12, 2) &&
+          Array.isArray(s.runs) &&
+          s.runs.length === 12 &&
+          s.runs.every(
+            (r, i) =>
+              r &&
+              int(r.mask, (1 << [4, 5, 5, 6, 6, 7, 7, 8, 8, 8, 8, 9][i]) - 1) &&
+              Array.isArray(r.pins) &&
+              r.pins.length <= (i < 3 ? 1 : i < 9 ? 2 : 3) &&
+              new Set(r.pins).size === r.pins.length &&
+              r.pins.every((k) => int(k, 48)) &&
+              typeof r.won === 'boolean' &&
+              typeof r.help === 'boolean' &&
+              (!r.won || s.medals[i] > 0),
           )
         );
       case 'sand':

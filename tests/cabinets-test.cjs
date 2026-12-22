@@ -104,6 +104,101 @@ function cabinet(g, s = M.start[g.id]?.() || {}, bindings = {}, frames = [], sur
   };
 }
 for (const g of A.games.filter((g) => g.pack)) test('start and render ' + g.name, () => cabinet(g));
+test('every rescue chart has a unique fleet and reaches gold after reloading mid-search', () => {
+  const R = require('../arcade/packs/rescue.js');
+  const goals = [10, 17, 5, 48, 14, 98, 73, 7, 13, 7, 131, 37];
+  const keys = {},
+    surfaces = [],
+    frames = [];
+  let s = M.start.rescue();
+  let click = cabinet(A.get('rescue'), s, keys, frames, surfaces);
+  for (let i = 0; i < 12; i++) {
+    const t = R.chart(i),
+      h = R.clues(t, t.boats);
+    assert.equal(h.par, i < 4 ? 2 : 3);
+    assert.equal(h.possible(h.full).length, 1);
+    assert.ok(t.sea.every((x) => t.dist.every((d) => d[x] > 0)));
+    for (const j of t.masts.keys()) {
+      if (!(goals[i] & (1 << j))) continue;
+      keys[j + 1]();
+      keys.p();
+      frames.at(-1)(0.05);
+      s = JSON.parse(JSON.stringify(s));
+      click = cabinet(A.get('rescue'), s, keys, frames, surfaces);
+    }
+    assert.equal(s.runs[i].mask, goals[i]);
+    const [only] = h.possible(goals[i]);
+    for (const k of only)
+      surfaces
+        .at(-1)
+        .onpointerdown([40 + 60 * (k % 7) + 30 * (Math.floor(k / 7) % 2), 84 + 51 * Math.floor(k / 7)]);
+    click('Rescue');
+    assert.equal(s.medals[i], 2);
+    assert.equal(s.runs[i].won, true);
+    if (i < 11) keys.n();
+  }
+  click('Replot');
+  assert.ok(!s.runs[11].won);
+  assert.deepEqual(s.medals, Array(12).fill(2));
+});
+test('rescue requires evidence, checks flags and keeps the practice fleet out of campaign saves', () => {
+  const keys = {},
+    s = M.start.rescue(),
+    click = cabinet(A.get('rescue'), s, keys);
+  keys.ArrowRight();
+  for (let i = 0; i < 3; i++) keys.ArrowDown();
+  keys.f();
+  assert.deepEqual(s.runs[0].pins, [22]);
+  keys[2]();
+  keys.p();
+  keys.x();
+  assert.equal(s.medals[0], 0);
+  const old = JSON.stringify(s);
+  click('Practice');
+  keys.h();
+  keys.p();
+  click('New fleet');
+  click('Campaign');
+  assert.equal(JSON.stringify(s), old);
+  keys[4]();
+  keys.p();
+  keys.h();
+  keys.x();
+  assert.equal(s.medals[0], 1);
+  click('Replot');
+  keys[2]();
+  keys.p();
+  keys[4]();
+  keys.p();
+  keys.ArrowLeft();
+  keys.f();
+  keys.x();
+  assert.equal(s.runs[0].won, false);
+  assert.equal(s.medals[0], 1);
+  s.runs[0].mask = 16;
+  assert.equal(M.valid('rescue', s), false);
+});
+test('rescue navigator resolves fresh fleets with only the evidence from each pulse', () => {
+  const R = require('../arcade/packs/rescue.js');
+  for (let i = 0; i < 12; i++) {
+    const t = R.chart(i);
+    for (let seed = 0; seed < 6; seed++) {
+      const boats = R.practice(t, seed);
+      assert.ok(!boats.every((b) => t.boats.includes(b)));
+      const h = R.clues(t, boats);
+      let mask = 0,
+        rows = t.options;
+      while (rows.length !== 1) {
+        const k = R.suggest(t, rows, mask);
+        assert.ok(k >= 0 && !(mask & (1 << k)));
+        mask |= 1 << k;
+        rows = h.possible(mask);
+      }
+      assert.deepEqual(rows[0], boats);
+      assert.ok(h.par > 0);
+    }
+  }
+});
 test('rally gold times are shortest legal runs through every gate in order', () => {
   const { courses, move, gold, digits, replay } = require('../arcade/packs/rally.js');
   for (const [i, t] of courses.entries()) {

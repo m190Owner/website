@@ -930,6 +930,29 @@ function cover(canvas, id, color) {
     );
     return;
   }
+  if (id === 'rescue') {
+    r(0, 0, 240, 120, '#0c253d');
+    for (let i = 0; i < 5; i++) {
+      dot(54, 77, 100 - i * 20, '#26819b');
+      dot(54, 77, 98 - i * 20, '#0c253d');
+    }
+    for (let i = 0; i < 26; i++) r((i * 43) % 240, (i * 17) % 120, 6, 2, '#2f6478');
+    for (let i = 0; i < 6; i++) {
+      dot(192 + i * 11, 102 - i * 3, 14, '#1f5960');
+      dot(192 + i * 11, 98 - i * 3, 12, '#57a5a3');
+    }
+    dot(54, 76, 12, gold);
+    r(41, 85, 26, 5, white);
+    r(134, 67, 59, 8, white);
+    r(139, 75, 48, 7, pink);
+    r(149, 48, 28, 19, white);
+    r(152, 52, 9, 7, dark);
+    r(164, 52, 9, 7, dark);
+    r(160, 23, 4, 25, white);
+    r(164, 23, 19, 10, gold);
+    for (let i = 0; i < 3; i++) r(124 + i * 9, 86 + i * 6, 65 - i * 15, 2, blue);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

@@ -715,6 +715,17 @@
     '#ffad79',
     'rally',
   ]);
+  rows.push([
+    'rescue',
+    'Sounding Line',
+    'Puzzle',
+    'Bounce sonar around reefs and piece together overlapping echoes to find a missing fleet.',
+    'rescues',
+    12,
+    'Harbour pilot',
+    '#73e1de',
+    'rescue',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

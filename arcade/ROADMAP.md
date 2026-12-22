@@ -33,6 +33,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 62 | Word Loom. Twelve letter-swap quilts, 72 crossword clues and optimal swap targets. |
 | 63 | The Mushroom Market. Eight six-day foraging campaigns with weather, tools and changing market orders. |
 | 64 | Velocity Rally. Twelve momentum courses with sand, ice, saved ghosts and shortest-route medals. |
+| 65 | Sounding Line. Twelve reef charts, unlabelled sonar echoes, a navigation aid and fresh practice fleets. |
 
 ## First 35 concepts
 
