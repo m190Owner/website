@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    chime: () => ({ page: 0, logs: Array.from({ length: 12 }, () => []), best: Array(12).fill(0) }),
     bluff: () => ({
       page: 0,
       coach: false,
@@ -1745,6 +1746,14 @@
               v.length <= 300 &&
               v.every((m) => int(m + 2, 62) && typeof m === 'number'),
           )
+        );
+      case 'chime':
+        return (
+          int(s.page, 11) &&
+          list(s.best, 12, 108) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 12 &&
+          s.logs.every((v) => Array.isArray(v) && v.length <= 36 && v.every((m) => int(m, 7)))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

@@ -1309,6 +1309,17 @@
     '#ffc959',
     'bluff',
   ]);
+  rows.push([
+    'chime',
+    'Glass Bells',
+    'Puzzle',
+    'Flip half-full hourglasses to ring a sequence of bells at exactly the right moments.',
+    'scores',
+    12,
+    'Timekeeper',
+    '#7fecee',
+    'chime',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

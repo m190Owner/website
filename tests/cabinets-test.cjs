@@ -4478,6 +4478,70 @@ test('bluff face picker, coach, repeat and shuffled hands keep their saves separ
   s.seeds[0] = 0;
   assert.ok(!M.valid('bluff', s));
 });
+test('chime every score reaches the minimum flips through controls after resuming', () => {
+  const G = require('../arcade/packs/chime.js'),
+    costs = [2, 5, 6, 7, 9, 11, 12, 11, 14, 17, 18, 22];
+  let s = M.start.chime();
+  for (const [k, l] of G.levels.entries()) {
+    const keys = {},
+      frames = [],
+      path = G.solve(l).path;
+    cabinet(A.get('chime'), s, keys, frames);
+    for (const [i, m] of path.entries()) {
+      if (i === 1) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('chime'), s, keys, frames);
+        keys.h();
+      }
+      for (let j = 0; j < 3; j++) if ((m >> j) & 1) keys['abc'[j]]();
+      keys.r();
+      frames.at(-1)(0.08);
+    }
+    assert.equal(s.best[k], costs[k]);
+    assert.deepEqual(s.logs[k], path);
+    assert.equal(G.replay(l, path).step, l.bells.length);
+    keys.n();
+  }
+});
+test('chime no time passes on an empty run, simultaneous drains count and partial flips conserve sand', () => {
+  const G = require('../arcade/packs/chime.js'),
+    l = G.levels[1];
+  assert.equal(G.advance(l, G.begin(l), 0), undefined);
+  const a = G.replay(l, [3]);
+  assert.deepEqual(a.upper, [0, 2]);
+  const b = G.advance(l, a, 3);
+  assert.deepEqual(b.upper, [0, 0]);
+  assert.equal(b.time, 6);
+  assert.equal(G.solve(l, b), undefined);
+  assert.equal(G.replay({ caps: [2, 4], bells: [[4, 0]] }, [3, 1]).step, 1);
+  assert.ok(G.replay({ caps: [2, 4], bells: [[4, 0]] }, [3, 0]).missed);
+});
+test('chime touch preview cancels, overshooting blocks moves and undo recovers', () => {
+  const G = require('../arcade/packs/chime.js'),
+    s = M.start.chime(),
+    keys = {},
+    surfaces = [],
+    click = cabinet(A.get('chime'), s, keys, [], surfaces);
+  const tap = () => surfaces[0].onpointerdown([434, 160]);
+  tap();
+  tap();
+  keys.r();
+  assert.deepEqual(s.logs[0], []);
+  tap();
+  click('Run');
+  keys.b();
+  keys.r();
+  keys.h();
+  assert.ok(G.replay(G.levels[0], s.logs[0]).missed);
+  keys.r();
+  assert.deepEqual(s.logs[0], [2, 2]);
+  keys.z();
+  assert.deepEqual(s.logs[0], [2]);
+  click('Rewind');
+  assert.deepEqual(s.logs[0], []);
+  s.logs[0] = [8];
+  assert.ok(!M.valid('chime', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

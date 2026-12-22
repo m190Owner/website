@@ -2081,6 +2081,21 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'chime') {
+    for (let i = 0; i < 3; i++) {
+      const x = 49 + i * 71,
+        col = [gold, blue, pink][i];
+      for (const a of [-1, 1]) {
+        for (let h = 0; h < 38; h++) {
+          let w = 3 + Math.min(20, h * 0.8);
+          r(x - w, 60 + h * a, 2 * w, 2, (a < 0 ? h < 8 + i * 10 : h >= 8 + i * 10) ? col : '#554073');
+        }
+        r(x - 28, 57 + 41 * a, 56, 6, white);
+      }
+      r(x - 1, 60, 3, 32, col);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
