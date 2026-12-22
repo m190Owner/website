@@ -2784,6 +2784,23 @@ function cover(canvas, id, color) {
       line(x, y, a, b, gold, 9);
     return;
   }
+  if (id === 'vowels') {
+    r(0, 0, 240, 120, '#30253c');
+    r(11, 9, 218, 102, '#fff0ce');
+    for (let i = 0; i < 10; i++) {
+      line(15 + i * 21, 16, 22 + i * 21, 11, pink, 3);
+      line(25 + i * 21, 16, 32 + i * 21, 11, blue, 3);
+    }
+    r(182, 23, 35, 30, '#285478');
+    dot(205, 33, 6, gold);
+    r(185, 42, 28, 8, lime);
+    txt('H_LL_!', 84, 58, 27, dark);
+    for (let i = 0; i < 5; i++) {
+      r(20 + i * 41, 71, 34, 30, dark);
+      txt('AEIOU'[i], 37 + i * 41, 94, 20, gold);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

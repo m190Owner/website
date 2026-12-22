@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 155);
+  assert.equal(A.games.length, 156);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -739,6 +739,45 @@ test('Arcade Pass restores a flock, arcade repairs, moving balls, a custom music
   assert.ok(E.diff(E.chart(0), r.rolls[0]).won);
   const G = require('../arcade/packs/marbles.js');
   assert.equal(G.run(G.courses[0], read('marbles').track[0]).score, 4);
+});
+test('Arcade Pass restores a wildlife season, local draft, gravity clear, postcard and a studio tune', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['meadow', 'inlay', 'geodes', 'vowels', 'cylinder'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  saves.meadow.logs[0] = [4, 2];
+  saves.inlay.level = 3;
+  saves.inlay.logs[24] = [0];
+  saves.geodes.steps[0] = [0, 6];
+  saves.geodes.records[0] = [0, 6, 4];
+  saves.geodes.best[0] = 62;
+  saves.vowels.drafts[0] = 'AAE---';
+  saves.vowels.history[0] = ['AA----'];
+  saves.cylinder.page = 12;
+  saves.cylinder.rolls[12][5] = 4;
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, 0, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  assert.deepEqual(JSON.parse(dest.getItem(A.key)).installed, pass.installed);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  const W = require('../arcade/packs/meadow.js');
+  assert.deepEqual(W.replay(W.season(0), read('meadow').logs[0]).pop, [11, 7, 2]);
+  const I = require('../arcade/packs/inlay.js');
+  assert.equal(I.replay(I.fair(0), read('inlay').logs[24]).turn, 1);
+  const G = require('../arcade/packs/geodes.js');
+  assert.equal(G.replay(G.caves[0], read('geodes').records[0]).score, 62);
+  assert.equal(G.replay(G.caves[0], read('geodes').steps[0]).turn, 2);
+  const V = require('../arcade/packs/vowels.js');
+  assert.deepEqual(V.tray(V.letter(0), read('vowels').drafts[0]), [1, 1, 0, 1, 0]);
+  const C = require('../arcade/packs/cylinder.js'),
+    r = read('cylinder');
+  assert.equal(C.play(C.chart(r.page), r.rolls[12])[5], 8);
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),

@@ -7614,6 +7614,83 @@ test('geodes detects an impossible branch and keeps undo available', () => {
   s.steps[2] = [12];
   assert.ok(!M.valid('geodes', s));
 });
+test('vowels restores all twenty-four handwritten postcards from keyboard input with mid-card reloads', () => {
+  const G = require('../arcade/packs/vowels.js'),
+    keys = {};
+  let s = M.start.vowels();
+  const open = () => cabinet(A.get('vowels'), s, keys);
+  open();
+  assert.equal(new Set(G.mail.map((a) => a[1])).size, 24);
+  for (let k = 0; k < G.mail.length; k++) {
+    const l = G.letter(k),
+      layout = G.layout(l);
+    assert.ok(layout.length <= 4);
+    assert.equal(l.n, s.drafts[k].length);
+    for (const [i, c] of l.answer.entries()) {
+      if (i === 3) {
+        s = JSON.parse(JSON.stringify(s));
+        open();
+      }
+      keys[c.toLowerCase()]();
+    }
+    assert.equal(s.best[k], 2);
+    assert.ok(G.mark(l, s.drafts[k]).won);
+    assert.deepEqual(G.tray(l, s.drafts[k]), [0, 0, 0, 0, 0]);
+    keys.n();
+  }
+  assert.equal(s.page, 0);
+});
+test('vowels can recover any reversed full tray without stealing confirmed letters', () => {
+  const G = require('../arcade/packs/vowels.js');
+  for (let i = 0; i < 24; i++) {
+    const l = G.letter(i);
+    let a = l.answer.slice().reverse().join('');
+    for (let j = 0; j < l.n && !G.mark(l, a).won; j++) {
+      const v = G.mend(l, a, j);
+      assert.ok(v);
+      l.answer.forEach((c, k) => {
+        if (c === a[k]) assert.equal(v[k], c);
+      });
+      assert.ok(G.tray(l, v).every((n) => !n));
+      a = v;
+    }
+    assert.ok(G.mark(l, a).won);
+  }
+});
+test('vowels pointer input, swapping, assists and replay respect stock and clean scores', () => {
+  const s = M.start.vowels(),
+    keys = {},
+    surfaces = [],
+    click = cabinet(A.get('vowels'), s, keys, [], surfaces);
+  const tap = (x, y) => surfaces[0].onpointerdown([x, y]);
+  tap(218, 445);
+  keys.a();
+  keys.a();
+  keys.o();
+  keys.e();
+  keys.a();
+  assert.equal(s.drafts[0], 'EAAOEA');
+  tap(60, 178);
+  click('Swap');
+  tap(306, 178);
+  assert.equal(s.drafts[0], 'AAEOEA');
+  assert.equal(s.best[0], 2);
+  click('Undo');
+  click('Check');
+  click('Clue');
+  click('Restore one');
+  assert.equal(s.drafts[0], 'AAEOEA');
+  assert.equal(s.help[0], 3);
+  assert.equal(s.best[0], 2);
+  click('Replay card');
+  keys.u();
+  assert.equal(s.drafts[0], '------');
+  keys.a();
+  keys.Backspace();
+  assert.equal(s.drafts[0], '------');
+  s.history[0] = ['BROKEN'];
+  assert.ok(!M.valid('vowels', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

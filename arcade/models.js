@@ -2,6 +2,15 @@
 (function (root) {
   const games = {};
   const start = {
+    vowels: () => ({
+      page: 0,
+      drafts: [6, 7, 8, 8, 9, 8, 9, 8, 12, 9, 12, 10, 10, 12, 11, 10, 11, 9, 10, 11, 11, 12, 13, 11].map(
+        (n) => '-'.repeat(n),
+      ),
+      history: Array.from({ length: 24 }, () => []),
+      best: Array(24).fill(0),
+      help: Array(24).fill(0),
+    }),
     geodes: () => ({
       page: 0,
       steps: Array.from({ length: 16 }, () => []),
@@ -2502,6 +2511,31 @@
                   v.every((i) =>
                     int(i, [12, 12, 12, 16, 16, 16, 20, 20, 20, 25, 25, 24, 24, 30, 30, 30][k] - 1),
                   ),
+              ),
+          )
+        );
+      case 'vowels':
+        return (
+          int(s.page, 23) &&
+          list(s.best, 24, 2) &&
+          list(s.help, 24, 99) &&
+          Array.isArray(s.drafts) &&
+          s.drafts.length === 24 &&
+          Array.isArray(s.history) &&
+          s.history.length === 24 &&
+          s.drafts.every(
+            (v, i) =>
+              Array.isArray(s.history[i]) &&
+              s.history[i].length <= 40 &&
+              [v, ...s.history[i]].every(
+                (t) =>
+                  typeof t === 'string' &&
+                  t.length ===
+                    [
+                      6, 7, 8, 8, 9, 8, 9, 8, 12, 9, 12, 10, 10, 12, 11, 10, 11, 9, 10, 11, 11, 12, 13,
+                      11,
+                    ][i] &&
+                  /^[AEIOU-]+$/.test(t),
               ),
           )
         );

@@ -1716,6 +1716,17 @@
     '#bf9cff',
     'geodes',
   ]);
+  rows.push([
+    'vowels',
+    'Postcards Without Vowels',
+    'Puzzle',
+    'Restore twenty-four odd little messages using an exact tray of missing letters. Swap vowels to fix the printer’s mistakes.',
+    'cards',
+    24,
+    'Postmaster',
+    '#ffcf78',
+    'vowels',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
