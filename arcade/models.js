@@ -2,6 +2,14 @@
 (function (root) {
   const games = {};
   const start = {
+    moth: () => ({
+      page: 0,
+      medals: Array(12).fill(0),
+      entries: [4, 4, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7].map((size) => ({
+        map: '0'.repeat(size),
+        assisted: false,
+      })),
+    }),
     griddle: () => ({
       page: 0,
       medals: Array(10).fill(0),
@@ -964,6 +972,26 @@
                   int(v, 3 * r.t + 2) && (!k || Math.floor(v / 3) >= Math.floor(r.hits[k - 1] / 3)),
               ),
           )
+        );
+      case 'moth':
+        return (
+          int(s.page, 11) &&
+          list(s.medals, 12, 2) &&
+          Array.isArray(s.entries) &&
+          s.entries.length === 12 &&
+          s.entries.every((r, i) => {
+            const n = [4, 4, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7][i];
+            if (
+              !r ||
+              typeof r.assisted !== 'boolean' ||
+              typeof r.map !== 'string' ||
+              r.map.length !== n ||
+              !/^[0-7]+$/.test(r.map)
+            )
+              return false;
+            const v = [...r.map].filter((c) => c !== '0');
+            return v.every((c) => +c <= n) && new Set(v).size === v.length;
+          })
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

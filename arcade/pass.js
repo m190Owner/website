@@ -847,6 +847,17 @@
     '#ffbd75',
     'griddle',
   ]);
+  rows.push([
+    'moth',
+    'The Moth Dictionary',
+    'Puzzle',
+    'Translate a language found on moth wings. Compare torn notes, untangle ink stains and read a lost expedition’s journal.',
+    'pages',
+    12,
+    'Field linguist',
+    '#8debd3',
+    'moth',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

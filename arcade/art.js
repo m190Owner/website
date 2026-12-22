@@ -1200,6 +1200,24 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'moth') {
+    r(27, 10, 186, 100, dark);
+    r(32, 15, 176, 90, '#f8dfac');
+    r(118, 15, 4, 90, '#ca9a71');
+    for (let j = 0; j < 6; j++) r(39, 24 + j * 14, 161, 2, '#cc9f76');
+    for (const d of [-1, 1]) {
+      for (let i = 0; i < 13; i++) {
+        const w = 68 - 4 * i;
+        r(120 + (d < 0 ? -w : 0), 29 + 5 * i, w, 5, i % 3 ? '#42527b' : blue);
+      }
+      dot(120 + d * 41, 45, 12, dark);
+      dot(120 + d * 41, 45, 7, gold);
+      line(120, 43, 120 + d * 17, 16, dark, 3);
+    }
+    r(114, 28, 12, 66, dark);
+    r(118, 36, 4, 52, gold);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

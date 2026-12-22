@@ -755,6 +755,87 @@ test('Griddle prevents double taps, pauses on blur, burns idle tickets and rejec
     assert.equal(M.valid('griddle', s), false);
   }
 });
+test('Every Moth Dictionary page has exactly one reading, including all ink stains', () => {
+  const D = require('../arcade/packs/moth.js');
+  for (const [i, entry] of D.pages.entries()) {
+    const p = D.chapter(i),
+      solutions = [];
+    function attempt(a) {
+      if (a.length === p.size) {
+        if (p.notes.every((n) => n.cards.every((v) => v < 0 || n.signs.some((k) => a[k] === v))))
+          solutions.push(a);
+        return;
+      }
+      for (let v = 0; v < p.size; v++) if (!a.includes(v)) attempt([...a, v]);
+    }
+    attempt([]);
+    assert.deepEqual(solutions, [p.answer]);
+    assert.equal(D.sentence(p, p.answer).toLowerCase(), entry[1] + '.');
+    assert.ok(D.check(p, p.answer).won);
+  }
+});
+test('Translating through buttons preserves all twelve entries after swaps, undo, journal navigation and replay', () => {
+  const D = require('../arcade/packs/moth.js'),
+    keys = {},
+    surfaces = [];
+  let s = M.start.moth(),
+    click = cabinet(A.get('moth'), s, keys, [], surfaces);
+  for (let i = 0; i < 12; i++) {
+    const p = D.chapter(i);
+    click(p.words[p.answer[1]]);
+    keys.x();
+    keys.z();
+    assert.equal(s.entries[i].map, '0'.repeat(p.size));
+    for (let j = 0; j < p.size; j++) {
+      surfaces.at(-1).onpointerdown([152 + 81 * p.line.indexOf(j), 432]);
+      click(p.words[p.answer[j]]);
+      if (j === 1) {
+        s = JSON.parse(JSON.stringify(s));
+        click = cabinet(A.get('moth'), s, keys, [], surfaces);
+      }
+    }
+    assert.equal(s.medals[i], 2);
+    click('Replay');
+    assert.equal(s.medals[i], 2);
+    keys.ArrowRight();
+  }
+  click('Journal');
+  keys.ArrowLeft();
+  assert.equal(s.page, 10);
+  surfaces.at(-1).onpointerdown([101, 302]);
+  assert.equal(s.page, 0);
+  click('Field notes');
+  assert.ok(s.medals.every((v) => v === 2));
+});
+test('Hints for stained strips, duplicate words and invalid Moth Dictionary imports', () => {
+  const D = require('../arcade/packs/moth.js'),
+    s = M.start.moth(),
+    keys = {};
+  s.page = 11;
+  const p = D.chapter(11);
+  cabinet(A.get('moth'), s, keys);
+  const n = p.notes[0],
+    a = Array(7).fill(-1),
+    other = p.answer.filter((v) => !n.cards.includes(v));
+  a[n.signs[0]] = other[0];
+  a[n.signs[1]] = other[1];
+  assert.ok(D.check(p, a).errors.includes(0));
+  assert.deepEqual(D.assign([1, 0, 2], 0, 0), [0, 1, 2]);
+  assert.deepEqual(D.assign([1, 0, 2], 0, 1), [-1, 0, 2]);
+  for (let j = 0; j < p.size; j++) {
+    const h = D.hint(
+      p,
+      [...s.entries[11].map].map((v) => +v - 1),
+    );
+    keys.h();
+    keys['abcdefg'[p.answer[h.k]]]();
+  }
+  assert.equal(s.medals[11], 1);
+  for (const map of ['123', '0500', '1122', '123x', 2]) {
+    s.entries[0].map = map;
+    assert.equal(M.valid('moth', s), false);
+  }
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

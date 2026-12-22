@@ -45,6 +45,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 74 | Clockwork Koi. Twelve articulated fish puzzles with turn previews, shortest-route hints and gold scores. |
 | 75 | Skyline Auction. Twenty-four seven-round deals across eight cities with rival bids, city bonuses and a score ledger. |
 | 76 | Midnight Griddle. Ten real-time diner shifts with three pans, five recipes, saved runs and half-speed practice. |
+| 77 | The Moth Dictionary. Twelve original field notes with unique translations, ink stains, comparison tools and a persistent journal. |
 
 ## First 35 concepts
 
