@@ -981,6 +981,29 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'kiln') {
+    r(0, 0, 240, 120, '#32223d');
+    dot(111, 44, 84, '#81474b');
+    r(0, 100, 240, 20, '#9f5c42');
+    r(0, 102, 240, 4, '#ffc378');
+    for (const [x, y, col] of [
+      [48, 54, '#d96439'],
+      [121, 18, '#3caa92'],
+      [192, 39, '#586dc6'],
+    ]) {
+      for (let j = y; j < 100; j++) {
+        const f = (j - y) / (100 - y),
+          w = Math.round(19 - 7 * Math.sin(f * 6) + 6 * f);
+        r(x - w, j, w * 2, 1, col);
+        r(x - w, j, 5, 1, '#15132866');
+        r(x - w + 10, j, 5, 1, '#ffffff55');
+        if (j % 21 < 3) r(x - w, j, w * 2, 1, white);
+      }
+      r(x - 21, y - 2, 42, 6, white);
+      r(x - 18, y - 1, 36, 3, dark);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

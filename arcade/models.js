@@ -2,6 +2,17 @@
 (function (root) {
   const games = {};
   const start = {
+    kiln: () => ({
+      page: 0,
+      lastOrder: 0,
+      best: Array(12).fill(0),
+      logs: Array(13).fill(''),
+      gold: 0,
+      help: 0,
+      paint: Array(13).fill(0),
+      fired: Array(12).fill(0),
+      shelf: [],
+    }),
     starling: () => ({ page: 0, pace: 0, best: Array(10).fill(0), gold: 0 }),
     rescue: () => ({
       page: 0,
@@ -767,6 +778,27 @@
             const t = [11, 26, 21, 24, 25, 17, 25, 24, 27, 30][i];
             return (!n || n >= Math.ceil(0.72 * t)) && n <= t && (!(s.gold & (1 << i)) || n === t);
           })
+        );
+      case 'kiln':
+        return (
+          int(s.page, 12) &&
+          int(s.lastOrder, 11) &&
+          int(s.gold, 4095) &&
+          int(s.help, 4095) &&
+          list(s.best, 12, 100) &&
+          list(s.paint, 13, 15) &&
+          list(s.fired, 12, 15) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 13 &&
+          s.logs.every((l) => typeof l === 'string' && /^[a-ps-v]{0,100}$/.test(l)) &&
+          Array.isArray(s.shelf) &&
+          s.shelf.length <= 6 &&
+          s.shelf.every(
+            (v) =>
+              typeof v === 'string' &&
+              /^[1-9]{7}[0-9a-f]$/.test(v) &&
+              [...v.slice(0, 7)].reduce((n, x) => n + Number(x), 0) === 28,
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

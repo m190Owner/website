@@ -104,6 +104,122 @@ function cabinet(g, s = M.start[g.id]?.() || {}, bindings = {}, frames = [], sur
   };
 }
 for (const g of A.games.filter((g) => g.pack)) test('start and render ' + g.name, () => cabinet(g));
+test('wheel and fire shapes every order at par with the actual narrow and wide controls', () => {
+  const K = require('../arcade/packs/kiln.js');
+  const runs = [
+    'jo',
+    'hmmnop',
+    'ajmmono',
+    'bsstuuv',
+    'aadmmn',
+    'cffpst',
+    'adlllmuvv',
+    'ffhjtu',
+    'efffstu',
+    'bsstuuuv',
+    'aaemmnonpn',
+    'bpssstu',
+  ];
+  let s = M.start.kiln(),
+    keys = {},
+    frames = [],
+    surfaces = [];
+  let click = cabinet(A.get('kiln'), s, keys, frames, surfaces);
+  for (const [i, log] of runs.entries()) {
+    const [name, target] = K.pieces[i];
+    assert.equal(K.cost(K.base, target), log.length, name);
+    let wide = false;
+    for (const c of log) {
+      const k = K.codes.indexOf(c);
+      if (k >= 12 !== wide) {
+        keys.w();
+        wide = !wide;
+      }
+      surfaces.at(-1).onpointerdown([457, 104 + 44 * ((k % 6) + (wide ? 1 : 0))]);
+      if (k % 12 >= 6) keys.ArrowDown();
+      else keys.ArrowUp();
+      frames.at(-1)(0.075);
+    }
+    assert.equal(s.logs[i], log);
+    assert.equal(K.replay(log).shape, target);
+    s = JSON.parse(JSON.stringify(s));
+    click = cabinet(A.get('kiln'), s, keys, frames, surfaces);
+    keys.g();
+    keys.t();
+    click('Fire');
+    assert.equal(s.fired[i], 5);
+    assert.equal(s.best[i], log.length);
+    assert.equal(s.gold, (2 << i) - 1);
+    if (i < 11) click('Order ›');
+  }
+  click('Shelf');
+  frames.at(-1)(0.05);
+  surfaces.at(-1).onpointerdown([63, 53]);
+  assert.equal(s.page, 0);
+});
+test('hints follow legal pulls, preserve clay and require fresh clay for gold', () => {
+  const K = require('../arcade/packs/kiln.js');
+  for (const [name, target] of K.pieces.slice(0, 12)) {
+    let shape = K.base;
+    for (let i = 0; i < K.cost(K.base, target); i++) {
+      const k = K.tip(shape, target);
+      const next = K.pull(shape, k);
+      assert.ok(next, name);
+      assert.equal(
+        [...next].reduce((n, d) => n + Number(d), 0),
+        28,
+      );
+      assert.equal(K.pull(next, k % 12 >= 6 ? k - 6 : k + 6), shape);
+      shape = next;
+    }
+    assert.equal(shape, target);
+  }
+  const s = M.start.kiln(),
+    keys = {};
+  const click = cabinet(A.get('kiln'), s, keys);
+  keys.h();
+  keys.ArrowDown();
+  keys.h();
+  keys.ArrowUp();
+  keys.f();
+  assert.equal(s.best[0], 2);
+  assert.equal(s.gold, 0);
+  click('Fresh clay');
+  assert.equal(s.help, 0);
+  assert.equal(s.best[0], 2);
+});
+test('pottery shelf retains six distinct glazes across reloads while studio preserves order drafts', () => {
+  let s = M.start.kiln(),
+    keys = {};
+  const frames = [],
+    surfaces = [];
+  let click = cabinet(A.get('kiln'), s, keys, frames, surfaces);
+  keys.n();
+  keys.ArrowUp();
+  click('Studio');
+  keys.ArrowDown();
+  for (let i = 0; i < 8; i++) {
+    keys.f();
+    keys.f();
+    if (i === 3) keys.t();
+    keys.g();
+  }
+  assert.equal(s.shelf.length, 6);
+  assert.equal(new Set(s.shelf).size, 6);
+  assert.ok(s.shelf.every((v) => v.slice(0, 7) === '4435444'));
+  s = JSON.parse(JSON.stringify(s));
+  click = cabinet(A.get('kiln'), s, keys, frames, surfaces);
+  click('Shelf');
+  surfaces.at(-1).onpointerdown([50, 320]);
+  frames.at(-1)(0.06);
+  click('Orders');
+  assert.equal(s.page, 1);
+  assert.equal(s.logs[1], 'c');
+  assert.equal(s.logs[12], 'i');
+  assert.ok(s.best.every((n) => !n));
+  s.shelf[0] = '1111111f';
+  assert.equal(M.valid('kiln', s), false);
+});
 test('all ten starling routes reach golden wings at full speed, slow speed and gate by gate', () => {
   const F = require('../arcade/packs/starling.js');
   for (const pace of [0, 1, 2]) {

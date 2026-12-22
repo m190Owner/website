@@ -737,6 +737,17 @@
     '#ffc378',
     'starling',
   ]);
+  rows.push([
+    'kiln',
+    'Wheel & Fire',
+    'Puzzle',
+    'Throw a pot from a fixed lump of clay, glaze the finished piece and curate your own shelf.',
+    'orders',
+    12,
+    'Master potter',
+    '#ffae76',
+    'kiln',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
