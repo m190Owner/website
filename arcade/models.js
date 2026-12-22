@@ -1,0 +1,270 @@
+// Persistent game state and rules. Timed rounds keep only their records on the pass.
+(function (root) {
+  const games = {};
+  const start = {
+    planet: () => ({
+      tiles: Array(384).fill(0),
+      people: 0,
+      age: 0,
+      tech: 0,
+      last: Date.now(),
+      event: 0,
+    }),
+    server: () => ({
+      cash: 25,
+      cpu: 1,
+      ram: 1,
+      disk: 1,
+      net: 1,
+      cooling: 1,
+      sites: 0,
+      regions: 1,
+      last: Date.now(),
+    }),
+    download: () => ({
+      mb: 0,
+      line: 0,
+      credits: 0,
+      manager: 0,
+      mirror: 0,
+      fault: 0,
+      next: 45,
+      last: Date.now(),
+    }),
+    ranch: () => ({ ram: 16, coins: 12, pets: [0], last: Date.now() }),
+    button: () => ({ presses: 0 }),
+    escape: () => ({ step: 0, ends: 0 }),
+    dig: () => ({ layer: 0, tiles: Array(40).fill(0), finds: 0, brush: 0 }),
+    golf: () => ({ hole: 0, shots: 0 }),
+    mines: () => ({
+      x: 0,
+      y: 0,
+      seed: 194,
+      map: {},
+      safe: 0,
+      gems: 0,
+      blasts: 0,
+      first: true,
+      daily: 0,
+      goal: 0,
+    }),
+  };
+  const int = (n, max = 1e9) => Number.isInteger(n) && n >= 0 && n <= max;
+  const range = (n, max = 1e15) => Number.isFinite(n) && n >= 0 && n <= max;
+  const list = (a, n, max) => Array.isArray(a) && a.length === n && a.every((x) => int(x, max));
+  function valid(id, s) {
+    if (
+      !Object.hasOwn(start, id) ||
+      !s ||
+      typeof s !== 'object' ||
+      Object.keys(s).sort().join() !== Object.keys(start[id]()).sort().join()
+    )
+      return false;
+    if ('last' in s && (!Number.isSafeInteger(s.last) || s.last < 0)) return false;
+    switch (id) {
+      case 'planet':
+        return (
+          list(s.tiles, 384, 4) &&
+          range(s.people, 2000) &&
+          int(s.age) &&
+          int(s.tech, 5) &&
+          int(s.event, 3)
+        );
+      case 'server':
+        return (
+          range(s.cash) &&
+          ['cpu', 'ram', 'disk', 'net', 'cooling', 'regions'].every(
+            (k) => int(s[k], k === 'regions' ? 5 : 25) && s[k] > 0,
+          ) &&
+          int(s.sites, 100) &&
+          s.sites <= hosting(s).capacity
+        );
+      case 'download':
+        return (
+          range(s.mb, 1e6) &&
+          int(s.line, lines.length - 1) &&
+          range(s.credits) &&
+          int(s.manager, 4) &&
+          int(s.mirror, 4) &&
+          int(s.fault, 2) &&
+          range(s.next, 120)
+        );
+      case 'ranch':
+        return (
+          range(s.coins) &&
+          int(s.ram, 256) &&
+          s.ram >= 16 &&
+          Array.isArray(s.pets) &&
+          s.pets.length > 0 &&
+          s.pets.length <= 6 &&
+          s.pets.every((n) => int(n, 3)) &&
+          usage(s) <= s.ram
+        );
+      case 'button':
+        return int(s.presses, 250);
+      case 'escape':
+        return int(s.step, 5) && int(s.ends, 3);
+      case 'dig':
+        return int(s.layer, 3) && list(s.tiles, 40, 2) && int(s.finds, 4095) && int(s.brush, 1);
+      case 'golf':
+        return int(s.hole, 6) && int(s.shots);
+      case 'mines':
+        return (
+          Number.isInteger(s.x) &&
+          Number.isInteger(s.y) &&
+          Math.abs(s.x) <= 1e7 &&
+          Math.abs(s.y) <= 1e7 &&
+          int(s.seed) &&
+          int(s.safe) &&
+          int(s.gems) &&
+          int(s.blasts) &&
+          typeof s.first === 'boolean' &&
+          int(s.daily) &&
+          int(s.goal) &&
+          s.map &&
+          typeof s.map === 'object' &&
+          !Array.isArray(s.map) &&
+          Object.entries(s.map).every(
+            ([k, v]) => /^-?\d{1,8},-?\d{1,8}$/.test(k) && [1, 2, 3].includes(v),
+          )
+        );
+      default:
+        return false;
+    }
+  }
+  const lines = [
+    ['Dial-up', 0.007, 0],
+    ['ADSL', 0.75, 28],
+    ['Cable', 8, 100],
+    ['Fibre', 125, 400],
+    ['Laser relay', 1250, 1750],
+    ['Quantum link', 10000, 7200],
+  ];
+  function hosting(s) {
+    const heat = s.sites * 2 + s.cpu + s.ram + s.disk + s.net,
+      limit = 10 * s.cooling;
+    const capacity = Math.min(s.cpu, s.ram, s.disk, s.net) * 4;
+    const power = (heat + s.cooling * 2) * 0.09;
+    const revenue = s.sites * 3 * (1 + 0.4 * (s.regions - 1)) * (heat > limit ? 0.32 : 1);
+    return { heat, limit, capacity, power, revenue, profit: revenue - power };
+  }
+  const usage = (s) => s.pets.reduce((a, n) => a + 2 ** (n + 2), 0);
+  const speed = (s) => lines[s.line][1] * (1 + s.manager * 0.4) * (1 + s.mirror * 0.75);
+  function ecology(s) {
+    const counts = [0, 0, 0, 0, 0];
+    for (const t of s.tiles) counts[t]++;
+    return {
+      water: counts[2],
+      plants: counts[3],
+      animals: counts[4],
+      capacity: Math.min(counts[2] * 30, counts[3] * 20, counts[4] * 50, counts[1] * 25, 2000),
+    };
+  }
+  function settle(id, s, now = Date.now()) {
+    const dt = Math.min(86400, Math.floor((now - s.last) / 1000));
+    if (dt < 1) return;
+    s.last = now - ((now - s.last) % 1000);
+    if (id === 'server') s.cash = Math.max(0, Math.min(1e15, s.cash + hosting(s).profit * dt));
+    if (id === 'ranch')
+      s.coins = Math.min(1e15, s.coins + s.pets.reduce((n, t) => n + 1 + t * 2, 0) * dt);
+    if (id === 'download' && !s.fault && s.mb < 1e6) {
+      const elapsed = s.manager >= 2 ? dt : Math.min(dt, s.next);
+      s.mb = Math.min(1e6, s.mb + speed(s) * elapsed);
+      s.credits = Math.min(1e15, s.credits + elapsed * (1 + s.line ** 2));
+      s.next = Math.max(0, s.next - elapsed);
+      if (s.next === 0 && s.manager < 2 && s.mb < 1e6) {
+        s.fault = Math.random() < 0.5 ? 1 : 2;
+        if (s.fault === 2) s.mb *= 0.98;
+      }
+    }
+    if (id === 'planet') {
+      let budget = dt;
+      while (budget) {
+        const step = Math.min(budget, 90 - (s.age % 90));
+        const cap = ecology(s).capacity;
+        s.people = Math.min(cap, s.people + step * (1 + s.tech) * Math.ceil(cap / 200) * 0.5);
+        s.tech = Math.max(s.tech, Math.min(5, Math.floor(s.people / 100)));
+        s.age += step;
+        budget -= step;
+        if (s.age % 90 === 0 && s.people > 0) {
+          s.event = ((s.age / 90) % 3) + 1;
+          if (s.event === 1) s.people *= 0.9;
+          if (s.event === 2 && ecology(s).plants > 3) {
+            const i = s.tiles.indexOf(3);
+            if (i >= 0) s.tiles[i] = 1;
+          }
+          if (s.event === 3) s.people = Math.min(cap, s.people + 30);
+          // A growing settlement reclaims a coastal tile at each season change.
+          if (s.people >= 25) {
+            const k = s.tiles.findIndex(
+              (t, i) =>
+                !t &&
+                (s.tiles[i - 24] ||
+                  s.tiles[i + 24] ||
+                  (i % 24 && s.tiles[i - 1]) ||
+                  (i % 24 < 23 && s.tiles[i + 1])),
+            );
+            if (k >= 0) s.tiles[k] = [1, 2, 3, 4, 3, 1][(s.age / 90) % 6];
+          }
+        }
+      }
+    }
+  }
+  function hash(x, y, seed) {
+    let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 1013);
+    n = Math.imul(n ^ (n >>> 13), 1274126177);
+    return (n ^ (n >>> 16)) >>> 0;
+  }
+  const bomb = (s, x, y) => hash(x, y, s.seed) % 100 < 17;
+  const gem = (s, x, y) => hash(y, x, s.seed + 99) % 41 === 0;
+  function around(x, y) {
+    const cells = [];
+    for (let j = y - 1; j <= y + 1; j++)
+      for (let i = x - 1; i <= x + 1; i++) if (x !== i || y !== j) cells.push([i, j]);
+    return cells;
+  }
+  function nearby(s, x, y) {
+    return around(x, y).filter(([i, j]) => bomb(s, i, j)).length;
+  }
+  function reveal(s, x, y) {
+    if (s.map[[x, y]]) return 0;
+    if (s.first) {
+      while (bomb(s, x, y) || nearby(s, x, y)) s.seed++;
+      s.first = false;
+    }
+    if (bomb(s, x, y)) {
+      s.map[[x, y]] = 3;
+      s.blasts++;
+      return -1;
+    }
+    const queue = [[x, y]],
+      before = s.safe;
+    for (let k = 0; k < queue.length && s.safe - before < 14; k++) {
+      const [i, j] = queue[k];
+      if (s.map[[i, j]]) continue;
+      s.map[[i, j]] = 1;
+      s.safe++;
+      if (gem(s, i, j)) s.gems++;
+      if (!nearby(s, i, j)) queue.push(...around(i, j));
+    }
+    return s.safe - before;
+  }
+  const api = {
+    games,
+    start,
+    valid,
+    lines,
+    hosting,
+    usage,
+    speed,
+    ecology,
+    settle,
+    hash,
+    bomb,
+    gem,
+    nearby,
+    reveal,
+  };
+  if (typeof module !== 'undefined') module.exports = api;
+  else root.Cabinets = api;
+})(globalThis);

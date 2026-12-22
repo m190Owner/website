@@ -1,6 +1,7 @@
 (() => {
   'use strict';
   const C = MicroChess, $ = id => document.getElementById(id), KEY = 'm190.pocket-gambit.v1';
+  const report = Arcade.track('chess');
   const glyphs = { K:'♔', Q:'♕', R:'♖', B:'♗', N:'♘', P:'♙', k:'♚', q:'♛', r:'♜', b:'♝', n:'♞', p:'♟' };
   const names = { k:'king', q:'queen', r:'rook', b:'bishop', n:'knight', p:'pawn' };
   let state = C.initial(), history = [], keys = [C.key(state)], selected = -1, flipped = false;
@@ -68,6 +69,7 @@
   function play(move) {
     history.push({ state, move }); state = C.apply(state, move); keys.push(C.key(state)); selected = -1;
     save(); render();
+    if (state.turn === 'b') report(Math.ceil(history.length / 2), 1, C.outcome(state, keys)?.winner === 'w');
     if (state.turn === 'b' && !C.outcome(state, keys)) respond();
   }
   function choose(i) {
@@ -118,5 +120,6 @@
   $('confirm-restart').addEventListener('click', () => { stopWorker(); state = C.initial(); history = []; keys = [C.key(state)]; selected = -1; save(); render(); $('restart').close(); });
   window.addEventListener('pagehide', stopWorker);
   window.addEventListener('pageshow', e => { if (e.persisted && state.turn === 'b' && !C.outcome(state, keys)) respond(); });
+  if (history.length) report(Math.ceil(history.length / 2), 0, C.outcome(state, keys)?.winner === 'w');
   save(); render(); if (state.turn === 'b' && !C.outcome(state, keys)) respond();
 })();

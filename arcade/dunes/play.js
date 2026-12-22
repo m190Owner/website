@@ -5,6 +5,7 @@
     key = 'm190.byte-dunes.v1';
   const canvas = $('sand'),
     view = landscape(canvas);
+  const report = Arcade.track('dunes');
   const fmt = (n) => n.toLocaleString('en-US');
   const paths = {
     scoop: 'M6 30 21 15m-3-4 8 8 5-5-8-8ZM4 32 7 22l7-2 4 4-2 7-10 3Z',
@@ -106,6 +107,7 @@
     const done = s.total === G.GOAL,
       n = G.dune(s),
       cleared = Math.floor(s.total / G.SIZE);
+    report(s.total);
     $('collected').textContent = fmt(s.total);
     $('balance').textContent = fmt(s.balance);
     $('progress').value = s.total;
@@ -171,6 +173,7 @@
     G.harvest(s);
     const height = s.columns[aim],
       count = G.dig(s, aim, view.fly);
+    if (count) report(s.total, count);
     if (count) view.fly(aim, height, '+' + count);
     if (old !== G.dune(s)) {
       notify('Dune ' + G.dune(s) + '  ·  ' + view.area(G.dune(s))[0]);

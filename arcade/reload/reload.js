@@ -25,6 +25,8 @@
   }
   const previous = read(), away = E.settle(previous).bytes - previous.bytes;
   state = E.boot(previous);
+  const report = Arcade.track('reload');
+  report(Math.floor(state.earned), 1);
   // Only continue automatic reloads through an actual refresh, never a new visit.
   if (performance.getEntriesByType('navigation')[0]?.type !== 'reload') state.autoOn = false;
   nextReload = Date.now() + E.interval(state);
@@ -51,6 +53,7 @@
     { label:'Megabyte empire', test:s=>s.earned>=1048576 }
   ].map(b => { const el = document.createElement('span'); el.className = 'achievement'; $('achievements').append(el); return { ...b,el }; });
   function render() {
+    report(Math.floor(state.earned));
     $('balance').textContent = short(state.bytes); $('balance').title = format(state.bytes)+' bytes';
     $('per-reload').textContent = '+'+short(E.payout(state)); $('per-second').textContent = format(E.rate(state)); $('reload-count').textContent = short(state.reloads);
     for (const u of E.upgrades) {
@@ -77,7 +80,7 @@
     if (refreshing) return;
     state = E.settle(read()); write();
     if (persistent) { refreshing = true; $('reload').disabled = true; window.location.reload(); }
-    else { state = E.boot(state); nextReload = Date.now()+E.interval(state); $('boot-message').textContent = '> Simulated reload. +'+format(E.payout(state))+' bytes.'; render(); }
+    else { state = E.boot(state); report(Math.floor(state.earned), 1); nextReload = Date.now()+E.interval(state); $('boot-message').textContent = '> Simulated reload. +'+format(E.payout(state))+' bytes.'; render(); }
   }
   $('reload').addEventListener('click',reload);
   $('auto-toggle').addEventListener('click', () => { state = E.settle(read()); if (!state.levels.auto) return; state.autoOn = !state.autoOn; nextReload = Date.now()+E.interval(state); write(); render(); });

@@ -1,6 +1,6 @@
 # Micro Arcade
 
-Three standalone browser games, linked from the homepage's desktop and mobile navigation.
+The library contains 18 games and two unlockable games. Open the Arcade Pass at `/arcade/#pass` to check badge targets, install desktop shortcuts and transfer progress.
 
 - `/arcade/`: game selector.
 - `/arcade/chess/`: Pocket Gambit. Original chess rules, bounded computer search in a Web Worker, promotion picker, undo, board flip, and replay-based local saves. White is human; black is the computer. Search levels target 1–3 plies within a 1.6-second budget; this is a casual opponent, not a tournament engine. Draw handling includes stalemate, threefold repetition, the 50-move rule, and common insufficient-material positions, not exhaustive dead-position analysis.
@@ -8,7 +8,20 @@ Three standalone browser games, linked from the homepage's desktop and mobile na
 
 - `/arcade/dunes/` is Byte Dunes. Collect 100 dunes of 10,000 bytes each. Hold the mouse, touch or Space to dig. Every 100 hand scoops doubles the next 12 scoops. Tool spending never reduces lifetime progress. Wind catchers work for up to four hours offline. The active sand surface and progress are stored in `m190.byte-dunes.v1`.
 
-No external scripts, dependencies, account system, database changes, or game API calls. Visuals use CSS, canvas and system fonts.
+The other games use `/arcade/play.html?game=ID`. The catalogue in `pass.js` defines the IDs, display names and goals. Each group registers its games in `Cabinets.games`.
+
+| File | Game IDs |
+| --- | --- |
+| sim.js | server, planet, ranch, download |
+| puzzle.js | escape, mines, dig, button, echo |
+| action.js | packet, battery, rain, dungeon, pulse |
+| physics.js | gravity, golf, defence |
+
+Playing three titles unlocks Echo Chamber. Completing three badges unlocks Pulse Stop. Each daily task uses UTC and awards 75 XP once. Badge progress and records survive individual game restarts. Playtime counts visible game pages, including time spent reading instructions. Multiple windows can accumulate time independently.
+
+The pass is stored under `m190.arcade.v1`. Stateful games listed in `models.js` save under `m190.arcade.ID.v1`. Short rounds restart on reload and retain personal records. Golf saves the hole and stroke count, resuming at the tee. Idle simulations process up to 24 hours away. Download Simulator uses a fictional connection and never transfers a real payload. The escape puzzle uses a simulated page.
+
+`backups.js` validates only the listed arcade keys, including the three original formats. Imports replace those keys, so close other games first. The backup limit is 5 MB. No accounts, external assets, server database or game API calls are required.
 
 ## Local preview
 
@@ -24,10 +37,10 @@ Open `http://127.0.0.1:8765/arcade/`. Serve over HTTP(S) so the chess worker can
 
 ```powershell
 node tests/arcade-test.cjs
-node --test tests/dunes-test.cjs
+node --test tests/dunes-test.cjs tests/library-test.cjs tests/rounds-test.cjs
 ```
 
-The tests cover opening position move-tree counts (20 / 400 / 8,902), castling, en passant and pins, promotion, terminal positions, repetition, computer move legality, and clicker economy / save validation.
+The tests cover chess, clicker progression, dune conservation, the pass, simulation rules, Minesweeper, timed rounds and backup validation and rollback.
 
 Browser smoke checks: make a chess move and wait for the reply, reload to restore, take back, flip, and test keyboard navigation. For the clicker, reload to earn, buy an upgrade, verify the increased reward survives refresh, and check mobile layout. Auto refresh pauses in hidden tabs and during the reset dialog; a fresh visit starts with auto refresh paused.
 

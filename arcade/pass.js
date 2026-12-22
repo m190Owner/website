@@ -1,0 +1,417 @@
+// The catalogue is also the allowlist for saves, launches and desktop shortcuts.
+(function (root) {
+  'use strict';
+  const rows = [
+    [
+      'chess',
+      'Pocket Gambit',
+      'Puzzle',
+      'Outplay the machine. Put the black king in checkmate.',
+      'moves',
+      1,
+      'Grandmaster',
+      '#e4edac',
+    ],
+    [
+      'reload',
+      'Cache Money',
+      'Idle',
+      'Turn real page reloads into a megabyte empire.',
+      'bytes',
+      1048576,
+      'Boot legend',
+      '#abe95c',
+    ],
+    [
+      'dunes',
+      'Byte Dunes',
+      'Idle',
+      'Scoop a million grains across 100 desert dunes.',
+      'bytes',
+      1000000,
+      'Caravan',
+      '#ffb667',
+    ],
+    [
+      'packet',
+      'Packet Panic',
+      'Action',
+      'Switch the router before each packet reaches the fork.',
+      'packets',
+      30,
+      'Switchboard',
+      '#4cebdd',
+    ],
+    [
+      'planet',
+      'Pixel Planet',
+      'Sim',
+      'Grow a living planet from one pixel of dry land.',
+      'people',
+      500,
+      'World builder',
+      '#8ce085',
+    ],
+    [
+      'escape',
+      '404 Escape',
+      'Puzzle',
+      'Repair a broken page and find both ways out.',
+      'endings',
+      2,
+      'Ghost link',
+      '#ffa9bd',
+    ],
+    [
+      'server',
+      'Server Tycoon',
+      'Sim',
+      'Take your first hosting clients from a bedroom to a global network.',
+      'regions',
+      5,
+      'Cloud nine',
+      '#75ccff',
+    ],
+    [
+      'battery',
+      'The Last Battery',
+      'Strategy',
+      'Keep a distress call alive on one percent charge.',
+      'seconds',
+      60,
+      'Power saver',
+      '#e7fc65',
+    ],
+    [
+      'mines',
+      'Infinite Minesweeper',
+      'Puzzle',
+      'Chart an endless minefield and unearth hidden gems.',
+      'safe tiles',
+      250,
+      'Prospector',
+      '#ffc965',
+    ],
+    [
+      'download',
+      'Download Simulator',
+      'Idle',
+      'Get a mysterious terabyte file over a dial-up line.',
+      'MB',
+      1000000,
+      'Full signal',
+      '#86bcff',
+    ],
+    [
+      'golf',
+      'Cursor Golf',
+      'Action',
+      'Flick a cursor past browser windows and into the cup.',
+      'holes',
+      6,
+      'Pin perfect',
+      '#7fe1b9',
+    ],
+    [
+      'ranch',
+      'RAM Ranch',
+      'Sim',
+      'Feed memory to a herd of tiny evolving digital pets.',
+      'evolutions',
+      9,
+      'Byte breeder',
+      '#ffb1d1',
+    ],
+    [
+      'gravity',
+      'Gravity Sandbox',
+      'Sim',
+      'Slingshot asteroids around stars and keep them in orbit.',
+      'orbital seconds',
+      45,
+      'Stargazer',
+      '#c7a3ff',
+    ],
+    [
+      'dungeon',
+      'One Button Dungeon',
+      'Action',
+      'Time your strike to battle through ten floors.',
+      'floors',
+      10,
+      'Delver',
+      '#ff9768',
+    ],
+    [
+      'dig',
+      'Internet Archaeology',
+      'Puzzle',
+      'Brush away old layers of the web and curate a museum.',
+      'artifacts',
+      12,
+      'Archivist',
+      '#efd18e',
+    ],
+    [
+      'button',
+      'The Button',
+      'Idle',
+      'One big red button. Each press changes something.',
+      'presses',
+      250,
+      'Unstoppable',
+      '#ff7e7e',
+    ],
+    [
+      'rain',
+      'Binary Rain',
+      'Action',
+      'Catch the right falling bits to decode a message.',
+      'letters',
+      8,
+      'Translator',
+      '#88f787',
+    ],
+    [
+      'defence',
+      'Desktop Defence',
+      'Strategy',
+      'Deploy security bots to protect a desktop from rogue pop-ups.',
+      'waves',
+      10,
+      'Guardian',
+      '#98aaff',
+    ],
+    [
+      'echo',
+      'Echo Chamber',
+      'Secret',
+      'Repeat the sequence on four glowing pads.',
+      'rounds',
+      8,
+      'Perfect echo',
+      '#fcbcf8',
+    ],
+    [
+      'pulse',
+      'Pulse Stop',
+      'Secret',
+      'Stop the dial inside a shrinking arc.',
+      'hits',
+      12,
+      'Clockwork',
+      '#77efe2',
+    ],
+  ];
+  const games = rows.map(([id, name, type, info, unit, target, badge, color], i) => ({
+    id,
+    name,
+    type,
+    info,
+    unit,
+    target,
+    badge,
+    color,
+    num: String(i + 1).padStart(2, '0'),
+    url: '/arcade/' + (i < 3 ? id + '/' : 'play.html?game=' + id),
+  }));
+  const get = (id) => games.find((g) => g.id === id);
+  const day = () => Math.floor(Date.now() / 86400000);
+  const tasks = [
+    ['packet', 8, 'Route 8 packets'],
+    ['mines', 16, 'Reveal 16 safe tiles'],
+    ['dunes', 30, 'Dig 30 bytes by hand'],
+    ['rain', 8, 'Catch 8 correct bits'],
+    ['button', 35, 'Press the button 35 times'],
+    ['golf', 2, 'Finish 2 holes'],
+    ['chess', 4, 'Play 4 white moves'],
+    ['defence', 6, 'Stop 6 pop-ups'],
+    ['dungeon', 4, 'Clear 4 floors'],
+    ['reload', 4, 'Boot 4 times'],
+  ];
+  function daily(d = day()) {
+    const [id, count, label] = tasks[d % tasks.length];
+    return { id, count, label, d };
+  }
+  const key = 'm190.arcade.v1';
+  const file = (id) => 'm190.arcade.' + id + '.v1';
+  function fresh() {
+    return { version: 1, records: {}, installed: ['dunes'], days: 0, day: day(), count: 0 };
+  }
+  function record(p, id) {
+    return p.records[id] || { best: 0, ms: 0, played: false, won: false };
+  }
+  const played = (p) => games.filter((g) => record(p, g.id).played).length;
+  const badges = (p) => games.filter((g) => record(p, g.id).won).length;
+  const unlocked = (p, id) => (id === 'echo' ? played(p) >= 3 : id === 'pulse' ? badges(p) >= 3 : true);
+  const percent = (p, g) => {
+    const r = record(p, g.id);
+    return r.won
+      ? 100
+      : g.id === 'chess'
+        ? Math.min(90, r.best * 3)
+        : Math.min(99, Math.floor((100 * r.best) / g.target));
+  };
+  const xp = (p) =>
+    p.days * 75 +
+    games.reduce((n, g) => n + (record(p, g.id).played ? 10 : 0) + Math.floor(percent(p, g) / 5) * 5, 0);
+  function advance(p, id, best, actions = 0, won = false, ms = 0, today = day(), started = false) {
+    const g = get(id),
+      r = record(p, id),
+      task = daily(today);
+    if (!g || !unlocked(p, id)) return;
+    if (p.day !== today) {
+      p.day = today;
+      p.count = 0;
+    }
+    r.ms += ms;
+    r.best = Math.max(r.best, Math.floor(best));
+    r.played ||= started || actions > 0 || best > 0;
+    r.won ||= won || (id !== 'chess' && best >= g.target);
+    p.records[id] = r;
+    if (task.id === id && p.count < task.count && actions > 0) {
+      p.count = Math.min(task.count, p.count + actions);
+      if (p.count === task.count) p.days++;
+    }
+  }
+  const uint = (n) => Number.isSafeInteger(n) && n >= 0;
+  function valid(p) {
+    return (
+      p?.version === 1 &&
+      [p.days, p.day, p.count].every(uint) &&
+      p.count <= daily(p.day).count &&
+      Array.isArray(p.installed) &&
+      p.installed.every((id) => get(id)) &&
+      new Set(p.installed).size === p.installed.length &&
+      p.records &&
+      !Array.isArray(p.records) &&
+      typeof p.records === 'object' &&
+      Object.entries(p.records).every(
+        ([id, r]) =>
+          get(id) &&
+          uint(r?.ms) &&
+          uint(r.best) &&
+          typeof r.won === 'boolean' &&
+          typeof r.played === 'boolean',
+      )
+    );
+  }
+  let memory = fresh(),
+    failed = false;
+  function fail() {
+    failed = true;
+    const notice = document.getElementById('saveNotice');
+    if (notice) notice.textContent = 'Storage unavailable. Progress lasts for this page only.';
+  }
+  function read() {
+    if (!failed)
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (!valid(p)) throw Error();
+          memory = p;
+        } else memory = fresh();
+      } catch {
+        fail();
+      }
+    return memory;
+  }
+  function write(p) {
+    memory = p;
+    if (!failed)
+      try {
+        localStorage.setItem(key, JSON.stringify(p));
+      } catch {
+        fail();
+      }
+  }
+  function track(id) {
+    let last = performance.now(),
+      lastScore = -1,
+      visible = !document.hidden;
+    if (window.frameElement)
+      new IntersectionObserver(([e]) => {
+        visible = e.isIntersecting && !document.hidden;
+        last = performance.now();
+      }).observe(window.frameElement);
+    function log(best = 0, actions = 0, won = false, clock = false, started = false) {
+      if (!started && !clock && !actions && best === lastScore && !won) return;
+      if (!clock && !started) lastScore = best;
+      const p = read(),
+        was = record(p, id).won,
+        days = p.days,
+        now = performance.now();
+      advance(
+        p,
+        id,
+        best,
+        actions,
+        won,
+        visible ? Math.min(30000, Math.round(now - last)) : 0,
+        day(),
+        started,
+      );
+      last = now;
+      write(p);
+      const msg =
+        !was && record(p, id).won
+          ? 'Badge earned · ' + get(id).badge
+          : p.days > days
+            ? 'Daily complete · +75 XP'
+            : null;
+      if (msg) {
+        let box = document.getElementById('reward');
+        if (!box) {
+          box = document.createElement('div');
+          box.id = 'reward';
+          box.setAttribute('role', 'status');
+          box.style.cssText =
+            'position:fixed;bottom:18px;left:50%;transform:translateX(-50%);padding:14px 20px;background:#edff91;color:#171421;z-index:500;font:bold 14px system-ui;border-radius:10px;white-space:nowrap;pointer-events:none';
+          document.body.append(box);
+        }
+        box.textContent = msg;
+        clearTimeout(box.timer);
+        box.timer = setTimeout(() => box.remove(), 3200);
+      }
+    }
+    const tick = () => {
+      if (visible) log(0, 0, false, true);
+    };
+    setInterval(() => {
+      if (!document.hidden && visible) tick();
+    }, 15000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) tick();
+      visible = !document.hidden;
+      last = performance.now();
+    });
+    window.addEventListener('pagehide', tick);
+    window.addEventListener('pageshow', () => (last = performance.now()));
+    log.start = () => log(0, 0, false, false, true);
+    return log;
+  }
+  const api = {
+    games,
+    get,
+    day,
+    daily,
+    key,
+    file,
+    fresh,
+    record,
+    played,
+    badges,
+    unlocked,
+    percent,
+    xp,
+    advance,
+    valid,
+    read,
+    write,
+    track,
+    fail,
+  };
+  if (typeof module !== 'undefined') module.exports = api;
+  else root.Arcade = api;
+})(globalThis);

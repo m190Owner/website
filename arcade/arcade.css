@@ -291,95 +291,10 @@ h1 em {
   clip:rect(0,0,0,0);
   white-space:nowrap
 }
-.cards {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));
-  gap:26px;
-  margin-top:42px
-}
-.card-art.dunes-art {
-  background:
-    radial-gradient(ellipse 95% 55% at 95% 115%,#46213a 99%,transparent 100%),
-    radial-gradient(ellipse 88% 48% at 0% 100%,#923c3e 99%,transparent 100%),
-    radial-gradient(ellipse 80% 50% at 90% 93%,#d47446 99%,transparent 100%),
-    radial-gradient(circle at 64% 38%,#fff0b3 0 41px,transparent 42px),
-    linear-gradient(#352856,#dd6958 50%,#ffb464);
-}
-.dunes-art .art-label { color:#fff0b3; text-shadow:0 1px 3px #231329; }
 @media(max-width:650px) {
   .brand .tiny,.nav-home { display:none }
   .site-nav { flex-wrap:wrap; gap:10px }
   .nav-links { gap:10px }
-}
-.game-card {
-  text-decoration:none;
-  border:1px solid var(--line);
-  border-radius:10px;
-  background:var(--panel);
-  overflow:hidden;
-  transition:transform .2s,border-color .2s
-}
-.game-card:hover {
-  transform:translateY(-5px);
-  border-color:var(--acid)
-}
-.card-art {
-  height:235px;
-  display:grid;
-  place-items:center;
-  position:relative;
-  background:#252e20;
-  overflow:hidden
-}
-.card-art.chess-art {
-  background:repeating-conic-gradient(#283222 0% 25%,#1e271a 0% 50%) 50% / 72px 72px
-}
-.chess-art span {
-  font:150px 'Segoe UI Symbol',serif;
-  color:var(--acid);
-  text-shadow:7px 7px 0 #10150b
-}
-.reload-art span {
-  font:160px var(--mono);
-  color:var(--acid);
-  transform:rotate(-15deg)
-}
-.art-label {
-  position:absolute;
-  bottom:16px;
-  left:20px;
-  color:#d9e2c4;
-  font:10px var(--mono);
-  letter-spacing:2px
-}
-.card-copy {
-  padding:26px
-}
-.card-copy h2 {
-  font-size:28px;
-  letter-spacing:-1px;
-  margin:9px 0
-}
-.card-copy p {
-  color:var(--muted);
-  font-size:14px;
-  line-height:1.7;
-  min-height:48px
-}
-.card-bottom {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  margin-top:24px;
-  color:var(--acid);
-  font:12px var(--mono)
-}
-.arcade-intro {
-  max-width:720px;
-  margin-top:25px
-}
-.arcade-intro h1 {
-  font-size:clamp(45px,7vw,86px)
 }
 dialog {
   color:var(--ink);
@@ -807,12 +722,6 @@ select {
   .footer {
     margin:25px 20px 0
   }
-  .cards {
-    gap:18px
-  }
-  .card-copy {
-    padding:20px
-  }
   .page-heading {
     align-items:start
   }
@@ -838,12 +747,6 @@ select {
   }
   .site-nav {
     padding:16px
-  }
-  .cards {
-    grid-template-columns:1fr
-  }
-  .card-art {
-    height:200px
   }
   .stack {
     grid-template-columns:1fr
@@ -887,9 +790,6 @@ select {
   .intro {
     font-size:13px
   }
-  .arcade-intro h1 {
-    letter-spacing:-2px
-  }
 }
 @media(prefers-reduced-motion:reduce) {
   *,*:before,*:after {
@@ -897,7 +797,7 @@ select {
     transition:none!important;
     scroll-behavior:auto!important
   }
-  .game-card:hover,.reload-button:hover {
+  .reload-button:hover {
     transform:none
   }
 }

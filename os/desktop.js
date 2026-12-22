@@ -94,10 +94,34 @@ function shortcut(id) {
   b.onclick = () => launch(id);
   return b;
 }
-Object.keys(programs).forEach((id) => {
-  if (id !== 'projects') $('shortcuts').append(shortcut(id));
-  $('apps').append(shortcut(id));
+const builtins = Object.keys(programs).filter((id) => id !== 'dunes');
+const duneShortcut = programs.dunes;
+let installedIds;
+function refreshApps() {
+  const pass = Arcade.read();
+  const pins = pass.installed.filter((id) => Arcade.unlocked(pass, id));
+  if (installedIds === pins.join()) return;
+  installedIds = pins.join();
+  $('shortcuts').replaceChildren();
+  $('apps').replaceChildren();
+  for (const game of Arcade.games) {
+    const { id, name, url, color } = game;
+    if (!pins.includes(id)) continue;
+    programs[id] = id === 'dunes' ? duneShortcut : [name, url, color, programs.arcade[3]];
+  }
+  for (const id of Object.keys(programs)) {
+    if (!builtins.includes(id) && !pins.includes(id)) delete programs[id];
+  }
+  for (const id of [...builtins, ...pins]) {
+    if (id !== 'projects') $('shortcuts').append(shortcut(id));
+    $('apps').append(shortcut(id));
+  }
+}
+refreshApps();
+window.addEventListener('storage', (e) => {
+  if (e.key === Arcade.key || e.key === null) refreshApps();
 });
+window.addEventListener('pageshow', refreshApps);
 function terminal() {
   const form = document.createElement('form');
   form.className = 'terminal';

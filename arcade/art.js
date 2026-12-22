@@ -1,0 +1,268 @@
+// Small hand-drawn pixel scenes for the library. No external fonts or images.
+function cover(canvas, id, color) {
+  const hero = id === 'hero',
+    w = hero ? 580 : 240,
+    h = hero ? 150 : 120;
+  canvas.width = w;
+  canvas.height = h;
+  const c = canvas.getContext('2d');
+  const white = '#fff6de',
+    dark = '#12122c',
+    pink = '#ff598a',
+    lime = '#c6f875',
+    blue = '#63ddff',
+    gold = '#ffca63';
+  const r = (x, y, a, b, col) => {
+    c.fillStyle = col;
+    c.fillRect(Math.floor(x), Math.floor(y), Math.ceil(a), Math.ceil(b));
+  };
+  const dot = (x, y, n, col) => {
+    for (let i = -n; i <= n; i += 2) {
+      const dx = Math.sqrt(n * n - i * i);
+      r(x - dx, y + i, dx * 2, 2, col);
+    }
+  };
+  const txt = (str, x, y, size, col) => {
+    c.fillStyle = col;
+    c.font = 'bold ' + size + 'px Consolas, monospace';
+    c.textAlign = 'center';
+    c.fillText(str, x, y);
+  };
+  const line = (x, y, a, b, col, t = 2) => {
+    c.strokeStyle = col;
+    c.lineWidth = t;
+    c.beginPath();
+    c.moveTo(x, y);
+    c.lineTo(a, b);
+    c.stroke();
+  };
+  function sprite(pattern, x, y, k, col) {
+    pattern.forEach((row, j) =>
+      row.split('').forEach((v, i) => {
+        if (v !== ' ') r(x + i * k, y + j * k, k, k, v === 'x' ? col : v === 'o' ? dark : white);
+      }),
+    );
+  }
+  const sky = c.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, hero ? '#23194c' : '#191933');
+  sky.addColorStop(1, hero ? '#ef6691' : color);
+  r(0, 0, w, h, sky);
+  if (!hero) r(0, 0, w, h, '#0f142653');
+  for (let i = 0; i < 85; i++) {
+    const x = (i * i * 71 + i * 7) % w,
+      y = (i * 97) % h;
+    r(x, y, 1, 1, '#ffffff85');
+    if (i % 15 === 0) {
+      r(x - 2, y, 5, 1, white);
+      r(x, y - 2, 1, 5, white);
+    }
+  }
+  if (hero || id === 'dunes') {
+    const x = hero ? 436 : 154,
+      y = hero ? 69 : 55;
+    dot(x, y, hero ? 53 : 34, gold);
+    for (let i = 0; i < 9; i++) r(x - 60, y + i * 7, 120, 1 + i * 0.5, '#e35582');
+    if (hero) {
+      for (let i = 0; i < 60; i++) {
+        const a = (i * 39) % w,
+          b = 77 + ((i * 17) % 45);
+        r(a, b, 18, 150, '#432263');
+        r(a + 4, b - 5, 3, 6, '#432263');
+        for (let j = 0; j < 6; j++)
+          r(a + 4 + (j % 2) * 7, b + 6 + Math.floor(j / 2) * 9, 4, 3, j % 3 ? '#cd5596' : '#ffbf92');
+      }
+      r(0, 112, w, 38, '#231e4a');
+      for (let i = -12; i <= 12; i++) line(433 + i * 16, 112, 433 + i * 40, 150, '#82468b', 1);
+      for (const a of [113, 117, 124, 135, 149]) r(0, a, w, 1, '#ae4d9b');
+      // Arcade cabinet
+      r(381, 34, 88, 107, dark);
+      r(390, 24, 75, 10, dark);
+      r(465, 31, 12, 106, '#723c89');
+      r(469, 45, 4, 72, '#f7709d');
+      r(387, 34, 75, 15, '#f86d9d');
+      txt('M190', 425, 46, 14, dark);
+      r(388, 54, 72, 41, '#4e3883');
+      r(391, 57, 66, 35, '#142238');
+      sprite(
+        ['  x   x  ', '   xxx   ', ' xxxxxxx ', 'xxooxooox', 'xxxxxxxxx', 'x x   x x', '  xx xx  '],
+        408,
+        60,
+        4,
+        lime,
+      );
+      r(375, 100, 92, 14, '#714087');
+      r(375, 100, 92, 4, '#fa91c8');
+      r(396, 92, 3, 10, white);
+      dot(397, 90, 5, pink);
+      r(428, 97, 9, 4, lime);
+      r(442, 97, 9, 4, blue);
+      r(409, 121, 19, 12, '#4b3c69');
+      r(417, 124, 3, 6, pink);
+      const fade = c.createLinearGradient(0, 0, w * 0.75, 0);
+      fade.addColorStop(0, '#14152c');
+      fade.addColorStop(0.53, '#14152cfa');
+      fade.addColorStop(1, '#14152c00');
+      r(0, 0, w, h, fade);
+    } else
+      for (let j = 0; j < 3; j++)
+        for (let i = 0; i < w; i += 2) {
+          const t = 66 + j * 20 + 12 * Math.sin(i * 0.035 + j * 2);
+          r(i, t, 2, h - t, ['#da7471', '#8e4765', '#462b54'][j]);
+          r(i, t, 2, 2, '#ffd189');
+        }
+  }
+  if (id === 'chess') {
+    for (let i = 0; i < 40; i++)
+      r(
+        0 + (i % 8) * 30,
+        80 + Math.floor(i / 8) * 10,
+        30,
+        10,
+        i % 2 === Math.floor(i / 8) % 2 ? dark : '#afab92',
+      );
+    sprite(
+      [
+        '    xxx  ',
+        '  xxxxx  ',
+        ' xxoxxxx ',
+        'xxxxxxxx ',
+        'xxx  xxx ',
+        '    xxxx ',
+        '  xxxxxx ',
+        ' xxxxxxx ',
+        'xxxxxxxxx',
+      ],
+      83,
+      17,
+      8,
+      white,
+    );
+  }
+  if (id === 'reload') {
+    for (let i = 0; i < 3; i++) {
+      dot(90 + i * 32, 73 - i * 13, 30, dark);
+      dot(90 + i * 32, 69 - i * 13, 27, gold);
+      dot(90 + i * 32, 69 - i * 13, 20, '#e19831');
+      txt('B', 90 + i * 32, 80 - i * 13, 31, white);
+    }
+  }
+  if (id === 'planet' || id === 'gravity') {
+    dot(121, 60, 44, dark);
+    dot(121, 58, 42, color);
+    for (let i = 0; i < 100; i++) {
+      const x = ((i * 71) % 80) - 40,
+        y = ((i * i * 13) % 80) - 40;
+      if (x * x + y * y < 1300) r(116 + x, 55 + y, 12, 7, id === 'planet' ? '#248c8d' : '#885bae');
+    }
+    if (id === 'gravity') {
+      c.beginPath();
+      c.ellipse(121, 61, 83, 15, -0.33, 0, Math.PI * 2);
+      c.strokeStyle = white;
+      c.lineWidth = 3;
+      c.stroke();
+      dot(58, 91, 7, gold);
+    } else {
+      dot(51, 39, 12, white);
+      r(130, 31, 14, 4, white);
+      r(90, 67, 23, 4, white);
+    }
+  }
+  if (id === 'server') {
+    for (let j = 0; j < 3; j++) {
+      const x = 47 + j * 53;
+      r(x, 16, 49, 95, dark);
+      for (let i = 0; i < 7; i++) {
+        r(x + 4, 20 + i * 13, 41, 9, '#496690');
+        r(x + 7, 23 + i * 13, 22, 3, blue);
+        r(x + 37, 23 + i * 13, 4, 4, i === j ? pink : lime);
+      }
+    }
+  }
+  if (id === 'packet') {
+    for (let i = 0; i < 3; i++) {
+      const col = [blue, gold, pink][i],
+        y = 24 + i * 36;
+      line(12, 60, 105, 60, white, 5);
+      line(105, 60, 170, y, col, 4);
+      r(163, y - 12, 31, 24, col);
+      txt('ABC'[i], 178, y + 6, 18, dark);
+      r(26 + i * 26, 51, 18, 18, col);
+    }
+  }
+  if (id === 'escape' || id === 'dig' || id === 'defence' || id === 'download') {
+    for (let i = id === 'defence' ? 3 : 1; i >= 0; i--) {
+      const x = 49 + i * 9,
+        y = 26 - i * 6;
+      r(x, y, 126, 76, dark);
+      r(x + 3, y + 3, 120, 70, white);
+      r(x + 3, y + 3, 120, 14, i % 2 ? pink : '#6866cb');
+      txt('×', x + 114, y + 14, 14, white);
+    }
+    txt({ escape: '404', dig: 'www.', defence: '!', download: '↓  1 TB' }[id], 111, 86, 35, dark);
+    if (id === 'dig') for (let i = 0; i < 30; i++) r(i * 8, 87 + Math.sin(i) * 6, 9, 40, '#bd7d57');
+  }
+  if (id === 'battery') {
+    r(49, 32, 134, 60, white);
+    r(182, 49, 10, 26, white);
+    r(55, 38, 122, 48, dark);
+    r(60, 42, 14, 40, pink);
+    txt('1%', 128, 75, 38, white);
+  }
+  if (id === 'mines') {
+    for (let i = 0; i < 15; i++) {
+      const x = 48 + (i % 5) * 30,
+        y = 17 + Math.floor(i / 5) * 30;
+      r(x, y, 28, 28, dark);
+      r(x + 2, y + 2, 25, 24, i % 3 ? '#55688e' : '#303652');
+      txt(
+        ['1', '', '2', '⚑', '', '', '1', '✹', '', '', '2', '3', '', '1', ''][i],
+        x + 14,
+        y + 21,
+        21,
+        i === 7 ? pink : gold,
+      );
+    }
+  }
+  if (id === 'golf') {
+    r(0, 76, 240, 48, '#338268');
+    r(161, 26, 3, 60, white);
+    r(164, 26, 34, 16, pink);
+    r(151, 84, 23, 5, dark);
+    for (let i = 0; i < 15; i++) dot(72 + i * 6, 77 - Math.sin(i * 0.218) * 42, 2, white);
+    sprite(['x    ', 'xx   ', 'xxx  ', 'xxxx ', 'xxxxx', 'xx   ', 'x x  '], 46, 57, 6, white);
+  }
+  if (id === 'ranch' || id === 'dungeon') {
+    sprite(
+      [
+        'xx     xx',
+        'xxx   xxx',
+        'xxxxxxxxx',
+        'xxoxxxoxx',
+        'xxxxxxxxx',
+        ' xxxoxxx ',
+        '  xxxxx  ',
+        ' xx   xx ',
+      ],
+      84,
+      29,
+      8,
+      color,
+    );
+    if (id === 'dungeon') txt('♥ ♥ ♥', 120, 22, 17, pink);
+    else txt('✦', 120, 25, 20, gold);
+  }
+  if (id === 'button' || id === 'pulse' || id === 'locked') {
+    dot(120, 66, 46, dark);
+    dot(120, 57, 40, id === 'locked' ? '#473969' : color);
+    dot(120, 56, 33, id === 'locked' ? '#27253d' : '#d9425b');
+    txt(id === 'locked' ? '?' : '○', 120, 74, 51, white);
+  }
+  if (id === 'rain') {
+    for (let i = 0; i < 80; i++)
+      txt((i % 7) % 2, 12 + (i % 16) * 15, 17 + Math.floor(i / 16) * 23, 17, i % 6 ? lime : white);
+  }
+  if (id === 'echo')
+    for (let i = 0; i < 4; i++)
+      r(76 + (i % 2) * 46, 16 + Math.floor(i / 2) * 46, 41, 41, [pink, blue, gold, lime][i]);
+  for (let y = 0; y < h; y += 3) r(0, y, w, 1, '#0a0f2312');
+}
