@@ -7363,6 +7363,72 @@ test('cylinder sound is opt-in and each new beat triggers the correct pitches un
     else delete global.AudioContext;
   }
 });
+test('meadow all ten seasons require intervention and have attainable gold scores', () => {
+  const G = require('../arcade/packs/meadow.js'),
+    used = new Set();
+  for (let k = 0; k < 10; k++) {
+    const l = G.season(k),
+      v = G.solve(l),
+      t = G.replay(l, v.path);
+    assert.equal(v.path.length, l.days.length);
+    assert.ok(t.done && t.alive);
+    assert.equal(t.points, G.medal[k]);
+    assert.ok(t.points > G.goals[k]);
+    const idle = G.replay(l, Array(l.days.length).fill(0));
+    assert.ok(!idle.alive || idle.points < G.goals[k]);
+    assert.equal(t.funds, l.funds - v.path.filter(Boolean).length);
+    for (const m of v.path) used.add(m);
+  }
+  assert.equal(used.size, 5);
+});
+test('meadow protects foxes from frost, permits no overdraft and stops after a collapse', () => {
+  const G = require('../arcade/packs/meadow.js'),
+    l = { start: [6, 4, 3], days: [3, 4], funds: 1 },
+    t = G.initial(l);
+  const idle = G.next(l, t, 0),
+    safe = G.next(l, t, 3);
+  assert.ok(safe.pop[2] > idle.pop[2]);
+  assert.ok(safe.pop[1] > idle.pop[1]);
+  assert.equal(G.next(l, safe, 2), undefined);
+  const dry = G.next(l, { ...t, pop: [1, 10, 3] }, 0);
+  assert.ok(dry.done && !dry.alive);
+  assert.equal(G.next(l, dry, 1), undefined);
+  assert.equal(dry.points, 0);
+});
+test('meadow planning, weather, undo and saved field journals work through the controls', () => {
+  const G = require('../arcade/packs/meadow.js'),
+    keys = {},
+    surfaces = [];
+  let s = M.start.meadow();
+  const open = () => cabinet(A.get('meadow'), s, keys, [], surfaces);
+  let click = open();
+  for (let k = 0; k < 10; k++) {
+    const l = G.season(k);
+    surfaces.at(-1).onpointerdown([741, 60]);
+    click('History');
+    click('Forecast');
+    click('Advice');
+    assert.deepEqual(s.logs[k], []);
+    keys.x();
+    keys.z();
+    assert.deepEqual(s.logs[k], []);
+    for (let i = 0; i < l.days.length; i++) {
+      if (i === 2) {
+        s = JSON.parse(JSON.stringify(s));
+        click = open();
+      }
+      keys.h();
+      keys.x();
+    }
+    assert.equal(s.best[k], G.medal[k]);
+    click('Undo');
+    assert.equal(s.best[k], G.medal[k]);
+    keys.n();
+  }
+  assert.equal(s.page, 0);
+  s.logs[0] = Array(9).fill(0);
+  assert.ok(!M.valid('meadow', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

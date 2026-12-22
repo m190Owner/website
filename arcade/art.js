@@ -2716,6 +2716,32 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'meadow') {
+    r(0, 0, 240, 120, '#75b3c7');
+    dot(182, 32, 22, gold);
+    for (let i = 0; i < 6; i++) {
+      dot(i * 49, 87, 37, '#517366');
+      r(i * 49 + 12, 43, 6, 49, dark);
+      for (let j = 0; j < 3; j++) dot(i * 49 + 15, 31 + 14 * j, 10 + 4 * j, '#294f4c');
+    }
+    r(0, 78, 240, 42, '#568363');
+    for (let i = 0; i < 5; i++)
+      for (let j = -1; j < 2; j++) line(i * 13 + 11, 100, i * 13 + 11 + j * 5, 84, lime, 3);
+    dot(104, 89, 14, white);
+    dot(116, 81, 10, white);
+    dot(120, 80, 2, dark);
+    r(108, 60, 5, 15, white);
+    r(116, 60, 5, 15, white);
+    line(187, 95, 160, 81, '#fa844d', 14);
+    dot(160, 81, 7, white);
+    r(183, 83, 27, 19, '#fa844d');
+    dot(208, 81, 14, '#fa844d');
+    dot(212, 80, 3, dark);
+    dot(218, 89, 5, white);
+    r(198, 62, 7, 12, '#fa844d');
+    r(210, 62, 7, 12, '#fa844d');
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

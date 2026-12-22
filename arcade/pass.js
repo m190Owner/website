@@ -1683,6 +1683,17 @@
     '#ffbf75',
     'cylinder',
   ]);
+  rows.push([
+    'meadow',
+    'Meadow Watch',
+    'Sim',
+    'Balance grass, hares and foxes through frost and drought. Spend limited supplies to keep the food chain intact.',
+    'reserves',
+    10,
+    'Meadow Keeper',
+    '#9af5b5',
+    'meadow',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

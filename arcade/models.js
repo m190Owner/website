@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    meadow: () => ({ page: 0, logs: Array.from({ length: 10 }, () => []), best: Array(10).fill(0) }),
     cylinder: () => ({
       page: 0,
       bookmark: 0,
@@ -2454,6 +2455,16 @@
           Array.isArray(s.rolls) &&
           s.rolls.length === 13 &&
           s.rolls.every((v, i) => list(v, [6, 6, 8, 8, 8, 8, 10, 10, 10, 12, 12, 12, 16][i], 5))
+        );
+      case 'meadow':
+        return (
+          int(s.page, 9) &&
+          list(s.best, 10, 36) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 10 &&
+          s.logs.every(
+            (v, i) => Array.isArray(v) && v.length <= 8 + Math.floor(i / 2) && v.every((m) => int(m, 4)),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
