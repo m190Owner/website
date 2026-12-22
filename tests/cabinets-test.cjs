@@ -7524,6 +7524,96 @@ test('inlay local play undoes one move and never awards solo wins or overwrites 
   s.logs[0] = [303];
   assert.ok(!M.valid('inlay', s));
 });
+test('geodes sixteen gold routes can be selected, inspected and replayed through the controls', () => {
+  const G = require('../arcade/packs/geodes.js'),
+    keys = {},
+    frames = [],
+    surf = [];
+  let s = M.start.geodes();
+  const open = () => {
+    frames.length = 0;
+    return cabinet(A.get('geodes'), s, keys, frames, surf);
+  };
+  let click = open();
+  for (const [k, b] of G.caves.entries()) {
+    const p = G.solve(b);
+    assert.equal(p.points, b.gold);
+    const side = Math.min(122, Math.floor(437 / b.h), Math.floor(658 / b.w));
+    for (const [j, i] of p.path.entries()) {
+      if (j === 2) {
+        s = JSON.parse(JSON.stringify(s));
+        click = open();
+      }
+      const tap = () =>
+        surf
+          .at(-1)
+          .onpointerdown([
+            344 + ((i % b.w) + 0.5 - b.w / 2) * side,
+            282 + (Math.floor(i / b.w) + 0.5 - b.h / 2) * side,
+          ]);
+      tap();
+      click('Preview');
+      assert.equal(s.steps[k].length, j);
+      click('Return');
+      tap();
+      for (let f = 0; f < 4; f++) frames[0](0.08);
+    }
+    assert.equal(s.best[k], b.gold);
+    assert.deepEqual(s.records[k], p.path);
+    click('Undo');
+    const draft = s.steps[k].slice();
+    click('Replay best');
+    for (const i of p.path) click('Step');
+    click('Exit replay');
+    assert.deepEqual(s.steps[k], draft);
+    keys.h();
+    keys.x();
+    assert.ok(G.replay(b, s.steps[k]).won);
+    keys.n();
+  }
+  assert.equal(s.page, 0);
+});
+test('geodes compaction preserves order and population for all four gravity directions', () => {
+  const G = require('../arcade/packs/geodes.js'),
+    b = G.caves[6];
+  assert.deepEqual(b.pattern, [0, 1, 2, 3]);
+  for (let d = 0; d < 4; d++)
+    for (const g of G.choices(b, b.start)) {
+      const { next, from, score } = G.fall(b, b.start, d, g);
+      assert.equal(score, g.length ** 2);
+      assert.equal(next.filter(Boolean).length, b.start.length - g.length);
+      for (const lane of b.lanes[d]) {
+        const order = lane.filter((i) => !g.includes(i));
+        assert.deepEqual(
+          lane.filter((i) => next[i]).map((i) => from[i]),
+          order,
+        );
+        assert.deepEqual(
+          lane.slice(0, order.length).map((i) => next[i]),
+          order.map((i) => b.start[i]),
+        );
+      }
+    }
+});
+test('geodes detects an impossible branch and keeps undo available', () => {
+  const G = require('../arcade/packs/geodes.js'),
+    keys = {},
+    s = M.start.geodes();
+  s.page = 2;
+  const b = G.caves[2],
+    bad = G.choices(b, b.start).find((g) => !G.solve(b, G.fall(b, b.start, 0, g).next, 1));
+  s.steps[2] = [bad[0], bad[0]];
+  const click = cabinet(A.get('geodes'), s, keys);
+  assert.equal(s.steps[2].length, 1);
+  click('Hint');
+  click('Undo');
+  assert.deepEqual(s.steps[2], []);
+  click('Hint');
+  click('Break');
+  assert.deepEqual(s.steps[2], [4]);
+  s.steps[2] = [12];
+  assert.ok(!M.valid('geodes', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

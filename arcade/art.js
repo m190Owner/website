@@ -2758,6 +2758,32 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'geodes') {
+    r(0, 0, 240, 120, '#211e3d');
+    for (let y = 0; y < 3; y++)
+      for (let x = 0; x < 4; x++) {
+        const i = x + 4 * y,
+          a = x * 36 + 22,
+          b = y * 36 + 23;
+        r(a - 16, b - 16, 32, 32, dark);
+        const n = Number('122311231133'[i]),
+          col = [white, pink, blue, gold][n];
+        if (n === 1) {
+          for (let j = -12; j <= 12; j++) r(a - 12 + Math.abs(j), b + j, 25 - 2 * Math.abs(j), 1, col);
+        }
+        if (n === 2) dot(a, b, 12, col);
+        if (n === 3) for (let j = 0; j < 18; j++) r(a - j * 0.65, b - 10 + j, 2 + j * 1.3, 1, col);
+        dot(a, b, 5, dark);
+        dot(a, b - 1, 3, white);
+      }
+    for (const [x, y, a, b] of [
+      [190, 22, 190, 93],
+      [164, 67, 190, 93],
+      [216, 67, 190, 93],
+    ])
+      line(x, y, a, b, gold, 9);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

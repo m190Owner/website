@@ -1705,6 +1705,17 @@
     '#e99ac6',
     'inlay',
   ]);
+  rows.push([
+    'geodes',
+    'Turning Crystals',
+    'Puzzle',
+    'Break crystal clusters before gravity turns. Preview each fall and save the big groups for a perfect clear.',
+    'caves',
+    16,
+    'Crystal Cutter',
+    '#bf9cff',
+    'geodes',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

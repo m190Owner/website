@@ -123,6 +123,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 152 | Echo Music Box. Twelve uniquely solvable looping scores with pitch-shifted echoes, optional sound, two tempos and a sixteen-beat studio. Backup checks include games 149–152 and Marble Workshop. |
 | 153 | Meadow Watch. Ten wildlife reserves with weather forecasts, interdependent populations, weekly tradeoffs, history graphs and optimal seasonal advice. |
 | 154 | Mosaic Market. Eight shared tile markets with rotating pieces, line bonuses, tactical previews, three rival strengths and local two-player matches. |
+| 155 | Turning Crystals. Sixteen gravity puzzles with fall previews, optimal scores, dead-end recovery hints and step-by-step best runs. |
 
 ## First 35 concepts
 

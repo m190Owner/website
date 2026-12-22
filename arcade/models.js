@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    geodes: () => ({
+      page: 0,
+      steps: Array.from({ length: 16 }, () => []),
+      records: Array.from({ length: 16 }, () => []),
+      best: Array(16).fill(0),
+    }),
     inlay: () => ({
       page: 0,
       level: 0,
@@ -2480,6 +2486,24 @@
           Array.isArray(s.logs) &&
           s.logs.length === 32 &&
           s.logs.every((v) => Array.isArray(v) && v.length <= 14 && v.every((i) => int(i, 302)))
+        );
+      case 'geodes':
+        return (
+          int(s.page, 15) &&
+          list(s.best, 16, 900) &&
+          [s.steps, s.records].every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length === 16 &&
+              a.every(
+                (v, k) =>
+                  Array.isArray(v) &&
+                  v.length <= 15 &&
+                  v.every((i) =>
+                    int(i, [12, 12, 12, 16, 16, 16, 20, 20, 20, 25, 25, 24, 24, 30, 30, 30][k] - 1),
+                  ),
+              ),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
