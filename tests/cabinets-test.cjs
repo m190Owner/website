@@ -5506,6 +5506,84 @@ test('bazaar scout does not trade and advice accounts for final automatic sales'
   s.logs[0].push(29);
   assert.ok(!M.valid('bazaar', s));
 });
+test('stitch all fourteen patterns at par with taps and mid-design restores', () => {
+  const G = require('../arcade/packs/stitch.js'),
+    keys = {},
+    surfaces = [],
+    frames = [];
+  let s = M.start.stitch(),
+    click = cabinet(A.get('stitch'), s, keys, frames, surfaces);
+  const costs = [7, 10, 10, 20, 13, 22, 24, 23, 22, 34, 24, 28, 25, 26];
+  for (let i = 0; i < 14; i++) {
+    const l = G.pattern(i),
+      p = G.solve(l);
+    assert.equal(p.cost, costs[i]);
+    assert.equal(p.path.length, 2 * l.edges.length - 1);
+    for (const [j, to] of p.path.entries()) {
+      surfaces.at(-1).onpointerdown([58 + 88 * (to % 5), 75 + 88 * Math.floor(to / 5)]);
+      if (j === 2) {
+        s = JSON.parse(JSON.stringify(s));
+        click = cabinet(A.get('stitch'), s, keys, frames, surfaces);
+      }
+    }
+    assert.deepEqual(s.logs[i], p.path);
+    assert.equal(s.best[i], p.cost);
+    assert.equal(G.replay(l, s.logs[i]).mask, (1 << l.edges.length) - 1);
+    keys.n();
+  }
+  assert.deepEqual(s.best, costs);
+  assert.equal(s.page, 0);
+  click('Undo');
+  click('Clear design');
+  assert.equal(s.best[0], 7);
+});
+test('stitch alternating sides enforce distance, cost, fresh thread and no return to the same hole', () => {
+  const G = require('../arcade/packs/stitch.js'),
+    l = G.pattern(3),
+    v = G.replay(l, [11]);
+  assert.equal(v.back, true);
+  assert.equal(v.cost, 1);
+  assert.equal(G.step(l, v, 11), null);
+  assert.equal(G.step(l, v, 9), null);
+  assert.equal(G.step(l, G.step(l, v, 5), 11), null);
+  assert.equal(G.step(l, v, 6), null);
+  const w = G.step(l, v, 2);
+  assert.equal(w.cost, 4);
+  assert.equal(w.back, false);
+  assert.equal(G.step(l, w, 5), null);
+  const s = M.start.stitch();
+  s.logs[0] = [0, 18, 18, 4];
+  cabinet(A.get('stitch'), s);
+  assert.deepEqual(s.logs[0], [18]);
+  s.logs[0] = [25];
+  assert.equal(M.valid('stitch', s), false);
+});
+test('stitch recover a stranded needle on Crown with undo and take hints to finish', () => {
+  const G = require('../arcade/packs/stitch.js'),
+    l = G.pattern(3),
+    s = M.start.stitch(),
+    keys = {};
+  s.page = 3;
+  s.logs[3] = [11, 2, 11, 2, 13, 9, 13, 9];
+  const click = cabinet(A.get('stitch'), s, keys);
+  assert.equal(G.solve(l, G.replay(l, s.logs[3])), undefined);
+  keys.h();
+  keys.z();
+  const route = G.solve(l, G.replay(l, s.logs[3]));
+  assert.ok(route);
+  keys.ArrowLeft();
+  keys.ArrowRight();
+  for (const to of route.path) {
+    keys.h();
+    keys.x();
+    assert.equal(s.logs[3].at(-1), to);
+  }
+  assert.equal(s.best[3], G.replay(l, s.logs[3]).cost);
+  click('Thread color');
+  assert.equal(s.hue, 1);
+  keys.p();
+  assert.equal(s.page, 2);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

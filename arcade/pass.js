@@ -1452,6 +1452,17 @@
     '#ffcf66',
     'bazaar',
   ]);
+  rows.push([
+    'stitch',
+    'Needlework',
+    'Puzzle',
+    'Sew fourteen designs from both sides of the cloth. Find the shortest hidden path between stitches.',
+    'designs',
+    14,
+    'Golden Needle',
+    '#ffcca3',
+    'stitch',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

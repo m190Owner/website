@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 131);
+  assert.equal(A.games.length, 132);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -520,6 +520,39 @@ test('Arcade Pass restores witness marks, fishing modes, circuits, a local hex d
   assert.equal(require('../arcade/packs/marquee.js').build(read('marquee').logs[4]).at(-1), 63);
   assert.equal(require('../arcade/packs/shoves.js').replay(0, read('shoves').logs[8]).turn, 2);
   assert.ok(require('../arcade/packs/orrery.js').view(0, read('orrery').angles[0]).pass);
+});
+test('Arcade Pass restores pinball, light mixes, caravan trades, needlework and a local duel', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['pinball', 'radiance', 'bazaar', 'stitch', 'shoves'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  saves.pinball.logs[0] = [2];
+  saves.pinball.age[0] = 15;
+  saves.radiance.logs[0] = [0];
+  saves.bazaar.logs[0] = [28, 20, 27, 20];
+  saves.stitch.logs[0] = [18, 16];
+  saves.shoves.local = true;
+  saves.shoves.logs[8] = [77];
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, 0, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  assert.deepEqual(JSON.parse(dest.getItem(A.key)).installed, pass.installed);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  assert.equal(
+    require('../arcade/packs/pinball.js').replay(0, read('pinball').logs[0], read('pinball').age[0]).age,
+    15,
+  );
+  assert.equal(require('../arcade/packs/radiance.js').replay(0, read('radiance').logs[0]).won, true);
+  assert.equal(require('../arcade/packs/bazaar.js').replay(0, read('bazaar').logs[0]).cash, 47);
+  const G = require('../arcade/packs/stitch.js');
+  assert.equal(G.replay(G.pattern(0), read('stitch').logs[0]).at, 16);
+  assert.equal(require('../arcade/packs/shoves.js').replay(0, read('shoves').logs[8]).turn, 2);
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),

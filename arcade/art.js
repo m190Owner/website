@@ -2290,6 +2290,35 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'stitch') {
+    r(43, 7, 154, 106, '#b97952');
+    r(48, 12, 144, 96, white);
+    for (let x = 50; x < 190; x += 6) r(x, 12, 2, 96, '#c2783622');
+    for (let y = 15; y < 107; y += 6) r(48, y, 144, 2, '#c2783622');
+    const heart = [
+      [120, 91],
+      [76, 51],
+      [96, 28],
+      [120, 49],
+      [144, 28],
+      [164, 51],
+      [120, 91],
+    ];
+    heart.forEach(([x, y], i) => {
+      if (i) {
+        const [a, b] = heart[i - 1];
+        line(a, b, x, y, '#982336', 8);
+        line(a, b, x, y, pink, 5);
+      }
+    });
+    for (const [x, y] of heart) dot(x, y, 4, dark);
+    line(164, 51, 212, 12, dark, 6);
+    line(164, 51, 212, 12, white, 2);
+    r(21, 67, 40, 27, '#c42851');
+    for (let i = 22; i < 58; i += 5) line(i, 67, i + 4, 93, pink);
+    for (const x of [16, 60]) r(x, 62, 6, 38, gold);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

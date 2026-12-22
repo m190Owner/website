@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    stitch: () => ({
+      page: 0,
+      hue: 0,
+      logs: Array.from({ length: 14 }, () => []),
+      best: Array(14).fill(0),
+    }),
     bazaar: () => ({
       page: 0,
       free: false,
@@ -1961,6 +1967,15 @@
           Array.isArray(s.logs) &&
           s.logs.length === 20 &&
           s.logs.every((a) => Array.isArray(a) && a.length <= 9 && a.every((m) => int(m, 28)))
+        );
+      case 'stitch':
+        return (
+          int(s.page, 13) &&
+          int(s.hue, 3) &&
+          list(s.best, 14, 60) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 14 &&
+          s.logs.every((v) => Array.isArray(v) && v.length <= 23 && v.every((m) => int(m, 24)))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
