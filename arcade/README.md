@@ -70,6 +70,8 @@ Something Lives in Your Desktop can also launch from the pixel visitor or its vi
 
 The Museum of You reads the local Arcade Pass and the Server Tycoon save. The pass dates new first plays and badge wins, stores the coordinates of the first grain collected in a new Byte Dunes run and keeps up to 24 distinct winning Pocket Gambit positions. Previously played games remain undated. Earlier grains without coordinates appear as replicas. Opening a saved checkmate in Pocket Gambit adds its board. The workshop keeps a separate draft and restored sculpture for each puzzle. One badge opens the trophy vault and three reveal Starlight.
 
+Window Walker can open one room per click in separate browser windows. After window placement settles, each title bar drag uses the same collision checks and undo history as the board. Browsers that block pop-ups can play every desk on the main board. Gathering rooms leaves any window that has navigated away untouched.
+
 New games specify a pack filename without the extension in the last catalogue field. The play page loads that file on demand. Register a function under the matching game ID and export the rules for tests. Add an initial state and validation in `models.js` for games with persistent progress, plus artwork in `art.js`. Append catalogue entries to preserve the original numbering.
 
 Playing three titles unlocks Echo Chamber. Completing three badges unlocks Pulse Stop. Each daily task uses UTC and awards 75 XP once. Badge progress and records survive individual game restarts. Playtime counts visible game pages, including time spent reading instructions. Multiple windows can accumulate time independently.
