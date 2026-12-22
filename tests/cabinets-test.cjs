@@ -4746,6 +4746,185 @@ test('velo touch sprint has a cooldown, rewind retains records and bad input fai
   s.logs[0] = '12A';
   assert.equal(M.valid('velo', s), false);
 });
+test('glade complete firefly catches across twelve gardens with a mid-session restore', () => {
+  const G = require('../arcade/packs/glade.js'),
+    plans = [
+      [
+        12,
+        [
+          [4, 500, 240, 2],
+          [20, 140, 130, 1],
+        ],
+      ],
+      [
+        18,
+        [
+          [18, 180, 250, 2],
+          [34, 490, 140, 2],
+        ],
+      ],
+      [
+        18,
+        [
+          [28, 480, 270, 2],
+          [48, 290, 250, 2],
+        ],
+      ],
+      [
+        24,
+        [
+          [4, 450, 250, 2],
+          [26, 460, 190, 2],
+          [50, 380, 380, 2],
+        ],
+      ],
+      [
+        24,
+        [
+          [6, 170, 230, 2],
+          [50, 120, 180, 2],
+          [66, 250, 330, 2],
+        ],
+      ],
+      [
+        24,
+        [
+          [12, 130, 240, 1],
+          [33, 210, 110, 2],
+          [67, 290, 100, 2],
+        ],
+      ],
+      [
+        30,
+        [
+          [20, 270, 110, 2],
+          [46, 350, 160, 2],
+          [62, 550, 250, 1],
+          [87, 170, 270, 1],
+          [98, 530, 120, 0],
+        ],
+      ],
+      [
+        30,
+        [
+          [10, 540, 240, 2],
+          [48, 300, 90, 2],
+          [76, 520, 190, 1],
+        ],
+      ],
+      [
+        30,
+        [
+          [10, 220, 310, 2],
+          [26, 270, 300, 2],
+          [58, 140, 370, 2],
+          [76, 550, 290, 1],
+        ],
+      ],
+      [
+        36,
+        [
+          [14, 200, 270, 2],
+          [56, 70, 220, 2],
+          [90, 490, 290, 2],
+          [106, 390, 80, 1],
+          [117, 270, 260, 1],
+        ],
+      ],
+      [
+        36,
+        [
+          [12, 290, 290, 2],
+          [36, 270, 350, 2],
+          [62, 220, 290, 2],
+          [78, 600, 160, 1],
+          [115, 320, 150, 1],
+        ],
+      ],
+      [
+        36,
+        [
+          [26, 430, 180, 1],
+          [45, 420, 310, 2],
+          [79, 390, 370, 2],
+          [95, 170, 350, 0],
+          [102, 250, 160, 0],
+        ],
+      ],
+    ],
+    keys = {},
+    frames = [],
+    surfaces = [];
+  let s = M.start.glade();
+  for (const [k, [total, log]] of plans.entries()) {
+    let time = 0;
+    cabinet(A.get('glade'), s, keys, frames, surfaces);
+    for (const [i, [at, x, y, n]] of log.entries()) {
+      if (i === 1) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('glade'), s, keys, frames, surfaces);
+      }
+      for (let j = time; j < at; j++) keys['.']();
+      const c = surfaces.at(-1);
+      c.onpointerdown([50, 200]);
+      c.onpointermove([x, y]);
+      c.onpointerup();
+      keys[n + 1]();
+      keys.x();
+      keys.x();
+      for (let b = 0; b < 17; b++) frames.at(-1)(0.08);
+      time = at + G.delay[n];
+      assert.deepEqual(s.logs[k][i], [at, x, y, n]);
+    }
+    assert.equal(s.best[k], total);
+    assert.equal(total, G.gardens[k][1] * 6);
+    keys.n();
+  }
+});
+test('glade moths spoil all hits, a repeated catch scores nothing and short throws finish sooner', () => {
+  const G = require('../arcade/packs/glade.js'),
+    t = G.begin(0),
+    s = [4, 500, 240, 2];
+  G.cast(t, s);
+  assert.equal(t.time, 16);
+  assert.ok(t.score > 0);
+  assert.equal(G.tally(t.bugs, t.caught, s).score, 0);
+  const b = G.begin(0);
+  b.bugs.push({ ...b.bugs[t.last.hits[0]], moth: true });
+  G.cast(b, s);
+  assert.equal(b.last.moths.length, 1);
+  assert.ok(b.last.hits.length);
+  assert.equal(b.score, 0);
+  assert.equal(b.caught.size, 0);
+  assert.ok(!G.cast(b, [2, 500, 240, 0]));
+  G.cast(b, [16, 500, 240, 0]);
+  assert.equal(b.time, 19);
+});
+test('glade live clock, optional paths, cancel and retry from the last aiming point', () => {
+  const keys = {},
+    frames = [],
+    surfaces = [],
+    s = M.start.glade(),
+    click = cabinet(A.get('glade'), s, keys, frames, surfaces);
+  click('Hide paths');
+  assert.equal(s.forecast, false);
+  keys.f();
+  for (let j = 0; j < 5; j++) frames[0](0.08);
+  keys.f();
+  surfaces[0].onpointerdown([580, 450]);
+  surfaces[0].onpointerdown([500, 240]);
+  keys.x();
+  keys.z();
+  assert.deepEqual(s.logs[0], []);
+  keys.x();
+  for (let j = 0; j < 18; j++) frames[0](0.08);
+  assert.deepEqual(s.logs[0], [[4, 500, 240, 2]]);
+  keys.z();
+  assert.deepEqual(s.logs[0], []);
+  assert.ok(s.best[0]);
+  s.logs[0] = [[4, 500, 240, 3]];
+  assert.equal(M.valid('glade', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

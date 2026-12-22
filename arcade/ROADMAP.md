@@ -91,6 +91,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 120 | Thermal Run. Ten glider races with airspeed and sink, thermals, predicted paths, step flight, rewind and personal ghosts. Backup checks include games 117–120 and Seed & Shell. |
 | 121 | Skyline Survey. Sixteen uniquely solvable tower grids with street profiles, duplicate warnings, reversible edits and position-aware clues. |
 | 122 | Breakaway Club. Ten timed cycling stages with rider forecasts, drafting, elevation, wind, feed zones, undo and tactical coaching. |
+| 123 | Glow Garden. Twelve firefly swarms with moving moths, three delayed nets, landing previews, fine timing, rewind and perfect catches. |
 
 ## First 35 concepts
 

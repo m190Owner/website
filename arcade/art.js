@@ -2147,6 +2147,23 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'glade') {
+    dot(172, 38, 26, white);
+    dot(164, 33, 25, dark);
+    for (let x = 0; x < 240; x += 10) {
+      line(x, 121, x + 5, 96 + 16 * Math.cos(x), color, 3);
+    }
+    for (let j = 0; j < 13; j++) {
+      const x = 18 + ((j * 79) % 210),
+        y = 20 + ((j * 19) % 75);
+      dot(x, y, 10, '#afff9744');
+      dot(x, y, 5, j % 3 ? lime : gold);
+      dot(x, y, 2, white);
+    }
+    for (let x of [80, 98]) dot(x, 48, 10, pink);
+    r(86, 42, 6, 18, dark);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

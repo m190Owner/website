@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    glade: () => ({
+      page: 0,
+      forecast: true,
+      logs: Array.from({ length: 12 }, () => []),
+      best: Array(12).fill(0),
+    }),
     velo: () => ({ page: 0, logs: Array(10).fill(''), best: Array(10).fill(0) }),
     vista: () => ({ page: 0, logs: Array.from({ length: 16 }, () => []), cleared: Array(16).fill(0) }),
     soar: () => ({ page: 0, ghost: true, logs: Array(10).fill(''), records: Array(10).fill('') }),
@@ -1784,6 +1790,29 @@
           Array.isArray(s.logs) &&
           s.logs.length === 10 &&
           s.logs.every((a) => typeof a === 'string' && /^[0-3]{0,18}$/.test(a))
+        );
+      case 'glade':
+        return (
+          int(s.page, 11) &&
+          typeof s.forecast === 'boolean' &&
+          list(s.best, 12, 36) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 12 &&
+          s.logs.every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length <= 6 &&
+              a.every(
+                (v) =>
+                  Array.isArray(v) &&
+                  v.length === 4 &&
+                  int(v[0], 300) &&
+                  int(v[1], 700) &&
+                  int(v[2], 400) &&
+                  v[2] >= 50 &&
+                  int(v[3], 2),
+              ),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

@@ -1353,6 +1353,17 @@
     '#ffd264',
     'velo',
   ]);
+  rows.push([
+    'glade',
+    'Glow Garden',
+    'Action',
+    'Sweep up fireflies at dusk. Cast a quick net or predict where the whole swarm will land.',
+    'gardens',
+    12,
+    'Keeper of Lights',
+    '#afff97',
+    'glade',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
