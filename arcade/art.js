@@ -3186,6 +3186,42 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'loopline') {
+    r(0, 0, 240, 120, '#132137');
+    for (let x = 20; x <= 220; x += 40)
+      for (let y = 20; y <= 100; y += 40) {
+        if (x < 220) line(x, y, x + 40, y, '#435a73');
+        if (y < 100) line(x, y, x, y + 40, '#435a73');
+        dot(x, y, 4, blue);
+      }
+    let path = [
+      [20, 20],
+      [140, 20],
+      [140, 60],
+      [220, 60],
+      [220, 100],
+      [100, 100],
+      [100, 60],
+      [20, 60],
+      [20, 20],
+    ];
+    path.slice(1).forEach(([x, y], i) => line(...path[i], x, y, gold, 8));
+    for (const [x, y] of [
+      [20, 20],
+      [140, 60],
+      [220, 100],
+      [100, 100],
+    ]) {
+      dot(x, y, 9, white);
+      dot(x, y, 5, dark);
+    }
+    txt('3', 40, 46, 18, white);
+    txt('2', 120, 46, 18, white);
+    txt('3', 200, 86, 18, white);
+    r(48, 9, 44, 22, lime);
+    for (let i = 0; i < 3; i++) r(52 + i * 13, 12, 9, 13, dark);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

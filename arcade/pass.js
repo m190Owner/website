@@ -1914,6 +1914,17 @@
     '#9ce4ff',
     'cloudbank',
   ]);
+  rows.push([
+    'loopline',
+    'Loopline',
+    'Puzzle',
+    'Lay a single tram loop through every station. Match the tracks around each block to its number.',
+    'stars',
+    24,
+    'Line Inspector',
+    '#ffb45c',
+    'loopline',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

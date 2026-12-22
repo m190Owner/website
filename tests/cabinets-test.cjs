@@ -9436,6 +9436,177 @@ test('cloudbank forecasts include automatic construction without spending the re
   assert.equal(s.done[0], 1);
   assert.equal(s.coins, 4);
 });
+test('loopline stations and clues select exactly one of all simple circuits on every map', () => {
+  const { maps, inspect } = require('../arcade/packs/loopline.js');
+  function circuits(n) {
+    const paths = [],
+      route = [],
+      seen = new Set();
+    function travel(i) {
+      if (seen.has(i)) {
+        if (route[0] === i && route.length > 3 && route[1] < route.at(-1)) paths.push(route.slice());
+        return;
+      }
+      if (i < route[0] || i < 0 || i >= n * n) return;
+      route.push(i);
+      seen.add(i);
+      if (i % n !== 0) travel(i - 1);
+      if (i % n !== n - 1) travel(i + 1);
+      travel(i + n);
+      travel(i - n);
+      seen.delete(i);
+      route.pop();
+    }
+    for (let i = 0; i < n * n; i++) travel(i);
+    return paths.map((path) => {
+      const links = path.map((a, j) => [a, path[(j + 1) % path.length]]);
+      const numbers = Array.from({ length: (n - 1) ** 2 }, (_, j) => {
+        const v = j + Math.floor(j / (n - 1)),
+          corners = [v, v + 1, v + n, v + n + 1];
+        return links.filter(([a, b]) => corners.includes(a) && corners.includes(b)).length;
+      });
+      return { path, numbers };
+    });
+  }
+  const all = { 4: circuits(4), 5: circuits(5) };
+  assert.equal(all[4].length, 213);
+  assert.equal(all[5].length, 9349);
+  assert.equal(maps.length, 12);
+  for (const m of maps) {
+    const valid = all[m.n].filter(
+      ({ path, numbers }) =>
+        m.stations.every((v) => path.includes(v)) &&
+        m.cells.every(({ need }, i) => need === null || need === numbers[i]),
+    );
+    assert.deepEqual(
+      valid.map((o) => o.path),
+      [m.path],
+      m.name,
+    );
+    const marks = m.edges.map((_, i) => (m.route.includes(i) ? 1 : 2));
+    assert.ok(inspect(m, marks).won);
+    for (const i of m.route) {
+      marks[i] = 0;
+      assert.ok(!inspect(m, marks).won);
+      marks[i] = 1;
+    }
+  }
+});
+test('loopline draws twelve working tram lines with keyboard controls and resumes midway', () => {
+  const { maps } = require('../arcade/packs/loopline.js'),
+    keys = {},
+    frames = [],
+    g = A.get('loopline');
+  let s = M.start.loopline(),
+    click = cabinet(g, s, keys, frames);
+  for (const m of maps) {
+    function move(v) {
+      for (let j = 0; j < Math.floor(v / m.n); j++) keys.ArrowDown();
+      for (let j = 0; j < v % m.n; j++) keys.ArrowRight();
+    }
+    move(m.path[0]);
+    for (let i = 0; i < m.path.length; i++) {
+      if (i === m.path.length / 2) {
+        s = JSON.parse(JSON.stringify(s));
+        frames.length = 0;
+        click = cabinet(g, s, keys, frames);
+        move(m.path[i]);
+      }
+      const d = m.path[(i + 1) % m.path.length] - m.path[i];
+      keys[d === 1 ? 'd' : d === -1 ? 'a' : d > 0 ? 's' : 'w']();
+    }
+    assert.equal(s.best[s.page], 3, m.name);
+    for (let i = 0; i < 200; i++) frames[0](0.06);
+    const previous = JSON.stringify(s);
+    keys.d();
+    assert.equal(JSON.stringify(s), previous);
+    click('Undo');
+    assert.equal(s.logs[s.page].length, m.path.length - 1);
+    click('Next');
+  }
+  assert.equal(s.page, 0);
+  assert.equal(
+    s.best.reduce((a, b) => a + b),
+    36,
+  );
+  click('Retry');
+  assert.equal(s.best[0], 3);
+  assert.equal(s.logs[0].length, 0);
+});
+test('loopline touch, exclusions, undo and the coach resolve mistakes on all twelve districts', () => {
+  const { maps } = require('../arcade/packs/loopline.js'),
+    keys = {},
+    surfaces = [],
+    s = M.start.loopline(),
+    click = cabinet(A.get('loopline'), s, keys, [], surfaces);
+  const tap = (x, y) => surfaces[0].onpointerdown([x, y]);
+  tap(54, 82);
+  assert.deepEqual(s.logs[0], []);
+  click('Use ×');
+  tap(126, 82);
+  assert.deepEqual(s.logs[0], [2]);
+  click('Hint');
+  assert.deepEqual(s.logs[0], [2, 0]);
+  click('Undo');
+  click('Use track');
+  tap(126, 82);
+  assert.deepEqual(s.logs[0], [2, 1]);
+  click('Next');
+  click('Previous');
+  assert.deepEqual(s.logs[0], [2, 1]);
+  for (const m of maps) {
+    const wrong = m.edges.findIndex((_, i) => !m.route.includes(i)),
+      [a, b] = m.edges[wrong],
+      step = 432 / (m.n - 1);
+    tap(
+      54 + (step * ((a % m.n) + (b % m.n))) / 2,
+      82 + (step * (Math.floor(a / m.n) + Math.floor(b / m.n))) / 2,
+    );
+    keys.h();
+    assert.equal(s.logs[s.page].at(-1), wrong * 3);
+    for (let i = 0; i < 42 && !s.best[s.page]; i++) keys.h();
+    assert.equal(s.best[s.page], 1, m.name);
+    click('Next');
+  }
+});
+test('loopline rejects impossible marks, disjoint circuits and blocked stations, and bounds undo storage', () => {
+  const { maps, inspect } = require('../arcade/packs/loopline.js'),
+    m = maps[0],
+    track = m.edges.map(() => 0);
+  for (const list of [
+    [0, 1, 5, 4, 0],
+    [10, 11, 15, 14, 10],
+  ])
+    for (let i = 1; i < list.length; i++) track[m.find(list[i - 1], list[i])] = 1;
+  assert.ok(!inspect(m, track).won);
+  track.fill(0);
+  for (const e of m.nodes[1]) track[e] = 2;
+  assert.ok(inspect(m, track).faults.has(1));
+  for (const e of m.nodes[1]) track[e] = 1;
+  assert.ok(inspect(m, track).faults.has(1));
+  const s = M.start.loopline(),
+    keys = {},
+    surfaces = [];
+  cabinet(A.get('loopline'), s, keys, [], surfaces);
+  keys.s();
+  for (let i = 0; i < 665; i++) surfaces[0].onpointerdown([126, 82]);
+  assert.ok(s.logs[0].length <= 300);
+  assert.equal(
+    s.logs[0].findLast((code) => Math.floor(code / 3) === 1),
+    4,
+  );
+  assert.equal(s.logs[0].at(-1), 1);
+  keys.u();
+  assert.ok(M.valid('loopline', s));
+  s.logs[0].push(72);
+  assert.ok(!M.valid('loopline', s));
+  s.logs[0].pop();
+  s.hints[2] = -1;
+  assert.ok(!M.valid('loopline', s));
+  s.hints[2] = 0;
+  s.best[11] = 4;
+  assert.ok(!M.valid('loopline', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

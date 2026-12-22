@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    loopline: () => ({
+      page: 0,
+      logs: Array.from({ length: 12 }, () => []),
+      best: Array(12).fill(0),
+      hints: Array(12).fill(0),
+    }),
     cloudbank: () => ({
       last: Date.now(),
       page: 0,
@@ -2888,6 +2894,17 @@
           list(s.valves, 4, 2) &&
           list(s.reserve, 4, 5) &&
           list(s.done, 16, 1)
+        );
+      case 'loopline':
+        return (
+          int(s.page, 11) &&
+          list(s.best, 12, 3) &&
+          list(s.hints, 12, 300) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 12 &&
+          s.logs.every(
+            (v, i) => Array.isArray(v) && v.length <= 300 && v.every((n) => int(n, i < 4 ? 71 : 119)),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
