@@ -1760,6 +1760,17 @@
     '#ffbfa3',
     'icing',
   ]);
+  rows.push([
+    'fox',
+    'Fox by Moonlight',
+    'Strategy',
+    'Track an elusive fox through twelve woods. Listen for its footing, coordinate rangers and replay its escape route.',
+    'stars',
+    18,
+    'Night Ranger',
+    '#9cf4cd',
+    'fox',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

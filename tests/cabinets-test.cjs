@@ -7994,6 +7994,100 @@ test('icing keyboard precision reaches an exact quarter and keeps it over inferi
   s.best[1] = [360, 0];
   assert.ok(!M.valid('icing', s));
 });
+test('fox guaranteed plans cover every terrain answer and no shorter first search is safe', () => {
+  const G = require('../arcade/packs/fox.js');
+  for (const [k, f] of G.maps.entries()) {
+    const plan = G.planner(f),
+      first = G.begin(f);
+    const tree = (state, budget) => {
+      const { n, move } = plan(state);
+      assert.ok(n <= budget);
+      assert.ok(G.choices(f, state).includes(move));
+      const moves = G.branches(f, state, move);
+      if (!moves.length) {
+        assert.equal(n, 1);
+        return;
+      }
+      let reachable = 0;
+      for (const i of f.ids) if (state.pos & ~move & (1 << i)) reachable |= f.adj[i];
+      assert.equal(
+        moves.reduce((a, b) => a | b.pos, 0),
+        reachable,
+      );
+      for (const b of moves) {
+        if (b.noise >= 0) assert.equal(b.pos, reachable & f.masks[b.noise]);
+        tree(b, n - 1);
+      }
+    };
+    tree(first, G.pars[k]);
+    for (const move of G.choices(f, first)) {
+      assert.ok(G.branches(f, first, move).some((b) => plan(b).n >= G.pars[k] - 1));
+    }
+  }
+});
+test('fox hunts finish on par through saved controls and replay a legal path with no earlier capture', () => {
+  const G = require('../arcade/packs/fox.js'),
+    keys = {};
+  let s = M.start.fox();
+  for (const [k, f] of G.maps.entries()) {
+    s.page = k;
+    let click;
+    for (let n = 0; n < G.pars[k]; n++) {
+      s = JSON.parse(JSON.stringify(s));
+      click = cabinet(A.get('fox'), s, keys);
+      keys.t();
+      keys.s();
+      assert.equal(s.logs[k].length, n + 1);
+    }
+    assert.equal(s.best[k], G.pars[k]);
+    const log = s.logs[k],
+      states = G.history(f, log, G.planner(f)),
+      path = G.trail(f, states, log);
+    assert.equal(path.length, log.length);
+    click('Fox trail');
+    path.forEach((at, i) => {
+      assert.equal(!!(log[i] & (1 << at)), i === log.length - 1);
+      if (i) assert.ok(f.adj[path[i - 1]] & (1 << at));
+      if (states[i].noise >= 0) assert.equal(+f.ground[at], states[i].noise);
+      keys.ArrowRight();
+      assert.equal(s.page, k);
+    });
+    click('End replay');
+    keys.Backspace();
+    assert.equal(log.length, G.pars[k] - 1);
+    assert.equal(s.best[k], G.pars[k]);
+  }
+});
+test('fox ranger pairs require two distinct sites and cannot revisit impossible positions', () => {
+  const G = require('../arcade/packs/fox.js'),
+    keys = {},
+    surfaces = [],
+    s = M.start.fox();
+  s.page = 11;
+  const click = cabinet(A.get('fox'), s, keys, [], surfaces),
+    tap = (i) => surfaces[0].onpointerdown(G.maps[11].points[i]);
+  tap(0);
+  keys.s();
+  assert.equal(s.logs[11].length, 0);
+  tap(0);
+  tap(1);
+  tap(2);
+  click('Search');
+  assert.deepEqual(s.logs[11], [6]);
+  click('Next wood');
+  keys.b();
+  keys.s();
+  keys.a();
+  keys.s();
+  assert.deepEqual(s.logs[0], [2]);
+  click('Previous');
+  click('Retry wood');
+  assert.deepEqual(s.logs[11], []);
+  s.logs[0] = [1, 0];
+  assert.ok(!M.valid('fox', s));
+  s.logs[0] = Array(21).fill(1);
+  assert.ok(!M.valid('fox', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

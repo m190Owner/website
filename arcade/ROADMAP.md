@@ -128,6 +128,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 157 | Claw Parade. Ten timed crane shows with twin shelves, swing, momentum, center bonuses, a landing forecast and frame stepping. |
 | 158 | Honeycomb Trail. Eighteen uniquely solvable gardens, ordered flowers, wind, paired tunnels, drag tracing and trail recovery hints. |
 | 159 | Fair Slice. Twelve pastry orders with freehand cuts, exact area scoring, fruit clearance, adjustable precision, angle tips and best-cut overlays. |
+| 160 | Fox by Moonlight. Twelve hidden-movement searches with terrain clues, ranger pairs, guaranteed capture plans and a reconstructed fox trail. Backup checks cover 157–160 and Postcards Without Vowels. |
 
 ## First 35 concepts
 

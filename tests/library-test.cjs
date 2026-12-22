@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 159);
+  assert.equal(A.games.length, 160);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -778,6 +778,45 @@ test('Arcade Pass restores a wildlife season, local draft, gravity clear, postca
   const C = require('../arcade/packs/cylinder.js'),
     r = read('cylinder');
   assert.equal(C.play(C.chart(r.page), r.rolls[12])[5], 8);
+});
+test('Arcade Pass restores a crane grab, tunnel exit, knife, fox search and older postcard', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['claw', 'pollen', 'icing', 'fox', 'vowels'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  saves.claw.logs[0] = [36];
+  saves.claw.spot = true;
+  saves.pollen.page = 17;
+  saves.pollen.logs[17] = [39, 40, 34, 26, 19, 12, 11, 18];
+  saves.icing.knives[0] = [0, 73];
+  saves.icing.best[0] = [0, 73];
+  saves.icing.tries[0] = 1;
+  saves.fox.logs[0] = [2, 4];
+  saves.vowels.drafts[0] = 'AAE---';
+  saves.vowels.history[0] = ['AA----'];
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, 0, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  assert.deepEqual(JSON.parse(dest.getItem(A.key)).installed, pass.installed);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  const C = require('../arcade/packs/claw.js');
+  assert.equal(C.read(0, read('claw').logs[0]).stars, 1);
+  assert.ok(read('claw').spot);
+  const P = require('../arcade/packs/pollen.js');
+  assert.equal(P.restore(P.fields[17], read('pollen').logs[17]).at(-1), 30);
+  const I = require('../arcade/packs/icing.js');
+  assert.equal(I.cut(I.recipes[0], ...read('icing').best[0]).stars, 3);
+  const F = require('../arcade/packs/fox.js'),
+    f = F.maps[0];
+  assert.equal(F.history(f, read('fox').logs[0], F.planner(f)).at(-1).pos, 5);
+  const V = require('../arcade/packs/vowels.js');
+  assert.deepEqual(V.tray(V.letter(0), read('vowels').drafts[0]), [1, 1, 0, 1, 0]);
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),

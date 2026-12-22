@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    fox: () => ({ page: 0, logs: Array.from({ length: 12 }, () => []), best: Array(12).fill(0) }),
     icing: () => ({
       page: 0,
       fine: false,
@@ -2602,6 +2603,16 @@
                     Number.isInteger(v[1]) &&
                     Math.abs(v[1]) <= 210),
               ),
+          )
+        );
+      case 'fox':
+        return (
+          int(s.page, 11) &&
+          list(s.best, 12, 20) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 12 &&
+          s.logs.every(
+            (v) => Array.isArray(v) && v.length <= 20 && v.every((m) => int(m, 8191) && m > 0),
           )
         );
       case 'sand':

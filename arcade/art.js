@@ -2880,6 +2880,35 @@ function cover(canvas, id, color) {
     txt('25%', 212, 68, 15, gold);
     return;
   }
+  if (id === 'fox') {
+    r(0, 0, 240, 120, '#173543');
+    dot(180, 36, 24, white);
+    dot(172, 30, 22, '#173543');
+    for (let j = 0; j < 9; j++) {
+      const x = j * 29,
+        y = 65 + (j % 3) * 12;
+      for (let i = 0; i < 26; i++) r(x - i, y - 44 + 2 * i, i * 2, 2, dark);
+    }
+    line(32, 70, 113, 51, gold, 4);
+    line(113, 51, 209, 84, gold, 4);
+    for (const [x, y] of [
+      [32, 70],
+      [209, 84],
+    ]) {
+      dot(x, y, 15, lime);
+      dot(x, y, 11, dark);
+    }
+    dot(113, 51, 38, dark);
+    for (const d of [-1, 1])
+      for (let i = 0; i < 29; i++) r(113 + 21 * d - i / 2, 24 + i, i, 2, '#fa8246');
+    for (let i = 0; i < 34; i++) r(82 + i, 43 + i, 64 - 2 * i, 2, '#ff9457');
+    for (const d of [-1, 1]) {
+      dot(113 + d * 12, 52, 4, dark);
+      dot(113 + d * 10, 63, 5, white);
+    }
+    dot(113, 69, 5, dark);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
