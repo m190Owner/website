@@ -1903,6 +1903,17 @@
     '#faaa71',
     'puppet',
   ]);
+  rows.push([
+    'cloudbank',
+    'Cloudbank',
+    'Idle',
+    'Turn spring water into weather. Route five tanks through changing skies and rebuild a mountain valley while away.',
+    'projects',
+    16,
+    'Weather Maker',
+    '#9ce4ff',
+    'cloudbank',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

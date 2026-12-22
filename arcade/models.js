@@ -2,6 +2,21 @@
 (function (root) {
   const games = {};
   const start = {
+    cloudbank: () => ({
+      last: Date.now(),
+      page: 0,
+      auto: false,
+      tick: 0,
+      tank: 0,
+      motor: 0,
+      coins: 0,
+      selected: 0,
+      battery: 6,
+      stock: [8, 0, 0, 0, 0],
+      valves: [1, 0, 0, 0],
+      reserve: [0, 0, 0, 0],
+      done: Array(16).fill(0),
+    }),
     puppet: () => ({
       page: 0,
       logs: Array.from({ length: 12 }, () => []),
@@ -2858,6 +2873,21 @@
               a.length === 12 &&
               a.every((v) => Array.isArray(v) && v.length <= 100 && v.every((n) => int(n, 4))),
           )
+        );
+      case 'cloudbank':
+        return (
+          int(s.page, 15) &&
+          typeof s.auto === 'boolean' &&
+          int(s.tick, 11) &&
+          int(s.tank, 4) &&
+          int(s.motor, 4) &&
+          int(s.coins, 820) &&
+          int(s.selected, 4) &&
+          int(s.battery, 6) &&
+          list(s.stock, 5, 30 * 2 ** s.tank) &&
+          list(s.valves, 4, 2) &&
+          list(s.reserve, 4, 5) &&
+          list(s.done, 16, 1)
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

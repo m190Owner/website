@@ -141,6 +141,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 170 | Second Glance. Ten illustrated streets with thirty pairs of scenes, twenty-four types of detail, single-picture comparison, contextual clues and clean-run medals. |
 | 171 | Shuttle Club. Eight badminton rivals, stamina and reach, four shot types, a rally coach, shot-by-shot replay and a local duel. |
 | 172 | Pocket Theatre. Twelve marionette plays, shared strings, mirror marks, shortest-path hints and performances you can replay. Backup checks cover 169–172 and Dewdrop Drift. |
+| 173 | Cloudbank. Five linked weather tanks, twelve weather phases, protected stock, a growing valley, sixteen projects and up to twelve hours of offline production. |
 
 ## First 35 concepts
 

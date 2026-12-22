@@ -9316,6 +9316,126 @@ test('puppet touch pulls, damaged logs, invalid records and undo', () => {
   s.logs[0] = [7];
   assert.equal(M.valid('puppet', s), false);
 });
+test('cloudbank all sixteen projects complete through the station controls with reloads and upgrades', () => {
+  const G = require('../arcade/packs/cloudbank.js'),
+    keys = {};
+  let s = M.start.cloudbank();
+  const restore = () => {
+    s = JSON.parse(JSON.stringify(s));
+    return cabinet(A.get('cloudbank'), s, keys);
+  };
+  let click = restore(),
+    cycles = 0;
+  for (let i = 0; i < 16; i++) {
+    assert.equal(s.page, i);
+    keys.p();
+    let n = 0;
+    while (!G.can(s) && n < 500) {
+      const stock = s.stock.slice(),
+        forecast = G.forecast(s);
+      assert.deepEqual(s.stock, stock);
+      G.settle(s, s.last + 5000);
+      assert.deepEqual(
+        s.stock,
+        stock.map((v, j) => v + forecast[j]),
+      );
+      n++;
+    }
+    cycles += n;
+    click = restore();
+    assert.ok(G.can(s), G.jobs[i].name);
+    keys.g();
+    assert.equal(s.done[i], 1);
+    const wallet = s.coins;
+    keys.g();
+    assert.equal(s.coins, wallet);
+    for (const j of [i % 2, 1 - (i % 2)]) {
+      const cost = G.cost(s, j);
+      if (cost && cost <= s.coins) {
+        click((j ? 'Motor' : 'Tanks') + ' · ' + cost);
+        break;
+      }
+    }
+    click('Next project');
+  }
+  assert.equal(G.count(s), 16);
+  assert.equal(s.tank, 4);
+  assert.equal(s.motor, 4);
+  assert.equal(s.coins, 515);
+  assert.equal(cycles, 593);
+});
+test('cloudbank offline production is chunk invariant, ignores backwards clocks and awards the project once', () => {
+  const G = require('../arcade/packs/cloudbank.js'),
+    s = M.start.cloudbank();
+  s.auto = true;
+  s.page = 4;
+  G.plan(s);
+  const b = structuredClone(s);
+  const start = s.last;
+  G.settle(s, start + 1200567);
+  for (let t = 0; t < 1200567; t += 7123) G.settle(b, start + t);
+  G.settle(b, start + 1200567);
+  assert.deepEqual(s, b);
+  assert.ok(s.done[4]);
+  assert.equal(s.coins, 18);
+  assert.equal(G.settle(b, start), 0);
+  assert.equal(G.settle(b, start + 1200567), 0);
+  assert.deepEqual(s, b);
+  assert.equal(G.settle(b, start + 96005678), 8640);
+  assert.equal(G.settle(b, start + 96005678), 0);
+  assert.equal(b.coins, 18);
+  assert.equal(b.last, start + 96005000);
+  assert.ok(M.valid('cloudbank', b));
+});
+test('cloudbank reserve protection, touch valves, boosts and the illustrated journal', () => {
+  const G = require('../arcade/packs/cloudbank.js'),
+    s = M.start.cloudbank(),
+    keys = {},
+    surfaces = [],
+    click = cabinet(A.get('cloudbank'), s, keys, [], surfaces);
+  const tap = (x, y) => surfaces[0].onpointerdown([x, y]);
+  tap(230, 505);
+  assert.equal(s.valves[0], 2);
+  keys.b();
+  assert.equal(s.stock[1], 1);
+  assert.equal(s.stock[0], 6);
+  assert.equal(s.battery, 5);
+  keys[1]();
+  keys.r();
+  keys.r();
+  keys[2]();
+  keys.b();
+  assert.equal(s.battery, 5);
+  assert.ok(!G.buy(s, 0));
+  assert.ok(!G.buy(s, 1));
+  keys.j();
+  tap(410, 570);
+  assert.equal(s.page, 15);
+  click('Auto build');
+  assert.equal(s.auto, true);
+  keys.p();
+  G.settle(s, s.last + 600000);
+  assert.equal(s.stock[0], 30);
+  assert.equal(s.done[15], 0);
+  s.stock[0]++;
+  assert.ok(!M.valid('cloudbank', s));
+});
+test('cloudbank forecasts include automatic construction without spending the real stock', () => {
+  const G = require('../arcade/packs/cloudbank.js'),
+    s = M.start.cloudbank();
+  s.auto = true;
+  const change = G.forecast(s);
+  assert.equal(s.done[0], 0);
+  assert.equal(s.coins, 0);
+  const stock = s.stock.slice();
+  G.settle(s, s.last + 5000);
+  assert.deepEqual(
+    s.stock,
+    stock.map((v, i) => v + change[i]),
+  );
+  assert.equal(s.done[0], 1);
+  assert.equal(s.coins, 4);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

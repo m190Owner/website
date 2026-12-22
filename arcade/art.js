@@ -3167,6 +3167,25 @@ function cover(canvas, id, color) {
     r(0, 107, 240, 3, gold);
     return;
   }
+  if (id === 'cloudbank') {
+    r(0, 0, 240, 120, '#345b82');
+    dot(196, 31, 21, gold);
+    for (let j = 0; j < 5; j++) {
+      const x = 27 + j * 46,
+        h = 40 + ((j * 19) % 35);
+      r(x - 16, 116 - h, 33, h, dark);
+      r(x - 13, 119 - h, 27, h - 7, [blue, white, '#739eff', white, '#d4a3fc'][j]);
+      r(x - 9, 122 - h, 6, h - 17, '#ffffff88');
+    }
+    for (const x of [49, 126]) {
+      dot(x, 29, 15, white);
+      dot(x + 19, 18, 18, white);
+      dot(x + 39, 26, 15, white);
+      r(x, 25, 41, 18, white);
+      for (let i = 0; i < 3; i++) line(x + 18 * i, 48, x - 5 + 18 * i, 57, blue, 3);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
