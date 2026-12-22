@@ -1342,6 +1342,17 @@
     '#75f5d3',
     'vista',
   ]);
+  rows.push([
+    'velo',
+    'Breakaway Club',
+    'Strategy',
+    'Outride three rivals across ten timed stages. Draft in headwinds and save energy for the break.',
+    'wins',
+    10,
+    'Yellow Jersey',
+    '#ffd264',
+    'velo',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

@@ -4686,6 +4686,66 @@ test('vista fixed towers resist edits, hints flag mistakes and undo retains meda
   s.logs[0].push(150);
   assert.ok(!M.valid('vista', s));
 });
+test('velo coach finds winning rides for ten stages and resumed controls repeat them', () => {
+  const G = require('../arcade/packs/velo.js'),
+    keys = {};
+  let s = M.start.velo();
+  for (let k = 0; k < 10; k++) {
+    const solution = G.coach(G.start(k));
+    assert.ok(solution.margin > 0);
+    assert.equal(solution.log.length, G.tours[k][1].length);
+    cabinet(A.get('velo'), s, keys);
+    for (const [j, m] of [...solution.log].entries()) {
+      if (j === 2) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('velo'), s, keys);
+      }
+      keys[+m + 1]();
+    }
+    const finish = G.replay(k, s.logs[k]);
+    assert.equal(s.best[k], finish.field[0].x);
+    assert.equal(G.margin(finish), solution.margin);
+    keys[1]();
+    assert.equal(s.logs[k], solution.log);
+    keys.n();
+  }
+  assert.equal(s.page, 0);
+});
+test('velo drafting changes in the wind, ends on climbs and only triggers within five metres', () => {
+  const G = require('../arcade/packs/velo.js'),
+    t = G.start(3);
+  t.field[2].x = 5;
+  assert.equal(G.effect(t, 0, 1).gain, 8);
+  t.field[2].x = 6;
+  assert.equal(G.effect(t, 0, 1).gain, 4);
+  t.field[2].x = 1;
+  t.k = 4;
+  assert.equal(G.effect(t, 0, 1).gain, 3);
+  assert.equal(G.effect(t, 0, 1).energy, 9);
+  t.k = 0;
+  t.lap = 4;
+  assert.equal(G.effect(t, 0, 0).energy, 14);
+  assert.equal(G.effect(t, 0, 0).gain, 5);
+});
+test('velo touch sprint has a cooldown, rewind retains records and bad input fails', () => {
+  const s = M.start.velo(),
+    keys = {},
+    surfaces = [],
+    frames = [],
+    click = cabinet(A.get('velo'), s, keys, frames, surfaces);
+  surfaces[0].onpointerdown([670, 450]);
+  frames[0](0.08);
+  keys[4]();
+  assert.equal(s.logs[0], '3');
+  click('Coach');
+  click('Restart stage');
+  for (const m of '20032223') keys[+m + 1]();
+  keys.z();
+  assert.equal(s.best[0], 80);
+  assert.equal(s.logs[0], '2003222');
+  s.logs[0] = '12A';
+  assert.equal(M.valid('velo', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    velo: () => ({ page: 0, logs: Array(10).fill(''), best: Array(10).fill(0) }),
     vista: () => ({ page: 0, logs: Array.from({ length: 16 }, () => []), cleared: Array(16).fill(0) }),
     soar: () => ({ page: 0, ghost: true, logs: Array(10).fill(''), records: Array(10).fill('') }),
     chime: () => ({ page: 0, logs: Array.from({ length: 12 }, () => []), best: Array(12).fill(0) }),
@@ -1775,6 +1776,14 @@
           Array.isArray(s.logs) &&
           s.logs.length === 16 &&
           s.logs.every((a) => Array.isArray(a) && a.length <= 200 && a.every((m) => int(m, 149)))
+        );
+      case 'velo':
+        return (
+          int(s.page, 9) &&
+          list(s.best, 10, 270) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 10 &&
+          s.logs.every((a) => typeof a === 'string' && /^[0-3]{0,18}$/.test(a))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

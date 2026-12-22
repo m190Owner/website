@@ -2127,6 +2127,26 @@ function cover(canvas, id, color) {
     line(5, 41, 170, 41, white, 2);
     return;
   }
+  if (id === 'velo') {
+    dot(171, 32, 22, gold);
+    r(0, 76, 240, 44, '#434861');
+    for (let i = 0; i < 3; i++) {
+      const x = 46 + i * 70,
+        y = 83 - i * 6,
+        col = [blue, pink, gold][i];
+      for (let k of [-19, 19]) {
+        dot(x + k, y, 14, dark);
+        dot(x + k, y, 9, white);
+        dot(x + k, y, 6, dark);
+      }
+      line(x - 19, y, x - 5, y - 19, col, 4);
+      line(x - 5, y - 19, x + 19, y, col, 4);
+      line(x - 6, y - 19, x + 9, y - 33, col, 9);
+      line(x + 9, y - 33, x + 16, y - 14, white, 4);
+      dot(x + 13, y - 40, 7, col);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
