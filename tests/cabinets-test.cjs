@@ -8819,6 +8819,92 @@ test('wick wrong beats, duplicate matches, touch selection and reversible swaps'
   assert.deepEqual(s.pins[2], [0, 0]);
   assert.equal(s.cleared, 4);
 });
+test('dew drives all ten panes to gold through touch, splitting, pause and restored runs', () => {
+  const G = require('../arcade/packs/dew.js'),
+    keys = {},
+    frames = [],
+    surfaces = [];
+  let s = M.start.dew();
+  function restore() {
+    frames.length = 0;
+    s = JSON.parse(JSON.stringify(s));
+    return cabinet(A.get('dew'), s, keys, frames, surfaces);
+  }
+  let click = restore();
+  for (const [i, f] of G.gardens.entries()) {
+    keys.p();
+    for (const [j, row] of f.rows.entries()) {
+      const tap = (x) => surfaces.at(-1).onpointerdown([x, 400]);
+      tap(row.x);
+      let r = G.replay(f, s.logs[i]);
+      while (row.space && G.radius(r.mass) > row.space - 2 && r.mass > 1) {
+        keys.s();
+        r = G.replay(f, s.logs[i]);
+      }
+      for (let n = r.tick; n < (j + 1) * f.ticks; n++) frames[0](0.05);
+      if (j === 2) {
+        keys.p();
+        frames[0](0.05);
+        assert.equal(s.logs[i].length, 3 * f.ticks);
+        click = restore();
+        keys.p();
+      }
+    }
+    const r = G.replay(f, s.best[i]);
+    assert.equal(r.status, 'Home', f.name);
+    assert.equal(r.picked, f.rows.length);
+    assert.equal(G.grade(G.scoreRun(r), i), 3);
+    click('Best ghost');
+    assert.deepEqual(s.logs[i], []);
+    click('Hide ghost');
+    click('Next pane');
+  }
+  assert.equal(s.page, 0);
+});
+test('dew practice rewind, thorn loss and mode switches protect the scored run', () => {
+  const s = M.start.dew(),
+    keys = {},
+    frames = [],
+    click = cabinet(A.get('dew'), s, keys, frames);
+  keys.p();
+  frames[0](0.05);
+  keys.u();
+  assert.deepEqual(s.logs[0], [30]);
+  click('Practice');
+  keys.p();
+  for (let j = 0; j < 216; j++) frames[0](0.05);
+  const G = require('../arcade/packs/dew.js');
+  assert.equal(G.replay(G.gardens[0], s.logs[10]).status, 'Burst');
+  assert.equal(s.logs[10].length, 108);
+  keys.u();
+  assert.equal(s.logs[10].length, 72);
+  click('Normal speed');
+  assert.deepEqual(s.logs[0], [30]);
+  assert.deepEqual(s.best[0], []);
+  s.logs[0] = [122];
+  assert.ok(!M.valid('dew', s));
+});
+test('dew wind, mass, edge bonuses, loss of water and bypass geometry', () => {
+  const G = require('../arcade/packs/dew.js'),
+    f = G.gardens[2],
+    row = f.rows[2];
+  assert.equal(G.snap(f, { tick: 64 }, 46), 47);
+  assert.ok(!G.pass(row, row.x, 10));
+  assert.ok(G.pass(row, row.side, 10));
+  assert.ok(G.pass(row, row.x, 9));
+  const edge = G.move(f, { ...G.start(), x: 470, mass: 9, tick: 95 }, 47);
+  assert.equal(edge.grazes, 1);
+  assert.equal(edge.mass, 10);
+  const burst = G.move(f, { ...G.start(), x: 470, mass: 10, tick: 95 }, 47);
+  assert.equal(burst.status, 'Burst');
+  assert.equal(G.move(f, burst, 108), burst);
+  const x = G.move(f, { ...G.start(), x: 470, mass: 10, tick: 95 }, 108);
+  assert.equal(x.mass, 9);
+  assert.equal(x.shed, 2);
+  assert.equal(x.grazes, 1);
+  assert.ok(G.move(G.gardens[3], G.start(), 30).v > 0);
+  assert.ok(G.move(f, G.start(), 60).v > G.move(f, { ...G.start(), mass: 10 }, 60).v);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

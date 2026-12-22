@@ -3066,6 +3066,32 @@ function cover(canvas, id, color) {
     dot(112, 60, 4, pink);
     return;
   }
+  if (id === 'dew') {
+    r(0, 0, 240, 120, '#1a4b5c');
+    for (let i = 0; i < 11; i++) {
+      line(i * 24, 0, i * 24, 120, '#265d71', 2);
+      line(i * 24, (i * 41) % 97, i * 24 - 12, ((i * 41) % 97) + 28, '#488092', 2);
+    }
+    for (const [x, y, n] of [
+      [108, 44, 27],
+      [120, 10, 8],
+      [144, 84, 11],
+      [52, 21, 9],
+      [191, 34, 7],
+    ]) {
+      dot(x, y, n, blue);
+      dot(x, y, n * 0.78, '#227fad');
+      dot(x - 2, y - 2, n * 0.6, '#7aeadb');
+      dot(x - n * 0.32, y - n * 0.34, Math.ceil(n * 0.22), white);
+    }
+    for (let i = 0; i < 240; i += 14)
+      if (i < 105 || i > 180) {
+        r(i, 86, 14, 6, pink);
+        line(i, 86, i + 7, 76, pink, 4);
+        line(i + 7, 76, i + 14, 86, pink, 4);
+      }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

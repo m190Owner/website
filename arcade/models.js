@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    dew: () => ({
+      page: 0,
+      practice: false,
+      logs: Array.from({ length: 20 }, () => []),
+      best: Array.from({ length: 20 }, () => []),
+    }),
     wick: () => ({
       page: 0,
       cleared: 0,
@@ -2766,6 +2772,17 @@
             (p, i) =>
               list(p, [1, 1, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4][i], 9) &&
               p.every((n, j) => !n || p.indexOf(n) === j),
+          )
+        );
+      case 'dew':
+        return (
+          int(s.page, 9) &&
+          typeof s.practice === 'boolean' &&
+          [s.logs, s.best].every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length === 20 &&
+              a.every((v) => Array.isArray(v) && v.length <= 500 && v.every((n) => int(n, 121))),
           )
         );
       case 'sand':

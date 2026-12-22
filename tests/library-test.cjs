@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 167);
+  assert.equal(A.games.length, 168);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -859,6 +859,43 @@ test('Arcade Pass restores a pearl harvest, live word, rotating rings, sonar run
   const F = require('../arcade/packs/fox.js'),
     f = F.maps[0];
   assert.equal(F.history(f, read('fox').logs[0], F.planner(f)).at(-1).pos, 5);
+});
+test('Arcade Pass restores a convoy, the night market, fireworks, rain and a sonar flight', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['sluice', 'nightfair', 'wick', 'dew', 'batlight'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  saves.sluice.records[0] = [8, 10, 3, 11, 5, 12];
+  saves.nightfair.log = [4, 7, 21];
+  saves.nightfair.seen = 8;
+  saves.nightfair.paths[3] = [4, 7, 21];
+  saves.wick.pins[11] = [9, 3, 2, 7];
+  saves.wick.cleared = 2048;
+  saves.dew.logs[0] = [30, 30, 30, 91, 30];
+  saves.dew.best[10] = [30, 23, 18, 23, 34, 42, 37, 30].flatMap((v) => Array(36).fill(v));
+  saves.batlight.logs[0] = [5, 2, 2];
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, 0, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  assert.deepEqual(JSON.parse(dest.getItem(A.key)).installed, pass.installed);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  const S = require('../arcade/packs/sluice.js');
+  assert.equal(S.replay(S.contracts[0], read('sluice').records[0]).cost, 8);
+  const N = require('../arcade/packs/nightfair.js');
+  assert.equal(N.walk(read('nightfair').paths[3], 8).end, 3);
+  const W = require('../arcade/packs/wick.js');
+  assert.ok(W.won(W.shows[11], read('wick').pins[11]));
+  const D = require('../arcade/packs/dew.js');
+  assert.equal(D.replay(D.gardens[0], read('dew').logs[0]).mass, 2);
+  assert.equal(D.scoreRun(D.replay(D.gardens[0], read('dew').best[10])), 130);
+  const B = require('../arcade/packs/batlight.js');
+  assert.equal(B.replay(B.caverns[0], read('batlight').logs[0]).echoes, 2);
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),

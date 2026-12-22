@@ -1848,6 +1848,17 @@
     '#ffbe70',
     'wick',
   ]);
+  rows.push([
+    'dew',
+    'Dewdrop Drift',
+    'Action',
+    'Steer a growing droplet down ten greenhouse windows. Split to slip between thorns or take a wider route.',
+    'stars',
+    18,
+    'Rainmaker',
+    '#74eadb',
+    'dew',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
