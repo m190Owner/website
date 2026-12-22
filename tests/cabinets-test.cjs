@@ -7234,6 +7234,135 @@ test('carom prevents empty replays, clamps strength and keeps misses out of the 
   s.cues[0] = [360, 5, 0];
   assert.ok(!M.valid('carom', s));
 });
+test('cylinder uniquely solves every score and can advise from a wrong pin', () => {
+  const G = require('../arcade/packs/cylinder.js');
+  for (const [k, [, , melody]] of G.layouts.entries()) {
+    const l = G.chart(k),
+      p = [...melody].map(Number);
+    assert.deepEqual(G.solve(l), [p]);
+    assert.ok(G.diff(l, p).won);
+    const a = Array(l.n).fill(0);
+    a[0] = (p[0] % 5) + 1;
+    assert.equal(G.solve(l, a).length, 0);
+    for (let n = 0; n <= l.n && !G.diff(l, a).won; n++) {
+      const [i, v] = G.clue(l, a);
+      a[i] = v;
+    }
+    assert.deepEqual(a, p);
+  }
+  assert.deepEqual(G.strike(G.chart(2), 7, 5), [
+    [7, 5],
+    [0, 1],
+  ]);
+  assert.deepEqual(G.strike(G.chart(3), 7, 1), [
+    [7, 1],
+    [0, 5],
+  ]);
+});
+test('cylinder enters twelve complete music rolls through pointer and keys and resumes from storage', () => {
+  const G = require('../arcade/packs/cylinder.js'),
+    keys = {},
+    surfaces = [],
+    frames = [];
+  let s = M.start.cylinder(),
+    open = () => cabinet(A.get('cylinder'), s, keys, frames, surfaces);
+  let click = open();
+  for (const [k, [, , melody]] of G.layouts.entries()) {
+    const c = surfaces.at(-1),
+      x = (i) => 68 + ((i + 0.5) * 678) / melody.length;
+    for (const [j, q] of [...melody].entries()) {
+      if (!q) continue;
+      c.onpointerdown([x(j), 113]);
+      c.onpointermove([x(j), 113 + (5 - q) * 60]);
+      c.onpointerup([x(j), 113 + (5 - q) * 60]);
+    }
+    assert.equal(s.won[k], 1);
+    click('Play score');
+    frames.at(-1)(0.65);
+    click('Stop score');
+    s = JSON.parse(JSON.stringify(s));
+    click = open();
+    assert.deepEqual(s.rolls[k], [...melody].map(Number));
+    keys.n();
+  }
+  assert.equal(s.page, 0);
+  click('Clear roll');
+  keys.h();
+  keys.c();
+  assert.equal(s.rolls[0][0], 1);
+  keys.z();
+  assert.equal(s.rolls[0][0], 0);
+});
+test('cylinder studio layers wrap, keep separate saved pins and tolerate missing audio', () => {
+  const s = M.start.cylinder(),
+    keys = {},
+    frames = [],
+    click = cabinet(A.get('cylinder'), s, keys, frames);
+  keys.p();
+  keys.s();
+  keys.m();
+  click('Mirror pins');
+  keys[3]();
+  keys[1]();
+  keys[0]();
+  keys[5]();
+  click('Play roll');
+  frames[0](0.68);
+  click('Slower');
+  click('Stop roll');
+  keys.s();
+  assert.equal(s.page, 11);
+  assert.ok(s.rolls[11].every((v) => !v));
+  keys.s();
+  assert.ok(s.layer);
+  assert.deepEqual(s.rolls[12].slice(0, 4), [3, 1, 0, 5]);
+  s.rolls[12][2] = 6;
+  assert.ok(!M.valid('cylinder', s));
+});
+test('cylinder sound is opt-in and each new beat triggers the correct pitches until muted', () => {
+  const previous = global.AudioContext,
+    notes = [],
+    stops = [];
+  global.AudioContext = class {
+    currentTime = 0;
+    resume() {}
+    createOscillator() {
+      return {
+        frequency: {},
+        connect: noop,
+        start() {
+          notes.push(this.frequency.value);
+        },
+        stop(t) {
+          stops.push(t);
+        },
+      };
+    }
+    createGain() {
+      return { gain: { setValueAtTime: noop, exponentialRampToValueAtTime: noop }, connect: noop };
+    }
+  };
+  try {
+    const keys = {},
+      frames = [],
+      click = cabinet(A.get('cylinder'), M.start.cylinder(), keys, frames);
+    keys.t();
+    assert.deepEqual(notes, []);
+    keys.t();
+    click('Sound on');
+    click('Play score');
+    for (let i = 0; i < 7; i++) frames[0](0.08);
+    assert.deepEqual(notes, [261.63, 261.63, 261.63, 329.63]);
+    assert.ok(stops.every((t) => t === 0.51));
+    assert.equal(stops.length, 4);
+    click('Mute');
+    for (let i = 0; i < 14; i++) frames[0](0.08);
+    assert.equal(notes.length, 4);
+  } finally {
+    if (previous) global.AudioContext = previous;
+    else delete global.AudioContext;
+  }
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

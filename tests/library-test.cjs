@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 151);
+  assert.equal(A.games.length, 152);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -699,6 +699,46 @@ test('Arcade Pass restores hockey in motion, island marks, cited sources, a marb
   assert.ok(v.path[s.age[0]][0] > 40);
   const G = require('../arcade/packs/kaiten.js');
   assert.equal(G.replay(G.service(0), read('kaiten').logs[0]).score, 10);
+});
+test('Arcade Pass restores a flock, arcade repairs, moving balls, a custom music roll and old rails', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['sheepdog', 'midnight', 'carom', 'cylinder', 'marbles'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  saves.sheepdog.logs[0] = [4, 1, 2];
+  saves.midnight.logs[0] = [5, 3];
+  saves.carom.cues[0] = [317, 4, 1];
+  saves.carom.ages[0] = 70;
+  saves.cylinder.page = 12;
+  saves.cylinder.rolls[12][5] = 4;
+  saves.cylinder.rolls[0] = [1, 3, 5, 3, 2, 0];
+  saves.marbles.track[0] = [3, 4, 4, 5];
+  saves.marbles.age[0] = 60;
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, 0, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  assert.deepEqual(JSON.parse(dest.getItem(A.key)).installed, pass.installed);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  const D = require('../arcade/packs/sheepdog.js'),
+    b = D.boards[0];
+  assert.ok(D.won(b, D.move(b, D.replay(b, read('sheepdog').logs[0]), 5)));
+  const Mnt = require('../arcade/packs/midnight.js');
+  assert.equal(Mnt.count(Mnt.replay(Mnt.deal(31), read('midnight').logs[0])), 4);
+  const C = require('../arcade/packs/carom.js'),
+    v = read('carom');
+  assert.equal(C.shot(0, ...v.cues[0]).frames[v.ages[0]].hits, 3);
+  const E = require('../arcade/packs/cylinder.js'),
+    r = read('cylinder');
+  assert.equal(E.play(E.chart(r.page), r.rolls[12])[5], 8);
+  assert.ok(E.diff(E.chart(0), r.rolls[0]).won);
+  const G = require('../arcade/packs/marbles.js');
+  assert.equal(G.run(G.courses[0], read('marbles').track[0]).score, 4);
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),

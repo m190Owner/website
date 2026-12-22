@@ -2,6 +2,14 @@
 (function (root) {
   const games = {};
   const start = {
+    cylinder: () => ({
+      page: 0,
+      bookmark: 0,
+      layer: false,
+      slow: false,
+      won: Array(12).fill(0),
+      rolls: [6, 6, 8, 8, 8, 8, 10, 10, 10, 12, 12, 12, 16].map((n) => Array(n).fill(0)),
+    }),
     carom: () => ({
       page: 0,
       line: 1,
@@ -2435,6 +2443,17 @@
                       [-1, 0, 1].includes(v[2]))),
               ),
           )
+        );
+      case 'cylinder':
+        return (
+          int(s.page, 12) &&
+          int(s.bookmark, 11) &&
+          typeof s.layer === 'boolean' &&
+          typeof s.slow === 'boolean' &&
+          list(s.won, 12, 1) &&
+          Array.isArray(s.rolls) &&
+          s.rolls.length === 13 &&
+          s.rolls.every((v, i) => list(v, [6, 6, 8, 8, 8, 8, 10, 10, 10, 12, 12, 12, 16][i], 5))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

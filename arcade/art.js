@@ -2702,6 +2702,20 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'cylinder') {
+    r(0, 0, 240, 120, '#28203e');
+    for (let i = 0; i < 10; i++) {
+      const x = 15 + i * 23;
+      r(x - 8, 10, 18, 100, i === 4 ? gold : '#48385f');
+      for (let j = 0; j < 5; j++) {
+        if ((i + j * 3) % 5 === 0 || i === j + 1) {
+          dot(x, 21 + j * 19, 7, [blue, lime, white, gold, pink][j]);
+          if (j % 2 === 0) dot(x, 21 + j * 19, 4, dark);
+        }
+      }
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

@@ -1672,6 +1672,17 @@
     '#98efd4',
     'carom',
   ]);
+  rows.push([
+    'cylinder',
+    'Echo Music Box',
+    'Puzzle',
+    'Pin a melody to a looping roll. Use delayed harmonies to restore twelve scores or compose your own in the studio.',
+    'scores',
+    12,
+    'Music Box Maker',
+    '#ffbf75',
+    'cylinder',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

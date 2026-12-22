@@ -120,6 +120,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 149 | Sheepdog School. Fourteen pastures, simultaneous flock motion, chain following, bark and bell previews, shortest route hints and field records. |
 | 150 | Midnight Maintenance. Repair the first 150 arcade cabinets across ten banks with paired repairs, spare parts, heat limits, optimal schedules and shuffled overtime. |
 | 151 | Carom Club. Twelve pocketless tables with side spin, cushion counts, rubber posts, low-power goals, progressive coaching and best-shot replays. |
+| 152 | Echo Music Box. Twelve uniquely solvable looping scores with pitch-shifted echoes, optional sound, two tempos and a sixteen-beat studio. Backup checks include games 149–152 and Marble Workshop. |
 
 ## First 35 concepts
 
