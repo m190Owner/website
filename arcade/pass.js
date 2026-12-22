@@ -1254,6 +1254,17 @@
     '#b6f299',
     'crag',
   ]);
+  rows.push([
+    'circus',
+    'Velvet Circus',
+    'Action',
+    'Juggle three to five balls in twelve real juggling patterns. Time each catch and send the next ball across the stage or back to the same hand.',
+    'acts',
+    12,
+    'Ringmaster',
+    '#ffda78',
+    'circus',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

@@ -1990,6 +1990,25 @@ function cover(canvas, id, color) {
     r(124, 43, 5, 5, dark);
     return;
   }
+  if (id === 'circus') {
+    for (let i = 0; i < 10; i++) dot(i * 26, 0, 18, '#b34369');
+    for (let x of [0, 217]) {
+      r(x, 0, 23, 120, '#702248');
+      r(x + 9, 0, 7, 120, '#942852');
+    }
+    for (const [x, y, hue] of [
+      [62, 46, blue],
+      [126, 74, pink],
+      [165, 27, gold],
+    ]) {
+      dot(x, y, 12, hue);
+      dot(x - 4, y - 4, 4, white);
+    }
+    for (let j = 0; j < 10; j++) dot(64 + j * 12, 101 - 3.4 * j * (10 - j), 2, white);
+    r(41, 102, 44, 8, blue);
+    r(154, 102, 44, 8, pink);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

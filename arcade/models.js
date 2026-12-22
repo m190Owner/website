@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    circus: () => ({
+      page: 0,
+      slow: false,
+      logs: Array.from({ length: 24 }, () => []),
+      best: Array(24).fill(0),
+    }),
     crag: () => ({ page: 0, logs: Array.from({ length: 12 }, () => []), best: Array(12).fill(0) }),
     inn: () => ({ page: 0, logs: Array(13).fill(''), best: Array(13).fill(0) }),
     archery: () => ({
@@ -1661,6 +1667,20 @@
           s.logs.length === 12 &&
           s.logs.every(
             (v) => Array.isArray(v) && v.length <= 20 && v.every((m) => int(m, 247) && m % 64 < 56),
+          )
+        );
+      case 'circus':
+        return (
+          int(s.page, 11) &&
+          typeof s.slow === 'boolean' &&
+          list(s.best, 24, 72) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 24 &&
+          s.logs.every(
+            (l, i) =>
+              Array.isArray(l) &&
+              l.length <= [13, 14, 15, 18, 18, 18, 21, 20, 21, 24, 24, 24][i % 12] &&
+              l.every((m) => int(m, 767) && (m === 0 || (m >= 129 && m % 100 >= 29 && m % 100 <= 67))),
           )
         );
       case 'sand':

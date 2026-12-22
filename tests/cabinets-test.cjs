@@ -4093,6 +4093,86 @@ test('crag hints, undo and saved energy survive changing walls', () => {
     assert.equal(M.valid('crag', s), false);
   }
 });
+test('circus hits every beat at both tempos and restores in the middle of all twelve acts', () => {
+  const G = require('../arcade/packs/circus.js'),
+    keys = {},
+    surfaces = [];
+  let s = M.start.circus(),
+    frames = [];
+  cabinet(A.get('circus'), s, keys, frames, surfaces);
+  for (let mode = 0; mode < 2; mode++) {
+    for (let k = 0; k < 12; k++) {
+      const r = G.routine(k),
+        id = k + 12 * mode,
+        dt = r.pace / 60 / (mode ? 0.65 : 1);
+      keys.x();
+      for (let i = 0; i < r.length; i++) {
+        if (i === 6) {
+          s = JSON.parse(JSON.stringify(s));
+          frames = [];
+          cabinet(A.get('circus'), s, keys, frames, surfaces);
+          assert.equal(s.logs[id].length, 6);
+          keys.x();
+        }
+        for (let j = 0; j < 25; j++) frames.at(-1)((dt * (i === 0 || i === 6 ? 1.3 : 1)) / 25);
+        if (i % 2) keys[r.sequence[i]]();
+        else
+          surfaces
+            .at(-1)
+            .onpointerdown([
+              20 + ((r.choices.indexOf(r.sequence[i]) + 0.5) * 600) / r.choices.length,
+              450,
+            ]);
+        assert.equal(s.logs[id][i], +r.sequence[i] * 100 + 50);
+      }
+      assert.equal(s.best[id], r.length * 3);
+      keys.ArrowRight();
+    }
+    keys.m();
+  }
+});
+test('circus patterns conserve the props and have exactly one catch on each beat', () => {
+  const G = require('../arcade/packs/circus.js');
+  for (let k = 0; k < 12; k++) {
+    let a = G.start(k);
+    assert.equal(a.arcs.length, a.n);
+    for (const ch of a.sequence) {
+      const incoming = a.arcs.filter((p) => p.beat + p.height === a.step);
+      assert.equal(incoming.length, 1);
+      const [x, y] = G.location(incoming[0], a.step);
+      assert.equal(x, a.step % 2 === 0 ? 138 : 502);
+      assert.equal(y, 340);
+      a = G.play(a, +ch * 100 + 50);
+      assert.equal(new Set(a.arcs.map((p) => p.id)).size, a.n);
+    }
+  }
+});
+test('circus drops mistimed catches and locks a failed act until encore', () => {
+  const s = M.start.circus(),
+    keys = {},
+    frames = [];
+  const click = cabinet(A.get('circus'), s, keys, frames);
+  keys.x();
+  keys[3]();
+  assert.equal(s.logs[0].length, 0);
+  for (let j = 0; j < 12; j++) frames[0](0.08);
+  keys[1]();
+  keys[3]();
+  assert.deepEqual(s.logs[0], [150]);
+  keys.x();
+  for (let j = 0; j < 50; j++) frames[0](0.08);
+  assert.equal(s.logs[0].length, 1);
+  keys.x();
+  for (let j = 0; j < 55; j++) frames[0](0.08);
+  assert.deepEqual(s.logs[0], [150, 0, 0]);
+  assert.equal(s.best[0], 0);
+  click('Encore');
+  assert.deepEqual(s.logs[0], []);
+  for (const bad of [[1], [799], null, Array(14).fill(0)]) {
+    s.logs[0] = bad;
+    assert.equal(M.valid('circus', s), false);
+  }
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

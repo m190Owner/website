@@ -82,6 +82,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 111 | Crescent Archery. Twelve timed ranges with adjustable aim and draw, moving gates, curved trajectories, replays and optional traces. Also retain the turn limit on finished Freight of Stars voyages. |
 | 112 | The Restless Inn. Thirteen haunted hotel arrangements with nine linked room requests, rotating rows and columns, and shortest path hints. |
 | 113 | Chalk & Crag. Twelve climbing walls with independent hands and feet, balance costs, star detours, specialty holds and minimum energy hints. |
+| 114 | Velvet Circus. Twelve juggling patterns for three to five props, timed arc animation, two tempos and separate mid-act saves. |
 
 ## First 35 concepts
 
