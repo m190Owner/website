@@ -649,6 +649,17 @@
     '#87f8df',
     'brass',
   ]);
+  rows.push([
+    'lantern',
+    'Lantern Press',
+    'Puzzle',
+    'Fold, punch and unfold paper lanterns. Light a street festival with sixteen intricate paper designs.',
+    'lanterns',
+    16,
+    'Paper artisan',
+    '#ffd16c',
+    'lantern',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

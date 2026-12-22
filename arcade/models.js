@@ -2,6 +2,13 @@
 (function (root) {
   const games = {};
   const start = {
+    lantern: () => ({
+      page: 0,
+      log: Array.from({ length: 16 }, () => []),
+      best: Array(16).fill(0),
+      gold: 0,
+      hints: 0,
+    }),
     brass: () => ({ level: 0, rig: 0, records: Array(8).fill(0), moves: '', medals: 0 }),
     post: () => ({
       page: 0,
@@ -592,6 +599,18 @@
           typeof s.moves === 'string' &&
           /^[0-5]{0,30}$/.test(s.moves) &&
           int(s.medals, (1 << s.records.filter(Boolean).length) - 1)
+        );
+      case 'lantern':
+        return (
+          int(s.page, 15) &&
+          list(s.best, 16, 9) &&
+          s.best.every((x, i) => !x || !i || s.best[i - 1]) &&
+          s.page <= s.best.filter(Boolean).length &&
+          Array.isArray(s.log) &&
+          s.log.length === 16 &&
+          s.log.every((a) => Array.isArray(a) && a.length <= 14 && list(a, a.length, 80)) &&
+          int(s.gold, (1 << s.best.filter(Boolean).length) - 1) &&
+          int(s.hints, 65535)
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

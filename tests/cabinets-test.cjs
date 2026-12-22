@@ -104,6 +104,103 @@ function cabinet(g, s = M.start[g.id]?.() || {}, bindings = {}, frames = []) {
   };
 }
 for (const g of A.games.filter((g) => g.pack)) test('start and render ' + g.name, () => cabinet(g));
+test('all lanterns can be folded through player controls, saved, unfolded and displayed together', () => {
+  const L = require('../arcade/packs/lantern.js');
+  let s = M.start.lantern();
+  for (const [i, r] of L.designs.entries()) {
+    let width = i ? 1 : 2,
+      col = 0,
+      row = 0;
+    const keys = {},
+      frames = [];
+    const click = cabinet(A.get('lantern'), s, keys, frames);
+    for (const k of r.route) {
+      if (k < 16) {
+        const n = (k % 4) + 1;
+        while (width < n) {
+          keys['+']();
+          width++;
+        }
+        while (width > n) {
+          keys['-']();
+          width--;
+        }
+        keys['adws'[k >> 2]]();
+        col = row = 0;
+      } else if (k === 16) {
+        keys.u();
+        col = row = 0;
+      } else {
+        const x = (k - 17) % 8,
+          y = (k - 17) >> 3;
+        for (let n = 0; n < Math.abs(x - col); n++) keys[x > col ? 'ArrowRight' : 'ArrowLeft']();
+        for (let n = 0; n < Math.abs(y - row); n++) keys[y > row ? 'ArrowDown' : 'ArrowUp']();
+        keys.x();
+        col = x;
+        row = y;
+      }
+      frames[0](0.06);
+      assert.ok(M.valid('lantern', s));
+    }
+    assert.deepEqual(s.log[i], r.route);
+    assert.equal(s.best[i], r.folds + r.cuts);
+    assert.equal(s.gold, (2 << i) - 1);
+    click('Festival');
+    frames[0](0.05);
+    click('Back to paper');
+    if (i < 15) click('Next design ›');
+    s = JSON.parse(JSON.stringify(s));
+  }
+});
+test('folding preserves every original cell and a physical cut persists across unfolding', () => {
+  const { replay, apply, designs, footprint } = require('../arcade/packs/lantern.js');
+  const r = designs[1],
+    a = replay(r, [1, 9]);
+  assert.deepEqual(
+    footprint(r, a, 1, 1).sort((a, b) => a - b),
+    [0, 3, 12, 15],
+  );
+  assert.equal(apply(r, a, 0), null);
+  assert.equal(apply(r, a, 30), null);
+  const b = replay(r, [1, 9, 26, 16, 16]);
+  assert.equal(b.x.length, 4);
+  assert.equal(b.y.length, 4);
+  assert.deepEqual(
+    [...b.holes].sort((a, b) => a - b),
+    [0, 3, 12, 15],
+  );
+  assert.equal(apply(r, b, 17), null);
+  for (const d of designs)
+    for (let n = 0; n <= d.route.length; n++) {
+      const current = replay(d, d.route.slice(0, n));
+      for (const [k, len] of [
+        ['x', d.w],
+        ['y', d.h],
+      ])
+        assert.deepEqual(
+          current[k].flat().sort((a, b) => a - b),
+          Array.from({ length: len }, (_, j) => j),
+        );
+    }
+});
+test('a hint does not award a gold lantern and fresh paper keeps completed progress', () => {
+  const s = M.start.lantern(),
+    keys = {};
+  const click = cabinet(A.get('lantern'), s, keys);
+  click('Hint');
+  keys.a();
+  click('Hint');
+  keys.x();
+  assert.equal(s.gold, 0);
+  assert.equal(s.best[0], 2);
+  click('Fresh sheet');
+  keys.d();
+  keys.ArrowDown();
+  keys.ArrowRight();
+  keys.x();
+  assert.equal(s.gold, 1);
+  assert.equal(s.best[0], 2);
+});
 test('Brasswing can clear every rival unscathed with each ship, undo and reload', () => {
   const buttons = ['ArrowLeft', 'ArrowRight', 'c', 'm', 'l', 'v'];
   const common = [

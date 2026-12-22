@@ -802,6 +802,25 @@ function cover(canvas, id, color) {
     }
     for (let i = 0; i < 4; i++) line(82 + 18 * i, 42 + 8 * i, 94 + 18 * i, 47 + 8 * i, gold, 4);
   }
+  if (id === 'lantern') {
+    r(0, 0, 240, 120, '#201931');
+    for (let j = 0; j < 3; j++) {
+      const x = 46 + 74 * j,
+        y = j === 1 ? 60 : 39;
+      line(x, 0, x, y, gold, 2);
+      r(x - 30, y - 28, 60, 56, j === 1 ? '#bb4455' : '#893964');
+      for (const n of [-1, 1]) {
+        r(x - 33, y + 28 * n - 3, 66, 6, gold);
+        line(x + 10 * n, y + 32, x + 10 * n, y + 52, pink, 3);
+      }
+      for (let i = -2; i <= 2; i++)
+        for (let k = -2; k <= 2; k++)
+          if (Math.abs(i) + Math.abs(k) === (j === 1 ? 2 : 1) || (!i && !k)) {
+            dot(x + 11 * i, y + k * 10, 5, gold);
+            dot(x + 11 * i, y + k * 10, 3, white);
+          }
+    }
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
