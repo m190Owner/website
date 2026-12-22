@@ -2,6 +2,13 @@
 (function (root) {
   const games = {};
   const start = {
+    seam: () => ({
+      page: 0,
+      wild: false,
+      seed: 1,
+      logs: Array.from({ length: 13 }, () => []),
+      best: Array.from({ length: 13 }, () => []),
+    }),
     sugar: () => ({
       page: 0,
       logs: Array.from({ length: 12 }, () => []),
@@ -2926,6 +2933,19 @@
                     int(c, j + 1 === [4, 8, 12, 12, 11, 14, 16, 12, 12, 16, 17, 24][i] ? 120 : 241),
                   ),
               ),
+          )
+        );
+      case 'seam':
+        return (
+          int(s.page, 11) &&
+          typeof s.wild === 'boolean' &&
+          int(s.seed, 9999) &&
+          s.seed > 0 &&
+          [s.logs, s.best].every(
+            (arr) =>
+              Array.isArray(arr) &&
+              arr.length === 13 &&
+              arr.every((a) => Array.isArray(a) && a.length <= 91 && a.every((c) => int(c, 3))),
           )
         );
       case 'sand':

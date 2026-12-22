@@ -3238,6 +3238,29 @@ function cover(canvas, id, color) {
     dot(106, 101, 3, white);
     return;
   }
+  if (id === 'seam') {
+    r(0, 0, 240, 120, '#4e3544');
+    for (let i = 0; i < 50; i++) {
+      const x = (i % 10) * 24,
+        y = Math.floor(i / 10) * 24;
+      r(x + 1, y + 1, 22, 22, (i * 7) % 5 < 2 ? '#71504a' : '#614654');
+      if ([4, 14, 24, 25, 26, 36].includes(i)) r(x, y, 24, 24, dark);
+      else if (i % 7 === 0) {
+        r(x + 4, y + 10, 16, 6, gold);
+        r(x + 7, y + 6, 10, 4, white);
+      } else if (i % 6 === 1) {
+        dot(x + 12, y + 12, 7, blue);
+        dot(x + 9, y + 8, 2, white);
+      }
+    }
+    r(140, 70, 32, 22, gold);
+    r(145, 74, 22, 9, dark);
+    r(147, 93, 18, 4, pink);
+    r(152, 98, 8, 4, white);
+    dot(150, 78, 2, lime);
+    dot(162, 78, 2, lime);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

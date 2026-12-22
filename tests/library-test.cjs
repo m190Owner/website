@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 175);
+  assert.equal(A.games.length, 176);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -937,6 +937,55 @@ test('Arcade Pass restores bundles, marked changes, badminton, puppet records an
   assert.ok(Mnt.replay(Mnt.acts[6], read('puppet').logs[6]).flipped);
   const D = require('../arcade/packs/dew.js');
   assert.equal(D.replay(D.gardens[0], read('dew').logs[0]).mass, 2);
+});
+test('Arcade Pass restores a weather project, tram track, sugar replay, ore and puppet records', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['cloudbank', 'loopline', 'sugar', 'seam', 'puppet'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  const C = require('../arcade/packs/cloudbank.js');
+  C.pulse(saves.cloudbank, 1);
+  assert.ok(C.deliver(saves.cloudbank));
+  saves.loopline.logs[0] = [1, 7, 13, 20];
+  saves.loopline.hints[0] = 1;
+  saves.sugar.best[0] = [72];
+  saves.sugar.logs[1] = [184];
+  saves.sugar.page = 1;
+  saves.seam.logs[0] = [1, 1, 2, 1];
+  saves.seam.logs[12] = [1];
+  saves.seam.best[0] = [1, 1, 2, 1, 0, 1, 1];
+  saves.puppet.records[0] = [0, 1, 2];
+  saves.puppet.logs[6] = [4];
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, 0, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  assert.deepEqual(JSON.parse(dest.getItem(A.key)).installed, pass.installed);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  const cloud = read('cloudbank');
+  assert.equal(C.count(cloud), 1);
+  assert.equal(C.deliver(cloud), false);
+  assert.equal(C.settle(cloud, cloud.last + 5000), 1);
+  const L = require('../arcade/packs/loopline.js'),
+    map = L.maps[0],
+    marks = map.edges.map(() => 0);
+  for (const code of read('loopline').logs[0]) marks[Math.floor(code / 3)] = code % 3;
+  assert.equal(L.inspect(map, marks).served, 1);
+  const S = require('../arcade/packs/sugar.js');
+  assert.equal(S.replay(S.trays[0], read('sugar').best[0]).status, 'Clear');
+  assert.equal(S.replay(S.trays[1], read('sugar').logs[1]).fallen, 4);
+  const D = require('../arcade/packs/seam.js');
+  assert.deepEqual(D.replay(D.mines[0], read('seam').logs[0]).hold, [1, 1, 1]);
+  assert.equal(D.take(D.replay(D.mines[0], read('seam').best[0])), 52);
+  assert.equal(D.replay(D.wild(1), read('seam').logs[12]).steps, 1);
+  const Mnt = require('../arcade/packs/puppet.js');
+  assert.equal(Mnt.stars(Mnt.acts[0], read('puppet').records[0]), 3);
+  assert.ok(Mnt.replay(Mnt.acts[6], read('puppet').logs[6]).flipped);
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),

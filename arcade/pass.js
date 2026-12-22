@@ -1936,6 +1936,17 @@
     '#ff83aa',
     'sugar',
   ]);
+  rows.push([
+    'seam',
+    'Faultline Freight',
+    'Strategy',
+    'Dig a one-way tunnel. Ship full loads, chase ore bonuses and keep enough power to reach a lift.',
+    'stars',
+    24,
+    'Deep Surveyor',
+    '#7ae6bc',
+    'seam',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

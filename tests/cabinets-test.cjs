@@ -9738,6 +9738,132 @@ test('sugar handles an empty queue, a blocked shot and invalid records', () => {
   s.best[11] = [242];
   assert.equal(M.valid('sugar', s), false);
 });
+test('seam all twelve optimal hauls reach lifts through actual controls and restored saves', () => {
+  const G = require('../arcade/packs/seam.js'),
+    plans = [
+      [52, '1121011'],
+      [63, '10112212121'],
+      [71, '12212110000010121'],
+      [93, '1221101100000112221'],
+      [85, '01221111221000101'],
+      [101, '121122221100001010121'],
+      [79, '112101210000001111'],
+      [89, '10121121122211101'],
+      [122, '10011011222221211100001'],
+      [120, '12221222101000001122121222111'],
+      [120, '122111100010101011222221'],
+      [168, '1000111122222110000011222222100001001'],
+    ],
+    keys = {};
+  let s = M.start.seam();
+  function load() {
+    s = JSON.parse(JSON.stringify(s));
+    return cabinet(A.get('seam'), s, keys);
+  }
+  let click = load();
+  for (const [i, [max, path]] of plans.entries()) {
+    const f = G.contract(G.mines[i]);
+    assert.equal(f.max, max);
+    assert.ok(f.rows.every((row) => row.length === 7));
+    for (const [j, d] of [...path].entries()) {
+      if (j === Math.floor(path.length / 2)) click = load();
+      keys.h();
+      keys['asd'[d]]();
+    }
+    assert.equal(s.page, i);
+    const saved = s.best[i].slice(),
+      r = G.replay(f, saved);
+    assert.equal(saved.join(''), path);
+    assert.equal(r.end, 'Lift');
+    assert.equal(G.take(r), max);
+    assert.equal(G.stars(f, G.take(r)), 3);
+    assert.equal(new Set(G.trail(f, saved)).size, r.steps + 1);
+    click('Undo');
+    assert.equal(s.logs[i].length, path.length - 1);
+    click('Best route');
+    click('Retry');
+    assert.deepEqual(s.best[i], saved);
+    click('Next mine');
+  }
+});
+test('seam a separate enumerator confirms optimal payouts from every opening on four mines', () => {
+  const G = require('../arcade/packs/seam.js');
+  for (const m of G.mines.slice(0, 4)) {
+    const f = G.contract(m);
+    function brute(r) {
+      if (r.end) return G.take(r);
+      return Math.max(
+        ...[0, 1, 2, 3]
+          .map((d) => G.dig(f, r, d))
+          .filter(Boolean)
+          .map(brute),
+      );
+    }
+    for (const d of [0, 1, 2]) {
+      const r = G.dig(f, G.init(f), d);
+      if (r) assert.equal(r.bank + f.solve(r).profit, brute(r));
+    }
+  }
+});
+test('seam ore limits, crossing a belt, evacuation, coal, power limits and route closures', () => {
+  const G = require('../arcade/packs/seam.js'),
+    m = G.mines[0];
+  assert.equal(G.value([1, 1, 1]), 33);
+  assert.equal(G.value([0, 3, 0]), 27);
+  const r = G.replay(m, [1, 1, 2, 1]);
+  assert.deepEqual(r.hold, [1, 1, 1]);
+  assert.equal(G.take(G.dig(m, r, 3)), 16);
+  const sent = G.dig(m, r, 0);
+  assert.equal(G.take(G.dig(m, sent, 3)), 33);
+  assert.deepEqual(sent.hold, [0, 0, 0]);
+  assert.equal(G.dig(m, sent, 2), null);
+  assert.equal(G.dig(m, { ...r, power: 0 }, 0), null);
+  const fake = { ...m, tiles: '.~o+d..' };
+  let p = { ...G.init(m), at: 0, power: 1, hold: [0, 2, 2] };
+  p = G.dig(fake, p, 2);
+  assert.equal(p.power, 1);
+  p = G.dig(fake, p, 2);
+  assert.deepEqual(p.hold, [0, 2, 2]);
+  assert.equal(p.power, 0);
+  assert.equal(G.dig(fake, p, 2), null);
+  assert.equal(G.dig(fake, { ...p, power: 10 }, 2).power, m.fuel);
+});
+test('seam wild layouts guarantee an exit and stay isolated from touch campaign runs', () => {
+  const G = require('../arcade/packs/seam.js'),
+    s = M.start.seam(),
+    keys = {},
+    surfaces = [],
+    click = cabinet(A.get('seam'), s, keys, [], surfaces);
+  for (let seed = 1; seed < 65; seed++) {
+    const f = G.contract(G.wild(seed)),
+      r = G.replay(f, Array(9).fill(1));
+    assert.equal(r.end, 'Lift');
+    assert.ok(f.max >= G.take(r));
+    let a = G.init(f);
+    while (!a.end) a = G.dig(f, a, f.solve(a).dir);
+    assert.equal(G.take(a), f.max);
+  }
+  const tap = surfaces[0].onpointerdown;
+  tap([280, 179]);
+  tap([280, 614]);
+  tap([451, 621]);
+  assert.deepEqual(s.logs[0], [1, 1, 2]);
+  click('Wild mine');
+  keys.s();
+  keys.e();
+  click('Campaign');
+  assert.deepEqual(s.logs[0], [1, 1, 2]);
+  click('Wild mine');
+  assert.deepEqual(s.logs[12], [1, 3]);
+  click('New wild');
+  assert.equal(s.seed, 2);
+  assert.deepEqual(s.logs[12], []);
+  s.seed = 0;
+  assert.equal(M.valid('seam', s), false);
+  s.seed = 1;
+  s.best[2] = [4];
+  assert.ok(!M.valid('seam', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();
