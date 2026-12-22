@@ -2,6 +2,14 @@
 (function (root) {
   const games = {};
   const start = {
+    dominoes: () => ({
+      page: 0,
+      pips: false,
+      moves: Array.from({ length: 16 }, () => []),
+      history: Array.from({ length: 16 }, () => []),
+      best: Array(16).fill(0),
+      help: Array(16).fill(0),
+    }),
     bullseye: () => ({
       page: 0,
       study: false,
@@ -2189,6 +2197,24 @@
           Array.isArray(s.logs) &&
           s.logs.length === 24 &&
           s.logs.every((v) => Array.isArray(v) && v.length <= 6 && v.every((m) => int(m, 719)))
+        );
+      case 'dominoes':
+        return (
+          int(s.page, 15) &&
+          typeof s.pips === 'boolean' &&
+          list(s.best, 16, 2) &&
+          list(s.help, 16, 99) &&
+          [s.moves, s.history].every(
+            (a, k) =>
+              Array.isArray(a) &&
+              a.length === 16 &&
+              a.every(
+                (v, j) =>
+                  Array.isArray(v) &&
+                  v.length <= (k ? 120 : 21) &&
+                  v.every((m) => int(m, [16, 30, 48, 70][Math.floor(j / 4)])),
+              ),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

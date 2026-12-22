@@ -1573,6 +1573,17 @@
     '#ffcf72',
     'bullseye',
   ]);
+  rows.push([
+    'dominoes',
+    'Domino Archive',
+    'Puzzle',
+    'Find the hidden borders in a tray of loose pips. Rebuild every tile exactly once.',
+    'trays',
+    16,
+    'Set Curator',
+    '#8ff1c4',
+    'dominoes',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

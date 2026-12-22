@@ -6458,6 +6458,88 @@ test('bullseye practice ticks, checkout advice and undo stay separate from timed
   s.logs[0] = [720];
   assert.equal(M.valid('bullseye', s), false);
 });
+test('dominoes sixteen uniquely solvable trays cover every cell and pair once after pointer play and restores', () => {
+  const G = require('../arcade/packs/dominoes.js'),
+    keys = {},
+    frames = [],
+    surfaces = [];
+  let s = M.start.dominoes();
+  cabinet(A.get('dominoes'), s, keys, frames, surfaces);
+  for (const [k, digits] of G.layouts.entries()) {
+    const l = G.board(digits),
+      sol = G.solve(l),
+      d = 470 / l.w;
+    assert.equal(sol.length, 1);
+    assert.equal(l.h * l.w, digits.length);
+    const tap = (i) =>
+      surfaces
+        .at(-1)
+        .onpointerdown([
+          17 + d * ((i % l.w) + 0.5),
+          248 - (l.h * d) / 2 + d * (Math.floor(i / l.w) + 0.5),
+        ]);
+    for (const [j, m] of sol[0].entries()) {
+      const { a, b } = l.edges[m];
+      tap(b);
+      tap(a);
+      if (j === 2) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('dominoes'), s, keys, frames, surfaces);
+      }
+    }
+    const v = G.used(l, s.moves[k]);
+    assert.equal(v.busy.size, digits.length);
+    assert.deepEqual(v.spent, new Set(l.all));
+    assert.equal(s.best[k], 2);
+    keys.n();
+  }
+});
+test('dominoes lift and undo, rack browsing, duplicate tile protection and saved notes', () => {
+  const keys = {},
+    s = M.start.dominoes(),
+    surfaces = [];
+  const click = cabinet(A.get('dominoes'), s, keys, [], surfaces);
+  keys.x();
+  keys.ArrowRight();
+  keys.x();
+  assert.deepEqual(s.moves[0], [0]);
+  keys.ArrowRight();
+  keys.x();
+  keys.ArrowRight();
+  keys.x();
+  assert.deepEqual(s.moves[0], [0]);
+  keys.h();
+  keys.m();
+  assert.equal(s.pips, true);
+  surfaces[0].onpointerdown([554, 87]);
+  keys.ArrowLeft();
+  keys.ArrowLeft();
+  keys.x();
+  assert.deepEqual(s.moves[0], []);
+  cabinet(A.get('dominoes'), s, keys);
+  keys.z();
+  assert.deepEqual(s.moves[0], [0]);
+  keys.z();
+  assert.deepEqual(s.moves[0], []);
+  assert.equal(s.help[0], 1);
+  s.history[0] = [17];
+  assert.equal(M.valid('dominoes', s), false);
+});
+test('dominoes forced pair and forced cell deductions agree with every solution', () => {
+  const G = require('../arcade/packs/dominoes.js');
+  const kinds = new Set();
+  for (const digits of G.layouts) {
+    const l = G.board(digits),
+      path = G.solve(l)[0];
+    path.forEach((j, k) => {
+      const v = G.used(l, path.slice(0, k)),
+        a = G.branch(l, v);
+      assert.ok(a.options.includes(j));
+      if (a.options.length === 1) kinds.add(a.kind);
+    });
+  }
+  assert.equal(kinds.size, 2);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

@@ -2503,6 +2503,21 @@ function cover(canvas, id, color) {
     line(174, 31, 204, 31, blue, 9);
     return;
   }
+  if (id === 'dominoes') {
+    for (let i = 0; i < 3; i++) {
+      const x = 57 + i * 47,
+        y = [22, 12, 19][i];
+      r(x - 4, y - 4, 44, 86, dark);
+      r(x, y, 36, 78, i === 1 ? gold : white);
+      r(x + 3, y + 38, 30, 2, dark);
+      for (let j = 0; j < 2; j++) {
+        const n = [5, 1, 2, 4, 3, 0][i * 2 + j];
+        for (const k of [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8]][n])
+          dot(x + 8 + (k % 3) * 10, y + j * 40 + 9 + Math.floor(k / 3) * 10, 3, dark);
+      }
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
