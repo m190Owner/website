@@ -14,6 +14,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 31–32 | Build a Computer From Sand and Grow a Mountain. A four-bit processor, six programs and a six-landmark landscape. |
 | 33–34 | Tab Wars and The Loading Screen. Solo and local two-tab battles, ten repairs and three hidden passengers. |
 | 35–36 | Window Walker and The Website Remembers. Fourteen solved desktops and twelve fog crossings with a persistent lighthouse journal. |
+| 37–39 | One Shared Island, The Last Tree and Messages in Bottles. Daily planning, root networks and sailing routes with shared contributions. |
 
 ## First 35 concepts
 
@@ -28,12 +29,12 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 - [x] The Website Remembers
 - [x] Window Walker
 - [x] The Loading Screen
-- [ ] One Shared Island
-- [ ] The Last Tree
+- [x] One Shared Island
+- [x] The Last Tree
 - [ ] Internet Aquarium
 - [ ] The Infinite Tower
 - [ ] Civilization.exe
-- [ ] Messages in Bottles
+- [x] Messages in Bottles
 - [ ] The Eternal Train
 - [x] Grow a Mountain
 - [ ] Boil the Ocean

@@ -393,6 +393,41 @@
       'keepsake',
     ],
   );
+  rows.push(
+    [
+      'island',
+      'One Shared Island',
+      'Strategy',
+      'Make one daily change to a shared coast. Plan a thriving habitat in a six-move private survey.',
+      'survey points',
+      16,
+      'Island planner',
+      '#89ebcf',
+      'island',
+    ],
+    [
+      'tree',
+      'The Last Tree',
+      'Puzzle',
+      'Twist roots into living circuits and give water, light or soil to a tree shared by everyone.',
+      'root puzzles',
+      9,
+      'Grove keeper',
+      '#ade187',
+      'tree',
+    ],
+    [
+      'bottles',
+      'Messages in Bottles',
+      'Puzzle',
+      'Navigate currents, rescue letters and send sealed notes to other shores.',
+      'voyages',
+      7,
+      'Post captain',
+      '#ffcf86',
+      'bottles',
+    ],
+  );
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

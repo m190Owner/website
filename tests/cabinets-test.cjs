@@ -4,6 +4,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const A = (global.Arcade = require('../arcade/pass.js'));
 const M = (global.Cabinets = require('../arcade/models.js'));
+M.coast = require('../arcade/coast.js');
 const noop = () => {};
 global.document = { addEventListener: noop, hidden: false };
 global.window = { addEventListener: noop };

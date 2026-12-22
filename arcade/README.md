@@ -32,6 +32,9 @@ The other games use `/arcade/play.html?game=ID`. The catalogue in `pass.js` defi
 | packs/loading.js | loading |
 | packs/walker.js | walker |
 | packs/keepsake.js | keepsake |
+| packs/island.js | island |
+| packs/tree.js | tree |
+| packs/bottles.js | bottles |
 
 Build a Computer From Sand uses a four-bit accumulator. The eight-hour offline allowance is capped at twice the current invention cost. Grow a Mountain stores a 121-column height map with a four-hour wind allowance.
 
@@ -41,7 +44,13 @@ Playing three titles unlocks Echo Chamber. Completing three badges unlocks Pulse
 
 The pass is stored under `m190.arcade.v1`. Stateful games listed in `models.js` save under `m190.arcade.ID.v1`. Short rounds restart on reload and retain personal records. Golf saves the hole and stroke count, resuming at the tee. Idle simulations process up to 24 hours away. Download Simulator uses a fictional connection and never transfers a real payload. The escape puzzle uses a simulated page.
 
-`backups.js` validates only the listed arcade keys, including the three original formats. Imports replace those keys, so close other games first. The backup limit is 5 MB. No accounts, external assets, server database or game API calls are required.
+`backups.js` validates only the listed arcade keys, including the three original formats. Imports replace those keys, so close other games first. The backup limit is 5 MB. Backups cover personal progress only. No accounts are required.
+
+## Shared worlds
+
+Serve `coast.php` with PHP 8+ and give PHP write access to `arcade/data/`. Preserve that directory across deployments. Its deny rule and PHP exit headers keep the snapshots private. A seven-day anonymous cookie identifies a browser for contribution limits. Only a per-game digest and expiry are kept for active timers. Use Refresh world to see changes from other visitors. Solo play works without the shared service.
+
+One Shared Island resets the edit allowance at midnight UTC. The Last Tree accepts a resource every 15 seconds. Messages in Bottles accepts a preset note and seal every two minutes and keeps the latest 64. No freeform messages are shared.
 
 ## Local preview
 

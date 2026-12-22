@@ -2,6 +2,9 @@
 (function (root) {
   const games = {};
   const start = {
+    island: () => ({ changes: 0, best: 0 }),
+    tree: () => ({ seeds: 0, solved: 0, given: 0 }),
+    bottles: () => ({ trips: 0, posted: 0, credits: 0, outgoing: 0, seen: [], latest: [] }),
     walker: () => ({ page: 0, cleared: 0, gold: 0 }),
     keepsake: () => ({
       last: 0,
@@ -195,6 +198,24 @@
           int(s.stars, (1 << s.round) - 1) &&
           int(s.errors) &&
           typeof s.peeked === 'boolean'
+        );
+      case 'island':
+        return int(s.changes) && int(s.best, 80);
+      case 'tree':
+        return int(s.seeds) && int(s.solved) && int(s.given) && s.seeds + s.given === s.solved;
+      case 'bottles':
+        return (
+          int(s.trips) &&
+          int(s.posted) &&
+          int(s.credits) &&
+          s.posted + s.credits === s.trips &&
+          int(s.outgoing) &&
+          Array.isArray(s.seen) &&
+          s.seen.length <= 64 &&
+          s.seen.every((x) => int(x)) &&
+          Array.isArray(s.latest) &&
+          (!s.latest.length ||
+            (s.latest.length === 3 && int(s.latest[0]) && int(s.latest[1], 23) && int(s.latest[2], 5)))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
