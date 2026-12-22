@@ -117,6 +117,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 146 | Lighthouse Charts. Sixteen uniquely solvable island maps, draggable brushes, tower counts, live conflict checks and step-by-step deductions. |
 | 147 | The Late Edition. Twelve fictional news assignments, seventy-two sources, competing headlines, reporting budgets and three-star editor reviews. |
 | 148 | Marble Workshop. Twelve adjustable tracks, rolling speed and crosswinds, precision catch scores, drag controls, one-rail hints and saved replays. Backup checks cover 145–148 and Sushi Carousel. |
+| 149 | Sheepdog School. Fourteen pastures, simultaneous flock motion, chain following, bark and bell previews, shortest route hints and field records. |
 
 ## First 35 concepts
 

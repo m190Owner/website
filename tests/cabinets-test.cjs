@@ -6987,6 +6987,83 @@ test('marbles batches a drag into one undo, clamps impossible saved heights and 
   s.undo[0] = [[1, 2, 3, 9]];
   assert.ok(!M.valid('marbles', s));
 });
+test('sheepdog shortest pars are reachable by walking and calling across fourteen saved fields', () => {
+  const G = require('../arcade/packs/sheepdog.js'),
+    keys = {},
+    frames = [],
+    surfaces = [];
+  let s = M.start.sheepdog();
+  const open = () => {
+    frames.length = 0;
+    return cabinet(A.get('sheepdog'), s, keys, frames, surfaces);
+  };
+  open();
+  for (const [k, b] of G.boards.entries()) {
+    const path = G.solve(b);
+    assert.equal(path.length, G.par[k]);
+    assert.ok(!G.won(b, b.initial));
+    for (const [j, m] of path.entries()) {
+      if (j === 2) {
+        s = JSON.parse(JSON.stringify(s));
+        open();
+      }
+      if (m >= 4) {
+        keys[m - 3]();
+        assert.equal(s.logs[k].length, j);
+      }
+      keys[['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft', 'b', 'r'][m]]();
+      for (let i = 0; i < 4; i++) frames[0](0.08);
+    }
+    assert.equal(s.best[k], path.length);
+    assert.deepEqual(s.logs[k], path);
+    keys.z();
+    assert.ok(!G.won(b, G.replay(b, s.logs[k])));
+    assert.equal(s.best[k], path.length);
+    keys.n();
+  }
+  assert.equal(s.page, 0);
+});
+test('sheepdog resolves follow chains, competing destinations, rocks and radius before motion', () => {
+  const G = require('../arcade/packs/sheepdog.js');
+  const call = (rows, m) => {
+    const b = G.field(rows);
+    return G.move(b, b.initial, m);
+  };
+  assert.deepEqual(call(['Dss..'], 4).sheep, [2, 3]);
+  assert.equal(call(['Dss#.'], 4), undefined);
+  assert.equal(call(['Dss..'], 5), undefined);
+  assert.equal(call(['s.s', '...', '.D.'], 5), undefined);
+  assert.equal(call(['D..', '..#', '.s.'], 4), undefined);
+  assert.equal(call(['D..', '.#.', '.s.'], 5), undefined);
+  assert.deepEqual(call(['D.s.s.'], 4).sheep, [3, 4]);
+  assert.equal(call(['Ds..'], 1), undefined);
+  assert.equal(call(['D..', 'ss.', '##.'], 4), undefined);
+});
+test('sheepdog previews are free, taps can finish a field, and corrupt input cannot add invalid steps', () => {
+  const G = require('../arcade/packs/sheepdog.js'),
+    keys = {},
+    surfaces = [],
+    s = M.start.sheepdog();
+  s.logs[0] = [1, 2];
+  const click = cabinet(A.get('sheepdog'), s, keys, [], surfaces);
+  assert.deepEqual(s.logs[0], [2]);
+  click('Undo');
+  click('Hint');
+  const tap = (x, y) => surfaces[0].onpointerdown([x, y]);
+  tap(125, 530);
+  assert.deepEqual(s.logs[0], []);
+  click('Bark');
+  tap(425, 315);
+  tap(425, 395);
+  tap(550, 520);
+  click('Bell');
+  assert.ok(G.won(G.boards[0], G.replay(G.boards[0], s.logs[0])));
+  assert.equal(s.best[0], 4);
+  click('Restart field');
+  assert.equal(s.best[0], 4);
+  s.logs[0] = [6];
+  assert.ok(!M.valid('sheepdog', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

@@ -1639,6 +1639,17 @@
     '#90ffd4',
     'marbles',
   ]);
+  rows.push([
+    'sheepdog',
+    'Sheepdog School',
+    'Puzzle',
+    'Guide the whole flock with barks and bells. Line up a chain of sheep and fill every pen at once.',
+    'fields',
+    14,
+    'Flank Master',
+    '#96ffd2',
+    'sheepdog',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

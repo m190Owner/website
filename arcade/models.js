@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    sheepdog: () => ({ page: 0, logs: Array.from({ length: 14 }, () => []), best: Array(14).fill(0) }),
     marbles: () => ({
       page: 0,
       slow: false,
@@ -2376,6 +2377,14 @@
           Array.isArray(s.undo) &&
           s.undo.length === 12 &&
           s.undo.every((a) => Array.isArray(a) && a.length <= 40 && a.every((v) => list(v, 4, 8)))
+        );
+      case 'sheepdog':
+        return (
+          int(s.page, 13) &&
+          list(s.best, 14, 250) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 14 &&
+          s.logs.every((a) => Array.isArray(a) && a.length <= 250 && a.every((i) => int(i, 5)))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

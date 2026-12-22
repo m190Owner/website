@@ -2634,6 +2634,35 @@ function cover(canvas, id, color) {
     for (let i = 0; i < 3; i++) r(202 + i * 9, 97, 5, 7, white);
     return;
   }
+  if (id === 'sheepdog') {
+    r(0, 0, 240, 120, '#305750');
+    r(0, 10, 154, 100, '#478063');
+    for (let x = 5; x < 240; x += 28)
+      for (let y = 0; y < 120; y += 30) line(x, y + 8, x + 4, y + 1, '#679873', 2);
+    for (const [x, y] of [
+      [111, 34],
+      [136, 87],
+    ]) {
+      for (let i = 0; i < 6; i++)
+        dot(x + 12 * Math.sin(i * 1.05), y + 11 * Math.cos(i * 1.05), 11, white);
+      dot(x, y + 2, 14, dark);
+      dot(x - 5, y, 3, white);
+      dot(x + 5, y, 3, white);
+      dot(x, y + 8, 3, pink);
+      r(x + 59, y - 18, 36, 36, gold);
+      r(x + 63, y - 14, 28, 28, '#305750');
+    }
+    dot(43, 60, 26, '#bd683f');
+    dot(25, 43, 10, dark);
+    dot(61, 43, 10, dark);
+    r(38, 36, 10, 30, white);
+    dot(43, 69, 13, white);
+    dot(43, 65, 5, dark);
+    dot(32, 55, 4, dark);
+    dot(54, 55, 4, dark);
+    r(30, 81, 26, 6, pink);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
