@@ -4334,6 +4334,69 @@ test('sowing local board uses opposite rows, cancels pending AI and rejects brok
     assert.equal(M.valid('sowing', s), false);
   }
 });
+test('span gold bridges cross every site after a mid-build reload', () => {
+  const G = require('../arcade/packs/span.js');
+  let s = M.start.span();
+  for (const [k, plan] of G.plans.entries()) {
+    const b = G.site(k),
+      keys = {},
+      frames = [],
+      surfaces = [];
+    cabinet(A.get('span'), s, keys, frames, surfaces);
+    const tap = (i) => {
+      const { x, y } = b.nodes[i];
+      surfaces.at(-1).onpointerdown([350 + (x - b.n / 2) * Math.min(142, 558 / b.n), 231 + y * 115]);
+    };
+    for (const [t, m] of plan.log.entries()) {
+      if (t === 2) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('span'), s, keys, frames, surfaces);
+      }
+      keys.h();
+      tap(b.bars[m].i);
+      tap(b.bars[m].j);
+    }
+    keys.r();
+    for (let i = 0; i < 50; i++) frames.at(-1)(0.08);
+    assert.equal(s.best[k], plan.price);
+    keys.n();
+  }
+  assert.equal(s.page, 0);
+  assert.ok(s.best.every(Boolean));
+});
+test('span trusses distinguish loose joints from overload, ignore dangling steel and model load reversal', () => {
+  const G = require('../arcade/packs/span.js'),
+    b = G.site(0),
+    a = G.replay(0, [2, 7, 12, 18]);
+  assert.equal(G.inspect(b, []).tests[0].peak, Infinity);
+  assert.equal(a.tests[0].forces[2], -4 / 9);
+  assert.ok(a.tests[0].forces[7] > 0);
+  b.load = 10;
+  const weak = G.inspect(b, a.build);
+  assert.ok(!weak.pass && Number.isFinite(weak.tests[0].peak));
+  a.build[2] = a.build[12] = 2;
+  assert.ok(G.inspect(b, a.build).pass);
+  assert.equal(G.replay(0, [4, 10, 14]).pass, true);
+});
+test('span keyboard cycles reinforced braces, undoes, clears and rejects excess cost', () => {
+  const keys = {},
+    s = M.start.span(),
+    frames = [];
+  let click = cabinet(A.get('span'), s, keys, frames);
+  for (const k of ['x', 'ArrowUp', 'ArrowRight', 'x', 'x', 'ArrowDown', 'ArrowLeft', 'x']) keys[k]();
+  assert.deepEqual(s.logs[0], [2, 2]);
+  keys.z();
+  assert.deepEqual(s.logs[0], [2]);
+  click('Clear');
+  assert.deepEqual(s.logs[0], []);
+  s.logs[0] = [2, 7, 12, 18, 18, 19];
+  cabinet(A.get('span'), s, keys, frames);
+  keys.r();
+  for (let i = 0; i < 20; i++) frames.at(-1)(0.08);
+  assert.equal(s.best[0], 0);
+  s.logs[0].push(46);
+  assert.ok(!M.valid('span', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

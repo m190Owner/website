@@ -1287,6 +1287,17 @@
     '#9df4c2',
     'sowing',
   ]);
+  rows.push([
+    'span',
+    'Span Works',
+    'Sim',
+    'Build trusses across ten valleys and watch each beam take the weight of a moving cart.',
+    'bridges',
+    10,
+    'Ironwright',
+    '#89ead6',
+    'span',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

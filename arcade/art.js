@@ -2046,6 +2046,22 @@ function cover(canvas, id, color) {
       }
     return;
   }
+  if (id === 'span') {
+    dot(175, 42, 26, gold);
+    r(0, 90, 240, 30, '#326382');
+    for (let j = 0; j < 6; j++) r(j * 41, 96 + (j % 3) * 7, 25, 3, blue);
+    for (let x = 20; x < 220; x += 50) {
+      line(x, 79, x + 25, 32, color, 5);
+      line(x + 25, 32, x + 50, 79, color, 5);
+      if (x > 20) line(x - 25, 32, x + 25, 32, color, 4);
+      dot(x + 25, 32, 5, white);
+    }
+    r(0, 77, 240, 6, white);
+    r(101, 53, 32, 18, pink);
+    r(133, 60, 12, 11, gold);
+    for (let x of [108, 137]) dot(x, 73, 6, dark);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

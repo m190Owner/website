@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    span: () => ({ page: 0, logs: Array.from({ length: 10 }, () => []), best: Array(10).fill(0) }),
     sowing: () => ({ page: 0, local: false, best: Array(8).fill(0), logs: Array(16).fill('') }),
     reel: () => ({
       page: 0,
@@ -1713,6 +1714,14 @@
           Array.isArray(s.logs) &&
           s.logs.length === 16 &&
           s.logs.every((v) => typeof v === 'string' && /^[0-5]{0,100}$/.test(v))
+        );
+      case 'span':
+        return (
+          int(s.page, 9) &&
+          list(s.best, 10, 56) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 10 &&
+          s.logs.every((v) => Array.isArray(v) && v.length <= 240 && v.every((m) => int(m, 45)))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
