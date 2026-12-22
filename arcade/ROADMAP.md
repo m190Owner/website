@@ -42,6 +42,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 71 | The Rainkeeper’s Attic. Five illustrated rooms, a clue journal, three mechanical puzzles and four reversible endings. |
 | 72 | Magnet League. Ten rinks with magnetic deflection, moving gates, bank bonuses, a shot trace and local matches. |
 | 73 | The Velvet Job. Ten gallery heists with patrol forecasts, timed blackouts, optional crowns and route advice. |
+| 74 | Clockwork Koi. Twelve articulated fish puzzles with turn previews, shortest-route hints and gold scores. |
 
 ## First 35 concepts
 

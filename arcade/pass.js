@@ -814,6 +814,17 @@
     '#97efcc',
     'velvet',
   ]);
+  rows.push([
+    'koi',
+    'Clockwork Koi',
+    'Puzzle',
+    'Bend a mechanical fish around rocks, line up head and tail and light every lantern in twelve ponds.',
+    'ponds',
+    12,
+    'Golden carp',
+    '#79ead2',
+    'koi',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

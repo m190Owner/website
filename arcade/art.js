@@ -1126,6 +1126,42 @@ function cover(canvas, id, color) {
     sprite(['  xxxx  ', ' xxxxxx ', 'xxxxxxxx', ' xxxxxx ', '  xxxx  ', '   xx   '], 186, 79, 4, blue);
     return;
   }
+  if (id === 'koi') {
+    for (let i = 0; i < 6; i++)
+      for (let j = 0; j < 3; j++) r(i * 40 + 1, j * 40 + 1, 38, 38, (i + j) % 2 ? '#1c4c5c' : '#144557');
+    for (const [x, y] of [
+      [17, 20],
+      [56, 100],
+      [182, 55],
+      [215, 93],
+    ]) {
+      dot(x, y, 12, '#6fa780');
+      r(x, y, 14, 6, '#144557');
+    }
+    line(57, 56, 125, 56, gold, 14);
+    line(125, 56, 125, 94, gold, 14);
+    line(125, 94, 171, 94, gold, 14);
+    for (const [x, y] of [
+      [91, 56],
+      [125, 56],
+      [125, 94],
+    ]) {
+      dot(x, y, 15, dark);
+      dot(x, y, 12, gold);
+      dot(x, y, 6, dark);
+    }
+    for (const i of [-1, 1]) {
+      line(157, 94, 183, 94 + i * 14, blue, 13);
+      dot(63, 54 + i * 17, 9, pink);
+    }
+    dot(49, 56, 22, white);
+    dot(59, 53, 13, pink);
+    for (const k of [-1, 1]) dot(38, 56 + k * 10, 4, dark);
+    dot(161, 22, 14, '#df6f52');
+    dot(161, 22, 9, gold);
+    dot(158, 19, 3, white);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

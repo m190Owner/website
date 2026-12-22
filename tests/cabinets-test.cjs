@@ -451,6 +451,96 @@ test('The Velvet Job supports undo after alarm, pointer waits, mid-hall hints, s
   s.crown[0] = 1;
   assert.equal(M.valid('velvet', s), false);
 });
+test('Clockwork Koi reaches gold in twelve ponds with pointer joints, previews and saved poses', () => {
+  const K = require('../arcade/packs/koi.js'),
+    keys = {},
+    frames = [],
+    surfaces = [];
+  let s = M.start.koi();
+  cabinet(A.get('koi'), s, keys, frames, surfaces);
+  for (const [i, p] of K.ponds.entries()) {
+    const solution = K.route(p, p.body);
+    assert.equal(solution.length, p.par);
+    assert.ok(!K.goal(p, p.body));
+    const pt = (q) => [56 + 76 * (q % 7), 74 + 76 * Math.floor(q / 7)];
+    for (const [j, c] of [...solution].entries()) {
+      const { b } = K.replay(p, s.paths[i]),
+        [k, right, front] = K.decode(c),
+        tap = surfaces.at(-1).onpointerdown;
+      tap(pt(front ? b[0] : b.at(-1)));
+      tap(pt(b[k]));
+      keys.p();
+      assert.equal(s.paths[i].length, j);
+      keys[right ? 'ArrowRight' : 'ArrowLeft']();
+      assert.equal(s.paths[i], solution.slice(0, j + 1));
+      for (let t = 0; t < 5; t++) frames.at(-1)(0.05);
+      s = JSON.parse(JSON.stringify(s));
+      cabinet(A.get('koi'), s, keys, frames, surfaces);
+    }
+    assert.equal(s.best[i], p.par);
+    keys.p();
+    keys.ArrowRight();
+    assert.equal(s.paths[i], solution);
+    keys.n();
+  }
+});
+test('Koi rotations clear rocks, preserve link length, reverse exactly and respect fixed heads', () => {
+  const K = require('../arcade/packs/koi.js');
+  for (const p of K.ponds) {
+    const sol = K.route(p, p.body);
+    for (let j = 0; j <= p.par; j++) {
+      const { b } = K.replay(p, sol.slice(0, j));
+      for (let k = 1; k < b.length - 1; k++)
+        for (const right of [false, true])
+          for (const front of [true, false]) {
+            const dest = K.bend(p, b, k, right, front);
+            if (front && !p.free) assert.equal(dest, null);
+            if (!dest) continue;
+            assert.equal(dest[k], b[k]);
+            assert.equal(new Set(dest).size, b.length);
+            assert.deepEqual(K.bend(p, dest, k, !right, front), b);
+            dest.forEach((q, i) => {
+              assert.ok(q >= 0 && q < 49 && !p.reef.has(q));
+              if (i)
+                assert.equal(
+                  Math.abs((q % 7) - (dest[i - 1] % 7)) +
+                    Math.abs(Math.floor(q / 7) - Math.floor(dest[i - 1] / 7)),
+                  1,
+                );
+            });
+          }
+    }
+  }
+});
+test('Clockwork Koi handles a blocked preview, hint, undo, rewind and malformed imports', () => {
+  const s = M.start.koi(),
+    keys = {};
+  s.page = 4;
+  const click = cabinet(A.get('koi'), s, keys);
+  keys[1]();
+  keys.p();
+  keys.ArrowLeft();
+  assert.equal(s.paths[4], '');
+  keys.h();
+  keys.ArrowLeft();
+  assert.equal(s.paths[4], 'g');
+  click('Rewind');
+  assert.equal(s.paths[4], 'g');
+  click('Confirm rewind');
+  assert.equal(s.paths[4], '');
+  keys.h();
+  keys.ArrowLeft();
+  keys.h();
+  keys.ArrowLeft();
+  assert.equal(s.best[4], 2);
+  keys.z();
+  assert.equal(s.paths[4], 'g');
+  assert.equal(s.best[4], 2);
+  for (const bad of [null, 'a'.repeat(151), 'u', '&']) {
+    s.paths[4] = bad;
+    assert.equal(M.valid('koi', s), false);
+  }
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

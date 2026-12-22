@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    koi: () => ({ page: 0, paths: Array(12).fill(''), best: Array(12).fill(0) }),
     velvet: () => ({
       page: 0,
       logs: Array(10).fill(''),
@@ -914,6 +915,14 @@
           Array.isArray(s.logs) &&
           s.logs.length === 10 &&
           s.logs.every((log) => typeof log === 'string' && /^[urdlwURDLW]{0,80}$/.test(log))
+        );
+      case 'koi':
+        return (
+          int(s.page, 11) &&
+          list(s.best, 12, 150) &&
+          Array.isArray(s.paths) &&
+          s.paths.length === 12 &&
+          s.paths.every((log) => typeof log === 'string' && /^[a-t]{0,150}$/.test(log))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
