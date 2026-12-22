@@ -836,6 +836,87 @@ test('Hints for stained strips, duplicate words and invalid Moth Dictionary impo
     assert.equal(M.valid('moth', s), false);
   }
 });
+test('Tack & Tide has ten fastest races via compass presses with mid-race saves and retained ghosts', () => {
+  const G = require('../arcade/packs/regatta.js'),
+    frames = [],
+    surfaces = [],
+    keys = {};
+  let s = M.start.regatta();
+  cabinet(A.get('regatta'), s, keys, frames, surfaces);
+  for (let i = 0; i < 10; i++) {
+    const p = G.chart(i),
+      path = G.route(p);
+    assert.equal(path.length, G.par[i]);
+    for (const [j, c] of [...path].entries()) {
+      const d = +c;
+      const pt =
+        d === 8
+          ? [624, 221]
+          : [624 + Math.sin((d * Math.PI) / 4) * 93, 221 - Math.cos((d * Math.PI) / 4) * 93];
+      surfaces.at(-1).onpointerdown(pt);
+      assert.equal(s.paths[i].length, j);
+      keys.x();
+      assert.equal(s.paths[i], path.slice(0, j + 1));
+      for (let f = 0; f < 5; f++) frames.at(-1)(0.07);
+      if (j === 4) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('regatta'), s, keys, frames, surfaces);
+      }
+    }
+    assert.equal(s.best[i], path);
+    assert.equal(G.replay(p, path).mark, p.marks.length);
+    keys.r();
+    keys.g();
+    keys.h();
+    keys.x();
+    assert.equal(s.paths[i], path[0]);
+    keys.g();
+    keys.z();
+    assert.equal(s.best[i], path);
+    keys.n();
+  }
+});
+test('Tack & Tide honours wind, drifting waits, mid-leg buoys, momentum and island corners', () => {
+  const G = require('../arcade/packs/regatta.js'),
+    p = G.chart(0);
+  assert.equal(G.sail(p, G.initial(p), 0), null);
+  const b = G.sail(p, { ...G.initial(p), q: 71 }, 2);
+  assert.equal(b.q, 73);
+  const v = G.sail(p, b, 2);
+  assert.equal(v.q, 76);
+  assert.equal(v.momentum, true);
+  const inland = { ...p, rocks: new Set([72, 61]) };
+  assert.equal(G.shift(inland, 71, 1), -1);
+  const q = G.chart(3),
+    drift = G.replay(q, '60');
+  assert.deepEqual(drift.track, [72, 62, 52, 53]);
+  assert.equal(drift.carried, true);
+  assert.equal(G.sail(q, drift, 8).q, 54);
+  assert.equal(G.sail({ ...p, marks: [76, 1] }, G.initial(p), 2).mark, 1);
+  assert.equal(G.sail({ ...p, marks: [76] }, G.initial(p), 2).q, 76);
+  assert.equal(G.sail(p, { ...b, t: 99 }, 2), null);
+});
+test('Regatta rejects incomplete ghost records, never sails without a heading and confirms restart', () => {
+  const s = M.start.regatta(),
+    keys = {};
+  s.best[0] = '111';
+  const click = cabinet(A.get('regatta'), s, keys);
+  assert.equal(s.best[0], '');
+  keys.x();
+  keys[8]();
+  keys.x();
+  assert.equal(s.paths[0], '');
+  keys[9]();
+  keys.x();
+  click('Restart');
+  assert.equal(s.paths[0], '1');
+  click('Confirm restart');
+  assert.equal(s.paths[0], '');
+  for (const log of ['9', 'e', '1'.repeat(100), null]) {
+    s.best[1] = log;
+    assert.equal(M.valid('regatta', s), false);
+  }
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

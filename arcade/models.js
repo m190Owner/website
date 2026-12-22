@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    regatta: () => ({ page: 0, paths: Array(10).fill(''), best: Array(10).fill('') }),
     moth: () => ({
       page: 0,
       medals: Array(12).fill(0),
@@ -992,6 +993,16 @@
             const v = [...r.map].filter((c) => c !== '0');
             return v.every((c) => +c <= n) && new Set(v).size === v.length;
           })
+        );
+      case 'regatta':
+        return (
+          int(s.page, 9) &&
+          [s.paths, s.best].every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length === 10 &&
+              a.every((log) => typeof log === 'string' && /^[0-8]{0,99}$/.test(log)),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

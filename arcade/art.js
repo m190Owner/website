@@ -1218,6 +1218,23 @@ function cover(canvas, id, color) {
     r(118, 36, 4, 52, gold);
     return;
   }
+  if (id === 'regatta') {
+    for (let y = 0; y < 120; y += 16) {
+      r(0, y, 240, 16, y % 32 ? '#255978' : '#1e4761');
+      for (let x = 0; x < 200; x += 38) r(x + (y % 22), y + 9, 20, 2, blue);
+    }
+    for (let i = 0; i < 13; i++) {
+      r(104 - 4 * i, 10 + i * 5, 4 * i, 5, white);
+      r(111, 23 + i * 4, 3 * i, 4, gold);
+    }
+    r(106, 8, 4, 74, dark);
+    for (let i = 0; i < 5; i++) r(53 + i * 4, 79 + i * 4, 111 - i * 9, 4, i ? dark : pink);
+    dot(200, 38, 16, dark);
+    dot(200, 38, 13, gold);
+    txt('1', 200, 44, 18, dark);
+    dot(18, 4, 27, lime);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

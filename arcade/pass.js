@@ -858,6 +858,17 @@
     '#8debd3',
     'moth',
   ]);
+  rows.push([
+    'regatta',
+    'Tack & Tide',
+    'Strategy',
+    'Race a shifting wind around rocky islands. Read the currents, build speed and race your best ghost across ten charts.',
+    'races',
+    10,
+    'Fleet captain',
+    '#89d8ff',
+    'regatta',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
