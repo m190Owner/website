@@ -10570,6 +10570,117 @@ test('ferries separate local keyboard rounds, turn history and malformed saves',
   s.logs[10][1] = 16;
   assert.ok(!M.valid('ferries', s));
 });
+test('operator completes ten distinct stories via the switchboard with restores after each call', () => {
+  const G = require('../arcade/packs/operator.js');
+  let s = M.start.operator(),
+    keys = {},
+    click = cabinet(A.get('operator'), s, keys);
+  for (let i = 0; i < 10; i++) {
+    if (i) click('New shift');
+    const plan = G.guideTo([], i);
+    assert.equal(plan.length, 7);
+    for (const n of plan) {
+      if (n === 22) keys.w();
+      else {
+        const w = G.wires[n];
+        keys[w.from + 1]();
+        keys[w.to + 1]();
+      }
+      s = JSON.parse(JSON.stringify(s));
+      click = cabinet(A.get('operator'), s, keys);
+    }
+    assert.equal(G.read(s.log).end, i);
+    assert.deepEqual(s.records[i], plan);
+    assert.equal(s.goal, i);
+    click('Call log');
+    click('Close log');
+    click('Read saved shift');
+    keys.w();
+    keys.u();
+    assert.deepEqual(s.log, plan);
+    click('Back to switchboard');
+  }
+  assert.equal(s.records.filter((r) => r.length).length, 10);
+});
+test('operator refuses impossible patches and expired requests without spending a call', () => {
+  const G = require('../arcade/packs/operator.js'),
+    s = M.start.operator(),
+    keys = {},
+    surfaces = [];
+  const click = cabinet(A.get('operator'), s, keys, [], surfaces);
+  const tap = (x) => surfaces[0].onpointerdown([x, 159]);
+  tap(540);
+  tap(60);
+  tap(180);
+  assert.deepEqual(s.log, []);
+  click('Hang up');
+  for (let i = 0; i < 3; i++) click('Wait');
+  assert.equal(G.guideTo(s.log, 2), null);
+  tap(60);
+  tap(540);
+  assert.deepEqual(s.log, [22, 22, 22]);
+  keys.Escape();
+  click('Rewind');
+  tap(60);
+  tap(540);
+  assert.deepEqual(s.log, [22, 22, 0]);
+  click('5 Tower · Bo');
+  click('1 Mill · Ask Eli to start the wheel. By call 5');
+  assert.deepEqual(s.log, [22, 22, 0, 4]);
+});
+test('operator preserves both branches across rewinds and reading archived logs', () => {
+  const s = M.start.operator(),
+    keys = {};
+  const click = cabinet(A.get('operator'), s, keys);
+  for (const key of '1551wwwww') keys[key]();
+  const first = s.log.slice();
+  assert.deepEqual(s.records[1], first);
+  for (const key of 'uu561') keys[key]();
+  assert.equal(s.log.length, 6);
+  keys[6]();
+  keys[1]();
+  assert.equal(s.goal, 7);
+  assert.deepEqual(s.records[1], first);
+  assert.deepEqual(s.records[7], s.log);
+  click('New shift');
+  click('2 Pier · Jo');
+  keys[4]();
+  for (let i = 0; i < 6; i++) click('‹ Page');
+  click('Read saved shift');
+  keys[1]();
+  keys[5]();
+  keys.w();
+  keys.u();
+  keys.Escape();
+  assert.deepEqual(s.log, [1]);
+  assert.deepEqual(s.records[1], first);
+});
+test('operator every connection is uniquely addressable and appears in a reachable story', () => {
+  const G = require('../arcade/packs/operator.js');
+  assert.equal(new Set(G.wires.map((w) => w.from * 6 + w.to)).size, 22);
+  const used = new Set();
+  G.endings.forEach((_, i) => {
+    const log = G.guideTo([], i);
+    for (let j = 0; j < log.length; j++) {
+      used.add(log[j]);
+      const prefix = log.slice(0, j);
+      const plan = G.guideTo(prefix, i);
+      assert.equal(G.read(prefix.concat(plan)).end, i);
+    }
+  });
+  assert.equal(used.size, 23);
+});
+test('operator invalid history is isolated and cannot unlock a phantom ending', () => {
+  const s = M.start.operator();
+  s.log = [0, 4, 0, 7];
+  s.records[2] = Array(7).fill(7);
+  cabinet(A.get('operator'), s);
+  assert.deepEqual(s.log, [0, 4]);
+  assert.deepEqual(s.records[2], []);
+  assert.ok(!M.valid('operator', { ...s, goal: 10 }));
+  assert.ok(!M.valid('operator', { ...s, log: [23] }));
+  assert.ok(!M.valid('operator', { ...s, records: [[]] }));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

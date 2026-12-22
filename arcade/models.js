@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    operator: () => ({ goal: 2, log: [], records: Array.from({ length: 10 }, () => []) }),
     ferries: () => ({
       page: 0,
       local: false,
@@ -3048,6 +3049,18 @@
               a.length <= 36 &&
               new Set(a).size === a.length &&
               a.every((c) => int(c, i % 10 < 3 ? 15 : i % 10 < 7 ? 24 : 35)),
+          )
+        );
+      case 'operator':
+        return (
+          int(s.goal, 9) &&
+          Array.isArray(s.log) &&
+          s.log.length <= 7 &&
+          s.log.every((c) => int(c, 22)) &&
+          Array.isArray(s.records) &&
+          s.records.length === 10 &&
+          s.records.every(
+            (v) => Array.isArray(v) && (v.length === 0 || v.length === 7) && v.every((n) => int(n, 22)),
           )
         );
       case 'sand':

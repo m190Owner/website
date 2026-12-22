@@ -3368,6 +3368,26 @@ function cover(canvas, id, color) {
     for (let x of [17, 222]) r(x, 13, 5, 94, blue);
     return;
   }
+  if (id === 'operator') {
+    r(0, 0, 240, 120, '#24355b');
+    dot(184, 26, 16, gold);
+    dot(191, 21, 14, '#24355b');
+    for (let j = 0; j < 17; j++) r(95, 24 + j * 2, 66, 2, '#ffcd8422');
+    for (let j = 0; j < 5; j++) r(76 - 2 * j, 30 + j * 8, 24 + 4 * j, 8, j % 2 ? pink : white);
+    r(77, 19, 22, 12, dark);
+    r(82, 21, 12, 8, gold);
+    r(72, 16, 32, 4, pink);
+    r(0, 70, 240, 50, dark);
+    for (let i = 0; i < 6; i++) {
+      dot(20 + i * 40, 86, 11, i === 1 || i === 4 ? gold : lime);
+      dot(20 + i * 40, 86, 7, dark);
+    }
+    line(60, 86, 80, 108, pink, 4);
+    line(80, 108, 155, 108, pink, 4);
+    line(155, 108, 180, 86, pink, 4);
+    for (let j = 0; j < 12; j++) r(6 + j * 19, 68 - 7 * (j % 4), 9, 3, blue);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

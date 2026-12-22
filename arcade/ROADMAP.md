@@ -150,6 +150,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 179 | Bento Studio. Twelve uniquely solvable orders, twelve shaped ingredients, flips and rotations, sauce wells, blocking-piece advice and persistent trays. |
 | 180 | Railflip. Twelve magnetic tunnels with moving gates, gravity reversals, rechargeable air brakes, practice coaching, rewind and live ghost replays. Backup checks cover 177–180 and Faultline Freight. |
 | 181 | Ferry Flags. Ten hex maps, paired crossings, three opponent levels, route previews, tactical advice, saved local matches and move review. |
+| 182 | Seven Calls. Connect six coastal lines under deadlines and collect ten endings with a rewindable call log. |
 
 ## First 35 concepts
 

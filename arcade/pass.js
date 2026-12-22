@@ -2002,6 +2002,17 @@
     '#79dfff',
     'ferries',
   ]);
+  rows.push([
+    'operator',
+    'Seven Calls',
+    'Sim',
+    'Run a coastal switchboard with seven calls left before the lights go out.',
+    'endings',
+    8,
+    'Night Operator',
+    '#ffcd84',
+    'operator',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
