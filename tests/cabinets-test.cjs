@@ -5438,6 +5438,74 @@ test('radiance taps, color tracing, undo, long edits and malformed saves', () =>
   s.logs[1] = [9];
   assert.equal(M.valid('radiance', s), false);
 });
+test('bazaar all ten contracts and ten practice markets reach their optimum after a saved stop', () => {
+  const G = require('../arcade/packs/bazaar.js'),
+    keys = {};
+  let s = M.start.bazaar();
+  for (const free of [false, true]) {
+    if (free) keys.m();
+    for (let k = 0; k < 10; k++) {
+      const seed = free ? s.seeds[k] : 0,
+        plan = G.solve(G.start(k, seed));
+      if (!free) assert.equal(plan.t.cash, G.optima[k]);
+      cabinet(A.get('bazaar'), s, keys);
+      for (const [i, m] of plan.path.entries()) {
+        if (i === 2) {
+          s = JSON.parse(JSON.stringify(s));
+          cabinet(A.get('bazaar'), s, keys);
+        }
+        if (m === 28) keys.x();
+        else if (m >= 24) {
+          keys[m - 23]();
+          keys.s();
+        } else {
+          keys[1 + Math.floor(m / 6)]();
+          for (let j = 0; j < m % 6; j++) keys.q();
+          keys.b();
+        }
+      }
+      const slot = k + (free ? 10 : 0);
+      assert.deepEqual(s.logs[slot], plan.path);
+      assert.equal(s.best[slot], plan.t.cash);
+      keys.n();
+    }
+  }
+});
+test('bazaar dates expire on the third travel day, silk consumes two spaces and purchase costs include tolls', () => {
+  const G = require('../arcade/packs/bazaar.js'),
+    t = G.start(0);
+  assert.deepEqual(G.replay(0, [0, 28]).cargo, [1, 0, 0, 0]);
+  assert.equal(G.replay(0, [0, 28, 28]).loss, 1);
+  assert.equal(G.trade(t, 12).space, 1);
+  assert.equal(G.trade(t, 13), undefined);
+  const shop = G.market(3, 0);
+  assert.ok(shop.toll > 0);
+  assert.equal(G.trade({ ...G.start(3), cash: shop.price[0] }, 0), undefined);
+  assert.equal(G.trade({ ...G.start(2), cash: 50 }, 1), undefined);
+});
+test('bazaar scout does not trade and advice accounts for final automatic sales', () => {
+  const keys = {},
+    s = M.start.bazaar(),
+    surfaces = [],
+    click = cabinet(A.get('bazaar'), s, keys, [], surfaces);
+  surfaces[0].onpointerdown([325, 45]);
+  assert.deepEqual(s.logs[0], []);
+  keys.x();
+  keys.h();
+  click('Buy');
+  assert.deepEqual(s.logs[0], [28, 20]);
+  keys.s();
+  keys.h();
+  keys.b();
+  assert.equal(s.best[0], 47);
+  keys.z();
+  assert.equal(s.best[0], 47);
+  keys.m();
+  click('New prices');
+  assert.equal(s.logs[0].length, 3);
+  s.logs[0].push(29);
+  assert.ok(!M.valid('bazaar', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

@@ -2,6 +2,13 @@
 (function (root) {
   const games = {};
   const start = {
+    bazaar: () => ({
+      page: 0,
+      free: false,
+      seeds: Array.from({ length: 10 }, (_, i) => 37 + i * 71),
+      logs: Array.from({ length: 20 }, () => []),
+      best: Array(20).fill(0),
+    }),
     radiance: () => ({
       page: 0,
       logs: Array.from({ length: 14 }, () => []),
@@ -1944,6 +1951,16 @@
           Array.isArray(s.logs) &&
           s.logs.length === 14 &&
           s.logs.every((a) => Array.isArray(a) && a.length <= 180 && a.every((m) => int(m, 8)))
+        );
+      case 'bazaar':
+        return (
+          int(s.page, 9) &&
+          typeof s.free === 'boolean' &&
+          list(s.seeds, 10, 9000) &&
+          list(s.best, 20, 999) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 20 &&
+          s.logs.every((a) => Array.isArray(a) && a.length <= 9 && a.every((m) => int(m, 28)))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

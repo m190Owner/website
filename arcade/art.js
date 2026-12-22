@@ -2275,6 +2275,21 @@ function cover(canvas, id, color) {
     dot(205, 60, 10, white);
     return;
   }
+  if (id === 'bazaar') {
+    r(0, 0, 240, 120, '#87465c');
+    dot(178, 36, 23, gold);
+    for (let x = 0; x < 240; x += 3) {
+      let y = 65 + 15 * Math.sin(x / 39);
+      r(x, y, 3, 100, '#ca784b');
+      r(x, 99 + 9 * Math.cos(x / 31), 3, 43, '#76464b');
+    }
+    for (let x of [36, 99, 146]) {
+      r(x - 17, 50, 34, 36, dark);
+      r(x - 10, 64, 12, 22, gold);
+      for (let i = 0; i < 5; i++) r(x - 20 + i * 8, 45, 8, 13, i % 2 ? white : pink);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

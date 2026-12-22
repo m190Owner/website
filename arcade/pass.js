@@ -1441,6 +1441,17 @@
     '#ff93ff',
     'radiance',
   ]);
+  rows.push([
+    'bazaar',
+    'Caravan Ledger',
+    'Strategy',
+    'Scout desert markets and trade dates, tea, silk and salt before the tolls eat your profit.',
+    'contracts',
+    10,
+    'Trade Prince',
+    '#ffcf66',
+    'bazaar',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

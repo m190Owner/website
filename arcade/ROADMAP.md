@@ -99,6 +99,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 128 | Ring Rush. Eight hex duels with shoves, pits, three computer levels, move previews, local matches and tactical hints. Backup checks cover 125–128 and Parallax Atlas. |
 | 129 | Prism Pinball. Four neon tables with flipper physics, lit bumper combos, nudges, variable launch power, independent half-speed runs and recorded replays. |
 | 130 | Spectrum Lab. Fourteen optics puzzles with mirrors, splitters, mixed colors, primary tracing and shortest route hints. |
+| 131 | Caravan Ledger. Ten trade contracts with adjustable bundles, limited stock, tolls, spoilage, advance scouting, optimal advice and shuffled practice markets. |
 
 ## First 35 concepts
 
