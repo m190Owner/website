@@ -16,6 +16,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 35–36 | Window Walker and The Website Remembers. Fourteen solved desktops and twelve fog crossings with a persistent lighthouse journal. |
 | 37–39 | One Shared Island, The Last Tree and Messages in Bottles. Daily planning, root networks and sailing routes with shared contributions. |
 | 40–41 | Internet Aquarium and The Infinite Tower. Four-trait breeding puzzles, a shared reef, wind-balanced floors and a public elevator. |
+| 42–43 | Civilization.exe and The Eternal Train. Six council legacies, five travel eras, offline play and route bonuses. |
 
 ## First 35 concepts
 
@@ -34,9 +35,9 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 - [x] The Last Tree
 - [x] Internet Aquarium
 - [x] The Infinite Tower
-- [ ] Civilization.exe
+- [x] Civilization.exe
 - [x] Messages in Bottles
-- [ ] The Eternal Train
+- [x] The Eternal Train
 - [x] Grow a Mountain
 - [ ] Boil the Ocean
 - [ ] One Billion Pixels

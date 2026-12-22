@@ -517,6 +517,38 @@ function cover(canvas, id, color) {
       }
     }
   }
+  if (id === 'charter') {
+    dot(164, 39, 28, gold);
+    r(0, 72, 240, 48, '#83ab7f');
+    for (let i = 0; i < 24; i++) r(97 + 23 * Math.cos(i * 0.23), 72 + i * 2, 34 + i, 2, blue);
+    for (let i = 0; i < 8; i++) {
+      const x = i < 4 ? 10 + i * 20 : 82 + i * 19,
+        y = 35 + ((i * 13) % 30);
+      r(x, y, 16, 81 - y, white);
+      r(x - 3, y, 22, 6, '#bf684e');
+      for (let j = 0; j < 2; j++) r(x + 4, y + 10 + j * 10, 7, 6, dark);
+    }
+    r(72, 91, 110, 7, '#504252');
+    r(57, 16, 5, 50, white);
+    r(61, 16, 26, 11, pink);
+  }
+  if (id === 'rail') {
+    dot(51, 36, 22, gold);
+    r(0, 82, 240, 40, dark);
+    r(0, 92, 240, 4, white);
+    for (let i = 0; i < 3; i++) {
+      r(9 + i * 74, 49, 69, 32, [blue, pink, gold][i]);
+      for (let j = 0; j < 4; j++) r(14 + i * 74 + j * 16, 55, 12, 15, white);
+      for (let x of [24, 61]) {
+        dot(x + 74 * i, 82, 9, dark);
+        dot(x + 74 * i, 82, 5, white);
+      }
+    }
+    r(157, 32, 38, 28, gold);
+    r(163, 36, 25, 15, dark);
+    r(209, 33, 9, 20, dark);
+    for (let i = 0; i < 6; i++) dot(212 - 14 * i, 24 - i * 3, 6 + i, '#ffffff65');
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

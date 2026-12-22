@@ -2,6 +2,39 @@
 (function (root) {
   const games = {};
   const start = {
+    charter: () => ({
+      last: Date.now(),
+      turn: 0,
+      people: 12,
+      food: 40,
+      trust: 52,
+      ideas: 0,
+      woods: 50,
+      policy: 0,
+      running: false,
+      elapsed: 0,
+      legacy: 0,
+      end: 0,
+      works: 0,
+      best: 0,
+      news: [],
+    }),
+    rail: () => ({
+      last: Date.now(),
+      stop: 0,
+      moving: false,
+      elapsed: 0,
+      engine: 0,
+      paint: 0,
+      coins: 10,
+      cars: [0, 1],
+      loads: [],
+      chain: 0,
+      shipped: 0,
+      album: 0,
+      taken: 0,
+      receipt: [0, 0],
+    }),
     aquarium: () => ({ fish: 0, start: 0, done: 0, perfect: 0, history: [], born: false }),
     tower: () => ({ style: 0, mine: 0, built: 0, order: [], local: [] }),
     island: () => ({ changes: 0, best: 0 }),
@@ -241,6 +274,63 @@
           list(s.order, s.order.length, 6) &&
           new Set(s.order).size === s.order.length &&
           list(s.local, Math.min(4, s.built), 0xffffff)
+        );
+      case 'charter':
+        return (
+          int(s.turn, 24) &&
+          int(s.people, 60) &&
+          int(s.food, 100) &&
+          int(s.trust, 100) &&
+          int(s.ideas, 999) &&
+          int(s.woods, 100) &&
+          int(s.policy, 3) &&
+          typeof s.running === 'boolean' &&
+          int(s.elapsed, 14999) &&
+          int(s.legacy, 63) &&
+          int(s.end, 6) &&
+          (s.end ? !s.running && !!(s.legacy & (1 << (s.end - 1))) : s.turn < 24) &&
+          int(s.works, 31) &&
+          int(s.best, 24) &&
+          Array.isArray(s.news) &&
+          s.news.length <= 7 &&
+          s.news.every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length === 2 &&
+              int(a[0], s.turn) &&
+              typeof a[1] === 'string' &&
+              a[1].length <= 128,
+          )
+        );
+      case 'rail':
+        return (
+          int(s.stop) &&
+          typeof s.moving === 'boolean' &&
+          int(s.engine, 4) &&
+          int(s.elapsed, s.moving ? (24 - 4 * s.engine) * 1000 - 1 : 0) &&
+          int(s.paint, 5) &&
+          int(s.coins, 1e13) &&
+          Array.isArray(s.cars) &&
+          s.cars.length >= 2 &&
+          s.cars.length <= 6 &&
+          list(s.cars, s.cars.length, 5) &&
+          new Set(s.cars).size === s.cars.length &&
+          Array.isArray(s.loads) &&
+          s.loads.length <= s.cars.length &&
+          s.loads.every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length === 3 &&
+              int(a[0], 5) &&
+              int(a[1], s.stop + 6) &&
+              a[1] > s.stop &&
+              int(a[2], 36),
+          ) &&
+          int(s.chain, 6) &&
+          int(s.shipped, 1e10) &&
+          int(s.album, 63) &&
+          int(s.taken, 7) &&
+          list(s.receipt, 2, 1000)
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

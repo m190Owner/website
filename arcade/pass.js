@@ -452,6 +452,30 @@
       'tower',
     ],
   );
+  rows.push(
+    [
+      'charter',
+      'Civilization.exe',
+      'Strategy',
+      'Write laws for a river city, commission public works and let the council govern while you’re away.',
+      'years',
+      240,
+      'Keeper of the delta',
+      '#ffd79b',
+      'charter',
+    ],
+    [
+      'rail',
+      'The Eternal Train',
+      'Sim',
+      'Route freight through five ages of rail. Chain deliveries and arrange your cars for triple fares.',
+      'shipments',
+      30,
+      'Night conductor',
+      '#8ad6ff',
+      'rail',
+    ],
+  );
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
