@@ -648,6 +648,35 @@ function cover(canvas, id, color) {
     dot(122, 60, 12, white);
     dot(187, 38, 9, gold);
   }
+  if (id === 'sculpt') {
+    r(12, 6, 216, 108, dark);
+    for (let i = 0; i < 60; i++) dot(27 + (i % 10) * 20, 13 + Math.floor(i / 10) * 18, 1, white);
+    for (const [a, b, c, col] of [
+      [31, 126, 96, blue],
+      [57, 86, 66, pink],
+      [87, 165, 27, gold],
+    ]) {
+      line(28, a, b, a, col, 5);
+      line(b, a, b, c, col, 5);
+      line(b, c, 208, c, col, 5);
+      dot(28, a, 8, col);
+      dot(208, c, 10, col);
+      dot(208, c, 6, dark);
+    }
+  }
+  if (id === 'blink') {
+    r(0, 0, 240, 120, '#172c2a');
+    for (let i = 0; i < 10; i++) r(9, 6 + i * 11, 222, 1, '#34574d');
+    for (let i = -10; i <= 10; i++)
+      r(120 + i * 6, 28 + Math.abs(i) * 2, 6, 72 + 11 * Math.sin(i * 1.9), dark);
+    for (const n of [-1, 1]) {
+      line(120 + n * 28, 46, 120 + n * 47, 10, dark, 14);
+      dot(120 + n * 25, 57, 11, white);
+      dot(124 + n * 25, 57, 6, dark);
+    }
+    dot(20, 19, 5, pink);
+    txt('REC', 43, 24, 12, lime);
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

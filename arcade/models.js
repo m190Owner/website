@@ -2,6 +2,8 @@
 (function (root) {
   const games = {};
   const start = {
+    sculpt: () => ({ study: 0, cleared: 0, studio: [[[0, 0]], [[4, 3]], [[8, 6]]], gears: [2, 2, 2] }),
+    blink: () => ({ room: 0, cleared: 0, history: '', gold: 0 }),
     nested: () => ({ plan: 0, path: '', solved: 0, perfect: 0 }),
     cosmos: () => ({ age: 0, dust: 0, angle: 0, thrust: 95, shots: 0 }),
     walk: () => ({
@@ -481,6 +483,36 @@
           int(s.thrust, 185) &&
           s.thrust >= 40 &&
           int(s.shots)
+        );
+      case 'sculpt':
+        return (
+          int(s.cleared, 12) &&
+          int(s.study, Math.min(s.cleared, 11)) &&
+          list(s.gears, 3, 4) &&
+          Array.isArray(s.studio) &&
+          s.studio.length === 3 &&
+          s.studio.every(
+            (path, i) =>
+              Array.isArray(path) &&
+              path.length > 0 &&
+              path.length <= 32 &&
+              path.every(
+                (v, j) =>
+                  list(v, 2, 8) &&
+                  v[1] <= 6 &&
+                  (j === 0
+                    ? v[0] === 4 * i && v[1] === 3 * i
+                    : Math.abs(v[0] - path[j - 1][0]) + Math.abs(v[1] - path[j - 1][1]) === 1),
+              ),
+          )
+        );
+      case 'blink':
+        return (
+          int(s.cleared, 12) &&
+          int(s.room, Math.min(s.cleared, 11)) &&
+          typeof s.history === 'string' &&
+          /^[LFR]{0,250}$/.test(s.history) &&
+          int(s.gold, (1 << s.cleared) - 1)
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

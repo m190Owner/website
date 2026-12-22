@@ -559,6 +559,30 @@
       'cosmos',
     ],
   );
+  rows.push(
+    [
+      'sculpt',
+      'Time Sculptor',
+      'Puzzle',
+      'Draw paths and set a separate clock for each drop. Make them arrive together without colliding.',
+      'studies',
+      12,
+      'Kinetic artist',
+      '#82ebdc',
+      'sculpt',
+    ],
+    [
+      'blink',
+      'Do Not Look Away',
+      'Puzzle',
+      'Signal a shadow through dark corridors. It only moves when you blink or leave the game.',
+      'watches',
+      12,
+      'Night watch',
+      '#bcf8b7',
+      'blink',
+    ],
+  );
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

@@ -98,6 +98,32 @@ function cabinet(g, s = M.start[g.id]?.() || {}) {
   };
 }
 for (const g of A.games.filter((g) => g.pack)) test('start and render ' + g.name, () => cabinet(g));
+test('all studies and all solved watches render', () => {
+  const B = require('../arcade/packs/blink.js');
+  for (let n = 0; n < 12; n++) {
+    const state = { ...M.start.sculpt(), study: n, cleared: n };
+    state.studio[0].push([1, 0]);
+    const click = cabinet(A.get('sculpt'), state);
+    click('Free draw');
+    click('Reverse');
+    click('Run');
+    click('Pause');
+    click('Freeze');
+    click('Resume');
+    click('Rewind');
+    click('Studies');
+    click('Free draw');
+    assert.equal(state.gears[0], 0);
+    assert.deepEqual(state.studio[0], [
+      [0, 0],
+      [1, 0],
+    ]);
+    const history = B.solve(B.design(n))
+      .map((d) => 'LFR'[d + 1])
+      .join('');
+    cabinet(A.get('blink'), { room: n, cleared: n, gold: 0, history });
+  }
+});
 test('every Pocket Universe stage renders and the final one can restart', () => {
   for (let age = 0; age <= 7; age++) {
     const s = { ...M.start.cosmos(), age };
