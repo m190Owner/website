@@ -104,6 +104,88 @@ function cabinet(g, s = M.start[g.id]?.() || {}, bindings = {}, frames = [], sur
   };
 }
 for (const g of A.games.filter((g) => g.pack)) test('start and render ' + g.name, () => cabinet(g));
+test('ten courier sites have gold landings through flight controls with mid-flight restores', () => {
+  const C = require('../arcade/packs/crater.js');
+  const plans = [
+    '0000000000001111111100',
+    '3333001140222200011111',
+    '2222200005130333511454',
+    '5555300000000140220222111',
+    '2222220200503155541',
+    '3333555010100105202020220000511111',
+    '44423000011301033333303011151',
+    '222222330002101141111',
+    '5555550030000300003402022230115111',
+    '444442000002001012101330303320011411',
+  ];
+  let s = M.start.crater();
+  const keys = {},
+    frames = [];
+  let click = cabinet(A.get('crater'), s, keys, frames);
+  for (const [i, p] of plans.entries()) {
+    const t = C.stageFor(i);
+    let a = t.start;
+    for (const [j, c] of [...p].entries()) {
+      const expected = C.project(t, a, +c, 1)[1];
+      keys[+c + 1]();
+      keys.x();
+      assert.equal(s.logs[i], p.slice(0, j + 1));
+      a = C.replay(t, s.logs[i]).at(-1);
+      assert.deepEqual(a, expected);
+      if (j === 5) {
+        s = JSON.parse(JSON.stringify(s));
+        click = cabinet(A.get('crater'), s, keys, frames);
+      }
+    }
+    assert.equal(a.status, 'landed', t.name);
+    assert.ok(C.reserve(a) >= C.gold[i]);
+    assert.equal(s.best[i], C.reserve(a) + 1);
+    const before = JSON.stringify(s);
+    click('Replay');
+    keys.r();
+    keys.z();
+    keys.x();
+    for (let frame = 0; frame < 200; frame++) frames.at(-1)(0.08);
+    assert.equal(JSON.stringify(s), before);
+    click('Undo');
+    assert.equal(s.logs[i], p.slice(0, -1));
+    keys.x();
+    assert.equal(JSON.stringify(s), before);
+    if (i < 9) click('Site ›');
+  }
+});
+test('courier landing distinguishes a skid, missed pad, impact, boundary and timeout', () => {
+  const C = require('../arcade/packs/crater.js'),
+    t = C.stageFor(0);
+  const arrive = (patch) => C.advance(t, { ...t.start, y: t.alt - 13, vy: 12, ...patch }, 0).status;
+  assert.equal(arrive({ vx: 17.1 }), 'drift');
+  assert.equal(arrive({ vx: 16.9 }), 'landed');
+  assert.equal(arrive({ y: 409, x: 312 }), 'rock');
+  assert.equal(arrive({ vy: 28 }), 'impact');
+  assert.equal(arrive({ y: 120, x: 10 }), 'boundary');
+  assert.equal(arrive({ y: 125, tick: 1799 }), 'timeout');
+});
+test('courier engine applies only the available fuel and winds still accelerate the craft', () => {
+  const C = require('../arcade/packs/crater.js'),
+    t = C.stageFor(4);
+  const dry = { ...t.start, fuel: 0 };
+  assert.deepEqual(C.burn(t, dry, 5), C.burn(t, dry, 0));
+  const b = C.advance(t, { ...t.start, fuel: 37 / 120 }, 5);
+  assert.equal(b.fuel, 0);
+  assert.ok(Math.abs(b.vx - (10 + 35) / 60) < 1e-9);
+  assert.ok(Math.abs(b.vy - (32 - 39) / 60) < 1e-9);
+  const s = M.start.crater(),
+    keys = {};
+  cabinet(A.get('crater'), s, keys);
+  keys.t();
+  keys.t();
+  keys.x();
+  assert.equal(s.logs[0], '0000');
+  keys.z();
+  assert.equal(s.logs[0], '000');
+  s.logs[0] = '6';
+  assert.equal(M.valid('crater', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

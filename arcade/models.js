@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    crater: () => ({ page: 0, length: 1, best: Array(10).fill(0), logs: Array(10).fill('') }),
     lift: () => ({ page: 0, logs: Array(10).fill(''), best: Array(10).fill(0), gold: 0, help: 0 }),
     court: () => ({ page: 0, rival: 0, logs: Array(24).fill(''), wins: Array(6).fill(0) }),
     kiln: () => ({
@@ -823,6 +824,15 @@
           Array.isArray(s.logs) &&
           s.logs.length === 10 &&
           s.logs.every((l) => typeof l === 'string' && /^[A-G+=-]{0,36}$/.test(l))
+        );
+      case 'crater':
+        return (
+          int(s.page, 9) &&
+          [1, 2, 4].includes(s.length) &&
+          list(s.best, 10, 186) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 10 &&
+          s.logs.every((l) => typeof l === 'string' && /^[0-5]{0,120}$/.test(l))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

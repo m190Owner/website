@@ -38,6 +38,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 67 | Wheel & Fire. Twelve clay conservation puzzles, four glazes, four patterns and six slots for original studio pieces. |
 | 68 | Lantern Court. Six mirror boards, three computer rivals, local matches, score previews and replay controls. |
 | 69 | Lobby Rush. Ten hotel schedules with luggage limits, shortest-time gold routes, undo and dispatch advice. |
+| 70 | Crater Courier. Ten lunar deliveries with trajectory previews, fuel medals, wind, rewind and flight recordings. |
 
 ## First 35 concepts
 

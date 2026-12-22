@@ -1047,6 +1047,26 @@ function cover(canvas, id, color) {
     r(137, 69, 8, 4, blue);
     return;
   }
+  if (id === 'crater') {
+    dot(185, 36, 27, '#7586cd');
+    dot(179, 32, 23, '#454c8f');
+    line(144, 49, 228, 22, '#d9c9f5', 4);
+    for (let x = 0; x < 240; x += 3) {
+      const y = 90 + Math.sin(x / 25) * 13 + Math.cos(x / 15) * 8;
+      r(x, y, 3, 40, '#713f62');
+      r(x, y, 3, 5, '#df9782');
+    }
+    for (let i = 0; i < 8; i++) r(96 + 8 * i, 91, 8, 8, i % 2 ? lime : dark);
+    line(94, 48, 82, 68, white, 5);
+    line(114, 48, 126, 68, white, 5);
+    r(99, 52, 10, 24, gold);
+    r(101, 52, 6, 17, white);
+    r(83, 33, 42, 20, white);
+    r(91, 14, 26, 24, gold);
+    r(96, 18, 16, 12, dark);
+    r(97, 19, 10, 6, blue);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

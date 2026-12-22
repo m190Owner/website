@@ -770,6 +770,17 @@
     '#ffc082',
     'lift',
   ]);
+  rows.push([
+    'crater',
+    'Crater Courier',
+    'Action',
+    'Plan short thruster burns, ride crosswinds and land fragile cargo with fuel to spare.',
+    'sites',
+    10,
+    'Soft touch',
+    '#ffc478',
+    'crater',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
