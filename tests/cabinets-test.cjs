@@ -3182,6 +3182,85 @@ test('the entire 249-word book is connected with distinct hints and bounded, pla
     assert.ok(p.length >= 5 && p.length <= 13);
   }
 });
+test('ten alpine rescues land at gold pace through actual peak buttons and resume with climbers aboard', () => {
+  const G = require('../arcade/packs/winch.js'),
+    keys = {},
+    frames = [];
+  let s = M.start.winch();
+  const mount = () => cabinet(A.get('winch'), s, keys, frames);
+  const run = (n) => {
+    for (let i = 0; i < 2 * n; i++) frames.at(-1)(0.05);
+  };
+  mount();
+  for (const [j, m] of G.missions.entries()) {
+    keys.x();
+    for (let i = 0; i < m.ledges.length; i++) {
+      for (const pad of [i + 1, 0]) {
+        run(15);
+        keys[pad]();
+        run(33);
+        keys[pad]();
+        let n = 0;
+        do {
+          run(1);
+          n++;
+        } while (n < 60 && G.replay(j, s.logs[j]).aboard === (pad ? -1 : i));
+        if (pad) {
+          s = structuredClone(s);
+          mount();
+          assert.equal(G.replay(j, s.logs[j]).aboard, i);
+          keys.x();
+        }
+      }
+    }
+    const v = G.replay(j, s.records[j]);
+    assert.equal(v.status, 'clear', m.name);
+    assert.equal(v.hits, 0);
+    assert.ok(v.time <= 60 * G.par[j]);
+    keys.n();
+  }
+  keys.r();
+  const snapshot = structuredClone(s);
+  keys.b();
+  run(140);
+  assert.deepEqual(s, snapshot);
+});
+test('running out of fuel, crossing a spire and a replay without a rescue do not count', () => {
+  const G = require('../arcade/packs/winch.js'),
+    s = M.start.winch();
+  let v = G.start(0);
+  for (let i = 0; i < 270; i++) G.tick(v, 75, 54);
+  assert.equal(v.status, 'fuel');
+  v = G.start(2);
+  for (let i = 0; i < 120; i++) G.tick(v, 215, 54);
+  for (let i = 0; i < 75; i++) G.tick(v, 215, 300);
+  assert.equal(v.status, 'crash');
+  assert.equal(v.hits, 3);
+  s.records[0] = [54075];
+  cabinet(A.get('winch'), s);
+  assert.equal(s.records[0].length, 0);
+  s.logs[1] = [54039];
+  assert.ok(!M.valid('winch', s));
+  s.logs[1] = [381150];
+  assert.ok(!M.valid('winch', s));
+});
+test('drag targets clamp to the range and pause preserves the current flight', () => {
+  const s = M.start.winch(),
+    keys = {},
+    frames = [],
+    surfaces = [];
+  cabinet(A.get('winch'), s, keys, frames, surfaces);
+  surfaces[0].onpointerdown([305, 500]);
+  frames[0](0.05);
+  frames[0](0.05);
+  assert.equal(s.logs[0][0], 380305);
+  keys.x();
+  frames[0](0.2);
+  assert.equal(s.logs[0].length, 1);
+  keys.n();
+  keys.p();
+  assert.deepEqual(s.logs[0], [380305]);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

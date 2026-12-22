@@ -2,6 +2,11 @@
 (function (root) {
   const games = {};
   const start = {
+    winch: () => ({
+      page: 0,
+      logs: Array.from({ length: 10 }, () => []),
+      records: Array.from({ length: 10 }, () => []),
+    }),
     rungs: () => ({
       page: 0,
       seed: 62451,
@@ -1447,6 +1452,21 @@
               a.length <= 247 &&
               a.every((v) => int(v, 497)) &&
               new Set(a.map((n) => n % 249)).size === a.length,
+          )
+        );
+      case 'winch':
+        return (
+          int(s.page, 9) &&
+          [s.logs, s.records].every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length === 10 &&
+              a.every(
+                (row, i) =>
+                  Array.isArray(row) &&
+                  row.length <= [270, 440, 280, 440, 460, 460, 630, 630, 650, 670][i] &&
+                  row.every((v) => int(v, 380600) && v >= 54040 && v % 1000 >= 40 && v % 1000 <= 600),
+              ),
           )
         );
       case 'sand':

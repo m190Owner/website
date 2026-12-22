@@ -1788,6 +1788,26 @@ function cover(canvas, id, color) {
     line(0, 85, 240, 85, dark, 6);
     return;
   }
+  if (id === 'winch') {
+    for (let i = 0; i < 240; i++) {
+      const y = 55 + Math.abs(i - 50) * 0.29 + 15 * Math.sin(i / 24);
+      r(i, y, 1, 120 - y, dark);
+      r(i, y, 1, 7, white);
+    }
+    line(139, 28, 160, 88, white, 2);
+    line(159, 88, 176, 88, gold, 5);
+    r(110, 18, 52, 25, gold);
+    dot(162, 30, 12, gold);
+    r(147, 20, 17, 11, dark);
+    line(110, 30, 78, 19, pink, 5);
+    dot(78, 19, 8, white);
+    line(138, 24, 138, 10, dark, 5);
+    line(92, 9, 185, 9, white, 4);
+    r(117, 23, 15, 15, white);
+    r(122, 24, 5, 13, pink);
+    r(118, 28, 13, 5, pink);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

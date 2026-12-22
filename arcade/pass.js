@@ -1133,6 +1133,17 @@
     '#ffcf7f',
     'rungs',
   ]);
+  rows.push([
+    'winch',
+    'Ridge Rescue',
+    'Action',
+    'Fly a helicopter across ten mountain passes. Steady a swinging basket in crosswinds and bring stranded climbers home.',
+    'ridges',
+    10,
+    'Alpine Pilot',
+    '#85ffc8',
+    'winch',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
