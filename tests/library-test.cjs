@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 187);
+  assert.equal(A.games.length, 188);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -1081,6 +1081,57 @@ test('Arcade Pass restores a local ferry game, two stories, a free kick, twin lo
   assert.equal(T.judge(T.sheets[13], T.unpack(T.sheets[13], read('tethers').best[13])).stars, 3);
   const R = require('../arcade/packs/railflip.js');
   assert.equal(R.replay(R.strips[0], read('railflip').logs[12]).brake, 7);
+});
+test('Arcade Pass restores a drilling roll, a whale route, separate ink strokes, a mobile and a pegboard', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['burrow', 'whaleway', 'afterglow', 'poise', 'tethers'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  saves.burrow.page = 1;
+  saves.burrow.rows[1] = [7, 0, 7, 2, 7];
+  saves.burrow.rows[0] = [7, 0, 7, 0, 7, 1, 7, 2, 7, 0, 7, 4, 7, 0, 6];
+  saves.whaleway.page = 11;
+  saves.whaleway.logs[11] = [1, 16, 116, 366];
+  saves.whaleway.best[0] = 127;
+  saves.afterglow.page = 1;
+  saves.afterglow.practice = true;
+  saves.afterglow.best[0] = [180072, 55584, 138768, 83472, 180552];
+  saves.afterglow.pages[17] = [124680, 83080, 83214];
+  saves.poise.page = 13;
+  saves.poise.logs[13] = [14, 23, 29];
+  saves.poise.records[0] = [19];
+  saves.poise.best[0] = 1;
+  saves.tethers.best[13] = 71827611;
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, 0, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  assert.deepEqual(JSON.parse(dest.getItem(A.key)).installed, pass.installed);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  const B = require('../arcade/packs/burrow.js'),
+    cart = B.replay(B.fields[1], B.seeds[1], read('burrow').rows[1]).state;
+  assert.equal(cart.haul, 8);
+  assert.equal(B.moves(B.fields[1], cart, cart.pending)[0].j, 2);
+  assert.equal(B.replay(B.fields[0], B.seeds[0], read('burrow').rows[0]).state.total, 30);
+  const W = require('../arcade/packs/whaleway.js');
+  assert.equal(W.sail(W.bays[0], W.unpack(W.bays[0], read('whaleway').best[0])).food, 3);
+  assert.deepEqual(W.guideTo(W.bays[11], W.unpack(W.bays[11], read('whaleway').logs[11].at(-1))), {
+    i: 5,
+    d: 3,
+  });
+  const I = require('../arcade/packs/afterglow.js');
+  assert.equal(I.grade(I.cards[0], read('afterglow').best[0].map(I.decode)).value, 100);
+  assert.deepEqual(I.decode(read('afterglow').pages[17][0]), I.cards[1].points[0]);
+  const P = require('../arcade/packs/poise.js');
+  assert.ok(P.level(P.rigs[0], P.replay(P.rigs[0], read('poise').records[0]).row));
+  assert.equal(P.replay(P.rigs[13], read('poise').logs[13]).used, 3);
+  const T = require('../arcade/packs/tethers.js');
+  assert.equal(T.judge(T.sheets[13], T.unpack(T.sheets[13], read('tethers').best[13])).stars, 3);
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),

@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    poise: () => ({
+      page: 0,
+      logs: Array.from({ length: 14 }, () => []),
+      records: Array.from({ length: 14 }, () => []),
+      best: Array(14).fill(0),
+    }),
     afterglow: () => ({
       page: 0,
       practice: false,
@@ -3138,6 +3144,19 @@
               rows.length === 32 &&
               rows.every(
                 (row) => Array.isArray(row) && row.length <= 768 && row.every((n) => int(n, 222144)),
+              ),
+          )
+        );
+      case 'poise':
+        return (
+          int(s.page, 13) &&
+          list(s.best, 14, 128) &&
+          [s.logs, s.records].every(
+            (rows) =>
+              Array.isArray(rows) &&
+              rows.length === 14 &&
+              rows.every(
+                (row) => Array.isArray(row) && row.length <= 128 && row.every((n) => int(n, 63)),
               ),
           )
         );

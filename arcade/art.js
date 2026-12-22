@@ -3534,6 +3534,23 @@ function cover(canvas, id, color) {
     line(192, 16, 196, 10, pink, 10);
     return;
   }
+  if (id === 'poise') {
+    line(123, 0, 123, 27, white);
+    line(61, 21, 179, 33, gold, 5);
+    dot(123, 27, 6, white);
+    for (let j = 0; j < 2; j++) {
+      const x = 61 + 118 * j,
+        y = 21 + 12 * j;
+      line(x, y, x, y + 36, white);
+      line(x - 38, y + 40, x + 38, y + 32, blue, 4);
+      dot(x, y + 36, 4, white);
+      for (let d of [-1, 1]) {
+        line(x + 34 * d, y + 36 - d * 4, x + 34 * d, y + 62 - d * 4, white);
+        dot(x + 34 * d, y + 62 - d * 4, d < 0 ? 10 : 15, [pink, blue, lime, gold][2 * j + (d + 1) / 2]);
+      }
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

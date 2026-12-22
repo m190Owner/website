@@ -11291,6 +11291,151 @@ test('afterglow long strokes resample to a bounded save without moving endpoints
   s.pages[16].push(222145);
   assert.equal(M.valid('afterglow', s), false);
 });
+test('poise fourteen sculptures reach level through the controls and replay the minimum swap count', () => {
+  const G = require('../arcade/packs/poise.js'),
+    g = A.get('poise'),
+    keys = {},
+    frames = [];
+  let s = M.start.poise(),
+    click = cabinet(g, s, keys, frames);
+  const routes = [
+    'cd',
+    'accd',
+    'adce',
+    'aecede',
+    'adbfcedfef',
+    'abbddfef',
+    'aebecedeef',
+    'acbccfdf',
+    'aebgcedgeffg',
+    'abbccfdgfg',
+    'adbgcgdfegfg',
+    'agbecddeegfg',
+    'abbgchdeeffhgh',
+    'bgchdfehfhgh',
+  ];
+  for (const [j, f] of G.rigs.entries()) {
+    const sol = G.solutions(f);
+    assert.equal(sol.length, 1);
+    assert.equal(G.repair(f, f.start, sol[0]).length, f.par);
+    for (const [k, key] of [...routes[j]].entries()) {
+      keys[key]();
+      frames[0](0.08);
+      if (k === 1) {
+        s = JSON.parse(JSON.stringify(s));
+        frames.length = 0;
+        click = cabinet(g, s, keys, frames);
+      }
+    }
+    assert.equal(s.best[j], f.par, f.name);
+    assert.deepEqual(G.replay(f, s.records[j]).row, sol[0]);
+    click('Best swaps');
+    for (let k = 0; k < f.par; k++) click('Step');
+    click('Back to draft');
+    click('Next mobile');
+  }
+  assert.equal(s.page, 0);
+});
+test('poise independent permutation check counts solutions and minimum swaps using cycle lengths', () => {
+  const G = require('../arcade/packs/poise.js');
+  for (const f of G.rigs) {
+    const idx = f.start.map((_, i) => i),
+      ok = [];
+    function enumerate(j) {
+      if (j === idx.length) {
+        const weights = idx.map((i) => f.start[i]),
+          n = f.bars[0].length;
+        const a = weights.slice(0, n),
+          b = weights.slice(n);
+        const mass = (row) => row.reduce((x, y) => x + y);
+        if (mass(a) * f.top[0] !== mass(b) * f.top[1] + f.trim) return;
+        if (f.bars.some((arm, i) => arm.reduce((t, v, k) => t + v * (i ? b : a)[k], 0))) return;
+        const seen = new Set();
+        let cycles = 0;
+        for (let k = 0; k < idx.length; k++) {
+          if (seen.has(k)) continue;
+          cycles++;
+          let l = k;
+          while (!seen.has(l)) {
+            seen.add(l);
+            l = idx[l];
+          }
+        }
+        ok.push(idx.length - cycles);
+        return;
+      }
+      for (let k = j; k < idx.length; k++) {
+        if (k !== j && (f.fixed.includes(j) || f.fixed.includes(k))) continue;
+        [idx[k], idx[j]] = [idx[j], idx[k]];
+        enumerate(j + 1);
+        [idx[k], idx[j]] = [idx[j], idx[k]];
+      }
+    }
+    enumerate(0);
+    assert.deepEqual(ok, [f.par], f.name);
+  }
+});
+test('poise canceled drags, previews, replays and undo do not overwrite the draft or best', () => {
+  const s = M.start.poise(),
+    surfaces = [],
+    keys = {};
+  const click = cabinet(A.get('poise'), s, keys, [], surfaces),
+    c = surfaces[0];
+  c.onpointerdown([414, 352]);
+  c.onpointermove([609, 320]);
+  c.onpointercancel();
+  assert.deepEqual(s.logs[0], []);
+  c.onpointerdown([414, 352]);
+  c.onpointermove([609, 320]);
+  c.onpointerup([609, 320]);
+  assert.deepEqual(s.logs[0], [19]);
+  assert.equal(s.best[0], 1);
+  click('Show math');
+  click('Undo');
+  click('Hint');
+  click('Best swaps');
+  keys.a();
+  keys.b();
+  keys.u();
+  keys.ArrowRight();
+  keys.v();
+  assert.deepEqual(s.logs[0], []);
+  assert.deepEqual(s.records[0], [19]);
+});
+test('poise pinned ornaments, trim and damaged records are handled safely', () => {
+  const G = require('../arcade/packs/poise.js'),
+    f = G.rigs[13],
+    s = M.start.poise(),
+    keys = {};
+  assert.deepEqual(
+    G.balance(f, f.start).map((b) => b.delta),
+    [-16, -4, 54],
+  );
+  s.page = 13;
+  s.best[13] = 1;
+  s.records[13] = [1];
+  s.logs[13] = [14, 1];
+  cabinet(A.get('poise'), s, keys);
+  assert.equal(s.best[13], 0);
+  assert.deepEqual(s.logs[13], [14]);
+  keys.a();
+  keys.b();
+  assert.deepEqual(s.logs[13], [14]);
+  s.logs[13].push(64);
+  assert.equal(M.valid('poise', s), false);
+});
+test('poise late finishes allow a new gold score and keep the shortest replay', () => {
+  const s = M.start.poise(),
+    keys = {};
+  cabinet(A.get('poise'), s, keys);
+  for (const key of 'ababababcd') keys[key]();
+  assert.equal(s.best[0], 5);
+  keys.r();
+  keys.c();
+  keys.d();
+  assert.equal(s.best[0], 1);
+  assert.deepEqual(s.records[0], [19]);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();
