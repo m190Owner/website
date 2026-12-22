@@ -1045,6 +1045,17 @@
     '#69eaff',
     'spark',
   ]);
+  rows.push([
+    'trick',
+    'Fair Weather',
+    'Strategy',
+    'Win exactly the right number of tricks. Read the forecast as the trump suit changes and count the cards still in play.',
+    'forecasts',
+    12,
+    'Weather Reader',
+    '#8affd6',
+    'trick',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

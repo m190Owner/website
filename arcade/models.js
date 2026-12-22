@@ -2,6 +2,14 @@
 (function (root) {
   const games = {};
   const start = {
+    trick: () => ({
+      page: 0,
+      seed: 58210,
+      bid: 3,
+      logs: Array.from({ length: 13 }, () => []),
+      medals: Array(12).fill(0),
+      rewind: Array(12).fill(0),
+    }),
     spark: () => ({
       page: 0,
       trace: false,
@@ -1307,6 +1315,23 @@
                   log.length <= [4, 4, 4, 5, 4, 5, 5, 4, 4, 5, 6, 6][i] &&
                   log.every((v) => typeof v === 'number' && int(Math.abs(v), 65)),
               ),
+          )
+        );
+      case 'trick':
+        return (
+          int(s.page, 12) &&
+          int(s.seed, 4294967295) &&
+          int(s.bid, 7) &&
+          list(s.medals, 12, 2) &&
+          list(s.rewind, 12, 1) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 13 &&
+          s.logs.every(
+            (row) =>
+              Array.isArray(row) &&
+              row.length <= 7 &&
+              new Set(row).size === row.length &&
+              row.every((v) => int(v, 27)),
           )
         );
       case 'sand':

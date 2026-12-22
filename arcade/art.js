@@ -1622,6 +1622,34 @@ function cover(canvas, id, color) {
     dot(74, 75, 11, white);
     return;
   }
+  if (id === 'trick') {
+    for (let i = 0; i < 3; i++) {
+      const x = 26 + i * 65,
+        y = i === 1 ? 10 : 24,
+        col = [gold, blue, pink][i];
+      r(x + 4, y + 6, 55, 84, dark);
+      r(x, y, 55, 84, white);
+      r(x + 3, y + 3, 49, 78, dark);
+      txt([4, 7, 2][i], x + 14, y + 22, 18, col);
+      if (i === 0) {
+        dot(x + 28, y + 48, 11, gold);
+        for (let a = 0; a < 6; a++)
+          line(
+            x + 28 + 14 * Math.cos(a),
+            y + 48 + 14 * Math.sin(a),
+            x + 28 + 19 * Math.cos(a),
+            y + 48 + 19 * Math.sin(a),
+            gold,
+            3,
+          );
+      } else if (i === 1) {
+        dot(x + 28, y + 54, 12, col);
+        for (let j = 0; j < 24; j++) r(x + 28 - j / 2, y + 25 + j, j, 2, col);
+      } else
+        for (const z of [-1, 1]) for (const t of [-1, 1]) dot(x + 28 + z * 8, y + 48 + t * 8, 9, col);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

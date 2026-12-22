@@ -2530,6 +2530,85 @@ test('a paused shot holds, missed shots can run out and bad angles or broken rep
   s.logs[0] = [1, 2, 3, 4, 5];
   assert.ok(!M.valid('spark', s));
 });
+test('all weather bids win exactly through the hand controls, including after every card is restored', () => {
+  const T = require('../arcade/packs/trick.js'),
+    keys = {};
+  let s = M.start.trick();
+  const mount = () => cabinet(A.get('trick'), s, keys);
+  mount();
+  for (const [i, row] of [
+    '7544321',
+    '7643321',
+    '7254221',
+    '7653321',
+    '2513211',
+    '5424221',
+    '7653221',
+    '7634321',
+    '7644321',
+    '6233121',
+    '4432321',
+    '6114321',
+  ].entries()) {
+    for (let j = 0; j < 7; j++) {
+      keys[row[j]]();
+      assert.equal(s.logs[i].length, j + 1);
+      s = JSON.parse(JSON.stringify(s));
+      mount();
+      keys.c();
+      keys.c();
+    }
+    const v = T.replay(T.contracts[i], s.logs[i]);
+    assert.ok(T.exact(v));
+    assert.equal(new Set([...v.sky, ...v.seen]).size, 28);
+    assert.equal(s.medals[i], 2);
+    for (let j = 0; j < 8; j++) keys.t();
+    keys.n();
+  }
+});
+test('trump beats the lead, off-suit plays are blocked and computer choices do not depend on hidden hands', () => {
+  const T = require('../arcade/packs/trick.js');
+  const v = T.open(T.contracts[0]);
+  assert.equal(T.high(v, [13, 20, 1]), 2);
+  assert.equal(T.high(v, [7, 20, 9]), 2);
+  assert.ok(T.put(v, 1));
+  const before = structuredClone(v);
+  assert.equal(T.put(v, 13), false);
+  assert.deepEqual(v, before);
+  const c = T.choose(v);
+  [v.hands[0], v.hands[2]] = [v.hands[2], v.hands[0]];
+  assert.equal(T.choose(v), c);
+});
+test('rewound forecasts earn a separate mark, free deals lock bids and protect campaign progress', () => {
+  const keys = {},
+    s = M.start.trick(),
+    surfaces = [];
+  const click = cabinet(A.get('trick'), s, keys, [], surfaces);
+  surfaces[0].onpointerdown([636, 392]);
+  assert.deepEqual(s.logs[0], [21]);
+  click('Undo');
+  for (const k of '7544321') keys[k]();
+  assert.equal(s.medals[0], 1);
+  click('Retry');
+  for (const k of '7544321') keys[k]();
+  assert.equal(s.medals[0], 2);
+  click('Free play');
+  keys.b();
+  assert.equal(s.bid, 4);
+  keys[1]();
+  keys.b();
+  assert.equal(s.bid, 4);
+  const seed = s.seed;
+  click('Shuffle');
+  assert.notEqual(seed, s.seed);
+  assert.deepEqual(s.logs[12], []);
+  keys.n();
+  assert.equal(s.logs[0].length, 7);
+  s.logs[0] = [1, 1];
+  assert.ok(!M.valid('trick', s));
+  s.logs[0] = [28];
+  assert.ok(!M.valid('trick', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();
