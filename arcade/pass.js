@@ -1529,6 +1529,17 @@
     '#ffd26e',
     'escapement',
   ]);
+  rows.push([
+    'firewind',
+    'Firefly Foray',
+    'Strategy',
+    'Turn one arrow, then watch every swarm move. Outscore a rival lantern across eight twilight fields.',
+    'fields',
+    8,
+    'Firefly Keeper',
+    '#85f1fb',
+    'firewind',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

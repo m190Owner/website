@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    firewind: () => ({
+      page: 0,
+      local: false,
+      logs: Array.from({ length: 16 }, () => []),
+      won: Array(8).fill(0),
+    }),
     escapement: () => ({
       page: 0,
       still: false,
@@ -2107,6 +2113,15 @@
               a.length <= 150 &&
               a.every((v) => int(v, 83) && (v >= 80 || (v % 10 <= 7 && v % 10 > Math.floor(v / 10)))),
           )
+        );
+      case 'firewind':
+        return (
+          int(s.page, 7) &&
+          typeof s.local === 'boolean' &&
+          list(s.won, 8, 1) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 16 &&
+          s.logs.every((a) => Array.isArray(a) && a.length <= 16 && a.every((v) => int(v, 49)))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

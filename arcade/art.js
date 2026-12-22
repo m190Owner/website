@@ -2433,6 +2433,25 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'firewind') {
+    r(0, 0, 240, 120, '#172042');
+    for (let j = 0; j < 25; j++) r(54 + (j % 5) * 27, 7 + Math.floor(j / 5) * 22, 25, 20, '#304a67');
+    for (const x of [36, 204]) {
+      dot(x, 59, 21, x === 36 ? blue : pink);
+      r(x - 15, 38, 30, 5, dark);
+      r(x - 15, 75, 30, 5, dark);
+    }
+    for (let j = 0; j < 13; j++) {
+      const x = 59 + ((j * 43) % 128),
+        y = 14 + ((j * 31) % 94);
+      dot(x, y, 9, '#ffdf6266');
+      dot(x, y, 5, gold);
+      dot(x - 1, y - 1, 2, white);
+    }
+    txt('←', 94, 69, 28, white);
+    txt('↑', 147, 68, 25, white);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

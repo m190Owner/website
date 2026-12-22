@@ -6100,6 +6100,93 @@ test('escapement current-position advice, motion preference and reset preserve t
   keys.n();
   assert.equal(s.still, true);
 });
+test('firewind wins all eight AI fields via taps, including reloads and an animated reply', () => {
+  const G = require('../arcade/packs/firewind.js'),
+    keys = {},
+    frames = [],
+    surfaces = [],
+    plans = [
+      [26, 4, 35, 33, 26, 6, 14, 26, 32, 38, 10],
+      [18, 22, 14, 19, 35, 32, 42, 40, 42, 32, 35, 24, 34, 32, 23],
+      [25, 27, 23, 24, 34, 33, 34, 45, 46, 37, 38],
+      [30, 18, 16, 14, 24, 13, 3, 0, 2, 13, 15, 12, 2, 4, 14, 24],
+      [18, 30, 24, 19, 22, 30, 40, 42, 33, 22, 32, 30, 32, 43, 44, 34],
+      [22, 26, 38, 37, 38, 48, 6, 17, 46, 36, 19, 40, 31],
+      [22, 26, 17, 14, 10, 37, 46, 36, 39, 48, 47, 44, 34, 24, 14, 16],
+      [38, 10, 22, 26, 26, 16, 18, 17, 26, 25, 27, 16, 18, 8, 6, 8],
+    ];
+  let s = M.start.firewind();
+  cabinet(A.get('firewind'), s, keys, frames, surfaces);
+  for (const [k, log] of plans.entries()) {
+    const tap = (x, y) => surfaces.at(-1).onpointerdown([x, y]);
+    for (let j = 0; j < log.length; j += 2) {
+      const i = log[j] >> 1;
+      tap(58 + 98 * (i % 5), 59 + 98 * Math.floor(i / 5));
+      tap(log[j] % 2 ? 650 : 550, 300);
+      tap(600, 450);
+      for (let a = 0; a < 15; a++) frames.at(-1)(0.08);
+      if (j === 2) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('firewind'), s, keys, frames, surfaces);
+      }
+    }
+    assert.deepEqual(s.logs[k], log);
+    assert.equal(G.replay(k, log).winner, 1);
+    assert.equal(s.won[k], 1);
+    keys.n();
+  }
+});
+test('firewind rebounds at all four walls, merges, locks a vane and conserves each firefly', () => {
+  const G = require('../arcade/packs/firewind.js');
+  assert.deepEqual([G.hop(1, 0), G.hop(9, 1), G.hop(23, 2), G.hop(15, 3)], [6, 8, 18, 16]);
+  const t = G.start(0);
+  t.bugs.fill(0);
+  t.bugs[2] = 1;
+  t.bugs[1] = 2;
+  t.bugs[24] = 3;
+  t.board[2] = 0;
+  t.board[1] = 1;
+  const v = G.step(t, 5);
+  assert.equal(v.bugs[2], 2);
+  assert.equal(G.step(v, 4), undefined);
+  v.bugs.fill(0);
+  v.bugs[2] = 2;
+  assert.ok(G.step(v, 4));
+  for (let k = 0; k < 8; k++) {
+    let a = G.start(k);
+    const total = (u) => [...u.bugs, ...u.score].reduce((x, y) => x + y);
+    while (!a.winner) {
+      const next = G.step(a, G.cpu(a, k));
+      assert.equal(total(next), total(a));
+      a = next;
+    }
+    assert.ok(a.turn <= 16);
+  }
+});
+test('firewind local turns undo individually and never award a campaign win', () => {
+  const s = M.start.firewind(),
+    keys = {},
+    frames = [];
+  cabinet(A.get('firewind'), s, keys, frames);
+  keys.h();
+  keys.x();
+  assert.equal(s.logs[0].length, 2);
+  keys.m();
+  for (let j = 0; j < 4; j++) {
+    keys.q();
+    keys.d();
+    keys.x();
+  }
+  assert.equal(s.logs[8].length, 4);
+  keys.z();
+  assert.equal(s.logs[8].length, 3);
+  keys.m();
+  keys.z();
+  assert.equal(s.logs[0].length, 0);
+  assert.equal(s.won[0], 0);
+  s.logs[0] = [50];
+  assert.equal(M.valid('firewind', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();
