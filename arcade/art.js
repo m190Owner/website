@@ -2164,6 +2164,26 @@ function cover(canvas, id, color) {
     r(86, 42, 6, 18, dark);
     return;
   }
+  if (id === 'orrery') {
+    const pts = [
+      [28, 19],
+      [78, 61],
+      [122, 27],
+      [160, 67],
+      [211, 15],
+      [178, 94],
+      [63, 94],
+      [28, 19],
+    ];
+    pts.forEach(([x, y], i) => {
+      if (i) line(...pts[i - 1], x, y, blue, 2);
+      dot(x, y, 10, '#80dfff33');
+      dot(x, y, 4, white);
+      r(x - 8, y, 16, 2, gold);
+      r(x, y - 8, 2, 16, gold);
+    });
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

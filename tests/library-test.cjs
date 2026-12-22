@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 123);
+  assert.equal(A.games.length, 124);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -459,6 +459,38 @@ test('Arcade Pass restores a bridge, dice hand, half-full hourglass, sailplane a
   assert.deepEqual(G.replay(G.levels[1], read('chime').logs[1]).upper, [0, 2]);
   assert.equal(require('../arcade/packs/soar.js').replay(0, read('soar').records[0]).status, 'Home');
   assert.equal(require('../arcade/packs/sowing.js').replay(0, read('sowing').logs[0]).stores[0], 6);
+});
+test('Arcade Pass restores towers, riders, net throws, constellation angles and an older flight', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['vista', 'velo', 'glade', 'orrery', 'soar'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  saves.vista.logs[0] = [7, 14];
+  saves.velo.logs[0] = '20032223';
+  saves.glade.logs[0] = [
+    [4, 500, 240, 2],
+    [20, 140, 130, 1],
+  ];
+  saves.orrery.angles[0] = [35, 0, 0];
+  saves.orrery.fine = true;
+  saves.soar.records[0] = '0'.repeat(48);
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, 0, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  assert.deepEqual(JSON.parse(dest.getItem(A.key)).installed, pass.installed);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  const V = require('../arcade/packs/vista.js');
+  assert.deepEqual(V.replay(V.levels[0], read('vista').logs[0]).slice(0, 3), [3, 1, 2]);
+  assert.equal(require('../arcade/packs/velo.js').replay(0, read('velo').logs[0]).field[0].x, 80);
+  assert.equal(require('../arcade/packs/glade.js').replay(0, read('glade').logs[0]).score, 12);
+  assert.equal(require('../arcade/packs/orrery.js').view(0, read('orrery').angles[0]).pass, true);
+  assert.equal(require('../arcade/packs/soar.js').replay(0, read('soar').records[0]).status, 'Home');
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),

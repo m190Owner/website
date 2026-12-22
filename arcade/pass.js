@@ -1364,6 +1364,17 @@
     '#afff97',
     'glade',
   ]);
+  rows.push([
+    'orrery',
+    'Parallax Atlas',
+    'Puzzle',
+    'Rotate a three-dimensional star field until the scattered lights form a kite, a swan or a dragon.',
+    'maps',
+    12,
+    'Star Cartographer',
+    '#80dfff',
+    'orrery',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

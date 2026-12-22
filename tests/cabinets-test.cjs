@@ -4925,6 +4925,62 @@ test('glade live clock, optional paths, cancel and retry from the last aiming po
   s.logs[0] = [[4, 500, 240, 3]];
   assert.equal(M.valid('glade', s), false);
 });
+test('orrery every constellation reaches perfect registration on three axes with a mid-turn restore', () => {
+  const G = require('../arcade/packs/orrery.js'),
+    keys = {};
+  let s = M.start.orrery();
+  for (let k = 0; k < 12; k++) {
+    const click = cabinet(A.get('orrery'), s, keys);
+    click('Hint');
+    for (let j = 0; j < 40 && s.awards[k] !== 2; j++) {
+      if (j === 1) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('orrery'), s, keys);
+      }
+      const { i, d } = G.hint(k, s.angles[k]);
+      if (Math.abs(d) < 15 !== s.fine) keys.f();
+      for (let n = 0; n < Math.abs(d); n += s.fine ? 5 : 15)
+        keys[['ArrowLeft', 'ArrowDown', 'q', 'ArrowRight', 'ArrowUp', 'e'][i + (d > 0 ? 3 : 0)]]();
+    }
+    assert.equal(s.awards[k], 2);
+    assert.ok(G.view(k, s.angles[k]).error < 1e-6);
+    keys.n();
+  }
+});
+test('orrery 3D rotations preserve distances and invert exactly with all map edges defined', () => {
+  const G = require('../arcade/packs/orrery.js');
+  G.skies.forEach(({ links, cloud }, k) => {
+    assert.ok(!G.view(k, [0, 0, 0]).pass);
+    for (const [i, j] of links) assert.ok(cloud[i] && cloud[j]);
+    for (const a of cloud) {
+      const r = G.turn(a, [155, -50, 80]),
+        b = G.turn(r, [155, -50, 80], true);
+      assert.ok(Math.abs(Math.hypot(...a) - Math.hypot(...r)) < 1e-8);
+      assert.ok(b.every((v, i) => Math.abs(v - a[i]) < 1e-8));
+    }
+  });
+});
+test('orrery drag and dial controls distinguish a close match from perfect, and recenter keeps medals', () => {
+  const s = M.start.orrery(),
+    keys = {},
+    surfaces = [],
+    click = cabinet(A.get('orrery'), s, keys, [], surfaces);
+  const c = surfaces[0];
+  c.onpointerdown([100, 210]);
+  c.onpointermove([154, 210]);
+  c.onpointerup();
+  assert.equal(s.awards[0], 1);
+  click('Link targets');
+  assert.ok(s.tethers);
+  keys.f();
+  c.onpointerdown([676, 302]);
+  assert.equal(s.awards[0], 2);
+  click('Recenter');
+  assert.equal(s.awards[0], 2);
+  assert.deepEqual(s.angles[0], [0, 0, 0]);
+  s.angles[0][1] = 7;
+  assert.ok(!M.valid('orrery', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

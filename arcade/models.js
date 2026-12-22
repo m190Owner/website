@@ -2,6 +2,13 @@
 (function (root) {
   const games = {};
   const start = {
+    orrery: () => ({
+      page: 0,
+      fine: false,
+      tethers: false,
+      angles: Array.from({ length: 12 }, () => [0, 0, 0]),
+      awards: Array(12).fill(0),
+    }),
     glade: () => ({
       page: 0,
       forecast: true,
@@ -1812,6 +1819,21 @@
                   v[2] >= 50 &&
                   int(v[3], 2),
               ),
+          )
+        );
+      case 'orrery':
+        return (
+          int(s.page, 11) &&
+          typeof s.fine === 'boolean' &&
+          typeof s.tethers === 'boolean' &&
+          list(s.awards, 12, 2) &&
+          Array.isArray(s.angles) &&
+          s.angles.length === 12 &&
+          s.angles.every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length === 3 &&
+              a.every((v) => typeof v === 'number' && int(v + 180, 359) && v % 5 === 0),
           )
         );
       case 'sand':
