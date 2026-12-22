@@ -2,6 +2,13 @@
 (function (root) {
   const games = {};
   const start = {
+    bullseye: () => ({
+      page: 0,
+      study: false,
+      logs: Array.from({ length: 24 }, () => []),
+      clock: Array(24).fill(0),
+      best: Array(24).fill(0),
+    }),
     hinges: () => ({
       page: 0,
       words: Array.from({ length: 15 }, () => Array(7).fill('')),
@@ -2172,6 +2179,16 @@
               a.length === 7 &&
               a.every((v) => typeof v === 'string' && /^[A-Z]{0,6}$/.test(v)),
           )
+        );
+      case 'bullseye':
+        return (
+          int(s.page, 11) &&
+          typeof s.study === 'boolean' &&
+          list(s.clock, 24, 719) &&
+          list(s.best, 24, 6) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 24 &&
+          s.logs.every((v) => Array.isArray(v) && v.length <= 6 && v.every((m) => int(m, 719)))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

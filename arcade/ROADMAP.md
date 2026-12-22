@@ -110,6 +110,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 139 | Firefly Foray. Eight simultaneous swarm fields, merges, banked moves, rotating vanes, three computer levels and separate local duels. |
 | 140 | Halfpipe Nights. Ten parks with six-jump trick lines, spin braking, grabs, landing guides, rewinds, replays and independent half-speed practice. Backup checks include 137–140 and Balcony Blooms. |
 | 141 | The Missing Middle. Ninety double clues in fifteen issues, letter-bank anagrams, optional definitions, progressive hints and saved drafts. |
+| 142 | Spinning Darts. Twelve moving targets with rotating scores, radial aim, blocked sectors, double finishes, checkout coaching, undo and separate still practice. |
 
 ## First 35 concepts
 

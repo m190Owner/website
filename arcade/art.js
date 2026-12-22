@@ -2486,6 +2486,23 @@ function cover(canvas, id, color) {
     for (let j = 0; j < 6; j++) r(47 + j * 25, 86, 19, 6, dark);
     return;
   }
+  if (id === 'bullseye') {
+    dot(112, 60, 55, dark);
+    dot(112, 60, 48, pink);
+    dot(112, 60, 38, white);
+    dot(112, 60, 29, '#36998c');
+    dot(112, 60, 19, white);
+    dot(112, 60, 10, dark);
+    for (let j = 0; j < 8; j++) {
+      const a = ((j + 0.5) * Math.PI) / 4;
+      line(112, 60, 112 + 49 * Math.cos(a), 60 + 49 * Math.sin(a), dark, 2);
+    }
+    line(112, 60, 192, 22, dark, 9);
+    line(112, 60, 192, 22, gold, 4);
+    line(174, 31, 190, 12, blue, 10);
+    line(174, 31, 204, 31, blue, 9);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

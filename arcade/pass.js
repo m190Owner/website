@@ -1562,6 +1562,17 @@
     '#ffce79',
     'hinges',
   ]);
+  rows.push([
+    'bullseye',
+    'Spinning Darts',
+    'Action',
+    'Time a shot on a spinning wheel. Plan the exact finish before your last dart leaves your hand.',
+    'boards',
+    12,
+    'Double Out',
+    '#ffcf72',
+    'bullseye',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

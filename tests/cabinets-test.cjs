@@ -6377,6 +6377,87 @@ test('hinges repeated letters, hint cap, duplicate clue use and invalid drafts',
   s.words[1][2] = 'abc';
   assert.equal(M.valid('hinges', s), false);
 });
+test('bullseye timed pointer throws finish all twelve boards at par with paused reloads', () => {
+  const G = require('../arcade/packs/bullseye.js'),
+    keys = {},
+    frames = [],
+    surfaces = [];
+  let s = M.start.bullseye();
+  cabinet(A.get('bullseye'), s, keys, frames, surfaces);
+  const par = [1, 2, 2, 2, 3, 2, 2, 3, 3, 4, 4, 4];
+  const run = (n) => {
+    for (let i = 0; i < n; i++) frames.at(-1)(1 / 36);
+  };
+  const tap = () => surfaces.at(-1).onpointerdown([640, 433]);
+  for (let k = 0; k < 12; k++) {
+    const t = G.start(k),
+      p = G.plan(t, G.menu(k), 0);
+    assert.equal(p.length, par[k]);
+    assert.ok(G.plan(t).every((a) => a.width >= 4));
+    tap();
+    let prev = 0;
+    for (const [j, a] of p.entries()) {
+      run((a.time - prev + 720) % 720);
+      prev = a.time;
+      tap();
+      assert.equal(s.logs[k].at(-1), a.time);
+      if (j === 0 && p.length > 1) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('bullseye'), s, keys, frames, surfaces);
+        run(100);
+        assert.equal(s.clock[k], prev);
+        keys.x();
+      } else run(17);
+    }
+    assert.equal(s.best[k], p.length);
+    assert.equal(G.replay(k, s.logs[k]).win, true);
+    keys.n();
+  }
+});
+test('bullseye blocked sectors, overshoot, one left and wrong finishing ring all spend a dart', () => {
+  const G = require('../arcade/packs/bullseye.js');
+  const t = G.play(G.start(2), 60);
+  assert.equal(t.left, 4);
+  for (const time of [18, 496, 136]) {
+    const v = G.play(t, time);
+    assert.ok(v.bust);
+    assert.equal(v.left, 4);
+    assert.equal(v.log.length, 2);
+  }
+  assert.equal(G.play(t, 0).hit.value, 0);
+  for (let i = 0; i < 720; i++) {
+    const a = G.aim(3, i);
+    if (a.base === 2) assert.equal(a.value, 0);
+  }
+  const lost = G.replay(2, [60, 18, 496, 136]);
+  assert.ok(lost.done && !lost.win);
+  assert.equal(G.plan(lost), undefined);
+});
+test('bullseye practice ticks, checkout advice and undo stay separate from timed records', () => {
+  const s = M.start.bullseye(),
+    keys = {},
+    frames = [];
+  cabinet(A.get('bullseye'), s, keys, frames);
+  keys.x();
+  frames[0](0.08);
+  keys.c();
+  keys.m();
+  keys.h();
+  for (let i = 0; i < 8; i++) keys.ArrowUp();
+  for (let i = 0; i < 10; i++) keys.ArrowRight();
+  frames[0](0.08);
+  assert.equal(s.clock[12], 250);
+  keys.x();
+  assert.equal(s.best[12], 1);
+  keys.z();
+  assert.equal(s.logs[12].length, 0);
+  assert.equal(s.best[12], 1);
+  keys.m();
+  assert.equal(s.best[0], 0);
+  assert.equal(s.clock[0], 2);
+  s.logs[0] = [720];
+  assert.equal(M.valid('bullseye', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();
