@@ -1567,6 +1567,93 @@ test('choir silences a sustained pitch and pauses the run when scrolled away', (
     else delete global.IntersectionObserver;
   }
 });
+test('silk checks crossings, tangencies and thorns, allowing shared endpoints', () => {
+  const G = require('../arcade/packs/silk.js');
+  assert.ok(G.cross(0, 16, 2, 14));
+  assert.ok(!G.cross(0, 16, 0, 14));
+  assert.ok(G.on(16, 0, 8));
+  assert.ok(!G.on(16, 0, 24));
+  const p = {
+    edges: [
+      [0, 1],
+      [0, 2],
+    ],
+    thorns: [],
+  };
+  assert.equal(G.report(p, [0, 16, 2]).won, true);
+  assert.deepEqual(G.report(p, [0, 16, 8]).snags, [[0, 1, 2]]);
+  p.thorns = [8];
+  assert.equal(G.report(p, [0, 16, 2]).won, false);
+});
+test('twelve silk webs have complete distance maps, attainable gold scores and resumable moves', () => {
+  const G = require('../arcade/packs/silk.js'),
+    keys = {},
+    surfaces = [];
+  let s = M.start.silk();
+  const boot = () => cabinet(A.get('silk'), s, keys, [], surfaces);
+  boot();
+  for (let page = 0; page < 12; page++) {
+    const p = G.level(page),
+      r = G.routes(p);
+    assert.equal(r.size, [120, 120, 720, 120, 120, 720, 720, 5040, 5040, 720, 5040, 5040][page]);
+    assert.equal(r.par, [1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5][page]);
+    let at = p.start;
+    for (let j = 0; j < r.par; j++) {
+      const [i, v] = r.hint(at),
+        peg = (x) => (p.pegs.indexOf(x) + 1) % 10;
+      if (page % 2) {
+        keys.h();
+        keys.x();
+      } else {
+        keys[peg(at[i])]();
+        keys[peg(v)]();
+      }
+      at = G.apply(p, at, i, v);
+      assert.equal(r.distance(at), r.par - j - 1);
+      s = JSON.parse(JSON.stringify(s));
+      boot();
+      assert.deepEqual(G.replay(p, s.logs[page]).at, at);
+    }
+    assert.equal(s.best[page], r.par);
+    keys.z();
+    assert.equal(s.logs[page].length, r.par - 1);
+    keys.h();
+    keys.x();
+    keys.n();
+  }
+  assert.equal(s.best.filter(Boolean).length, 12);
+});
+test('silk drag preview and cancellation do not change saves, locked posts and trace are read-only', () => {
+  const keys = {},
+    s = M.start.silk(),
+    surfaces = [];
+  cabinet(A.get('silk'), s, keys, [], surfaces);
+  const c = surfaces[0],
+    pos = (v) => Object.assign([58 + (v % 7) * 94, 92 + Math.floor(v / 7) * 86], { pointerId: 1 });
+  keys[1]();
+  keys.i();
+  keys[2]();
+  keys[3]();
+  keys.i();
+  c.onpointerdown(pos(34));
+  c.onpointermove(pos(32));
+  c.onpointercancel();
+  c.onpointerup(pos(32));
+  assert.equal(s.logs[0], '');
+  keys.Escape();
+  c.onpointerdown(pos(34));
+  c.onpointermove(pos(32));
+  c.onpointerup(pos(32));
+  assert.equal(s.best[0], 1);
+  keys.r();
+  assert.equal(s.logs[0], '');
+  assert.equal(s.best[0], 1);
+  s.logs[0] = '!';
+  cabinet(A.get('silk'), s);
+  assert.equal(s.logs[0], '');
+  s.logs[0] = '?'.repeat(100);
+  assert.equal(M.valid('silk', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

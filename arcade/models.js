@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    silk: () => ({ page: 0, logs: Array(12).fill(''), best: Array(12).fill(0) }),
     choir: () => ({ page: 0, slow: false, runs: Array(24).fill(''), records: Array(12).fill('') }),
     pantry: () => ({ page: 0, seed: 5921, logs: Array(17).fill(''), best: Array(16).fill(0) }),
     beaver: () => ({
@@ -1113,6 +1114,14 @@
                 );
               }),
           )
+        );
+      case 'silk':
+        return (
+          int(s.page, 11) &&
+          list(s.best, 12, 99) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 12 &&
+          s.logs.every((v) => typeof v === 'string' && /^[!-z]{0,99}$/.test(v))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

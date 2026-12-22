@@ -1386,6 +1386,29 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'silk') {
+    r(0, 0, 240, 120, '#192744');
+    dot(45, 31, 20, gold);
+    dot(51, 25, 18, '#192744');
+    const point = (i, k) => [
+      140 + Math.cos((i * Math.PI) / 4) * k,
+      56 + Math.sin((i * Math.PI) / 4) * k * 0.66,
+    ];
+    for (let i = 0; i < 8; i++) {
+      line(...point(i, 0), ...point(i, 129), '#8ed8de');
+      for (const k of [24, 54, 83]) line(...point(i, k), ...point(i + 1, k), '#8ed8de');
+      dot(...point(i, 54), 5, white);
+    }
+    for (let i = 0; i < 4; i++) {
+      line(135, 46 + i * 6, 113, 34 + i * 14, dark, 4);
+      line(145, 46 + i * 6, 167, 34 + i * 14, dark, 4);
+    }
+    dot(140, 50, 16, dark);
+    dot(140, 65, 12, dark);
+    for (const x of [134, 146]) dot(x, 63, 4, gold);
+    for (let i = 0; i < 7; i++) dot(12 + i * 33, 92 + 10 * Math.sin(i), 3, lime);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

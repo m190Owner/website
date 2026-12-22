@@ -935,6 +935,17 @@
     '#ffcf76',
     'choir',
   ]);
+  rows.push([
+    'silk',
+    'Spider Silk',
+    'Puzzle',
+    'Swap knots on a moonlit trellis. Dodge thorns, untangle twelve webs and bring back the fireflies.',
+    'webs',
+    12,
+    'Silk spinner',
+    '#83f3d3',
+    'silk',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

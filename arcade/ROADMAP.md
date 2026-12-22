@@ -53,6 +53,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 82 | The Beaver Bureau. Ten river valleys with live water forecasts, split channels, dam planning and animated flood releases. |
 | 83 | Witch’s Pantry. Sixteen six-brew orders, chained dice charms, a look-ahead almanac, optimal payout targets and wild practice deals. |
 | 84 | Cloud Choir. Twelve original songs with pitch and rest timing, optional sound, independent practice saves and full-speed replays. |
+| 85 | Spider Silk. Twelve trellis puzzles with drag previews, strand tracing, thorn hazards and shortest solutions calculated from every position. |
 
 ## First 35 concepts
 
