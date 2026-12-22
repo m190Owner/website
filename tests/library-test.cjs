@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 95);
+  assert.equal(A.games.length, 96);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -244,6 +244,37 @@ test('Arcade Pass transfers coupled cars, a sealed duel, a wildlife print and a 
     require('../arcade/packs/orbit.js').replay(save.log, save.base, save.context).history.at(-1),
     'Decode reply',
   );
+});
+test('Arcade Pass transfers fossil marks, lightning replays, a live trick and a radio draft alongside Byte Dunes', () => {
+  const from = storage(),
+    to = storage(),
+    pass = A.fresh();
+  pass.installed = ['dunes', 'fossil', 'spark', 'trick', 'radio'];
+  const saves = Object.fromEntries(pass.installed.slice(1).map((id) => [id, M.start[id]()]));
+  saves.fossil.boards[0] = '11111' + '0'.repeat(20);
+  saves.spark.records[0] = [-28];
+  saves.trick.logs[0] = [21, 10];
+  saves.radio.page = 11;
+  saves.radio.mixes[11] = [-2, 3, 1, -1, 1];
+  for (const [id, s] of Object.entries(saves)) {
+    from.setItem(A.file(id), JSON.stringify(s));
+    A.advance(pass, id, +(id === 'spark'), 1);
+  }
+  from.setItem(A.key, JSON.stringify(pass));
+  const dune = ByteDunes.create();
+  from.setItem('m190.byte-dunes.v1', JSON.stringify(dune));
+  const backup = Backups.collect(from);
+  Backups.restore(to, backup);
+  assert.equal(Backups.collect(to), backup);
+  const get = (id) => JSON.parse(to.getItem(A.file(id)));
+  assert.equal(get('fossil').boards[0].slice(0, 5), '11111');
+  assert.equal(require('../arcade/packs/spark.js').replay(0, get('spark').records[0]).left, 0);
+  const T = require('../arcade/packs/trick.js');
+  assert.equal(T.replay(T.contracts[0], get('trick').logs[0]).tricks.length, 2);
+  const R = require('../arcade/packs/radio.js');
+  assert.equal(R.estimate(get('radio').mixes[11], R.stations[11][3]).index, 4);
+  assert.deepEqual(JSON.parse(to.getItem('m190.byte-dunes.v1')), dune);
+  assert.deepEqual(JSON.parse(to.getItem(A.key)).installed, pass.installed);
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),

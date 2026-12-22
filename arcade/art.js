@@ -1650,6 +1650,21 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'radio') {
+    r(21, 16, 198, 97, dark);
+    r(26, 21, 188, 86, '#29435b');
+    r(33, 28, 174, 46, '#081a23');
+    for (let i = 0; i < 172; i++) {
+      r(34 + i, 50 + Math.sin(i / 14) * 13 + Math.sin(i / 5) * 5, 2, 3, gold);
+      r(34 + i, 50 + Math.sin(i / 14) * 13, 2, 2, lime);
+    }
+    for (let i = 0; i < 5; i++) {
+      dot(48 + i * 36, 91, 11, dark);
+      dot(48 + i * 36, 91, 8, white);
+      line(48 + i * 36, 91, 43 + i * 38, 84, dark, 3);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

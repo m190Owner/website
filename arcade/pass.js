@@ -1056,6 +1056,17 @@
     '#8affd6',
     'trick',
   ]);
+  rows.push([
+    'radio',
+    'Signal Found',
+    'Sim',
+    'Mix waves on a shortwave radio to recover twelve calls about a ship that vanished in a lighthouse beam.',
+    'calls',
+    12,
+    'Airwave Archivist',
+    '#5af0c9',
+    'radio',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

@@ -2609,6 +2609,115 @@ test('rewound forecasts earn a separate mark, free deals lock bids and protect c
   s.logs[0] = [28];
   assert.ok(!M.valid('trick', s));
 });
+test('all twelve radio calls recover with minimum moves, restoring between frequency changes', () => {
+  const R = require('../arcade/packs/radio.js'),
+    keys = {};
+  let s = M.start.radio();
+  const mount = () => cabinet(A.get('radio'), s, keys);
+  mount();
+  for (const [j, station] of R.stations.entries()) {
+    const target = station[3];
+    for (const [i, v] of target.entries()) {
+      for (let k = 0; k < i; k++) keys.ArrowRight();
+      for (let k = 0; k < Math.abs(v); k++) keys[v > 0 ? 'ArrowUp' : 'ArrowDown']();
+      s = JSON.parse(JSON.stringify(s));
+      mount();
+    }
+    assert.equal(s.medals[j], 2);
+    assert.deepEqual(s.mixes[j], target);
+    keys.m();
+    keys.m();
+    keys.n();
+  }
+  assert.equal(s.page, 0);
+});
+test('radio analysis always improves the match from silence and comparison audio fades in and out', () => {
+  const R = require('../arcade/packs/radio.js');
+  for (const [, , , target] of R.stations) {
+    const mix = target.map(() => 0);
+    for (let n = 0; n < 16 && R.match(mix, target) < 100; n++) {
+      const { index, step } = R.estimate(mix, target);
+      const prior = R.match(mix, target);
+      mix[index] += step;
+      assert.ok(R.match(mix, target) > prior);
+    }
+    assert.deepEqual(mix, target);
+    const buf = R.synth(mix, 24000);
+    assert.equal(buf.length, 19200);
+    assert.ok(buf.every((x) => Math.abs(x) < 0.23));
+    assert.ok(buf.some((x) => Math.abs(x) > 0.02));
+    assert.ok(buf[0] === 0 && buf.at(-1) === 0);
+  }
+});
+test('radio taps, analysis, retries and stored messages work without audio support', () => {
+  const s = M.start.radio(),
+    keys = {},
+    surfaces = [];
+  const click = cabinet(A.get('radio'), s, keys, [], surfaces);
+  click('Compare');
+  click('Analyze');
+  surfaces[0].onpointerdown([340, 350]);
+  assert.equal(s.medals[0], 1);
+  click('Retune');
+  assert.equal(s.mixes[0][0], 0);
+  click('Message');
+  keys.ArrowUp();
+  assert.equal(s.mixes[0][0], 0);
+  keys.m();
+  keys.ArrowUp();
+  keys.ArrowUp();
+  assert.equal(s.medals[0], 2);
+  s.mixes[4] = [0];
+  assert.ok(!M.valid('radio', s));
+  s.mixes[4] = [0, -4];
+  assert.ok(!M.valid('radio', s));
+});
+test('radio cancels a pending preview on band change and plays both waves at the same gain', async () => {
+  const previous = global.AudioContext,
+    played = [];
+  global.AudioContext = class {
+    sampleRate = 24000;
+    resume() {
+      return Promise.resolve();
+    }
+    createBuffer(_, n) {
+      const data = new Float32Array(n);
+      return { getChannelData: () => data };
+    }
+    createBufferSource() {
+      return {
+        connect() {},
+        start() {
+          played.push(this.buffer.getChannelData(0));
+        },
+        stop() {
+          assert.ok(this.buffer);
+        },
+      };
+    }
+  };
+  try {
+    const keys = {};
+    cabinet(A.get('radio'), M.start.radio(), keys);
+    keys.x();
+    keys.n();
+    await Promise.resolve();
+    assert.equal(played.length, 0);
+    keys.p();
+    keys.ArrowUp();
+    keys.x();
+    await Promise.resolve();
+    assert.equal(played.length, 1);
+    const buf = played[0];
+    assert.ok(Math.abs(buf[881]) > 0.01);
+    assert.equal(buf[881], 2 * buf[22800 + 881]);
+    assert.ok(buf.slice(19200, 22800).every((v) => v === 0));
+    keys.n();
+  } finally {
+    if (previous) global.AudioContext = previous;
+    else delete global.AudioContext;
+  }
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

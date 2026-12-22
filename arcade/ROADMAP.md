@@ -64,6 +64,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 93 | Fossil Atlas. Twelve illustrated nonograms with drag tools, line deductions, mistake checks and solo exhibits. |
 | 94 | Chain Lightning. Twelve physics tables with cascading links, multiball, variable aim previews, par targets and best-run replays. |
 | 95 | Fair Weather. Twelve exact-bid card deals with two computer opponents, moving trump, trick history, card counting and shuffled free play. |
+| 96 | Signal Found. Twelve intercepted calls, harmonic sliders, optional audio comparison, on-screen wave analysis and illustrated transmissions. |
 
 ## First 35 concepts
 

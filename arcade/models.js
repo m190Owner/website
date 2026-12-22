@@ -2,6 +2,13 @@
 (function (root) {
   const games = {};
   const start = {
+    radio: () => ({
+      page: 0,
+      medals: Array(12).fill(0),
+      hints: Array(12).fill(0),
+      tweaks: Array(12).fill(0),
+      mixes: [1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5].map((n) => Array(n).fill(0)),
+    }),
     trick: () => ({
       page: 0,
       seed: 58210,
@@ -1332,6 +1339,21 @@
               row.length <= 7 &&
               new Set(row).size === row.length &&
               row.every((v) => int(v, 27)),
+          )
+        );
+      case 'radio':
+        return (
+          int(s.page, 11) &&
+          list(s.medals, 12, 2) &&
+          list(s.hints, 12, 1) &&
+          list(s.tweaks, 12, 9999) &&
+          Array.isArray(s.mixes) &&
+          s.mixes.length === 12 &&
+          s.mixes.every(
+            (row, i) =>
+              Array.isArray(row) &&
+              row.length === [1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5][i] &&
+              row.every((v) => typeof v === 'number' && int(Math.abs(v), 3)),
           )
         );
       case 'sand':
