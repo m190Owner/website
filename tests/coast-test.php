@@ -77,13 +77,17 @@ for ($i = 0; $i < 71; $i++) {
     $code = ($i % 8) << 21;
     for ($b = 0; $b < 7; $b++) $code |= (($b + intdiv($i, 8)) % 8) << (3 * $b);
     $floors[] = $code;
-    $roof = update($tower, 'tower', 'a', 120 * $i, ['value' => $code])['world'];
+    $roof = update($tower, 'tower', 'a', 120 * $i, ['value' => $code, 'decor' => ($i * 113) % 256])['world'];
+    if ($i < 12) unset($tower['world']['decor']); // Existing tower without interior data.
     ensure(end($roof['floors']) === $code && $roof['height'] === $i + 1, 'Latest floor visible');
 }
 foreach (range(1, 71) as $floor) {
     $view = update($tower, 'tower', 'b', 9999, null, $floor)['world'];
     ensure(count($view['floors']) === 24 && $view['floors'][$floor - $view['first']] === $floors[$floor - 1], 'Floor lookup');
+    ensure($view['decor'][$floor - $view['first']] === ($floor <= 12 ? 0 : (($floor - 1) * 113) % 256), 'Interiors match floor offsets and backfill legacy designs');
 }
+refuses(fn() => update($tower, 'tower', 'guest', 9999, ['value' => $floors[0], 'decor' => 256]));
+refuses(fn() => update($tower, 'tower', 'guest', 9999, ['value' => $floors[0], 'decor' => '4']));
 echo "PASS public floor validation, elevator windows and ordering\n";
 
 $dir = sys_get_temp_dir() . '/coast-' . bin2hex(random_bytes(8));

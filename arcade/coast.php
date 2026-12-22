@@ -102,10 +102,16 @@ function edit(array &$w, string $game, array $body, int $now, string $visitor): 
             break;
         case 'tower':
             if ($v < 0 || $v > 0xffffff) throw new \InvalidArgumentException('Unknown design.');
+            $decor = $body['decor'] ?? 0;
+            if (!is_int($decor) || $decor < 0 || $decor > 255) throw new \InvalidArgumentException('Unknown interior.');
             $used = [];
             for ($i = 0; $i < 7; $i++) $used[($v >> (3 * $i)) & 7] = true;
             if (count($used) !== 7) throw new \InvalidArgumentException('Each room must be unique.');
-            // Six hex digits encode a facade and seven decorated bays.
+            // Retain the old building and offset. A parallel byte per floor
+            // stores lighting, furnishing, decoration and a resident.
+            $w['decor'] ??= str_repeat('00', $w['height']);
+            if (strlen($w['decor']) !== 2 * $w['height']) throw new \RuntimeException('Incomplete interior');
+            $w['decor'] .= sprintf('%02x', $decor);
             $w['floors'] .= sprintf('%06x', $v);
             $w['height']++;
             break;
@@ -141,6 +147,8 @@ function update(array &$store, string $game, string $visitor, int $now, ?array $
         $world['first'] = $start + 1;
         $world['floors'] = array_map('hexdec', str_split(substr($world['floors'], $start * 6, 144), 6));
         if (!$height) $world['floors'] = [];
+        $world['decor'] = !isset($world['decor']) || !$height ? array_fill(0, count($world['floors']), 0) :
+            array_map('hexdec', str_split(substr($world['decor'], $start * 2, 48), 2));
     }
     return ['game' => $game, 'world' => $world, 'wait' => max(0, $next - $now)];
 }

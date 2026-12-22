@@ -94,7 +94,7 @@
       receipt: [0, 0],
     }),
     aquarium: () => ({ caves: 0, fish: 0, start: 0, done: 0, perfect: 0, history: [], born: false }),
-    tower: () => ({ style: 0, mine: 0, built: 0, order: [], local: [] }),
+    tower: () => ({ decor: 0, style: 0, mine: 0, built: 0, order: [], local: [] }),
     island: () => ({ changes: 0, best: 0 }),
     tree: () => ({ seeds: 0, solved: 0, given: 0 }),
     bottles: () => ({ trips: 0, posted: 0, credits: 0, outgoing: 0, seen: [], latest: [] }),
@@ -203,7 +203,7 @@
       !Object.hasOwn(start, id) ||
       !s ||
       typeof s !== 'object' ||
-      Object.keys(id === 'aquarium' ? { caves: 0, ...s } : s)
+      Object.keys(id === 'aquarium' ? { caves: 0, ...s } : id === 'tower' ? { decor: 0, ...s } : s)
         .sort()
         .join() !== Object.keys(start[id]()).sort().join()
     )
@@ -327,6 +327,7 @@
         );
       case 'tower':
         return (
+          (s.decor === undefined || int(s.decor, 255)) &&
           int(s.style, 7) &&
           int(s.mine) &&
           int(s.built) &&
@@ -334,7 +335,7 @@
           s.order.length <= 7 &&
           list(s.order, s.order.length, 6) &&
           new Set(s.order).size === s.order.length &&
-          list(s.local, Math.min(4, s.built), 0xffffff)
+          list(s.local, Math.min(4, s.built), 0xffffffff)
         );
       case 'charter':
         return (

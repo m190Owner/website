@@ -86,6 +86,24 @@ test('500 tower designs balance within limits, respect reserved bays and round-t
   }
   assert.ok(designs.size > 400);
 });
+test('all 256 lighting, furniture, decoration and resident combinations preserve the seven rooms', () => {
+  const code = T.pack([0, 1, 2, 3, 4, 5, 6], 7),
+    designs = new Set();
+  for (let d = 0; d < 256; d++) {
+    const local = T.localPlan(code, d);
+    assert.equal(local >>> 24, d);
+    assert.deepEqual(T.read(local), T.read(code));
+    designs.add(T.settings(d).join());
+    for (let i = 0; i < 4; i++) {
+      let v = d;
+      for (let j = 0; j < 4; j++) v = T.cycle(v, i);
+      assert.equal(v, d);
+    }
+    assert.ok(M.valid('tower', { ...M.start.tower(), built: 1, local: [local], decor: d }));
+  }
+  assert.equal(designs.size, 256);
+  assert.ok(!M.valid('tower', { ...M.start.tower(), decor: 256 }));
+});
 test('tower rejects duplicated bays in saves and impossible continuations', () => {
   assert.ok(!M.valid('tower', { ...M.start.tower(), order: [2, 2] }));
   const j = T.job(0);

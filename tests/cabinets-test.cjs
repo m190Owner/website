@@ -100,10 +100,37 @@ function cabinet(g, s = M.start[g.id]?.() || {}, bindings = {}) {
     );
     assert.ok(b && !b.disabled, label);
     b.click();
-    if (g.id === 'museum' || g.id === 'aquarium') for (const frame of frames) frame(0.05, 3500);
+    if (g.id === 'museum' || g.id === 'aquarium' || g.id === 'tower')
+      for (const frame of frames) frame(0.05, 3500);
   };
 }
 for (const g of A.games.filter((g) => g.pack)) test('start and render ' + g.name, () => cabinet(g));
+test('a private tower accepts old saves, keeps all four design options and renders a full rotation', () => {
+  const T = require('../arcade/packs/tower.js'),
+    s = M.start.tower(),
+    keys = {};
+  delete s.decor;
+  assert.ok(M.valid('tower', s));
+  const click = cabinet(A.get('tower'), s, keys);
+  for (let n = 0; n < 5; n++) {
+    const path = T.solve(T.job(n));
+    for (const i of path) keys[i + 1]();
+    click('3D design');
+    if (!n) {
+      for (const label of ['Light · Sunrise', 'Seat · Bench', 'Decor · Plant', 'Guest · Keeper'])
+        click(label);
+    }
+    for (let i = 0; i < 8; i++) click('Rotate');
+    click('Keep privately');
+    assert.equal(s.local[0] >>> 24, 85);
+    assert.equal(s.built, n + 1);
+  }
+  const restored = cabinet(A.get('tower'), JSON.parse(JSON.stringify(s)));
+  restored('My skyline');
+  for (let i = 0; i < 3; i++) restored('Older floor');
+  restored('Current design');
+  restored('Crane');
+});
 test('old aquarium saves can discover all three caves and retain their breeding history', () => {
   const s = { ...M.start.aquarium(), born: true, fish: 21, start: 42, history: [42] };
   delete s.caves;

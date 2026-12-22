@@ -58,12 +58,182 @@
   }
   const pack = (bays, style) => bays.reduce((code, v, i) => code | (v << (3 * i)), style << 21);
   const read = (code) => ({
-    style: code >> 21,
+    style: (code >>> 21) & 7,
     bays: Array.from({ length: 7 }, (_, i) => (code >> (i * 3)) & 7),
   });
+  const options = [
+    ['Sunrise', 'Mint', 'Neon', 'Moonlight'],
+    ['Bench', 'Desk', 'Couch', 'Hammock'],
+    ['Plant', 'Beacon', 'Crystal', 'Sculpture'],
+    ['Keeper', 'Cat', 'Robot', 'Ghost'],
+  ];
+  const settings = (decor) => options.map((labels, i) => labels[(decor >> (2 * i)) & 3]);
+  const cycle = (decor, i) => (decor & ~(3 << (2 * i))) | ((((decor >> (2 * i)) + 1) % 4) << (2 * i));
+  const localPlan = (code, decor) => code + decor * 0x1000000;
+  const footprint = [
+    [-1, -1],
+    [0, -1],
+    [1, -1],
+    [-1, 0],
+    [1, 0],
+    [-1, 1],
+    [1, 1],
+  ];
+  // Sort the visible faces of a cutaway before painting, with a free orbit around the lift.
+  function scene(ctx, rect, text, dot, levels, heading, t, yaw) {
+    const a = Math.cos(yaw),
+      b = Math.sin(yaw),
+      zoom = 112,
+      queue = [];
+    const project = (x, y, z) => [
+      385 + zoom * (x * a - z * b),
+      275 + zoom * ((x * b + z * a) * 0.37 - y * 0.9),
+    ];
+    function poly(points, color) {
+      ctx.beginPath();
+      points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+    function block(x, y, z, w, h, d, color) {
+      const top = [
+        [-1, -1],
+        [1, -1],
+        [1, 1],
+        [-1, 1],
+      ].map(([dx, dz]) => project(x + (dx * w) / 2, y + h, z + (dz * d) / 2));
+      const base = top.map(([px, py]) => [px, py + h * zoom * 0.9]);
+      for (const [i, front] of [-a, b, a, -b].entries()) {
+        if (front <= 0) continue;
+        const j = (i + 1) % 4;
+        const side = [top[i], top[j], base[j], base[i]];
+        poly(side, color);
+        poly(side, i % 2 ? '#130f365c' : '#130f3680');
+      }
+      poly(top, color);
+    }
+    function put(x, y, z, w, h, d, col) {
+      queue.push([x, y, z, w, h, d, col]);
+    }
+    function flush() {
+      queue.sort((l, r) => (l[0] - r[0]) * b + (l[2] - r[2]) * a + (l[1] - r[1]) * 0.38);
+      for (const args of queue) block(...args);
+      queue.length = 0;
+    }
+    function guest(x, z, n) {
+      const tone = ['#fbad72', '#f6dc9a', '#99eff5', '#eee3ff'][n];
+      const y = n === 3 ? 0.24 + Math.sin(t * 3) * 0.06 : 0.06;
+      put(x, y, z, 0.17, 0.22, 0.14, tone);
+      put(x, y + 0.2, z, 0.21, 0.17, 0.19, n === 0 ? cream : tone);
+      if (n === 1) for (const d of [-1, 1]) put(x + d * 0.07, y + 0.36, z, 0.055, 0.07, 0.06, tone);
+      if (n === 2) {
+        put(x, y + 0.37, z, 0.024, 0.08, 0.03, ink);
+        put(x, y + 0.45, z, 0.05, 0.04, 0.05, '#fc6789');
+      }
+      if (n === 0) put(x, y + 0.36, z, 0.24, 0.055, 0.22, '#d14c65');
+      for (const d of [-1, 1]) put(x + d * 0.049, y + 0.28, z + 0.096, 0.033, 0.046, 0.02, ink);
+    }
+    function furnish(x, z, type, d) {
+      const light = ['#ffdd9c', '#8ff6bf', '#fa88c8', '#8faffb'][d & 3],
+        tone = glow[type],
+        theme = (d >> 2) & 3,
+        extra = (d >> 4) & 3;
+      block(x, 0, z, 0.97, 0.044, 0.97, tone);
+      put(x, 0.04, z - 0.39, 0.86, 0.42, 0.08, walls[type]);
+      put(x, 0.46, z - 0.39, 0.88, 0.04, 0.1, light);
+      put(x - 0.23, 0.18, z - 0.34, 0.25, 0.18, 0.02, ink);
+      put(x - 0.23, 0.2, z - 0.32, 0.21, 0.14, 0.02, light);
+      if (type === 0)
+        for (const h of [-0.28, 0.26]) {
+          put(x + h, 0.05, z, 0.07, 0.24, 0.08, '#945841');
+          put(x + h, 0.27, z, 0.23, 0.23, 0.23, '#44975e');
+        }
+      if (type === 1) {
+        put(x - 0.16, 0.05, z, 0.43, 0.13, 0.56, ink);
+        put(x - 0.16, 0.18, z - 0.14, 0.34, 0.06, 0.13, cream);
+      }
+      if (type === 2) {
+        put(x, 0.05, z, 0.05, 0.25, 0.05, ink);
+        put(x, 0.3, z, 0.48, 0.054, 0.25, cream);
+        put(x, 0.36, z, 0.09, 0.08, 0.09, '#af4548');
+      }
+      if (type === 3) {
+        for (let i = 0; i < 3; i++)
+          put(x - 0.26 + i * 0.2, 0.05, z, 0.12, 0.18 + i * 0.08, 0.13, i === 1 ? ink : cream);
+      }
+      if (type === 4) {
+        put(x, 0.21, z - 0.28, 0.71, 0.36, 0.05, ink);
+        put(x, 0.24, z - 0.241, 0.62, 0.29, 0.03, cream);
+      }
+      if (type === 5) {
+        put(x, 0.21, z, 0.5, 0.045, 0.04, ink);
+        for (const h of [-0.24, 0.24]) put(x + h, 0.14, z, 0.08, 0.18, 0.13, ink);
+      }
+      if (type === 6) {
+        for (let i = 0; i < 7; i++)
+          put(x - 0.31 + i * 0.1, 0.05, z - 0.1, 0.08, 0.21 + 0.13 * (i % 2), 0.12, glow[i]);
+      }
+      if (type === 7) {
+        put(x, 0.05, z - 0.08, 0.76, 0.035, 0.42, '#4ab9fe');
+        for (let i = 0; i < 3; i++) put(x - 0.17 + i * 0.15, 0.09, z - 0.06, 0.072, 0.01, 0.02, cream);
+      }
+      const seat = x - 0.2,
+        front = z + 0.31;
+      for (const h of [-0.18, 0.18])
+        put(seat + h, 0.04, front, 0.045, theme === 3 ? 0.21 : 0.12, 0.12, ink);
+      put(seat, theme === 1 ? 0.22 : 0.15, front, 0.46, 0.06, 0.16, theme === 2 ? '#fb9e94' : cream);
+      if (theme === 2) put(seat, 0.18, front - 0.06, 0.46, 0.12, 0.05, '#dd747a');
+      if (theme === 1) put(seat, 0.28, front, 0.19, 0.13, 0.04, ink);
+      if (theme === 3) put(seat, 0.1, front, 0.27, 0.06, 0.14, cream);
+      const q = x + 0.33;
+      put(q, 0.04, z - 0.16, 0.08, 0.21, 0.08, ink);
+      put(q, 0.25, z - 0.16, 0.16, 0.13, 0.16, ['#4c9466', light, '#92daef', '#f5a799'][extra]);
+      if (extra === 0) put(q, 0.37, z - 0.16, 0.09, 0.07, 0.09, '#96da84');
+      if (extra === 2) put(q, 0.38, z - 0.16, 0.08, 0.06, 0.08, cream);
+      if (extra === 3) put(q - 0.04, 0.38, z - 0.16, 0.19, 0.05, 0.08, ink);
+      flush();
+    }
+    for (let l = levels.length - 1; l >= 1; l--) {
+      const { style, bays } = levels[l],
+        y = -l * 0.68;
+      block(0, y, 0, 3.22, 0.58, 3.22, walls[style]);
+      block(0, y + 0.58, 0, 3.28, 0.08, 3.28, ink);
+      for (let i = 0; i < 3; i++) {
+        const side = a > 0 ? 1 : -1;
+        block(i - 1, y + 0.115, 1.62 * side, 0.74, 0.32, 0.024, glow[bays[i]]);
+        block(1.62 * (b > 0 ? 1 : -1), y + 0.115, i - 1, 0.024, 0.32, 0.74, glow[bays[i + 3]]);
+      }
+    }
+    const { style, bays, decor } = levels[0];
+    block(0, -0.09, 0, 3.24, 0.16, 3.24, walls[style]);
+    const order = footprint.map(([x, z], i) => ({ x, z, i }));
+    order.push({ x: 0, z: 0, i: 7 }, { x: 0, z: 1, i: 8 });
+    order.sort((l, r) => (l.x - r.x) * b + (l.z - r.z) * a);
+    for (const { x, z, i } of order) {
+      if (i === 7) {
+        block(0, 0.04, 0, 0.77, 0.66, 0.72, ink);
+        block(0, 0.7, 0, 0.68, 0.045, 0.63, cream);
+        continue;
+      }
+      if (i === 8) {
+        block(0, 0.04, 1, 0.94, 0.04, 0.94, walls[style]);
+        guest(0.26 * Math.sin(t), 1, decor >> 6);
+        flush();
+        continue;
+      }
+      if (bays[i] === -1) block(x, 0.05, z, 0.92, 0.03, 0.92, '#39365f');
+      else furnish(x, z, bays[i], decor);
+    }
+    rect(0, 0, 770, 50, ink);
+    text(heading, 385, 25, 23, cream);
+    rect(0, 402, 770, 48, ink);
+    text(settings(decor).join('  /  '), 385, 426, 21, cream);
+  }
   function tower(u) {
     const { s, canvas, button, guide, metrics, say, score, hotkeys, loop } = u;
-    const { c, rect, line, dot, text, point, bg } = canvas(
+    s.decor ??= 0;
+    const { c, ctx, rect, line, dot, text, point, bg } = canvas(
       'Crane and seven building bays. Select a bay by number or tap to place the next room.',
       770,
       450,
@@ -72,6 +242,10 @@
       bays = place(j, s.order),
       world = null,
       visit = 0,
+      cutaway = false,
+      yaw = 0.58,
+      drag = null,
+      privateView = -1,
       seconds = 0,
       busy = false,
       focus = 3,
@@ -116,7 +290,7 @@
       prompt();
     }
     function drop(i) {
-      if (visit || posting || s.order.length === 7) return;
+      if (cutaway || visit || posting || s.order.length === 7) return;
       const order = s.order.concat(i),
         next = place(j, order);
       if (!next)
@@ -133,7 +307,7 @@
       save();
     }
     const undo = button('Undo', () => {
-      if (visit || posting || !s.order.length) return;
+      if (cutaway || visit || posting || !s.order.length) return;
       focus = s.order.pop();
       bays = place(j, s.order);
       fall = 0;
@@ -171,11 +345,12 @@
     });
     async function complete(share) {
       if (posting || visit || !ready()) return;
-      const code = pack(bays, s.style);
+      const code = pack(bays, s.style),
+        decor = s.decor;
       if (share) {
         if (!coast.available()) return;
         posting = true;
-        const ok = await coast.request({ value: code });
+        const ok = await coast.request({ value: code, decor });
         posting = false;
         if (!ok) {
           update();
@@ -183,7 +358,9 @@
         }
         s.mine = world.height;
       }
-      s.local = [code, ...s.local].slice(0, 4);
+      s.local = [localPlan(code, decor), ...s.local].slice(0, 4);
+      cutaway = false;
+      privateView = -1;
       s.order = [];
       s.built++;
       j = job(s.built);
@@ -197,6 +374,37 @@
           loadName(j.load[0]),
       );
     }
+    const preview = button('3D design', () => {
+      cutaway = !cutaway;
+      privateView = -1;
+      update();
+      if (cutaway)
+        say(
+          'Drag to rotate. Choose lighting, furniture, decoration and a resident. Return to the crane to place more rooms.',
+        );
+      else prompt();
+    });
+    const styles = options.map((_, i) =>
+      button('', () => {
+        if (visit || posting || privateView >= 0) return;
+        s.decor = cycle(s.decor, i);
+        score(s.built);
+        update();
+      }),
+    );
+    const rotate = button('Rotate', () => {
+      yaw += Math.PI / 4;
+    });
+    const past = button('My skyline', () => {
+      privateView = privateView + 1 >= s.local.length ? -1 : privateView + 1;
+      cutaway = true;
+      update();
+      say(
+        privateView < 0
+          ? 'Your current design.'
+          : 'Saved floor ' + (s.built - privateView) + '. Select the next floor to keep exploring.',
+      );
+    });
     const keep = button('Keep privately', () => complete(false));
     const submit = button('Build publicly', () => complete(true));
     function floorAt(i) {
@@ -209,6 +417,8 @@
         if (floorAt(i) === undefined) return say('That floor is unavailable.');
       }
       visit = i;
+      cutaway = !!visit;
+      privateView = -1;
       fall = 0;
       update();
       prompt();
@@ -233,7 +443,30 @@
         [visit ? 'Viewing' : 'Wind', visit ? '#' + visit : signed(j.wind)],
         [visit ? 'Your last' : 'Balance', visit ? s.mine || '—' : signed(moment(bays) + j.wind)],
       );
-      for (const b of [undo, clear, hint, paint, keep, submit]) b.hidden = !!visit;
+      for (const b of [undo, clear, hint]) b.hidden = !!visit || cutaway;
+      for (const b of [paint, keep, submit]) b.hidden = !!visit || privateView >= 0;
+      preview.textContent = cutaway
+        ? visit
+          ? 'Facade view'
+          : 'Crane'
+        : visit
+          ? '3D tour'
+          : '3D design';
+      preview.disabled = posting;
+      past.hidden = !!visit || !s.local.length;
+      past.disabled = posting;
+      past.textContent =
+        privateView < 0
+          ? 'My skyline'
+          : privateView + 1 >= s.local.length
+            ? 'Current design'
+            : 'Older floor';
+      rotate.hidden = !cutaway;
+      styles.forEach((b, i) => {
+        b.hidden = !cutaway || !!visit || privateView >= 0;
+        b.disabled = posting;
+        b.textContent = ['Light', 'Seat', 'Decor', 'Guest'][i] + ' · ' + settings(s.decor)[i];
+      });
       undo.disabled = clear.disabled = posting || !s.order.length;
       hint.disabled = posting || ready();
       paint.disabled = posting;
@@ -251,25 +484,46 @@
     const center = (i) => 103 + i * 94;
     c.onpointermove = (e) => {
       const [x] = point(e);
+      if (cutaway) {
+        if (drag !== null) {
+          yaw += (x - drag) * 0.012;
+          drag = x;
+        }
+        return;
+      }
       if (!visit) focus = Math.max(0, Math.min(6, Math.floor((x - 56) / 94)));
     };
     c.onpointerdown = (e) => {
       const [x, y] = point(e);
+      if (cutaway) {
+        drag = x;
+        c.setPointerCapture(e.pointerId);
+        return;
+      }
       if (y > 100 && y < 325 && x >= 56 && x < 714) drop(Math.floor((x - 56) / 94));
     };
+    c.onpointerup = c.onpointercancel = c.onlostpointercapture = () => (drag = null);
     hotkeys({
       ...Object.fromEntries(j.load.map((_, i) => [i + 1, () => drop(i)])),
       z: () => undo.click(),
       ArrowLeft: () => {
+        if (cutaway) {
+          yaw -= 0.3;
+          return;
+        }
         focus = Math.max(0, focus - 1);
       },
       ArrowRight: () => {
+        if (cutaway) {
+          yaw += 0.3;
+          return;
+        }
         focus = Math.min(6, focus + 1);
       },
       ' ': () => drop(focus),
     });
     guide(
-      'Tap a bay or press 1–7. Each room adds its weight times the number below its bay. Left subtracts, right adds. Counter the starting wind. Later floors have reserved bays. Z undoes a drop. The engineer can suggest a move. Keep your floor privately to continue solo or publish it permanently for everyone. The lift visits public floors. Public builds have a two-minute rest.',
+      'Tap a bay or press 1–7. Each room adds its weight times the number below its bay. Left subtracts, right adds. Counter the starting wind. Later floors have reserved bays. Z undoes a drop. The engineer can suggest a move. Keep your floor privately to continue solo or publish it permanently for everyone. Open 3D design to customize the lighting, furniture, decorations and resident. Drag or use the arrows to rotate. My skyline remembers your latest four floors. The lift visits public floors. Public builds have a two-minute rest.',
     );
     function room(v, x, y, t) {
       const tint = glow[v];
@@ -359,6 +613,35 @@
         for (let h = 0; h < 14; h++)
           rect(x + 6, y + 6 + h * 12, 7, 4, (h + i) % 4 ? '#52446c' : '#f6af83');
       }
+      if (cutaway) {
+        const levels = [];
+        if (visit) {
+          for (let i = visit; i > Math.max(0, visit - 4); i--) {
+            const code = floorAt(i);
+            if (code === undefined) break;
+            levels.push({ ...read(code), decor: world.decor?.[i - world.first] ?? 0 });
+          }
+        } else {
+          if (privateView < 0) levels.push({ bays, style: s.style, decor: s.decor });
+          for (const code of s.local.slice(Math.max(0, privateView)))
+            levels.push({ ...read(code), decor: code >>> 24 });
+        }
+        scene(
+          ctx,
+          rect,
+          text,
+          dot,
+          levels,
+          visit
+            ? 'PUBLIC FLOOR  ' + visit + ' / ' + world.height
+            : privateView >= 0
+              ? 'MY SKYLINE  /  FLOOR ' + (s.built - privateView)
+              : 'DESIGN STUDIO  /  FLOOR ' + (s.built + 1),
+          t,
+          yaw,
+        );
+        return;
+      }
       if (visit) {
         for (let i = -2; i <= 2; i++) {
           const code = floorAt(visit + i),
@@ -442,6 +725,19 @@
     });
   }
   if (typeof module !== 'undefined')
-    module.exports = { tower, job, solve, balanced, moment, place, read, pack };
+    module.exports = {
+      tower,
+      job,
+      solve,
+      balanced,
+      moment,
+      place,
+      read,
+      pack,
+      localPlan,
+      cycle,
+      settings,
+      scene,
+    };
   else root.Cabinets.games.tower = tower;
 })(globalThis);
