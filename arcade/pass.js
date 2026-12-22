@@ -1243,6 +1243,17 @@
     '#bba5ff',
     'inn',
   ]);
+  rows.push([
+    'crag',
+    'Chalk & Crag',
+    'Puzzle',
+    'Place each hand and foot on a climbing wall. Reach for stars, manage your balance and find a low-energy line to the summit.',
+    'walls',
+    12,
+    'Crag Guide',
+    '#b6f299',
+    'crag',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

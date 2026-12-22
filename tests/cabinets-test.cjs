@@ -4015,6 +4015,84 @@ test('inn uses wall distance without wrapping and a three-shift cycle restores t
   s.logs[0] = 'c';
   assert.equal(M.valid('inn', s), false);
 });
+test('crag gold ascents move each limb through the canvas with saved holds and star detours', () => {
+  const G = require('../arcade/packs/crag.js'),
+    paths = [
+      [22, 88, 165, 225, 8, 158, 67, 2],
+      [89, 173, 239, 17, 160, 226, 69, 4],
+      [23, 90, 165, 223, 83, 74, 157, 1, 66],
+      [22, 89, 165, 223, 75, 156, 2, 68],
+      [24, 90, 231, 159, 9, 226, 69, 3],
+      [24, 90, 231, 157, 15, 82, 216, 0, 79, 65],
+      [36, 23, 90, 231, 159, 84, 226, 3, 69],
+      [35, 23, 90, 165, 224, 10, 77, 151, 68, 1],
+      [98, 237, 95, 22, 165, 14, 81, 223, 150, 68, 2],
+      [29, 24, 90, 231, 159, 84, 226, 4, 70],
+      [24, 91, 165, 224, 84, 82, 22, 156, 1, 66],
+      [30, 89, 165, 231, 84, 81, 14, 150, 217, 68, 2],
+    ],
+    keys = {},
+    surfaces = [];
+  let s = M.start.crag(),
+    frames = [];
+  cabinet(A.get('crag'), s, keys, frames, surfaces);
+  for (const [k, path] of paths.entries()) {
+    const init = G.start(k);
+    assert.equal(init.map.length, 56);
+    assert.ok(init.pos.every((i) => init.map[i] === 'o'));
+    assert.equal(G.advice(init, G.par[k] + 6).cost, G.par[k]);
+    assert.equal(G.advice(init, G.par[k] - 1), undefined);
+    for (const [j, cmd] of path.entries()) {
+      const i = cmd % 64;
+      keys[(cmd >> 6) + 1]();
+      surfaces.at(-1).onpointerdown([39 + (i % 7) * 69, 43 + Math.floor(i / 7) * 70]);
+      frames.at(-1)(0.08);
+      assert.deepEqual(s.logs[k], path.slice(0, j + 1));
+      if (j === 4) {
+        s = JSON.parse(JSON.stringify(s));
+        frames = [];
+        cabinet(A.get('crag'), s, keys, frames, surfaces);
+      }
+    }
+    assert.ok(G.won(G.replay(k, path)));
+    assert.equal(s.best[k], G.par[k]);
+    keys[']']();
+  }
+});
+test('crag rejects crossed limbs, occupied holds, restricted grips and a missed star', () => {
+  const G = require('../arcade/packs/crag.js'),
+    a = G.start(0);
+  assert.equal(G.reach(a, 0, 39), undefined);
+  assert.equal(G.reach(a, 0, 26), undefined);
+  assert.equal(G.reach(a, 2, 24), undefined);
+  assert.equal(G.reach(G.start(4), 0, 31), undefined);
+  assert.equal(G.won({ ...a, pos: [2, 3, 23, 24] }), false);
+  assert.equal(G.reach(a, 0, 22).cost, 1);
+  assert.equal(G.reach(a, 0, 16), undefined);
+  assert.equal(G.reach(a, 0, 25).cost, 2);
+});
+test('crag hints, undo and saved energy survive changing walls', () => {
+  let s = M.start.crag();
+  const keys = {},
+    surfaces = [];
+  const click = cabinet(A.get('crag'), s, keys, [], surfaces);
+  keys.h();
+  keys.x();
+  assert.deepEqual(s.logs[0], [22]);
+  keys[']']();
+  keys['[']();
+  click('Undo');
+  assert.deepEqual(s.logs[0], []);
+  surfaces[0].onpointerdown([585, 135]);
+  keys.ArrowUp();
+  keys.ArrowUp();
+  keys.x();
+  assert.deepEqual(s.logs[0], [89]);
+  for (const bad of [[56], [248], [null], [-1], Array(21).fill(1)]) {
+    s.logs[0] = bad;
+    assert.equal(M.valid('crag', s), false);
+  }
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

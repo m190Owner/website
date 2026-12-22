@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    crag: () => ({ page: 0, logs: Array.from({ length: 12 }, () => []), best: Array(12).fill(0) }),
     inn: () => ({ page: 0, logs: Array(13).fill(''), best: Array(13).fill(0) }),
     archery: () => ({
       page: 0,
@@ -1651,6 +1652,16 @@
           Array.isArray(s.logs) &&
           s.logs.length === 13 &&
           s.logs.every((l) => typeof l === 'string' && /^[0-9ab]{0,150}$/.test(l))
+        );
+      case 'crag':
+        return (
+          int(s.page, 11) &&
+          list(s.best, 12, 20) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 12 &&
+          s.logs.every(
+            (v) => Array.isArray(v) && v.length <= 20 && v.every((m) => int(m, 247) && m % 64 < 56),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

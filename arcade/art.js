@@ -1970,6 +1970,26 @@ function cover(canvas, id, color) {
       }
     return;
   }
+  if (id === 'crag') {
+    for (let j = 0; j < 4; j++)
+      for (let i = 0; i < 6; i++) {
+        const x = i * 40 + 20 + (j % 2) * 10,
+          y = j * 29 + 16;
+        dot(x, y, 9, [blue, '#776797', pink][(i + j) % 3]);
+        r(x - 5, y + 1, 10, 3, dark);
+      }
+    line(120, 0, 120, 90, gold, 2);
+    line(76, 15, 117, 56, blue, 9);
+    line(117, 56, 156, 42, pink, 9);
+    line(119, 77, 85, 104, white, 9);
+    line(119, 77, 154, 100, white, 9);
+    r(104, 50, 30, 33, pink);
+    dot(119, 39, 15, white);
+    r(102, 25, 34, 13, gold);
+    r(110, 43, 5, 5, dark);
+    r(124, 43, 5, 5, dark);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

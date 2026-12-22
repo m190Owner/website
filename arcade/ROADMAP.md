@@ -81,6 +81,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 110 | Freight of Stars. Ten deck-building voyages with sixteen modules, turn-by-turn shopping, shield and damage previews and a draw pile inspector. |
 | 111 | Crescent Archery. Twelve timed ranges with adjustable aim and draw, moving gates, curved trajectories, replays and optional traces. Also retain the turn limit on finished Freight of Stars voyages. |
 | 112 | The Restless Inn. Thirteen haunted hotel arrangements with nine linked room requests, rotating rows and columns, and shortest path hints. |
+| 113 | Chalk & Crag. Twelve climbing walls with independent hands and feet, balance costs, star detours, specialty holds and minimum energy hints. |
 
 ## First 35 concepts
 
