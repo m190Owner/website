@@ -1111,6 +1111,17 @@
     '#ffda7a',
     'hundred',
   ]);
+  rows.push([
+    'scope',
+    'Control Tower',
+    'Strategy',
+    'Route four planes with a single radio. Turn or hold one flight per tick and steer everyone clear of storms.',
+    'sectors',
+    12,
+    'Air Marshal',
+    '#86ecff',
+    'scope',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

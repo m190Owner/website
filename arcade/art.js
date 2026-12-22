@@ -1746,6 +1746,34 @@ function cover(canvas, id, color) {
     );
     return;
   }
+  if (id === 'scope') {
+    r(0, 0, 240, 120, '#103449');
+    for (let x = 0; x < 240; x += 24) line(x, 0, x, 120, '#346073');
+    for (let y = 0; y < 120; y += 24) line(0, y, 240, y, '#346073');
+    for (let i = 0; i < 6; i++) {
+      r(97 + i * 19, 68, 9, 4, gold);
+      r(142, 56 + i * 13, 4, 6, blue);
+    }
+    sprite(
+      ['     x  ', '     xx ', '  xxxxx ', 'xxxxxxxx', '  xxxxx ', '     xx ', '     x  '].map((row) =>
+        [...row].reverse().join(''),
+      ),
+      36,
+      45,
+      7,
+      gold,
+    );
+    sprite(
+      ['   x   ', '   x   ', '  xxx  ', ' xxxxx ', 'xxxxxxx', '   x   ', '  xxx  '],
+      126,
+      7,
+      5,
+      blue,
+    );
+    r(195, 50, 34, 40, dark);
+    txt('A', 212, 79, 25, gold);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

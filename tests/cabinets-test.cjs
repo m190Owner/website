@@ -3041,6 +3041,82 @@ test('the corridor renderer has a finite wall depth in every direction for every
       }
   }
 });
+test('all twelve control tower sectors land every flight at par with restores after each tick', () => {
+  const G = require('../arcade/packs/scope.js'),
+    keys = {},
+    frames = [];
+  let s = M.start.scope();
+  const mount = () => cabinet(A.get('scope'), s, keys, frames);
+  mount();
+  for (const [j, b] of G.charts.entries()) {
+    const path = G.solve(b);
+    assert.equal(path.length, G.par[j]);
+    for (const token of path) {
+      const cmd = parseInt(token, 16);
+      if (cmd) {
+        keys[Math.ceil(cmd / 3)]();
+        keys['ads'[(cmd - 1) % 3]]();
+      }
+      keys.x();
+      frames.at(-1)(0.08);
+      s = structuredClone(s);
+      mount();
+    }
+    assert.equal(s.best[j], path);
+    assert.ok(G.complete(G.replay(b, s.logs[j]).planes));
+    keys.n();
+  }
+});
+test('a runway is occupied until the end of the tick and head-on swaps and weather block advances', () => {
+  const G = require('../arcade/packs/scope.js');
+  const preview = (flights, clouds = []) => G.preview({ flights, clouds }, G.initial({ flights }), 0);
+  assert.equal(
+    preview([
+      [1, 1, 2],
+      [3, 3, 4],
+    ]).error,
+    'traffic conflict',
+  );
+  assert.equal(
+    preview([
+      [1, 1, 2],
+      [2, 3, 1],
+    ]).error,
+    'traffic conflict',
+  );
+  assert.equal(preview([[6, 1, 7]]).error, 'leaves the sector');
+  assert.equal(preview([[21, 1, 25]], [22]).error, 'enters a storm');
+  assert.ok(
+    !preview([
+      [1, 1, 3],
+      [2, 1, 4],
+    ]).error,
+  );
+});
+test('controller advice changes the proposed order only, touch holds resolve conflicts, undo keeps records', () => {
+  const s = M.start.scope(),
+    keys = {},
+    surfaces = [];
+  const click = cabinet(A.get('scope'), s, keys, [], surfaces);
+  keys.x();
+  keys.x();
+  keys.x();
+  assert.equal(s.logs[0], '00');
+  click('Advisor');
+  assert.equal(s.logs[0], '00');
+  surfaces[0].onpointerdown([184, 255]);
+  keys.x();
+  assert.equal(s.logs[0], '003');
+  for (let n = 0; n < 4; n++) keys.x();
+  assert.equal(s.best[0].length, 7);
+  keys.u();
+  assert.equal(s.logs[0].length, 6);
+  assert.equal(s.best[0].length, 7);
+  keys.r();
+  assert.equal(s.logs[0], '');
+  s.logs[0] = 'd';
+  assert.ok(!M.valid('scope', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

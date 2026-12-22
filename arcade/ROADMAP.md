@@ -69,6 +69,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 98 | Solstice Guard. Ten orbital defense storms, curved ice, charged flares, independent practice saves, record replays and a bonus survival run. |
 | 99 | Tidepool Draft. Ten habitat challenges with rotating trays, live neighbor scoring, a nine-tide forecast, unlimited undo and shuffled wild pools. |
 | 100 | The Hundredth Door. A first-person arcade with ten floors, reversible gates, mirror travel, an exploration map, collectible gifts and shortest-path guidance. |
+| 101 | Control Tower. Twelve aircraft sectors with shared radio orders, conflict previews, shortest-route advice and landing records. |
 
 ## First 35 concepts
 
