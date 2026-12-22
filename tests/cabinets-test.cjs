@@ -47,6 +47,7 @@ function cabinet(g, s = M.start[g.id]?.() || {}, bindings = {}, frames = [], sur
     save: noop,
     restore: noop,
     rotate: noop,
+    scale: noop,
     translate: noop,
     putImageData: noop,
     createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }),
@@ -649,6 +650,110 @@ test('All eight skyline bonuses count only the correct neighbours, sets and reco
     B.districts.map((_, i) => B.tally(i, r).detail[3]),
     [6, 8, 6, 10, 4, 10, 12, 10],
   );
+});
+test('All ten Midnight Griddle shifts reach gold through timed pan inputs and resume in mid-service', () => {
+  const G = require('../arcade/packs/griddle.js'),
+    frames = [],
+    surfaces = [],
+    keys = {};
+  let s = M.start.griddle();
+  cabinet(A.get('griddle'), s, keys, frames, surfaces);
+  for (let i = 0; i < 10; i++) {
+    const a = G.kitchen(i);
+    keys.x();
+    let cd = 0;
+    for (let t = 1; t <= 1800 && !G.done(a); t++) {
+      frames.at(-1)(G.tick);
+      G.advance(a, G.tick);
+      cd--;
+      const ready = [0, 1, 2]
+        .filter((j) => G.status(a, j) === 'gold')
+        .sort((x, y) => a.pans[y].elapsed - G.target(a, y) - a.pans[x].elapsed + G.target(a, x));
+      if (cd <= 0 && ready.length) {
+        const j = ready[0];
+        if (t % 2) keys[j + 1]();
+        else surfaces.at(-1).onpointerdown([115 + 230 * j, 200]);
+        assert.equal(s.runs[i].hits.at(-1), t * 3 + j);
+        G.resolve(a, j, true);
+        cd = 5;
+      }
+      if (t === 79) {
+        keys.p();
+        frames.at(-1)(0.05);
+        keys.s();
+        assert.equal(s.runs[i].slow, false);
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('griddle'), s, keys, frames, surfaces);
+        assert.deepEqual(G.restore(i, s.runs[i]), a);
+        keys.x();
+      }
+    }
+    assert.equal(a.perfect, a.total);
+    assert.equal(s.medals[i], 3);
+    assert.equal(s.streak[i], a.total);
+    assert.deepEqual(G.restore(i, s.runs[i]), a);
+    keys.n();
+  }
+});
+test('Practice halves the clock and earns no medal even with a perfect breakfast', () => {
+  const G = require('../arcade/packs/griddle.js'),
+    keys = {},
+    frames = [],
+    s = M.start.griddle();
+  const click = cabinet(A.get('griddle'), s, keys, frames);
+  click('Practice');
+  click('Open diner');
+  const tick = (n) => {
+    for (let j = 0; j < n * 2; j++) frames[0](0.05);
+  };
+  tick(60);
+  assert.equal(s.runs[0].t, 60);
+  click('1 · ★Flip');
+  tick(45);
+  click('1 · ★Serve');
+  tick(88);
+  keys[1]();
+  tick(45);
+  keys[1]();
+  assert.equal(G.restore(0, s.runs[0]).perfect, 2);
+  assert.equal(s.medals[0], 0);
+  assert.equal(s.streak[0], 0);
+  click('Normal speed');
+  assert.equal(s.runs[0].t, 0);
+});
+test('Griddle prevents double taps, pauses on blur, burns idle tickets and rejects malformed timing data', () => {
+  const G = require('../arcade/packs/griddle.js'),
+    keys = {},
+    frames = [],
+    s = M.start.griddle(),
+    old = window.addEventListener;
+  let blur;
+  window.addEventListener = (name, fn) => {
+    if (name === 'blur') blur = fn;
+  };
+  try {
+    cabinet(A.get('griddle'), s, keys, frames);
+  } finally {
+    window.addEventListener = old;
+  }
+  keys.x();
+  for (let j = 0; j < 60; j++) frames[0](0.05);
+  keys[1]();
+  keys[1]();
+  assert.deepEqual(s.runs[0].hits, [180]);
+  blur();
+  for (let j = 0; j < 10; j++) frames[0](0.05);
+  assert.equal(s.runs[0].t, 60);
+  keys.x();
+  for (let j = 0; j < 240; j++) frames[0](0.05);
+  const a = G.restore(0, s.runs[0]);
+  assert.ok(G.done(a));
+  assert.equal(a.served, 0);
+  assert.equal(s.medals[0], 0);
+  for (const list of [[4, 2], [-1], [1.3], [99999], Array(91).fill(1)]) {
+    s.runs[0].hits = list;
+    assert.equal(M.valid('griddle', s), false);
+  }
 });
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');

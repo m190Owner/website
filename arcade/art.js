@@ -1180,6 +1180,26 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'griddle') {
+    for (let i = 0; i < 12; i++)
+      for (let j = 0; j < 6; j++) r(i * 20, j * 20, 20, 20, (i + j) % 2 ? '#45253d' : '#562d48');
+    for (const x of [57, 177]) {
+      r(x - 7, 68, 15, 45, dark);
+      dot(x, 51, 45, pink);
+      dot(x, 51, 41, dark);
+      if (x === 57) {
+        dot(x, 51, 33, '#ae6534');
+        dot(x, 47, 32, gold);
+        dot(x, 47, 23, '#dd8d51');
+        r(x - 8, 40, 17, 14, white);
+      } else {
+        for (let j = 0; j < 6; j++) dot(x + 14 * Math.cos(j), 51 + 17 * Math.sin(j), 17, white);
+        dot(x, 50, 16, gold);
+        dot(x - 5, 44, 4, white);
+      }
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

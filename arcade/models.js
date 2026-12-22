@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    griddle: () => ({
+      page: 0,
+      medals: Array(10).fill(0),
+      streak: Array(10).fill(0),
+      runs: Array.from({ length: 10 }, () => ({ slow: false, t: 0, hits: [] })),
+    }),
     bids: () => ({ page: 0, deal: 0, logs: Array(24).fill(''), best: Array(24).fill(0) }),
     koi: () => ({ page: 0, paths: Array(12).fill(''), best: Array(12).fill(0) }),
     velvet: () => ({
@@ -937,6 +943,26 @@
               typeof log === 'string' &&
               /^[0-9a-d]{0,7}$/.test(log) &&
               new Set([...log].map((c) => parseInt(c, 16) % 7)).size === log.length,
+          )
+        );
+      case 'griddle':
+        return (
+          int(s.page, 9) &&
+          list(s.medals, 10, 3) &&
+          list(s.streak, 10, 30) &&
+          Array.isArray(s.runs) &&
+          s.runs.length === 10 &&
+          s.runs.every(
+            (r) =>
+              r &&
+              typeof r.slow === 'boolean' &&
+              int(r.t, 3600) &&
+              Array.isArray(r.hits) &&
+              r.hits.length <= 90 &&
+              r.hits.every(
+                (v, k) =>
+                  int(v, 3 * r.t + 2) && (!k || Math.floor(v / 3) >= Math.floor(r.hits[k - 1] / 3)),
+              ),
           )
         );
       case 'sand':

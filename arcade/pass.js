@@ -836,6 +836,17 @@
     '#8fc4ff',
     'bids',
   ]);
+  rows.push([
+    'griddle',
+    'Midnight Griddle',
+    'Action',
+    'Run three hot pans in a late-night diner. Flip pancakes, finish bacon and chase a perfect breakfast rush.',
+    'shifts',
+    10,
+    'Short order ace',
+    '#ffbd75',
+    'griddle',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
