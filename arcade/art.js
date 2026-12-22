@@ -3447,6 +3447,33 @@ function cover(canvas, id, color) {
     for (let d of [-1, 1]) line(115 - 7, 59 + d * 7, 115 + 7, 59 - d * 7, pink, 5);
     return;
   }
+  if (id === 'burrow') {
+    r(0, 23, 240, 97, '#573449');
+    r(0, 15, 240, 9, lime);
+    for (let i = 0; i < 6; i++) {
+      r(8 + i * 39, 26, 30, 91, '#7e4744');
+      for (let j = 0; j < 4; j++) r(8 + i * 39, 28 + j * 24, 30, 2, '#4f2844');
+    }
+    for (let j = 0; j < 3; j++) {
+      let x = 22 + 40 * j;
+      r(x, 26, 26, 26, white);
+      dot(x + 6, 32, 3, dark);
+      dot(x + 20, 46, 3, dark);
+      if (j !== 1) dot(x + 13, 39, 3, dark);
+      if (j === 1) {
+        dot(x + 20, 32, 3, dark);
+        dot(x + 6, 46, 3, dark);
+      }
+    }
+    dot(155, 75, 37, dark);
+    dot(155, 94, 14, pink);
+    for (let d of [-1, 1]) dot(155 + 14 * d, 74, 5, white);
+    r(115, 52, 80, 11, gold);
+    r(128, 32, 54, 23, gold);
+    dot(155, 44, 10, white);
+    for (let j = -14; j <= 14; j++) r(55 + Math.abs(j), 85 + j, 34 - 2 * Math.abs(j), 1, blue);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

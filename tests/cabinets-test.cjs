@@ -10909,6 +10909,136 @@ test('tethers bounds history, removes impossible boards and keeps earlier medals
   s.drafts[1] = [-1];
   assert.equal(M.valid('tethers', s), false);
 });
+test('burrow clears all ten fixed contracts with drill and brace controls across a suspended roll', () => {
+  const G = require('../arcade/packs/burrow.js'),
+    g = A.get('burrow'),
+    keys = {},
+    frames = [];
+  let s = M.start.burrow(),
+    click = cabinet(g, s, keys, frames);
+  const routes = [
+    '707071672706747170670706706',
+    '7072707267272717267571672717074672746',
+    '7271716757167071671736716',
+    '7172707167270717067171672756',
+    '75673726717067070670706',
+    '71717467170716727067270716',
+    '7272706707267167267271736',
+    '7072671726717070675716',
+    '74727167170726737070671736',
+    '707067270672706736',
+  ];
+  for (const [i, route] of routes.entries()) {
+    const f = G.fields[i];
+    for (const [j, v] of [...route].entries()) {
+      const k = Number(v);
+      keys[k === 7 ? 'r' : k === 6 ? 'b' : k + 1]();
+      if (j === 0) {
+        frames[0](0.05);
+        s = JSON.parse(JSON.stringify(s));
+        frames.length = 0;
+        click = cabinet(g, s, keys, frames);
+        click('Foreman');
+      }
+    }
+    assert.deepEqual(s.rows[i], Array.from(route, Number));
+    assert.ok(s.high[i] >= f.target, f.name);
+    click('Ledger');
+    click('Close ledger');
+    const value = s.high[i];
+    click('Retry contract');
+    assert.equal(s.high[i], value);
+    keys.n();
+  }
+  assert.equal(s.page, 0);
+});
+test('burrow fair dice odds agree with independent enumeration of ordered triples and brace rescues', () => {
+  const G = require('../arcade/packs/burrow.js');
+  const f = G.fields[0],
+    r = G.replay(f, 104, Array.from('7070717270', Number)).state;
+  let bust = 0,
+    rescue = 0;
+  for (let a = 1; a <= 6; a++)
+    for (let b = 1; b <= 6; b++)
+      for (let c = 1; c <= 6; c++) {
+        const open = (x) => {
+          const j = a + b + c - x - 2;
+          return r.work[j] ? f.depth[j] - r.work[j] : 0;
+        };
+        if ([a, b, c].some((d) => open(d) * 2 >= d)) continue;
+        if ([a, b, c].some((d) => open(d))) rescue++;
+        else bust++;
+      }
+  assert.deepEqual({ bust, rescue }, { bust: 56, rescue: 40 });
+  assert.deepEqual(G.odds(f, r), { bust, rescue });
+  assert.deepEqual(G.odds(f, { ...r, brace: false }), { bust: 96, rescue: 0 });
+});
+test('burrow bust costs only unbanked points, restores rigs and prevents a second brace', () => {
+  const G = require('../arcade/packs/burrow.js'),
+    f = G.fields[0];
+  const r = G.replay(f, 104, Array.from('707071727074707', Number)).state;
+  assert.equal(r.lost, 30);
+  assert.equal(r.shift, 1);
+  assert.equal(r.haul, 0);
+  assert.equal(r.brace, true);
+  assert.ok(r.work.every((n) => n === 0));
+  let now = G.replay(f, 104, [7, 0, 6]).state;
+  assert.equal(now.total, 2);
+  while (now.shift === 1) {
+    const k = now.pending === undefined ? 7 : G.advice(f, now);
+    now = G.step(f, now, 104, k);
+  }
+  assert.equal(now.total, 2);
+  assert.equal(now.done[4], 2);
+  const used = G.replay(f, 104, [7, 3, 7]).state;
+  assert.equal(used.brace, false);
+  assert.ok(G.moves(f, used, used.pending).every((m) => m.key < 3));
+  assert.equal(G.step(f, used, 104, 6), undefined);
+});
+test('burrow shuffled mines keep independent rolls and enforce no undo', () => {
+  const g = A.get('burrow'),
+    s = M.start.burrow(),
+    keys = {},
+    surfaces = [];
+  const click = cabinet(g, s, keys, [], surfaces);
+  click('Roll dice');
+  keys[1]();
+  click('Bank 2');
+  click('Shuffled play');
+  keys.r();
+  keys.u();
+  assert.ok(s.seeds[0] > 0);
+  assert.deepEqual(s.rows[10], [7]);
+  surfaces[0].onpointerdown([280, 185]);
+  keys.m();
+  assert.deepEqual(s.rows[0], [7, 0, 6]);
+  click('Undo');
+  assert.deepEqual(s.rows[0], [7, 0]);
+  assert.ok(!M.valid('burrow', { ...s, wild: 1 }));
+  s.rows[0].push(8);
+  assert.ok(!M.valid('burrow', s));
+});
+test('burrow 1200 shuffled expeditions obey the rig and depth limits and end in finite shifts', () => {
+  const G = require('../arcade/packs/burrow.js');
+  for (const f of G.fields)
+    for (let seed = 1; seed <= 120; seed++) {
+      let r = G.initial(),
+        n = 0;
+      while (r.shift < f.shifts) {
+        assert.ok(n++ < 1024);
+        const k =
+          r.pending === undefined
+            ? r.haul && (seed + n) % 5 === 0
+              ? 6
+              : 7
+            : G.moves(f, r, r.pending)[0].key;
+        r = G.step(f, r, seed, k);
+        assert.ok(r.work.filter(Boolean).length <= f.slots);
+        assert.ok(r.work.every((v, j) => v + r.done[j] <= f.depth[j]));
+      }
+      assert.ok(r.total <= 255);
+    }
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

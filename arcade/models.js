@@ -2,6 +2,13 @@
 (function (root) {
   const games = {};
   const start = {
+    burrow: () => ({
+      page: 0,
+      wild: false,
+      seeds: Array(10).fill(0),
+      rows: Array.from({ length: 20 }, () => []),
+      high: Array(20).fill(0),
+    }),
     tethers: () => ({
       page: 0,
       active: Array(14).fill(0),
@@ -3088,6 +3095,16 @@
           s.drafts.every(
             (row) => Array.isArray(row) && row.length <= 128 && row.every((n) => int(n, 268435455)),
           )
+        );
+      case 'burrow':
+        return (
+          int(s.page, 9) &&
+          typeof s.wild === 'boolean' &&
+          list(s.seeds, 10, 2147483646) &&
+          list(s.high, 20, 255) &&
+          Array.isArray(s.rows) &&
+          s.rows.length === 20 &&
+          s.rows.every((row) => Array.isArray(row) && row.length <= 1024 && row.every((k) => int(k, 7)))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

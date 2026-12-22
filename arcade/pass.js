@@ -2035,6 +2035,17 @@
     '#99edff',
     'tethers',
   ]);
+  rows.push([
+    'burrow',
+    'Mole Patrol',
+    'Strategy',
+    'Choose one die to drill and two to find a shaft. Bank gems before your next roll strands the crew.',
+    'contracts',
+    10,
+    'Deep Shift',
+    '#ffcb6c',
+    'burrow',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
