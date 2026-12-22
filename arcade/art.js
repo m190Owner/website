@@ -3261,6 +3261,31 @@ function cover(canvas, id, color) {
     dot(162, 78, 2, lime);
     return;
   }
+  if (id === 'parade') {
+    r(0, 0, 240, 120, '#282044');
+    for (let j = 0; j < 4; j++) {
+      let x = 8 + 57 * j;
+      r(x, 21, 52, 75, j % 2 ? lime : '#8268cd');
+      r(x + 3, 24, 46, 69, '#473875');
+      if (j % 2)
+        sprite(
+          [' xx xx ', ' xx xx ', '!xxxxx!', 'xxoxoxx', 'xxx!xxx', ' xxxxx ', ' xx xx '],
+          x + 5,
+          38,
+          6,
+          pink,
+        );
+      else {
+        dot(x + 22, 56, 14, gold);
+        dot(x + 29, 51, 13, '#473875');
+        txt('✦', x + 34, 49, 12, white);
+      }
+    }
+    line(15, 107, 222, 107, gold, 3);
+    line(214, 101, 222, 107, gold, 3);
+    line(214, 113, 222, 107, gold, 3);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

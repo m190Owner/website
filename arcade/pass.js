@@ -1947,6 +1947,17 @@
     '#7ae6bc',
     'seam',
   ]);
+  rows.push([
+    'parade',
+    'Night Parade',
+    'Puzzle',
+    'Match the masks before they change places. Follow moving rows, mirrors and a revolving rim to collect all twelve faces.',
+    'stars',
+    24,
+    'Night Watch',
+    '#c5a0ff',
+    'parade',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

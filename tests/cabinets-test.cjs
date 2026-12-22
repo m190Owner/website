@@ -9864,6 +9864,126 @@ test('seam wild layouts guarantee an exit and stay isolated from touch campaign 
   s.best[2] = [4];
   assert.ok(!M.valid('seam', s));
 });
+test('parade every motion is a reversible permutation with correct edges and interior', () => {
+  const P = require('../arcade/packs/parade.js'),
+    reverse = { R: 'L', L: 'R', '>': '<', '<': '>', H: 'H', V: 'V', '-': '-', v: '^', '^': 'v' };
+  for (const f of P.stages)
+    for (const ch of f.pattern) {
+      const p = P.slide(f, ch),
+        inverse = P.slide(f, reverse[ch]);
+      assert.equal(new Set(p).size, f.n);
+      p.forEach((dest, i) => assert.equal(inverse[dest], i));
+      if ('RL'.includes(ch)) {
+        assert.equal(p[f.w + 1], f.w + 1);
+        assert.equal(p[0], ch === 'R' ? 1 : f.w);
+      }
+      if (ch === '>') assert.equal(p[f.w - 1], 0);
+      if (ch === 'H') assert.equal(p[f.w], 2 * f.w - 1);
+      if (ch === 'V') assert.equal(p[0], f.n - f.w);
+    }
+});
+test('parade every deal survives a miss, an animated shift and mid-pair restoration before earning gold', () => {
+  const P = require('../arcade/packs/parade.js'),
+    keys = {},
+    frames = [],
+    surfaces = [];
+  let s = M.start.parade();
+  function load() {
+    frames.length = 0;
+    s = JSON.parse(JSON.stringify(s));
+    return cabinet(A.get('parade'), s, keys, frames, surfaces);
+  }
+  let click = load();
+  for (const [i, f] of P.stages.entries()) {
+    const g = Math.min(144, Math.floor(598 / f.w), Math.floor(428 / f.h));
+    const tap = (j) =>
+      surfaces
+        .at(-1)
+        .onpointerdown([
+          310 + ((j % f.w) - (f.w - 1) / 2) * g,
+          265 + (Math.floor(j / f.w) - (f.h - 1) / 2) * g,
+        ]);
+    const read = () => P.replay(f, 1, s.logs[i]);
+    let r = read();
+    tap(0);
+    tap(r.board.findIndex((v) => v !== r.board[0]));
+    click('Shift');
+    for (let j = 0; j < 20; j++) frames[0](0.07);
+    const dest = P.slide(f, f.pattern[0]);
+    assert.equal(read().miss, 1);
+    r.board.forEach((v, j) => assert.equal(read().board[dest[j]], v));
+    for (let j = 0; j < f.n / 2; j++) {
+      r = read();
+      const a = r.board.findIndex((v) => v >= 0),
+        b = r.board.lastIndexOf(r.board[a]);
+      tap(a);
+      if (!j) click = load();
+      assert.deepEqual(read().held, [a]);
+      tap(b);
+      click('Collect');
+    }
+    assert.equal(s.best[i], 3);
+    click('Play again');
+    assert.equal(s.seeds[i], 2);
+    assert.equal(s.best[i], 3);
+    assert.equal(s.logs[i].length, 0);
+    click('Next');
+  }
+  assert.ok(s.seen.every(Boolean));
+  click('Album');
+  click('Back to game');
+});
+test('parade keyboard, album, two timed peeks and a replayable pair cost', () => {
+  const P = require('../arcade/packs/parade.js'),
+    keys = {},
+    s = M.start.parade(),
+    frames = [];
+  const click = cabinet(A.get('parade'), s, keys, frames);
+  keys.h();
+  keys.b();
+  keys.f();
+  assert.deepEqual(s.logs[0], [25]);
+  keys.b();
+  for (let j = 0; j < 50; j++) frames[0](0.07);
+  click('Peek · 1');
+  click('Hide');
+  keys.h();
+  keys.f();
+  keys.f();
+  keys.ArrowRight();
+  keys.ArrowDown();
+  keys.f();
+  assert.deepEqual(s.logs[0], [25, 25, 0, 4]);
+  click('Collect');
+  assert.equal(s.seen[5], 1);
+  const f = P.stages[0],
+    r = P.replay(f, 1, s.logs[0].concat([1, 5, 24, 2, 3, 24]));
+  assert.equal(P.stars(f, r), 1);
+  assert.equal(P.advance(f, r, 0), null);
+  s.logs[0].push(6);
+  assert.ok(!M.valid('parade', s));
+  s.logs[0].pop();
+  s.seeds[2] = 0;
+  assert.ok(!M.valid('parade', s));
+});
+test('parade shuffles always form distinct pairs and misses preserve already collected masks', () => {
+  const P = require('../arcade/packs/parade.js');
+  for (const f of P.stages) {
+    for (let seed = 1; seed <= 100; seed++) {
+      let r = P.deal(f, seed);
+      assert.equal(new Set(r.board).size, f.n / 2);
+      for (const id of new Set(r.board)) assert.equal(r.board.filter((v) => v === id).length, 2);
+      const target = r.board[0];
+      for (const c of [0, r.board.lastIndexOf(target), 24]) r = P.advance(f, r, c);
+      const a = r.board.findIndex((v) => v !== -1),
+        b = r.board.findIndex((v) => v !== -1 && v !== r.board[a]);
+      for (const c of [a, b, 24]) r = P.advance(f, r, c);
+      assert.deepEqual(r.found, [target]);
+      assert.equal(r.board.filter((v) => v === -1).length, 2);
+      assert.ok(!r.board.includes(target));
+    }
+  }
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

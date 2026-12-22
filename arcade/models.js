@@ -2,6 +2,13 @@
 (function (root) {
   const games = {};
   const start = {
+    parade: () => ({
+      page: 0,
+      logs: Array.from({ length: 12 }, () => []),
+      seeds: Array(12).fill(1),
+      seen: Array(12).fill(0),
+      best: Array(12).fill(0),
+    }),
     seam: () => ({
       page: 0,
       wild: false,
@@ -2946,6 +2953,24 @@
               Array.isArray(arr) &&
               arr.length === 13 &&
               arr.every((a) => Array.isArray(a) && a.length <= 91 && a.every((c) => int(c, 3))),
+          )
+        );
+      case 'parade':
+        return (
+          int(s.page, 11) &&
+          list(s.seeds, 12, 9999) &&
+          s.seeds.every(Boolean) &&
+          list(s.seen, 12, 1) &&
+          list(s.best, 12, 3) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 12 &&
+          s.logs.every(
+            (a, i) =>
+              Array.isArray(a) &&
+              a.length <= 200 &&
+              a.every(
+                (c) => int(c, 25) && (c >= 24 || c < [6, 8, 12, 12, 12, 16, 16, 16, 20, 20, 24, 24][i]),
+              ),
           )
         );
       case 'sand':
