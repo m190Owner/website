@@ -48,6 +48,7 @@ The other games use `/arcade/play.html?game=ID`. The catalogue in `pass.js` defi
 | packs/cosmos.js | cosmos |
 | packs/sculpt.js | sculpt |
 | packs/blink.js | blink |
+| packs/npc.js | npc |
 
 Build a Computer From Sand uses a four-bit accumulator. The eight-hour offline allowance is capped at twice the current invention cost. Grow a Mountain stores a 121-column height map with a four-hour wind allowance.
 
@@ -60,6 +61,8 @@ The Longest Walk tracks elapsed time only on the current leg. At a landmark the 
 Recursive Rooms stores a move history for the active house. Its seeded layouts and move ordering are part of the save format. Pocket Universe uses the same fixed simulation step for aiming and actual flight. Reloading keeps the last completed capture and the current aim.
 
 Time Sculptor saves completed studies, the three free drawing paths and their independent clock settings. Do Not Look Away stores turns and reconstructs the board on reload. Blur and visibility changes share a single blink until focus returns. Both games support keyboard and pointer input.
+
+You Are the NPC replays the current week from a season, a schedule number and up to 21 decisions. Season victories survive undo and new weeks. Keep the schedule and action ordering stable for saved runs.
 
 New games specify a pack filename without the extension in the last catalogue field. The play page loads that file on demand. Register a function under the matching game ID and export the rules for tests. Add an initial state and validation in `models.js` for games with persistent progress, plus artwork in `art.js`. Append catalogue entries to preserve the original numbering.
 

@@ -677,6 +677,33 @@ function cover(canvas, id, color) {
     dot(20, 19, 5, pink);
     txt('REC', 43, 24, 12, lime);
   }
+  if (id === 'npc') {
+    dot(191, 27, 15, gold);
+    r(0, 95, 240, 25, '#5a784f');
+    for (const a of [32, 178]) {
+      r(a, 60, 40, 35, white);
+      r(a + 13, 76, 11, 19, dark);
+      for (let j = 0; j < 6; j++) r(a - 6 + j * 4, 60 - j * 5, 52 - j * 8, 6, pink);
+    }
+    sprite(
+      [
+        '   xxx   ',
+        ' xxxxxxx ',
+        '  +++++  ',
+        '  +o+o+  ',
+        '  +++++  ',
+        ' xx+++xx ',
+        ' x+++++x ',
+        '  xxxxx  ',
+        '  oo oo  ',
+      ],
+      82,
+      29,
+      8,
+      gold,
+    );
+    txt('!', 118, 24, 24, gold);
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

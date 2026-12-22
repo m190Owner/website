@@ -583,6 +583,17 @@
       'blink',
     ],
   );
+  rows.push([
+    'npc',
+    'You Are the NPC',
+    'Strategy',
+    'Feed a village for seven days while adventurers loot the place. Give them a side quest to buy some peace.',
+    'seasons',
+    3,
+    'Unsung hero',
+    '#97f4bb',
+    'npc',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

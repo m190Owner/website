@@ -98,6 +98,19 @@ function cabinet(g, s = M.start[g.id]?.() || {}) {
   };
 }
 for (const g of A.games.filter((g) => g.pack)) test('start and render ' + g.name, () => cabinet(g));
+test('the village fair awards a season, supports undo and starts the next week', () => {
+  const s = { ...M.start.npc(), moves: 'aadeijfacbagjedabhlm' };
+  const click = cabinet(A.get('npc'), s);
+  click('Mill');
+  click('Side quest · 1 wish');
+  assert.equal(s.won, 1);
+  click('Undo');
+  assert.equal(s.moves.length, 20);
+  click('Mill');
+  click('Side quest · 1 wish');
+  click('Drought week');
+  assert.deepEqual(s, { season: 1, moves: '', seed: 5, won: 1 });
+});
 test('all studies and all solved watches render', () => {
   const B = require('../arcade/packs/blink.js');
   for (let n = 0; n < 12; n++) {

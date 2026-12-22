@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    npc: () => ({ seed: 0, season: 0, moves: '', won: 0 }),
     sculpt: () => ({ study: 0, cleared: 0, studio: [[[0, 0]], [[4, 3]], [[8, 6]]], gears: [2, 2, 2] }),
     blink: () => ({ room: 0, cleared: 0, history: '', gold: 0 }),
     nested: () => ({ plan: 0, path: '', solved: 0, perfect: 0 }),
@@ -513,6 +514,14 @@
           typeof s.history === 'string' &&
           /^[LFR]{0,250}$/.test(s.history) &&
           int(s.gold, (1 << s.cleared) - 1)
+        );
+      case 'npc':
+        return (
+          int(s.seed, 15) &&
+          int(s.season, 2) &&
+          int(s.won, 7) &&
+          typeof s.moves === 'string' &&
+          /^[a-p]{0,21}$/.test(s.moves)
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
