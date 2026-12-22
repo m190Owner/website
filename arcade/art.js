@@ -2608,6 +2608,32 @@ function cover(canvas, id, color) {
     dot(163, 100, 4, dark);
     return;
   }
+  if (id === 'marbles') {
+    r(0, 0, 240, 120, '#1a2040');
+    for (const [x, y] of [
+      [59, 52],
+      [103, 79],
+      [144, 61],
+    ]) {
+      line(x, 22, x, 108, '#39456c', 6);
+      dot(x, y, 8, blue);
+    }
+    for (const [a, b, x, y] of [
+      [11, 15, 59, 52],
+      [59, 52, 103, 79],
+      [103, 79, 144, 61],
+    ])
+      line(a, b, x, y, white, 4);
+    for (const i of [0, 1, 2, 3, 4, 5, 6, 7]) dot(151 + i * 9, 57 - i * 4 + i * i, 2, blue);
+    dot(100, 68, 14, gold);
+    dot(100, 68, 10, dark);
+    dot(100, 68, 7, pink);
+    dot(98, 66, 2, white);
+    r(198, 80, 32, 24, pink);
+    r(204, 80, 20, 15, dark);
+    for (let i = 0; i < 3; i++) r(202 + i * 9, 97, 5, 7, white);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

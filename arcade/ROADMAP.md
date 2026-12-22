@@ -116,6 +116,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 145 | Portal Hockey. Eight arenas with moving portal pairs, lunge and spin shots, predicted paths, saved rallies and same-device matches. |
 | 146 | Lighthouse Charts. Sixteen uniquely solvable island maps, draggable brushes, tower counts, live conflict checks and step-by-step deductions. |
 | 147 | The Late Edition. Twelve fictional news assignments, seventy-two sources, competing headlines, reporting budgets and three-star editor reviews. |
+| 148 | Marble Workshop. Twelve adjustable tracks, rolling speed and crosswinds, precision catch scores, drag controls, one-rail hints and saved replays. Backup checks cover 145–148 and Sushi Carousel. |
 
 ## First 35 concepts
 

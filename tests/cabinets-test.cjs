@@ -6895,6 +6895,98 @@ test('pressroom blocks overspending, discards background and handles editor corr
   s.files[0].notes = [1, 1];
   assert.ok(!M.valid('pressroom', s));
 });
+test('marbles all twelve tracks have multiple perfect routes, with wind and misses', () => {
+  const G = require('../arcade/packs/marbles.js');
+  for (const [k, l] of G.courses.entries()) {
+    const best = G.bests(k);
+    assert.ok(best.length >= 2);
+    assert.equal(G.run(l, G.initial()).score, 0);
+    const suggested = G.advice(k, G.initial());
+    assert.deepEqual(G.layout(k, suggested), suggested);
+    for (const p of best) {
+      const t = G.run(l, p);
+      assert.ok(t.caught);
+      assert.equal(t.score, 4);
+      assert.ok(Math.abs(t.impact - l.cup) <= l.width);
+      assert.deepEqual(
+        t.events.map((e) => e[1]),
+        [0, 1, 2],
+      );
+      assert.ok(t.path.every(([x, y]) => Number.isFinite(x + y)));
+    }
+    if (l.wind) assert.notEqual(G.run({ ...l, wind: 0 }, suggested).impact, G.run(l, suggested).impact);
+  }
+  assert.equal(G.run(G.courses[11], [7, 1, 8, 8]).status, 'Stalled');
+});
+test('marbles every course plays to gold with keyboard adjustments, pause, reload and best replay', () => {
+  const G = require('../arcade/packs/marbles.js'),
+    keys = {},
+    frames = [];
+  let s = M.start.marbles();
+  const open = () => {
+    frames.length = 0;
+    return cabinet(A.get('marbles'), s, keys, frames);
+  };
+  let click = open();
+  for (const [k, l] of G.courses.entries()) {
+    const p = G.advice(k, s.track[k]);
+    keys.h();
+    for (let i = 0; i < 4; i++) {
+      keys['abcd'[i]]();
+      const d = p[i] - s.track[k][i];
+      for (let j = 0; j < Math.abs(d); j++) keys[d > 0 ? 'ArrowDown' : 'ArrowUp']();
+    }
+    assert.deepEqual(s.track[k], p);
+    click('Release');
+    frames[0](0.08);
+    click('Pause');
+    const age = s.age[k];
+    assert.ok(age > 0);
+    s = JSON.parse(JSON.stringify(s));
+    click = open();
+    assert.equal(s.age[k], age);
+    click('Resume');
+    for (let i = 0; i < 100; i++) frames[0](0.08);
+    assert.equal(s.best[k], 4);
+    assert.deepEqual(s.record[k], p);
+    click('Reset rails');
+    click('Replay best');
+    for (let i = 0; i < 100; i++) frames[0](0.08);
+    assert.deepEqual(s.track[k], G.initial());
+    assert.equal(s.age[k], 0);
+    click('Undo');
+    assert.deepEqual(s.track[k], p);
+    keys.n();
+  }
+  assert.equal(s.page, 0);
+});
+test('marbles batches a drag into one undo, clamps impossible saved heights and leaves half speed on', () => {
+  const s = M.start.marbles(),
+    keys = {},
+    surfaces = [],
+    frames = [];
+  s.track[0][0] = 8;
+  const click = cabinet(A.get('marbles'), s, keys, frames, surfaces);
+  const c = surfaces[0];
+  assert.equal(s.track[0][0], 3);
+  c.onpointerdown([158, 209]);
+  c.onpointermove([158, 260]);
+  c.onpointermove([158, 800]);
+  c.onpointerup();
+  assert.equal(s.track[0][0], 5);
+  assert.equal(s.undo[0].length, 1);
+  click('Undo');
+  assert.equal(s.track[0][0], 3);
+  click('Half speed');
+  click('Release');
+  frames[0](0.08);
+  assert.equal(s.age[0], 4);
+  keys.e();
+  assert.equal(s.age[0], 0);
+  assert.ok(s.slow);
+  s.undo[0] = [[1, 2, 3, 9]];
+  assert.ok(!M.valid('marbles', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

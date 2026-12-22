@@ -2,6 +2,16 @@
 (function (root) {
   const games = {};
   const start = {
+    marbles: () => ({
+      page: 0,
+      slow: false,
+      trace: true,
+      best: Array(12).fill(0),
+      age: Array(12).fill(0),
+      track: Array.from({ length: 12 }, () => [3, 5, 5, 4]),
+      record: Array.from({ length: 12 }, () => [3, 5, 5, 4]),
+      undo: Array.from({ length: 12 }, () => []),
+    }),
     pressroom: () => ({
       page: 0,
       best: Array(12).fill(0),
@@ -2352,6 +2362,20 @@
               new Set(t.pair).size === t.pair.length &&
               t.pair.every((i) => t.notes.includes(i)),
           )
+        );
+      case 'marbles':
+        return (
+          int(s.page, 11) &&
+          typeof s.trace === 'boolean' &&
+          typeof s.slow === 'boolean' &&
+          list(s.age, 12, 850) &&
+          list(s.best, 12, 4) &&
+          [s.track, s.record].every(
+            (a) => Array.isArray(a) && a.length === 12 && a.every((v) => list(v, 4, 8)),
+          ) &&
+          Array.isArray(s.undo) &&
+          s.undo.length === 12 &&
+          s.undo.every((a) => Array.isArray(a) && a.length <= 40 && a.every((v) => list(v, 4, 8)))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

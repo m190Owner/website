@@ -1628,6 +1628,17 @@
     '#efc278',
     'pressroom',
   ]);
+  rows.push([
+    'marbles',
+    'Marble Workshop',
+    'Sim',
+    'Reshape four rails, collect brass rings and launch your marble through the wind into a striped cup.',
+    'runs',
+    12,
+    'Track Designer',
+    '#90ffd4',
+    'marbles',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

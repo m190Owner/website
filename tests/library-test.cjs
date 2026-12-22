@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 147);
+  assert.equal(A.games.length, 148);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -659,6 +659,46 @@ test('Arcade Pass restores word clues, a checkout, a domino tray, a sushi order 
       .angle,
     100,
   );
+});
+test('Arcade Pass restores hockey in motion, island marks, cited sources, a marble on the rail and a sushi order', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['portals', 'shoals', 'pressroom', 'marbles', 'kaiten'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  const P = require('../arcade/packs/portals.js');
+  P.launch(0, saves.portals.matches[0]);
+  P.update(0, saves.portals.matches[0], [140, 220]);
+  saves.shoals.logs[0] = [2, 5];
+  Object.assign(saves.pressroom.files[0], { notes: [1, 5], pair: [1, 5], head: 2 });
+  saves.marbles.track[0] = [3, 4, 4, 5];
+  saves.marbles.age[0] = 60;
+  saves.kaiten.logs[0] = [0, 0, 1];
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, 0, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  assert.deepEqual(JSON.parse(dest.getItem(A.key)).installed, pass.installed);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  const puck = read('portals').matches[0];
+  P.update(0, puck, [140, 220]);
+  assert.ok(puck.x > saves.portals.matches[0].x);
+  const H = require('../arcade/packs/shoals.js');
+  assert.deepEqual(H.replay(H.charts[0], read('shoals').logs[0]).slice(0, 2), [2, 2]);
+  const E = require('../arcade/packs/pressroom.js'),
+    file = read('pressroom').files[0];
+  assert.equal(E.review(E.lead(0), file.notes, file.pair, file.head), '');
+  const D = require('../arcade/packs/marbles.js'),
+    s = read('marbles'),
+    v = D.run(D.courses[0], s.track[0]);
+  assert.equal(v.score, 4);
+  assert.ok(v.path[s.age[0]][0] > 40);
+  const G = require('../arcade/packs/kaiten.js');
+  assert.equal(G.replay(G.service(0), read('kaiten').logs[0]).score, 10);
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),
