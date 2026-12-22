@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 103);
+  assert.equal(A.games.length, 104);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -303,6 +303,37 @@ test('an arcade backup restores robot cards, an active storm, a reef layout, gat
   assert.equal(require('../arcade/packs/reef.js').replay(0, 0, read('reef').logs[0]).turn, 2);
   assert.equal(require('../arcade/packs/hundred.js').replay(9, read('hundred').logs[9]).phase, 1);
   assert.equal(read('radio').mixes[0][0], 1);
+});
+test('Arcade Pass restores traffic control, both word banks, a flight and a local farm alongside the gallery', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['scope', 'rungs', 'winch', 'fence', 'hundred'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  saves.scope.logs[0] = saves.scope.best[0] = '0030000';
+  const R = require('../arcade/packs/rungs.js');
+  saves.rungs.page = 2;
+  saves.rungs.logs[2] = [R.words.indexOf('CORD'), R.words.length + R.words.indexOf('WARD')];
+  saves.winch.logs[0] = Array(23).fill(54000 + 390);
+  saves.fence.local = true;
+  saves.fence.logs[8] = [0, 1, 2];
+  saves.hundred.logs[0] = 'FFF';
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, +(id === 'scope'), 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  const T = require('../arcade/packs/scope.js');
+  assert.ok(T.complete(T.replay(T.charts[0], read('scope').logs[0]).planes));
+  assert.deepEqual(R.bridge(R.chapters[2], read('rungs').logs[2]).endpoints, ['CORD', 'WARD']);
+  assert.equal(require('../arcade/packs/winch.js').replay(0, read('winch').logs[0]).time, 138);
+  const farm = read('fence');
+  assert.equal(require('../arcade/packs/fence.js').match(0, farm.logs[8], farm.local).v.turn, 2);
+  assert.equal(require('../arcade/packs/hundred.js').replay(0, read('hundred').logs[0]).mask, 1);
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),

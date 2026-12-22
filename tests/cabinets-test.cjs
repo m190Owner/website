@@ -3261,6 +3261,88 @@ test('drag targets clamp to the range and pause preserves the current flight', (
   keys.p();
   assert.deepEqual(s.logs[0], [380305]);
 });
+test('the eight solo farms can be won through the fence controls, with resumable opponent turns', () => {
+  const G = require('../arcade/packs/fence.js'),
+    keys = {},
+    surfaces = [];
+  let s = M.start.fence();
+  const mount = () => cabinet(A.get('fence'), s, keys, [], surfaces);
+  const paths = [
+    [0, 2, 4, 6, 8, 10, 12, 14, 15, 16],
+    [0, 3, 17, 8, 19, 14, 13, 12, 11, 16, 9, 21, 22, 23],
+    [0, 4, 9, 20, 7, 22, 21, 16, 13, 14, 15],
+    [19, 0, 4, 9, 11, 25, 26, 16, 7, 24, 23, 21, 29, 28, 13],
+    [4, 3, 7, 11, 26, 24, 23, 22, 8, 27, 28, 14, 15, 18, 19, 20],
+    [7, 2, 12, 16, 18, 30, 9, 8, 31, 32, 10, 6, 22, 21, 20, 3, 11, 15, 38, 37, 36, 35],
+    [1, 9, 12, 15, 17, 30, 22, 2, 19, 8, 26, 27, 28, 7, 24, 32, 33, 34, 0, 37, 36, 35],
+    [1, 4, 7, 14, 17, 5, 35, 29, 33, 32, 13, 37, 39, 23, 22, 21, 20],
+  ];
+  mount();
+  for (const [j, path] of paths.entries()) {
+    for (const [index, i] of path.entries()) {
+      const [x, y, u, w] = G.coords(G.farms[j], i);
+      surfaces.at(-1).onpointerdown([(x + u) / 2, (y + w) / 2]);
+      if (s.logs[j].length === index) keys.x();
+      assert.equal(s.logs[j][index], i);
+      if (index % 4 === 1) {
+        s = structuredClone(s);
+        mount();
+      }
+    }
+    const { v, moves } = G.match(j, path, false);
+    assert.ok(s.medals[j] > 0);
+    assert.equal(G.result(v), 1);
+    assert.deepEqual(G.replay(j, moves), v);
+    assert.ok(v.owners.every(Boolean));
+    assert.equal(
+      v.score[0] + v.score[1],
+      v.farm.cells.reduce((a, b) => a + b.value, 0),
+    );
+    keys.n();
+  }
+});
+test('enclosing adjacent fields claims both and a pond still grants a turn', () => {
+  const G = require('../arcade/packs/fence.js');
+  let v = G.replay(0, [0, 1, 3, 4, 9, 11]);
+  const turn = v.turn;
+  assert.deepEqual(G.lay(v, 10).boxes, [0, 1]);
+  assert.equal(v.turn, turn);
+  assert.equal(v.score[turn - 1], 3);
+  assert.equal(G.lay(v, 10), null);
+  v = G.start(1);
+  const pond = v.farm.cells[4];
+  assert.equal(pond.value, 0);
+  const sides = pond.sides.filter((i) => !v.rails[i]);
+  for (const i of sides.slice(0, -1)) G.lay(v, i);
+  const who = v.turn;
+  assert.equal(G.consequences(v, sides.at(-1)).gain, 0);
+  G.lay(v, sides.at(-1));
+  assert.equal(v.turn, who);
+});
+test('local parcel games, replays and solo undo preserve the other board', () => {
+  const keys = {},
+    s = M.start.fence(),
+    click = cabinet(A.get('fence'), s, keys);
+  keys.x();
+  assert.deepEqual(s.logs[0], [0]);
+  keys.t();
+  keys.x();
+  keys.x();
+  assert.deepEqual(s.logs[8], [0, 1]);
+  keys.b();
+  keys.ArrowRight();
+  keys.x();
+  keys.u();
+  assert.equal(s.logs[8].length, 2);
+  click('Return');
+  keys.t();
+  keys.u();
+  assert.deepEqual(s.logs[0], []);
+  assert.equal(s.logs[8].length, 2);
+  assert.ok(!s.medals.some(Boolean));
+  s.logs[8] = [0, 0];
+  assert.ok(!M.valid('fence', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

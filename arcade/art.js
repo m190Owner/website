@@ -1808,6 +1808,21 @@ function cover(canvas, id, color) {
     r(118, 28, 13, 5, pink);
     return;
   }
+  if (id === 'fence') {
+    r(0, 0, 240, 120, '#1c503f');
+    for (let i = 0; i < 4; i++)
+      for (let k = 0; k < 2; k++) {
+        const x = 20 + i * 50,
+          y = 10 + k * 50,
+          col = (i + k) % 2 ? gold : blue;
+        r(x + 4, y + 4, 42, 42, '#263d40');
+        txt(((i + k) % 3) + 1, x + 25, y + 33, 24, white);
+        line(x, y, x + 50, y, col, 5);
+        line(x, y, x, y + 50, col, 5);
+      }
+    for (let i = 0; i < 5; i++) for (let k = 0; k < 3; k++) dot(20 + i * 50, 10 + k * 50, 5, white);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

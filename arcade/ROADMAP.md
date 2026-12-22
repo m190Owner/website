@@ -72,6 +72,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 101 | Control Tower. Twelve aircraft sectors with shared radio orders, conflict previews, shortest-route advice and landing records. |
 | 102 | Letter Ferry. Twenty two-ended word bridges, 249 hand-clued words, direct letter entry, detour detection and shuffled pairs. |
 | 103 | Ridge Rescue. Ten timed helicopter evacuations with a swinging winch, gusts, obstacles, pickup assists and recorded rescue flights. |
+| 104 | Fence Fair. Eight weighted parcel boards, three computer rivals, endgame analysis, same-device play and move-by-move replays. |
 
 ## First 35 concepts
 

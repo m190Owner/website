@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    fence: () => ({
+      page: 0,
+      local: false,
+      logs: Array.from({ length: 16 }, () => []),
+      medals: Array(8).fill(0),
+    }),
     winch: () => ({
       page: 0,
       logs: Array.from({ length: 10 }, () => []),
@@ -1467,6 +1473,21 @@
                   row.length <= [270, 440, 280, 440, 460, 460, 630, 630, 650, 670][i] &&
                   row.every((v) => int(v, 380600) && v >= 54040 && v % 1000 >= 40 && v % 1000 <= 600),
               ),
+          )
+        );
+      case 'fence':
+        return (
+          int(s.page, 7) &&
+          typeof s.local === 'boolean' &&
+          list(s.medals, 8, 64) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 16 &&
+          s.logs.every(
+            (a, i) =>
+              Array.isArray(a) &&
+              a.length <= 40 &&
+              new Set(a).size === a.length &&
+              a.every((v) => int(v, [16, 23, 23, 30, 30, 39, 39, 39][i % 8])),
           )
         );
       case 'sand':

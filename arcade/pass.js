@@ -1144,6 +1144,17 @@
     '#85ffc8',
     'winch',
   ]);
+  rows.push([
+    'fence',
+    'Fence Fair',
+    'Strategy',
+    'Enclose the richest fields, chain extra turns and steal the last orchard. Play three farmhands or share your device with a friend.',
+    'farms',
+    8,
+    'Land Steward',
+    '#83e9fc',
+    'fence',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
