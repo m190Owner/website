@@ -1177,6 +1177,17 @@
     '#6dedf2',
     'bowl',
   ]);
+  rows.push([
+    'pip',
+    'Pip Pilgrim',
+    'Puzzle',
+    'Roll a golden die across shattering glass, slippery ice and spinning floors. Match each shrine and find the shortest trail home.',
+    'trails',
+    14,
+    'Wayfinder',
+    '#ffd76b',
+    'pip',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

@@ -3517,6 +3517,69 @@ test('bowling scores pending bonuses, split racks, gutters and final spares', ()
   assert.equal(G.symbols([10, 0, 10]), 'X – /');
   assert.equal(G.simulate(1023, 2, [100, 120, 3, 240]), 1023);
 });
+test('pip pilgrim reaches par through every trail with midpoint restores', () => {
+  const G = require('../arcade/packs/pip.js'),
+    keys = {},
+    frames = [];
+  let s = M.start.pip();
+  cabinet(A.get('pip'), s, keys, frames);
+  for (const [j, path] of G.routes.entries()) {
+    for (const [i, ch] of [...path].entries()) {
+      if (i === Math.floor(path.length / 2)) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('pip'), s, keys, frames);
+      }
+      keys.h();
+      keys[['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft']['urdl'.indexOf(ch)]]();
+      frames.at(-1)(0.08);
+      frames.at(-1)(0.08);
+    }
+    assert.equal(s.best[j], path.length);
+    assert.equal(s.logs[j], path);
+    assert.ok(G.win(G.replay(j, path)));
+    keys[']']();
+  }
+  assert.equal(s.page, 0);
+});
+test('pip glass collapses behind the pilgrim while undo repairs it and ice consumes a single move', () => {
+  const G = require('../arcade/packs/pip.js'),
+    s = M.start.pip(),
+    surfaces = [],
+    keys = {};
+  s.page = 3;
+  cabinet(A.get('pip'), s, keys, [], surfaces);
+  for (let i = 0; i < 3; i++) surfaces[0].onpointerdown([420, 60]);
+  assert.equal(s.logs[3], 'rrr');
+  assert.equal(G.replay(3, s.logs[3]).broken, 4);
+  keys.ArrowLeft();
+  assert.equal(s.logs[3], 'rrr');
+  keys.z();
+  assert.equal(G.replay(3, s.logs[3]).broken, 0);
+  keys[']']();
+  keys[']']();
+  keys.ArrowRight();
+  assert.equal(G.replay(5, s.logs[5]).pos, 3);
+  assert.equal(s.logs[5], 'r');
+  for (const bad of ['x', 'r'.repeat(251), null]) {
+    s.logs[0] = bad;
+    assert.equal(M.valid('pip', s), false);
+  }
+});
+test('pip die keeps 24 orientations and each standard move reverses cleanly', () => {
+  const G = require('../arcade/packs/pip.js'),
+    set = new Set(['123']);
+  for (const id of set) {
+    const a = [...id].map(Number);
+    for (let i = 0; i < 4; i++) {
+      const b = G.roll(a, i);
+      set.add(b.join(''));
+      assert.deepEqual(G.roll(b, (i + 2) % 4), a);
+    }
+  }
+  assert.equal(set.size, 24);
+  assert.equal(G.win(G.replay(0, 'dddrrr')), false);
+  assert.equal(G.replay(0, 'l').pos, 0);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    pip: () => ({ page: 0, logs: Array(14).fill(''), best: Array(14).fill(0) }),
     bowl: () => ({
       mode: 0,
       page: 0,
@@ -1556,6 +1557,14 @@
             s.logs.every((l, i) => Array.isArray(l) && l.length <= 11 * (1 + i) && l.every(shot))
           );
         })();
+      case 'pip':
+        return (
+          int(s.page, 13) &&
+          list(s.best, 14, 250) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 14 &&
+          s.logs.every((v) => typeof v === 'string' && /^[urdl]{0,250}$/.test(v))
+        );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
       case 'tilt':

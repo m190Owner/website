@@ -75,6 +75,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 104 | Fence Fair. Eight weighted parcel boards, three computer rivals, endgame analysis, same-device play and move-by-move replays. |
 | 105 | The Crooked Mint. Ten deduction cases with single, paired and opposing forgeries, a balance ledger and a split advisor. |
 | 106 | Neon Lanes. Five-frame bowling with moving pins, varied surfaces, eleven spare drills and a local duel. |
+| 107 | Pip Pilgrim. Fourteen die navigation trails with compass previews, fragile glass, rotating floors and shortest path hints. |
 
 ## First 35 concepts
 

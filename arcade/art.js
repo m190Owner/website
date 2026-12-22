@@ -1862,6 +1862,21 @@ function cover(canvas, id, color) {
     dot(140, 105, 3, dark);
     return;
   }
+  if (id === 'pip') {
+    for (let y = 0; y < 3; y++)
+      for (let x = 0; x < 5; x++) {
+        if (x + y === 1) continue;
+        r(24 + 39 * x, 6 + y * 36, 34, 32, x === 2 ? blue : '#695d8b');
+        r(27 + 39 * x, 9 + y * 36, 28, 26, dark);
+      }
+    r(91, 28, 60, 60, dark);
+    r(94, 25, 54, 54, gold);
+    dot(121, 52, 5, dark);
+    for (let i of [-14, 14]) for (let j of [-14, 14]) dot(121 + i, 52 + j, 5, dark);
+    txt('3', 197, 30, 24, white);
+    txt('6', 41, 101, 24, white);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
