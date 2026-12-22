@@ -2549,6 +2549,21 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'portals') {
+    r(0, 0, 240, 120, '#192447');
+    line(120, 0, 120, 120, '#354671', 3);
+    for (let i = 0; i < 2; i++) {
+      const x = 78 + i * 84,
+        y = 33 + 54 * i;
+      dot(x, y, 22, gold);
+      dot(x, y, 18, dark);
+      txt('A', x, y, 18, gold);
+      r(15 + i * 202, 18 + 36 * i, 9, 48, i ? pink : '#70f4ef');
+      for (let j = 0; j < 5; j++) dot(28 + 9 * j + 148 * i, 43 - j * 2 + 42 * i, 2, white);
+    }
+    dot(205, 78, 7, white);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

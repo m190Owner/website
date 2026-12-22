@@ -1595,6 +1595,17 @@
     '#ff9980',
     'kaiten',
   ]);
+  rows.push([
+    'portals',
+    'Portal Hockey',
+    'Action',
+    'Lunge into a return, bend shots through paired portals and guard your line against a rival or a friend.',
+    'rinks',
+    8,
+    'Warp Champion',
+    '#70f4ef',
+    'portals',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

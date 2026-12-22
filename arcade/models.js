@@ -2,6 +2,29 @@
 (function (root) {
   const games = {};
   const start = {
+    portals: () => ({
+      page: 0,
+      local: false,
+      assist: false,
+      won: Array(8).fill(0),
+      best: Array(16).fill(0),
+      matches: Array.from({ length: 16 }, () => ({
+        points: [0, 0],
+        y: [220, 220],
+        timer: [0, 0],
+        x: 80,
+        py: 220,
+        vx: 0,
+        vy: 0,
+        age: 0,
+        hits: 0,
+        warps: 0,
+        used: false,
+        aim: 0,
+        side: 0,
+        target: 220,
+      })),
+    }),
     kaiten: () => ({
       page: 0,
       rush: false,
@@ -2234,6 +2257,43 @@
               Array.isArray(v) &&
               v.length <= (k % 10 < 2 ? 11 : k % 10 < 7 ? 14 : 17) &&
               v.every((m) => int(m, 7)),
+          )
+        );
+      case 'portals':
+        return (
+          int(s.page, 7) &&
+          typeof s.local === 'boolean' &&
+          typeof s.assist === 'boolean' &&
+          list(s.won, 8, 1) &&
+          list(s.best, 16, 1e9) &&
+          Array.isArray(s.matches) &&
+          s.matches.length === 16 &&
+          s.matches.every(
+            (t) =>
+              t &&
+              list(t.points, 2, 5) &&
+              !t.points.every((p) => p === 5) &&
+              Array.isArray(t.y) &&
+              t.y.length === 2 &&
+              t.y.every((y) => range(y, 382) && y >= 58) &&
+              Array.isArray(t.timer) &&
+              t.timer.length === 2 &&
+              t.timer.every((n) => range(n, 1.4)) &&
+              range(t.x, 720) &&
+              range(t.py, 440) &&
+              Number.isFinite(t.vx) &&
+              Math.abs(t.vx) <= 756 &&
+              Number.isFinite(t.vy) &&
+              Math.abs(t.vy) <= 756 &&
+              range(t.age, 1e9) &&
+              int(t.hits) &&
+              int(t.warps) &&
+              typeof t.used === 'boolean' &&
+              Number.isInteger(t.aim) &&
+              Math.abs(t.aim) <= 5 &&
+              int(t.side, 1) &&
+              Number.isFinite(t.target) &&
+              Math.abs(t.target) <= 1000,
           )
         );
       case 'sand':

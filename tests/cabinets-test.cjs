@@ -6632,6 +6632,101 @@ test('kaiten pauses rush on return and keeps records and undo separate from plan
   s.logs[10] = Array(12).fill(0);
   assert.ok(!M.valid('kaiten', s));
 });
+test('portals can beat every rink in a full first-to-five with limited paddle speed', () => {
+  const G = require('../arcade/packs/portals.js');
+  for (let k = 0; k < 8; k++) {
+    const s = M.start.portals(),
+      t = s.matches[k];
+    let y = 220;
+    for (let j = 0; j < 30000 && !G.over(t); j++) {
+      if (!t.vx) {
+        if (!t.side) t.aim = ((7 + t.points[0] * 5 + t.points[1] * 3) % 11) - 5;
+        G.launch(k, t);
+      }
+      if (j % 14 === 0) {
+        y = 220;
+        if (t.vx < 0) {
+          const p = { ...t };
+          for (let n = 0; n < 65 && p.x > 73; n++) G.glide(k, p);
+          y = p.py + Math.sin(j + 1) * 30;
+        }
+      }
+      const ev = G.update(k, t, [y, 220]);
+      if (ev || j % 120 === 0) assert.ok(M.valid('portals', s));
+    }
+    assert.equal(t.points[0], 5, 'rink ' + k);
+    assert.ok(!t.vx);
+    G.launch(k, t);
+    assert.ok(!t.vx);
+  }
+});
+test('portals suspends each ring pair after one jump, then unlocks them on a boosted return', () => {
+  const G = require('../arcade/packs/portals.js'),
+    t = G.fresh();
+  Object.assign(t, { x: 227, py: 122, vx: 310 });
+  const trace = G.trail(0, t);
+  assert.ok(trace[0][2]);
+  assert.equal(t.x, 227);
+  assert.equal(G.update(0, t, [220, 220], true), 'warp');
+  assert.equal(t.x, 488);
+  assert.equal(t.py, 318);
+  for (let i = 0; i < 12; i++) G.update(0, t, [220, 220], true);
+  assert.equal(t.warps, 1);
+  Object.assign(t, { x: 500, py: 220 });
+  G.rush(t, 1);
+  for (let i = 0; i < 50 && !t.hits; i++) G.update(0, t, [220, 220], true);
+  assert.equal(t.hits, 1);
+  assert.ok(t.vx < -410);
+  assert.equal(t.used, false);
+  const old = t.timer[1];
+  G.rush(t, 1);
+  assert.equal(t.timer[1], old);
+});
+test('portals separates two paddles, records a win, pauses on reload and keeps solo progress', () => {
+  const s = M.start.portals(),
+    keys = {},
+    frames = [],
+    surfaces = [],
+    open = () => cabinet(A.get('portals'), s, keys, frames, surfaces);
+  let click = open();
+  click('Aim down');
+  click('Serve');
+  let frame = () => frames.at(-1)(0.08);
+  frame();
+  click('Lunge');
+  frame();
+  const snapshot = JSON.stringify(s);
+  frames.length = 0;
+  click = open();
+  frame();
+  assert.equal(JSON.stringify(s), snapshot);
+  click('Resume');
+  frame();
+  assert.notEqual(JSON.stringify(s), snapshot);
+  click('Two players');
+  const c = surfaces.at(-1);
+  c.onpointerdown([75, 80]);
+  c.onpointerdown([630, 360]);
+  for (let i = 0; i < 5; i++) frame();
+  assert.deepEqual(s.matches[8].y, [80, 360]);
+  click('Serve');
+  keys['/']();
+  frame();
+  assert.ok(s.matches[8].timer[1] > 1);
+  click('Solo');
+  click('Show path');
+  const t = s.matches[0];
+  Object.assign(t, { points: [4, 3], x: 719, py: 120, vx: 500, vy: 0 });
+  click('Resume');
+  frame();
+  assert.equal(s.won[0], 1);
+  click('Rematch');
+  assert.deepEqual(s.matches[0].points, [0, 0]);
+  assert.ok(s.matches[8].vx);
+  assert.equal(s.won[0], 1);
+  s.matches[8].timer[0] = Infinity;
+  assert.ok(!M.valid('portals', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();
