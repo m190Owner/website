@@ -1661,6 +1661,17 @@
     '#ffdb75',
     'midnight',
   ]);
+  rows.push([
+    'carom',
+    'Carom Club',
+    'Action',
+    'Hit both balls in one billiards shot. Bank off cushions, use side spin and chase a low-power clear.',
+    'tables',
+    12,
+    'Rail Artist',
+    '#98efd4',
+    'carom',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

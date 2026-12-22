@@ -2,6 +2,15 @@
 (function (root) {
   const games = {};
   const start = {
+    carom: () => ({
+      page: 0,
+      line: 1,
+      slow: false,
+      clues: Array(12).fill(0),
+      ages: Array(12).fill(0),
+      cues: Array.from({ length: 12 }, () => []),
+      best: Array.from({ length: 12 }, () => []),
+    }),
     midnight: () => ({
       page: 0,
       wild: false,
@@ -2403,6 +2412,29 @@
           Array.isArray(s.logs) &&
           s.logs.length === 11 &&
           s.logs.every((a) => Array.isArray(a) && a.length <= 32 && a.every((i) => int(i, 6)))
+        );
+      case 'carom':
+        return (
+          int(s.page, 11) &&
+          int(s.line, 2) &&
+          typeof s.slow === 'boolean' &&
+          list(s.clues, 12, 3) &&
+          list(s.ages, 12, 500) &&
+          [s.cues, s.best].every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length === 12 &&
+              a.every(
+                (v) =>
+                  Array.isArray(v) &&
+                  (!v.length ||
+                    (v.length === 3 &&
+                      int(v[0], 359) &&
+                      int(v[1], 10) &&
+                      v[1] >= 4 &&
+                      [-1, 0, 1].includes(v[2]))),
+              ),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

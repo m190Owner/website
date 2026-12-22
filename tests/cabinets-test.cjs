@@ -7149,6 +7149,91 @@ test('midnight keeps separate overtime progress, rejects illegal actions and sup
   s.logs[1] = Array(33).fill(0);
   assert.ok(!M.valid('midnight', s));
 });
+test('carom every gold line wins after both contacts and the required cushions', () => {
+  const G = require('../arcade/packs/carom.js');
+  for (const [k, line] of G.goldLines.entries()) {
+    const v = G.shot(k, ...line);
+    assert.ok(v.won);
+    assert.equal(v.hits, 3);
+    assert.ok(v.end > v.first);
+    assert.ok(v.rails >= G.rooms[k][4]);
+    assert.ok(v.bounces.every(([j]) => j <= v.end));
+    assert.ok(v.frames.every((f) => f.xy.flat().every(Number.isFinite)));
+    assert.deepEqual(v, G.shot(k, ...line));
+  }
+  const short = G.shot(8, 7, 10, 0);
+  assert.equal(short.order, '21');
+  assert.equal(short.rails, 1);
+  assert.ok(!short.won);
+  assert.ok(!G.shot(1, 10, 6, 0).won);
+  assert.ok(G.shot(1, 10, 6, -1).won);
+});
+test('carom clears all twelve tables via the aiming surface, paused restores and replay controls', () => {
+  const G = require('../arcade/packs/carom.js'),
+    frames = [],
+    keys = {},
+    surfaces = [];
+  let s = M.start.carom();
+  const open = () => {
+    frames.length = 0;
+    return cabinet(A.get('carom'), s, keys, frames, surfaces);
+  };
+  let click = open();
+  for (const [k, [a, p, spin]] of G.goldLines.entries()) {
+    const c = surfaces.at(-1),
+      [x, y] = G.rooms[k][1],
+      r = (a * Math.PI) / 180;
+    c.onpointerdown([x, y]);
+    c.onpointermove([x + 35 * Math.cos(r), y + 35 * Math.sin(r)]);
+    c.onpointerup();
+    c.onpointerdown([54 + (p - 4) * 103, 490]);
+    for (let n = 0; n < (spin === 1 ? 1 : 2); n++) keys.s();
+    assert.deepEqual(s.cues[k], [a, p, spin]);
+    click('Shoot');
+    frames[0](0.08);
+    click('Pause');
+    const age = s.ages[k];
+    s = JSON.parse(JSON.stringify(s));
+    click = open();
+    assert.equal(s.ages[k], age);
+    click('Resume');
+    for (let j = 0; j < 120; j++) frames[0](0.08);
+    assert.deepEqual(s.best[k], [a, p, spin]);
+    keys.e();
+    keys.ArrowRight();
+    click('Replay best');
+    for (let j = 0; j < 120; j++) frames[0](0.08);
+    assert.equal(s.cues[k][0], (a + 1) % 360);
+    assert.equal(s.ages[k], 0);
+    keys.n();
+  }
+  assert.equal(s.page, 0);
+  assert.equal(s.best.filter((a) => a.length).length, 12);
+});
+test('carom prevents empty replays, clamps strength and keeps misses out of the records', () => {
+  const frames = [],
+    keys = {},
+    s = M.start.carom();
+  const click = cabinet(A.get('carom'), s, keys, frames);
+  keys.r();
+  keys.ArrowLeft();
+  assert.equal(s.cues[0][0], 359);
+  keys.ArrowRight();
+  for (let i = 0; i < 8; i++) {
+    keys.ArrowDown();
+    keys.h();
+  }
+  assert.equal(s.cues[0][1], 4);
+  assert.equal(s.clues[0], 3);
+  click('Half speed');
+  keys[' ']();
+  frames[0](0.08);
+  assert.equal(s.ages[0], 2);
+  for (let i = 0; i < 140; i++) frames[0](0.08);
+  assert.deepEqual(s.best[0], []);
+  s.cues[0] = [360, 5, 0];
+  assert.ok(!M.valid('carom', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

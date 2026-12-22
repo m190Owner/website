@@ -119,6 +119,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 148 | Marble Workshop. Twelve adjustable tracks, rolling speed and crosswinds, precision catch scores, drag controls, one-rail hints and saved replays. Backup checks cover 145–148 and Sushi Carousel. |
 | 149 | Sheepdog School. Fourteen pastures, simultaneous flock motion, chain following, bark and bell previews, shortest route hints and field records. |
 | 150 | Midnight Maintenance. Repair the first 150 arcade cabinets across ten banks with paired repairs, spare parts, heat limits, optimal schedules and shuffled overtime. |
+| 151 | Carom Club. Twelve pocketless tables with side spin, cushion counts, rubber posts, low-power goals, progressive coaching and best-shot replays. |
 
 ## First 35 concepts
 

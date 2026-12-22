@@ -2682,6 +2682,26 @@ function cover(canvas, id, color) {
     txt('150', 120, 22, 24, gold);
     return;
   }
+  if (id === 'carom') {
+    r(0, 0, 240, 120, '#773f36');
+    r(6, 6, 228, 108, '#bc7750');
+    r(12, 12, 216, 96, '#116151');
+    for (let i = 0; i < 8; i++) for (const y of [9, 110]) dot(22 + i * 28, y, 2, white);
+    for (let i = 0; i < 9; i++) {
+      dot(52 + i * 7, 74 - i * 6, 2, white);
+      dot(115 + i * 6, 21 + i * 5, 2, white);
+    }
+    for (const [x, y, c] of [
+      [50, 76, white],
+      [181, 75, gold],
+      [110, 52, '#ff745f'],
+    ]) {
+      dot(x + 2, y + 3, 14, dark);
+      dot(x, y, 14, c);
+      dot(x - 5, y - 5, 4, '#ffffff');
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
