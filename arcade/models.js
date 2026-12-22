@@ -2,6 +2,13 @@
 (function (root) {
   const games = {};
   const start = {
+    piste: () => ({
+      page: 0,
+      slow: false,
+      shadow: true,
+      runs: Array(20).fill(''),
+      best: Array(10).fill(''),
+    }),
     vault: () => ({ page: 0, seed: 1, logs: Array(11).fill(''), best: Array(10).fill('') }),
     silk: () => ({ page: 0, logs: Array(12).fill(''), best: Array(12).fill(0) }),
     choir: () => ({ page: 0, slow: false, runs: Array(24).fill(''), records: Array(12).fill('') }),
@@ -1139,6 +1146,18 @@
                   (!i || !v || v.length === 14) &&
                   [...v].every((c, j) => j % 2 === 0 || c !== v[j - 1]),
               ),
+          )
+        );
+      case 'piste':
+        return (
+          int(s.page, 9) &&
+          typeof s.slow === 'boolean' &&
+          typeof s.shadow === 'boolean' &&
+          [s.runs, s.best].every(
+            (a, i) =>
+              Array.isArray(a) &&
+              a.length === (i ? 10 : 20) &&
+              a.every((v) => typeof v === 'string' && /^[0-8]{0,1500}$/.test(v)),
           )
         );
       case 'sand':

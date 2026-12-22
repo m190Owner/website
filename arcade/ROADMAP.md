@@ -55,6 +55,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 84 | Cloud Choir. Twelve original songs with pitch and rest timing, optional sound, independent practice saves and full-speed replays. |
 | 85 | Spider Silk. Twelve trellis puzzles with drag previews, strand tracing, thorn hazards and shortest solutions calculated from every position. |
 | 86 | Gemblade Vaults. Ten seven-room card expeditions with blade changes, tactical previews, guardian fights, best routes and shuffled practice. |
+| 87 | Powder Dash. Ten slalom races with carving, speed boosts, pine penalties, separate practice runs and saved ghosts. |
 
 ## First 35 concepts
 

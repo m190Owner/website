@@ -1775,6 +1775,127 @@ test('gemblade prevents duplicate picks, confirms resets, protects saved routes 
     assert.equal(M.valid('vault', s), false);
   }
 });
+test('all ten Powder Dash courses can be skied under gold with a reload at the second flag and saved ghosts', () => {
+  const G = require('../arcade/packs/piste.js'),
+    keys = {},
+    frames = [],
+    surfaces = [];
+  let s = M.start.piste();
+  const boot = () => cabinet(A.get('piste'), s, keys, frames, surfaces);
+  boot();
+  for (let i = 0; i < 10; i++) {
+    const p = G.slope(i);
+    let a = G.start(),
+      resumed = false,
+      aim = null;
+    keys[3]();
+    keys.x();
+    for (let j = 0; j < 650 && !G.result(p, a); j++) {
+      if (a.gate === 2 && !resumed) {
+        keys.x();
+        s = JSON.parse(JSON.stringify(s));
+        boot();
+        keys.x();
+        resumed = true;
+        aim = null;
+      }
+      const x = p.gates[a.gate]?.x ?? a.x;
+      if (aim !== x) {
+        aim = x;
+        surfaces.at(-1).onpointerdown([320 + 27 * x, 405]);
+      }
+      frames.at(-1)(1 / 30);
+      if (s.runs[i].length > a.tick) a = G.step(p, a, +s.runs[i].at(-1));
+    }
+    assert.ok(G.qualified(p, a));
+    assert.ok(G.result(p, a) <= p.gold);
+    assert.equal(a.centers, p.gates.length);
+    assert.equal(s.best[i], s.runs[i]);
+    const before = JSON.stringify(s);
+    keys.v();
+    for (let j = 0; j < 240; j++) frames.at(-1)(0.08);
+    assert.equal(JSON.stringify(s), before);
+    keys.x();
+    keys.n();
+  }
+  assert.equal(s.best.filter(Boolean).length, 10);
+});
+test('Powder Dash practice, missed gates, quicker dirty runs and cancellation protect best times', () => {
+  const G = require('../arcade/packs/piste.js'),
+    s = M.start.piste(),
+    keys = {},
+    frames = [],
+    surfaces = [];
+  const click = cabinet(A.get('piste'), s, keys, frames, surfaces),
+    p = G.slope(0);
+  const finish = () => {
+    for (let j = 0; j < 600; j++) frames[0](0.08);
+  };
+  keys.p();
+  keys[3]();
+  keys.x();
+  finish();
+  assert.equal(s.best[0], '');
+  assert.equal(s.runs[0], '');
+  assert.ok(s.runs[10]);
+  keys.p();
+  keys[1]();
+  keys.x();
+  let a = G.start();
+  for (let j = 0; j < 950 && !G.result(p, a); j++) {
+    const x = p.gates[a.gate]?.x ?? 0;
+    surfaces[0].onpointerdown([320 + 27 * x, 370]);
+    frames[0](1 / 30);
+    if (s.runs[0].length > a.tick) a = G.step(p, a, +s.runs[0].at(-1));
+  }
+  const best = s.best[0];
+  assert.ok(best);
+  keys.r();
+  keys[3]();
+  keys.x();
+  finish();
+  const b = G.replay(p, s.runs[0]).at(-1);
+  assert.ok(b.miss);
+  assert.ok(b.tick < a.tick);
+  assert.equal(s.best[0], best);
+  keys.r();
+  keys.x();
+  for (let j = 0; j < 35; j++) frames[0](0.08);
+  keys.x();
+  keys.r();
+  assert.ok(s.runs[0]);
+  click('Confirm retry');
+  assert.equal(s.runs[0], '');
+  assert.equal(s.best[0], best);
+});
+test('Powder Dash tests crossing coordinates, pine collisions and malformed saves', () => {
+  const G = require('../arcade/packs/piste.js'),
+    p = G.slope(1),
+    s = M.start.piste();
+  const tree = p.trees[0],
+    hit = G.step(p, { ...G.start(), x: tree.x, z: tree.z - 0.1, boost: 10 }, 7);
+  assert.equal(hit.hits, 1);
+  assert.equal(hit.v, 8);
+  assert.equal(hit.boost, 0);
+  assert.equal(G.step(p, hit, 7).hits, 1);
+  const g = p.gates[0],
+    a = G.step(p, { ...G.start(), x: g.x + p.width - 0.01, z: g.z - 0.001, dx: 8 }, 8);
+  assert.equal(a.miss, 0);
+  assert.ok(a.x > g.x + p.width);
+  for (const bad of ['9', '7'.repeat(1501), null]) {
+    s.runs[0] = bad;
+    assert.equal(M.valid('piste', s), false);
+  }
+});
+test('all alpine hazards lie on the trail and every slope requires active steering', () => {
+  const G = require('../arcade/packs/piste.js');
+  for (let i = 0; i < 10; i++) {
+    const p = G.slope(i);
+    for (const tree of p.trees) assert.ok(Math.abs(tree.x) <= 7 && tree.z > 0 && tree.z < p.finish);
+    const a = G.replay(p, '7'.repeat(1500)).at(-1);
+    assert.ok(a.miss > 0);
+  }
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

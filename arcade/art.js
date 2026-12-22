@@ -1432,6 +1432,23 @@ function cover(canvas, id, color) {
     dot(98, 114, 6, blue);
     return;
   }
+  if (id === 'piste') {
+    r(0, 0, 240, 120, blue);
+    for (let x of [30, 104, 189])
+      for (let i = 0; i < 80; i++) r(x - i, 6 + i, 2 * i + 1, 2, i < 24 ? white : '#7caad6');
+    r(0, 75, 240, 45, white);
+    for (let x of [55, 192]) {
+      r(x, 46, 4, 46, dark);
+      r(x, 46, 23, 13, pink);
+    }
+    for (let i of [-1, 1]) line(134 + i * 12, 99, 102 + i * 12, 114, dark, 5);
+    line(117, 100, 137, 70, pink, 19);
+    line(102, 63, 160, 88, pink, 7);
+    dot(138, 56, 15, dark);
+    r(126, 51, 25, 7, gold);
+    for (let i = 0; i < 10; i++) dot(154 + i * 6, 108 - (i % 4) * 5, 3, blue);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

@@ -957,6 +957,17 @@
     '#ffbd85',
     'vault',
   ]);
+  rows.push([
+    'piste',
+    'Powder Dash',
+    'Action',
+    'Carve through ten alpine slaloms. Collect speed stars, dodge pines and race your own ghost.',
+    'slopes',
+    10,
+    'Alpine ace',
+    '#84d9ff',
+    'piste',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
