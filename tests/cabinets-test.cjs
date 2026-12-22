@@ -8328,6 +8328,102 @@ test('squall hidden keys expand the field without losing a prefix or blocking th
   keys.f();
   assert.equal(s.rounds[0].typed, 'f');
 });
+test('orbits defeats every captain through saved moves, keeps victories on undo and replays the final turns', () => {
+  const G = require('../arcade/packs/orbits.js'),
+    keys = {};
+  let s = M.start.orbits();
+  s.level = 2;
+  for (let i = 0; i < 8; i++) {
+    s.page = i;
+    let click;
+    for (let j = 0; j < 18 && !s.wins[i]; j++) {
+      s = JSON.parse(JSON.stringify(s));
+      click = cabinet(A.get('orbits'), s, keys);
+      keys.h();
+      assert.equal(s.logs[16 + i].length, j * 2);
+      click('Place');
+    }
+    const log = s.logs[16 + i];
+    assert.equal(G.replay(G.boards[i], log).win, 1);
+    assert.equal(s.wins[i], 3);
+    const before = log.slice();
+    click('Replay');
+    for (let j = 0; j < before.length; j++) keys.ArrowRight();
+    keys.Enter();
+    keys.ArrowLeft();
+    click('End replay');
+    assert.deepEqual(log, before);
+    keys.u();
+    assert.deepEqual(log, before.slice(0, -1));
+    assert.equal(s.wins[i], 3);
+  }
+});
+test('orbits moving rings skip obelisks, preserve stones, and brake once per player', () => {
+  const G = require('../arcade/packs/orbits.js');
+  for (const b of G.boards) {
+    assert.equal(new Set(b.dest).size, 36);
+    const start = G.start(b);
+    for (const i of b.blocks) {
+      assert.equal(b.dest[i], i);
+      assert.equal(G.play(b, start, i), start);
+    }
+    const first = b.tracks[0][0],
+      a = G.play(b, start, first),
+      second = G.play(b, a, first);
+    assert.equal(second.cells[b.dest[first]], 2);
+    assert.equal(second.cells[b.dest[b.dest[first]]], 1);
+    let r = G.play(b, start, first + 36);
+    assert.equal(r.cells[first], 1);
+    assert.equal(r.brakes, 2);
+    r = G.play(b, r, 36 + b.tracks[1][0]);
+    assert.equal(r.brakes, 0);
+    assert.equal(G.play(b, r, 36 + b.tracks[2][0]), r);
+  }
+});
+test('orbits detects a gift to the other side and simultaneous lines on a single rotation', () => {
+  const G = require('../arcade/packs/orbits.js'),
+    b = G.boards[0];
+  const gift = G.replay(
+    b,
+    [70, 28, 5, 30, 30, 42, 15, 29, 16, 26, 14, 16, 11, 22, 10, 18, 1, 18, 33, 22, 14, 25],
+  );
+  assert.equal(gift.win, 1);
+  assert.equal(gift.turn, 1);
+  assert.deepEqual(G.moves(gift), []);
+  const tied = G.replay(
+    b,
+    [2, 42, 53, 13, 27, 11, 16, 6, 25, 14, 22, 7, 2, 23, 14, 33, 31, 17, 14, 14, 8, 12],
+  );
+  assert.equal(tied.win, 3);
+  assert.ok(tied.lines.length >= 2);
+});
+test('orbits touch preview and brake work in local duels without disturbing any solo game', () => {
+  const s = M.start.orbits(),
+    keys = {},
+    surfaces = [],
+    click = cabinet(A.get('orbits'), s, keys, [], surfaces);
+  keys.Enter();
+  keys.Enter();
+  assert.equal(s.logs[0].length, 2);
+  click('Mode · Scout');
+  click('Mode · Pilot');
+  click('Mode · Captain');
+  const tap = () => surfaces[0].onpointerdown([69, 94]);
+  tap();
+  keys.b();
+  assert.equal(s.logs[24].length, 0);
+  tap();
+  assert.deepEqual(s.logs[24], [36]);
+  keys.ArrowRight();
+  keys.Enter();
+  assert.deepEqual(s.logs[24], [36, 1]);
+  click('Undo');
+  assert.deepEqual(s.logs[24], [36]);
+  click('Mode · Local duel');
+  assert.equal(s.logs[0].length, 2);
+  s.logs[0][0] = 72;
+  assert.ok(!M.valid('orbits', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

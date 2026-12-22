@@ -1793,6 +1793,17 @@
     '#85ddff',
     'squall',
   ]);
+  rows.push([
+    'orbits',
+    'Orbit Four',
+    'Strategy',
+    'Drop a sun into a turning ring and line up four. Save your brake for a decisive turn against a rival or friend.',
+    'stars',
+    8,
+    'Ringmaster',
+    '#ffcf70',
+    'orbits',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

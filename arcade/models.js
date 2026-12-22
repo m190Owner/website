@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    orbits: () => ({
+      page: 0,
+      level: 0,
+      logs: Array.from({ length: 32 }, () => []),
+      wins: Array(8).fill(0),
+    }),
     squall: () => ({
       page: 0,
       practice: false,
@@ -2681,6 +2687,15 @@
               typeof r.typed === 'string' &&
               /^[a-z]{0,7}$/.test(r.typed),
           )
+        );
+      case 'orbits':
+        return (
+          int(s.page, 7) &&
+          int(s.level, 3) &&
+          list(s.wins, 8, 3) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 32 &&
+          s.logs.every((log) => Array.isArray(log) && log.length <= 36 && log.every((v) => int(v, 71)))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
