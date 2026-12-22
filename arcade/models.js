@@ -2,6 +2,14 @@
 (function (root) {
   const games = {};
   const start = {
+    quay: () => ({
+      page: 0,
+      park: 0,
+      seed: 0,
+      free: false,
+      logs: Array.from({ length: 13 }, () => []),
+      best: Array(13).fill(0),
+    }),
     balcony: () => ({ page: 0, logs: Array.from({ length: 10 }, () => []), best: Array(10).fill(0) }),
     pigments: () => ({
       page: 0,
@@ -2067,6 +2075,18 @@
               v.length <= [5, 6, 6, 6, 7, 7, 7, 8, 8, 8][k] &&
               v.every((m) => int(m, k < 4 ? 4 : 6)),
           )
+        );
+      case 'quay':
+        return (
+          int(s.page, 11) &&
+          int(s.park, 11) &&
+          int(s.seed, 99999) &&
+          typeof s.free === 'boolean' &&
+          (!s.free || s.seed > 0) &&
+          list(s.best, 13, 49) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 13 &&
+          s.logs.every((a) => Array.isArray(a) && a.length <= 27 && a.every((v) => int(v, 10)))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

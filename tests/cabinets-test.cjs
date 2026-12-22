@@ -5947,6 +5947,81 @@ test('balcony advice handles a detour, undo and restart while keeping the best s
   s.logs[1] = [5];
   assert.equal(M.valid('balcony', s), false);
 });
+test('quay clears every deal at the best score with taps, tide turns and reloads', () => {
+  const G = require('../arcade/packs/quay.js'),
+    keys = {},
+    surfaces = [],
+    frames = [];
+  let s = M.start.quay();
+  cabinet(A.get('quay'), s, keys, frames, surfaces);
+  const gold = [22, 23, 28, 28, 36, 32, 37, 33, 34, 45, 46, 47];
+  for (let k = 0; k < 12; k++) {
+    const d = G.deal(k),
+      p = G.solve(d);
+    assert.equal(p.points, gold[k]);
+    if (d.turns) assert.equal(G.solve({ ...d, turns: d.turns - 1 }), undefined);
+    for (const [i, m] of p.path.entries()) {
+      const tap = (x, y) => surfaces.at(-1).onpointerdown([x, y]);
+      if (m === 10) keys.t();
+      else {
+        tap(10 + (((m >> 1) + 0.5) * 700) / d.cols.length, 300);
+        tap(m % 2 ? 520 : 120, 100);
+      }
+      if (i === 7) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('quay'), s, keys, frames, surfaces);
+      }
+    }
+    assert.deepEqual(s.logs[k], p.path);
+    assert.equal(G.replay(d, s.logs[k]).count, d.n);
+    keys.n();
+  }
+  assert.deepEqual(s.best.slice(0, 12), gold);
+});
+test('quay undo restores a stranded voyage and every generated practice hand can finish', () => {
+  const G = require('../arcade/packs/quay.js'),
+    s = M.start.quay(),
+    keys = {};
+  s.logs[0] = [5, 5, 3, 1, 7];
+  const click = cabinet(A.get('quay'), s, keys);
+  const d = G.deal(0);
+  assert.equal(G.solve(d, G.replay(d, s.logs[0])), undefined);
+  keys.z();
+  const p = G.solve(d, G.replay(d, s.logs[0]));
+  for (const m of p.path) {
+    keys.h();
+    keys[m % 2 ? 'd' : 'a']();
+  }
+  assert.ok(s.best[0] > 0);
+  const best = s.best[0];
+  keys.m();
+  keys.h();
+  keys.a();
+  if (!s.logs[12].length) keys.d();
+  assert.equal(s.logs[12].length, 1);
+  click('New deal');
+  assert.equal(s.logs[12].length, 0);
+  keys.m();
+  assert.equal(s.best[0], best);
+  for (let k = 0; k < 12; k++)
+    for (const seed of [1, 42, 9003]) {
+      const v = G.deal(k, seed);
+      assert.equal(G.replay(v, G.solve(v).path).count, v.n);
+    }
+});
+test('quay reversals reset the alternating bonus and ranks wrap in either direction', () => {
+  const G = require('../arcade/packs/quay.js'),
+    d = { cols: [[1, 9, 1, 2]], ports: [9, 1], n: 4, turns: 2 };
+  assert.equal(G.move(d, G.start(d), 10), undefined);
+  const v = G.replay(d, [0, 1]);
+  assert.equal(v.points, 3);
+  const w = G.move(d, v, 10);
+  assert.equal(G.move(d, w, 10), undefined);
+  assert.equal(G.move(d, w, 1).points, 4);
+  const s = M.start.quay();
+  s.logs[0] = [11];
+  assert.equal(M.valid('quay', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

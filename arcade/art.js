@@ -2399,6 +2399,22 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'quay') {
+    r(0, 65, 240, 55, '#22516d');
+    dot(190, 41, 23, gold);
+    for (let i = 0; i < 50; i++) r((i * 31) % 230, 70 + ((i * 17) % 46), 12, 2, '#76d8d5');
+    for (let i = 0; i < 4; i++) {
+      const x = 32 + i * 45,
+        y = 21 + Math.abs(i - 2) * 8;
+      r(x - 3, y - 3, 44, 63, dark);
+      r(x, y, 38, 57, white);
+      txt([2, 3, 6, 5][i], x + 19, y + 36, 28, dark);
+      r(x + 6, y + 44, 26, 6, i > 1 ? pink : '#27ae99');
+    }
+    r(24, 96, 193, 8, dark);
+    r(24, 94, 193, 5, gold);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

@@ -1507,6 +1507,17 @@
     '#b2ee96',
     'balcony',
   ]);
+  rows.push([
+    'quay',
+    'Quayside Solitaire',
+    'Strategy',
+    'Clear the cargo stacks onto two counting docks. Reverse the tide and alternate deliveries for extra points.',
+    'deals',
+    12,
+    'Harbormaster',
+    '#7eedce',
+    'quay',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
