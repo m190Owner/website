@@ -8618,6 +8618,107 @@ test('sluice detects a blocked canal, rejects a second large launch and undoes t
   s.logs[3].push(14);
   assert.equal(M.valid('sluice', s), false);
 });
+test('nightfair explores all exchanges and hints give shortest legal routes', () => {
+  const G = require('../arcade/packs/nightfair.js');
+  const lengths = Array(9).fill(Infinity),
+    used = new Set();
+  function visit(r) {
+    for (const i of G.doors(r, 255)) lengths[i] = Math.min(lengths[i], r.turn);
+    for (const [id, o] of G.offers.entries()) {
+      const next = G.trade(r, id);
+      if (next === r) continue;
+      assert.equal(G.trade(next, id), next);
+      assert.equal(next.bag.length, 3);
+      assert.ok(next.bag.includes(o.get));
+      used.add(id);
+      visit(next);
+    }
+  }
+  visit(G.fresh());
+  assert.equal(used.size, 18);
+  assert.deepEqual(lengths, [0, 3, 2, 2, 2, 4, 5, 5, 6]);
+  const paths = G.paths(G.fresh(), 15);
+  assert.deepEqual(
+    paths.map((p) => p.length),
+    lengths,
+  );
+  assert.equal(G.paths(G.fresh(), 7)[8], undefined);
+  for (const [i, route] of paths.entries()) {
+    for (let n = 0; n <= route.length; n++) {
+      const state = G.walk(route.slice(0, n), 15);
+      const hint = G.paths(state, 15)[i];
+      assert.equal(hint.length, route.length - n);
+      assert.equal(G.walk([...route.slice(0, n), ...hint, 18 + i], 15).end, i);
+    }
+  }
+});
+test('nightfair all nine endings survive reload, the album and undo', () => {
+  const G = require('../arcade/packs/nightfair.js'),
+    keys = {};
+  let s = M.start.nightfair();
+  function restore() {
+    s = JSON.parse(JSON.stringify(s));
+    return cabinet(A.get('nightfair'), s, keys);
+  }
+  let click = restore();
+  for (const [i, path] of G.paths(G.fresh(), 255).entries()) {
+    for (const id of path) {
+      const r = G.walk(s.log, s.seen),
+        base = id - (id % 3);
+      keys[1 + base / 3]();
+      const selected = [0, 1, 2].find((j) => G.trade(r, base + j) !== r);
+      for (let j = 0; j < (id - base - selected + 3) % 3; j++) keys.ArrowRight();
+      keys.t();
+      assert.equal(s.log.at(-1), id);
+      click = restore();
+    }
+    if (path.length < 6) keys.g();
+    click(i ? G.endings[i].title : 'Side gate');
+    assert.deepEqual(s.paths[i], [...path, 18 + i]);
+    click = restore();
+    click('Read album');
+    click('Trade list');
+    keys.u();
+    assert.deepEqual(s.log, path);
+    assert.equal(s.seen, (2 << i) - 1);
+    if (path.length < 6) keys.g();
+    click('Side gate');
+    click('Another night');
+  }
+  assert.deepEqual(s.paths[0], [18]);
+  assert.equal(s.seen, 511);
+});
+test('nightfair browsing costs nothing, invalid exchanges and damaged histories cannot block new trades', () => {
+  const keys = {},
+    surfaces = [],
+    s = M.start.nightfair();
+  const click = cabinet(A.get('nightfair'), s, keys, [], surfaces);
+  surfaces[0].onpointerdown([60, 120]);
+  keys.ArrowLeft();
+  keys.t();
+  assert.deepEqual(s.log, []);
+  keys.ArrowRight();
+  keys.t();
+  keys[1]();
+  keys.t();
+  assert.deepEqual(s.log, [0]);
+  click('Album');
+  click('Next page ›');
+  click('Route hint');
+  keys.u();
+  keys.g();
+  click('Side gate');
+  assert.deepEqual(s.paths[0], [18]);
+  assert.ok(!M.valid('nightfair', { ...s, seen: 0 }));
+  assert.ok(!M.valid('nightfair', { ...s, log: [27] }));
+  s.log = [0, 1, 19];
+  s.paths[0] = [18, 18];
+  cabinet(A.get('nightfair'), s, keys);
+  assert.deepEqual(s, M.start.nightfair());
+  keys[2]();
+  keys.t();
+  assert.deepEqual(s.log, [3]);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

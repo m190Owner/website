@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    nightfair: () => ({ log: [], seen: 0, paths: Array.from({ length: 9 }, () => []) }),
     sluice: () => ({
       page: 0,
       logs: Array.from({ length: 12 }, () => []),
@@ -2731,6 +2732,23 @@
               rows.every(
                 (log) => Array.isArray(log) && log.length <= 160 && log.every((v) => int(v, 13)),
               ),
+          )
+        );
+      case 'nightfair':
+        return (
+          int(s.seen, 511) &&
+          Array.isArray(s.log) &&
+          s.log.length <= 7 &&
+          s.log.every((n) => int(n, 26)) &&
+          Array.isArray(s.paths) &&
+          s.paths.length === 9 &&
+          s.paths.every(
+            (v, i) =>
+              Array.isArray(v) &&
+              v.length <= 7 &&
+              v.every((n) => int(n, 26)) &&
+              !!(s.seen & (1 << i)) === !!v.length &&
+              (!v.length || v.at(-1) === 18 + i),
           )
         );
       case 'sand':

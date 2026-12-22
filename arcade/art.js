@@ -3019,6 +3019,29 @@ function cover(canvas, id, color) {
     line(126, 40, 116, 51, lime, 4);
     return;
   }
+  if (id === 'nightfair') {
+    dot(181, 23, 15, gold);
+    dot(187, 19, 13, '#362844');
+    for (let x = 0; x < 240; x += 24) r(x, 38 + ((x * 5) % 21), 22, 66, '#473351');
+    r(0, 55, 240, 65, '#6a4660');
+    for (const x of [16, 68, 120, 172, 224]) {
+      dot(x, 83, 23, dark);
+      r(x - 23, 83, 46, 38, dark);
+      r(x - 2, 61, 4, 12, '#845475');
+      dot(x, 81, 11, '#7d3f43');
+      dot(x, 81, 7, gold);
+      r(x - 2, 76, 4, 10, white);
+      r(x - 19, 102, 38, 18, '#b16e5f');
+      r(x - 21, 100, 42, 5, gold);
+    }
+    dot(93, 32, 28, dark);
+    dot(93, 32, 24, gold);
+    dot(93, 32, 20, '#372540');
+    line(93, 32, 93, 15, white, 4);
+    line(93, 32, 104, 23, pink, 4);
+    dot(93, 32, 3, gold);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

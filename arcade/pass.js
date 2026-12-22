@@ -1826,6 +1826,17 @@
     '#8fe9c6',
     'sluice',
   ]);
+  rows.push([
+    'nightfair',
+    'The Borrowed Hour',
+    'Sim',
+    'Trade memories by lantern light. Find nine endings in a market that closes at one.',
+    'endings',
+    9,
+    'Keeper of Keys',
+    '#ffb484',
+    'nightfair',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
