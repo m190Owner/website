@@ -843,6 +843,23 @@ function cover(canvas, id, color) {
       r(x - 8, y - 3, 16, 6, white);
     }
   }
+  if (id === 'beats') {
+    r(0, 0, 240, 120, '#19192e');
+    for (let i = 0; i < 16; i++) {
+      const y = 40 + ((i * 13) % 42);
+      r(i * 15, y, 13, 120 - y, '#38315a');
+      for (let j = 0; j < 4; j++) {
+        r(i * 15 + 4, y + 5 + j * 10, 5, 4, '#817d9a');
+        if ((i * 3 + j * 2) % 7 < 3) r(9 + i * 14, 7 + j * 13, 11, 9, [pink, gold, lime, blue][j]);
+      }
+    }
+    r(62, 67, 112, 38, gold);
+    for (let j = 0; j < 5; j++) r(67 + j * 21, 72, 16, 15, dark);
+    for (const j of [81, 153]) {
+      dot(j, 105, 9, dark);
+      dot(j, 105, 4, white);
+    }
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

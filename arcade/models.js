@@ -2,6 +2,16 @@
 (function (root) {
   const games = {};
   const start = {
+    beats: () => ({
+      page: 0,
+      records: Array(12).fill(0),
+      tuning: Array.from({ length: 12 }, () => [0, 0, 0, 0]),
+      logs: Array(12).fill(''),
+      help: 0,
+      gold: 0,
+      bpm: 100,
+      song: ['1000100010001010', '0000100000001000', '1010101010101010', '0000000100000010'],
+    }),
     ice: () => ({
       mode: 0,
       drill: 0,
@@ -648,6 +658,31 @@
                   t[3].every((n, i) => !i || n > t[3][i - 1]),
               ),
           )
+        );
+      case 'beats':
+        return (
+          int(s.page, 11) &&
+          list(s.records, 12, 200) &&
+          s.records.every((x, i) => !x || !i || s.records[i - 1]) &&
+          s.page <= s.records.filter(Boolean).length &&
+          Array.isArray(s.tuning) &&
+          s.tuning.length === 12 &&
+          s.tuning.every((v, i) => list(v, 4, i < 5 ? 15 : i < 9 ? 23 : 31)) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 12 &&
+          s.logs.every(
+            (log, i) =>
+              typeof log === 'string' &&
+              (i < 3 ? /^[A-F]{0,200}$/ : i < 7 ? /^[A-I]{0,200}$/ : /^[A-L]{0,200}$/).test(log),
+          ) &&
+          int(s.help, 4095) &&
+          int(s.gold, (1 << s.records.filter(Boolean).length) - 1) &&
+          int(s.bpm, 160) &&
+          s.bpm >= 60 &&
+          s.bpm % 10 === 0 &&
+          Array.isArray(s.song) &&
+          s.song.length === 4 &&
+          s.song.every((v) => typeof v === 'string' && /^[01]{16}$/.test(v))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

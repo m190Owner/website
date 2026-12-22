@@ -671,6 +671,17 @@
     '#a4dcff',
     'ice',
   ]);
+  rows.push([
+    'beats',
+    'Night Bus',
+    'Puzzle',
+    'Shift and reverse drum loops to match the beat at each stop. Write your own music in the studio.',
+    'mixes',
+    12,
+    'Night conductor',
+    '#ff87c7',
+    'beats',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

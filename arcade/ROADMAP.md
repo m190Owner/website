@@ -29,6 +29,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 58 | Brasswing. Eight aerial duels with three ships, attack forecasts and saved flight logs. |
 | 59 | Lantern Press. Sixteen kirigami designs with multi-layer punches, individual drafts and unfolding. |
 | 60 | Pebble Ice. Six trick shots, three computer clubs and local curling with replayable match logs. |
+| 61 | Night Bus. Twelve ensemble puzzles and a saved sixteen-step drum sequencer with optional synthesized audio. |
 
 ## First 35 concepts
 

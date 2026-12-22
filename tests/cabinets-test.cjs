@@ -104,6 +104,122 @@ function cabinet(g, s = M.start[g.id]?.() || {}, bindings = {}, frames = []) {
   };
 }
 for (const g of A.games.filter((g) => g.pack)) test('start and render ' + g.name, () => cabinet(g));
+test('all twelve drum charts have attainable pars, including reverse tape and saved progress', () => {
+  const { tracks, hint, matches } = require('../arcade/packs/beats.js');
+  let s = M.start.beats();
+  for (const [i, r] of tracks.entries()) {
+    const keys = {},
+      frames = [];
+    let click = cabinet(A.get('beats'), s, keys, frames);
+    const read = () => s.tuning[i].slice(0, r.rows.length);
+    const par = hint(r, read()).best;
+    assert.equal(par, [1, 3, 4, 7, 7, 6, 7, 8, 10, 8, 12, 13][i]);
+    for (let j = 0; j < par; j++) {
+      const action = hint(r, read());
+      assert.equal(action.best, par - j);
+      keys[action.i + 1]();
+      keys[action.move === 0 ? 'r' : action.move === 1 ? 'ArrowLeft' : 'ArrowRight']();
+      frames.at(-1)(0.04);
+      if (j === 0) {
+        s = JSON.parse(JSON.stringify(s));
+        click = cabinet(A.get('beats'), s, keys, frames);
+      }
+    }
+    assert.ok(matches(r, read()));
+    assert.equal(s.records[i], par);
+    assert.equal(s.gold, (2 << i) - 1);
+    if (i < 11) click('Next track ›');
+  }
+});
+test('studio pads, reversing, clearing, copying and undo leave the puzzle records intact', () => {
+  const s = M.start.beats(),
+    keys = {};
+  const click = cabinet(A.get('beats'), s, keys);
+  click('Hint');
+  keys.ArrowLeft();
+  assert.equal(s.records[0], 1);
+  assert.equal(s.gold, 0);
+  click('Studio');
+  click('Clear row');
+  click('16');
+  keys.ArrowRight();
+  assert.equal(s.song[0], '1000000000000000');
+  click('Reverse');
+  assert.equal(s.song[0], '1000000000000000');
+  const saved = s.song.slice();
+  click('Track puzzles');
+  click('Copy to studio');
+  assert.notDeepEqual(s.song, saved);
+  click('Undo');
+  assert.deepEqual(s.song, saved);
+  click('Track puzzles');
+  click('Reset loops');
+  keys.ArrowLeft();
+  assert.equal(s.gold, 1);
+  assert.ok(M.valid('beats', s));
+  s.logs[0] = 'L';
+  assert.ok(!M.valid('beats', s));
+});
+test('the optional audio clock schedules percussion on tempo and disconnects when stopped', (t) => {
+  let clock, timer;
+  const hits = [],
+    gains = [];
+  const param = () => ({ setValueAtTime: noop, exponentialRampToValueAtTime: noop });
+  const source = () => ({ frequency: param(), start: (at) => hits.push(at), stop: noop, connect: noop });
+  class Context {
+    constructor() {
+      clock = this;
+      this.currentTime = 0;
+      this.sampleRate = 44100;
+    }
+    resume() {}
+    createGain() {
+      const gain = {
+        gain: param(),
+        connect: noop,
+        disconnect() {
+          this.disconnected = true;
+        },
+      };
+      gains.push(gain);
+      return gain;
+    }
+    createBuffer(_count, n) {
+      return { getChannelData: () => new Float32Array(n) };
+    }
+    createBufferSource() {
+      return source();
+    }
+    createBiquadFilter() {
+      return source();
+    }
+    createOscillator() {
+      return source();
+    }
+  }
+  const old = [global.AudioContext, global.setInterval, global.clearInterval];
+  t.after(() => {
+    [global.AudioContext, global.setInterval, global.clearInterval] = old;
+  });
+  global.AudioContext = Context;
+  global.setInterval = (fn) => {
+    timer = fn;
+    return 1;
+  };
+  global.clearInterval = () => (timer = null);
+  const click = cabinet(A.get('beats'));
+  assert.equal(hits.length, 0);
+  click('Sound off');
+  assert.deepEqual(hits, [0.045]);
+  clock.currentTime = 0.3;
+  timer();
+  timer();
+  assert.equal(hits.length, 2);
+  assert.ok(Math.abs(hits[1] - 0.345) < 0.00001);
+  click('Stop');
+  assert.ok(gains[0].disconnected);
+  assert.equal(timer, null);
+});
 function throwStone(keys, [angle, power, spin]) {
   for (let i = 0; i < Math.abs(angle); i++) keys[angle < 0 ? 'ArrowUp' : 'ArrowDown']();
   for (let i = 0; i < Math.abs(power - 79); i++) keys[power < 79 ? 'ArrowLeft' : 'ArrowRight']();
