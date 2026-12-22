@@ -1485,6 +1485,17 @@
     '#94eddb',
     'ripple',
   ]);
+  rows.push([
+    'pigments',
+    'Border & Brush',
+    'Puzzle',
+    'Color every province without matching its neighbors. Each pot has exactly enough ink.',
+    'maps',
+    16,
+    'Royal Cartographer',
+    '#ffcf56',
+    'pigments',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

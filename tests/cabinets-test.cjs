@@ -5780,6 +5780,104 @@ test('ripple practice waits, rewinds a decision and never overwrites a live thro
   s.logs[0].push(108);
   assert.equal(M.valid('ripple', s), false);
 });
+test('pigments all sixteen maps are connected, unique, balanced and playable through taps after a reload', () => {
+  const G = require('../arcade/packs/pigments.js'),
+    keys = {},
+    surfaces = [],
+    frames = [];
+  let s = M.start.pigments();
+  cabinet(A.get('pigments'), s, keys, frames, surfaces);
+  for (let k = 0; k < 16; k++) {
+    const l = G.atlas(k),
+      sol = G.solutions(l, l.givens);
+    assert.equal(sol.length, 1);
+    assert.equal(l.cells.length, l.side * l.side);
+    assert.ok(G.check(l, sol[0]).won);
+    for (const [i, land] of l.land.entries()) {
+      const seen = new Set([land[0]]);
+      for (const j of seen)
+        for (const a of land)
+          if (
+            Math.abs((a % l.side) - (j % l.side)) +
+              Math.abs(Math.floor(j / l.side) - Math.floor(a / l.side)) ===
+            1
+          )
+            seen.add(a);
+      assert.equal(seen.size, land.length);
+      const p = land[0],
+        d = 442 / l.side;
+      surfaces.at(-1).onpointerdown([540, 130 + 62 * (sol[0][i] - 1)]);
+      surfaces
+        .at(-1)
+        .onpointerdown([18 + d * ((p % l.side) + 0.5), 26 + d * (Math.floor(p / l.side) + 0.5)]);
+      if (i === 3) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('pigments'), s, keys, frames, surfaces);
+      }
+    }
+    assert.equal(s.done[k], 1);
+    assert.deepEqual(G.restore(l, s.tiles[k]).b, sol[0]);
+    keys.n();
+  }
+  assert.equal(
+    s.done.reduce((a, b) => a + b),
+    16,
+  );
+});
+test('pigments fixed regions, shared borders, corner contacts, budget and undo', () => {
+  const G = require('../arcade/packs/pigments.js'),
+    l = G.atlas(0),
+    s = M.start.pigments(),
+    keys = {};
+  const click = cabinet(A.get('pigments'), s, keys);
+  keys.ArrowLeft();
+  keys.x();
+  assert.equal(s.history[0].length, 0);
+  keys.ArrowRight();
+  keys.x();
+  keys.ArrowRight();
+  keys.x();
+  const v = G.check(l, G.restore(l, s.tiles[0]).b);
+  assert.ok(v.left[0] < 0);
+  assert.equal(v.bad.size, 0);
+  keys.ArrowRight();
+  keys.x();
+  assert.equal(G.check(l, G.restore(l, s.tiles[0]).b).bad.size, 3);
+  keys.z();
+  click('Clear map');
+  assert.ok(s.tiles[0].every((x) => !x));
+  keys.z();
+  assert.equal(s.tiles[0][1], 1);
+  s.history[0].push(6 * 128);
+  assert.equal(M.valid('pigments', s), false);
+});
+test('pigments pencil marks persist and clues recover from a locally legal dead end', () => {
+  const G = require('../arcade/packs/pigments.js'),
+    l = G.atlas(0),
+    s = M.start.pigments(),
+    keys = {};
+  cabinet(A.get('pigments'), s, keys);
+  keys.m();
+  keys.x();
+  keys[3]();
+  keys.x();
+  assert.equal(G.restore(l, s.tiles[0]).notes[0], 5);
+  assert.equal(G.restore(l, s.tiles[0]).b[0], 0);
+  keys.m();
+  keys.x();
+  assert.ok(!G.check(l, G.restore(l, s.tiles[0]).b).bad.size);
+  keys.h();
+  keys[0]();
+  keys.x();
+  assert.equal(s.tiles[0][0], 0);
+  for (let j = 0; j < 4; j++) {
+    keys.h();
+    keys.x();
+  }
+  assert.equal(s.done[0], 1);
+  keys.z();
+  assert.equal(s.done[0], 1);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

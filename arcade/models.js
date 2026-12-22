@@ -2,6 +2,13 @@
 (function (root) {
   const games = {};
   const start = {
+    pigments: () => ({
+      page: 0,
+      pencil: false,
+      tiles: Array.from({ length: 16 }, () => Array(16).fill(0)),
+      history: Array.from({ length: 16 }, () => []),
+      done: Array(16).fill(0),
+    }),
     ripple: () => ({
       page: 0,
       study: false,
@@ -2024,6 +2031,26 @@
                       ? int(m, 1)
                       : int(m, 2400) && m % 3 !== 0 && Math.floor(m / 3) > Math.floor(v[j - 1] / 3),
                   ),
+              ),
+          )
+        );
+      case 'pigments':
+        return (
+          int(s.page, 15) &&
+          typeof s.pencil === 'boolean' &&
+          list(s.done, 16, 1) &&
+          Array.isArray(s.tiles) &&
+          s.tiles.length === 16 &&
+          s.tiles.every((v) => list(v, 16, 127)) &&
+          Array.isArray(s.history) &&
+          s.history.length === 16 &&
+          s.history.every(
+            (v, k) =>
+              Array.isArray(v) &&
+              v.length <= 128 &&
+              v.every(
+                (m) =>
+                  int(m, 2047) && m >> 7 < [5, 5, 6, 7, 8, 8, 9, 10, 11, 12, 12, 13, 14, 15, 15, 16][k],
               ),
           )
         );

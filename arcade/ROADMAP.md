@@ -103,6 +103,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 132 | Needlework. Fourteen two-sided embroidery puzzles, minimum-thread hints, four thread colors and undo. Backup checks cover games 129–132 alongside Ring Rush. |
 | 133 | Dugout Dice. Twelve ballparks with chained pitches, focus swings, sacrifice bunts, fielders, coaching, undo and shuffled practice. |
 | 134 | Ripple Run. Twelve stone-skipping lakes with timed flicks, wind, obstacles, ring routes, rewind, best-run playback and pause-at-bounce practice. |
+| 135 | Border & Brush. Sixteen unique map solutions, area budgets, fixed colors, pencil notes, border warnings, undo and clues. |
 
 ## First 35 concepts
 

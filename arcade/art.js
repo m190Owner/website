@@ -2358,6 +2358,23 @@ function cover(canvas, id, color) {
     for (let j = 0; j < 6; j++) line(140, 80, 115 + j * 9, 54 + (j % 3) * 7, white);
     return;
   }
+  if (id === 'pigments') {
+    r(41, 9, 157, 103, dark);
+    r(44, 12, 151, 97, white);
+    const rows = ['aaabb', 'accbb', 'ddccb'];
+    rows.forEach((row, j) =>
+      [...row].forEach((v, i) => {
+        r(50 + i * 28, 18 + j * 28, 28, 28, { a: blue, b: pink, c: gold, d: lime }[v]);
+        if (i && row[i - 1] !== v) r(48 + i * 28, 18 + j * 28, 4, 28, dark);
+        if (j && rows[j - 1][i] !== v) r(50 + i * 28, 16 + j * 28, 28, 4, dark);
+      }),
+    );
+    line(153, 86, 210, 21, dark, 13);
+    line(153, 86, 210, 21, '#dd7b44', 8);
+    line(153, 86, 169, 68, white, 9);
+    dot(148, 91, 9, pink);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
