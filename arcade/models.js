@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    kaiten: () => ({
+      page: 0,
+      rush: false,
+      logs: Array.from({ length: 20 }, () => []),
+      best: Array(20).fill(0),
+    }),
     dominoes: () => ({
       page: 0,
       pips: false,
@@ -2214,6 +2220,20 @@
                   v.length <= (k ? 120 : 21) &&
                   v.every((m) => int(m, [16, 30, 48, 70][Math.floor(j / 4)])),
               ),
+          )
+        );
+      case 'kaiten':
+        return (
+          int(s.page, 9) &&
+          typeof s.rush === 'boolean' &&
+          list(s.best, 20, 260) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 20 &&
+          s.logs.every(
+            (v, k) =>
+              Array.isArray(v) &&
+              v.length <= (k % 10 < 2 ? 11 : k % 10 < 7 ? 14 : 17) &&
+              v.every((m) => int(m, 7)),
           )
         );
       case 'sand':

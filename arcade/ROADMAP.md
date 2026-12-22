@@ -112,6 +112,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 141 | The Missing Middle. Ninety double clues in fifteen issues, letter-bank anagrams, optional definitions, progressive hints and saved drafts. |
 | 142 | Spinning Darts. Twelve moving targets with rotating scores, radial aim, blocked sectors, double finishes, checkout coaching, undo and separate still practice. |
 | 143 | Domino Archive. Sixteen uniquely solvable sets from double-two to double-five, placement filters, pip and number views, reversible edits and deduction hints. |
+| 144 | Sushi Carousel. Ten conveyor belt shifts with chained service bonuses, a reserve tray, optimal advice and separate timed runs. Backup checks include games 141–144 and Halfpipe Nights. |
 
 ## First 35 concepts
 

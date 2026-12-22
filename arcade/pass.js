@@ -1584,6 +1584,17 @@
     '#8ff1c4',
     'dominoes',
   ]);
+  rows.push([
+    'kaiten',
+    'Sushi Carousel',
+    'Sim',
+    'Plan a sushi shift, save a plate from the end of the belt and keep your serving streak alive.',
+    'shops',
+    10,
+    'Sushi Chef',
+    '#ff9980',
+    'kaiten',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

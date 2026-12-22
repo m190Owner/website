@@ -6540,6 +6540,98 @@ test('dominoes forced pair and forced cell deductions agree with every solution'
   }
   assert.equal(kinds.size, 2);
 });
+test('kaiten perfect shifts work through the counter, including a reload in each shop', () => {
+  const G = require('../arcade/packs/kaiten.js'),
+    keys = {},
+    surfaces = [],
+    frames = [];
+  let s = M.start.kaiten();
+  const open = () => cabinet(A.get('kaiten'), s, keys, frames, surfaces);
+  open();
+  for (const [k, max] of [144, 132, 192, 192, 182, 186, 192, 234, 234, 228].entries()) {
+    const l = G.service(k),
+      p = G.solve(l);
+    assert.equal(p.score, max);
+    assert.ok(p.score >= G.targets[k]);
+    const tap = (x, y) => surfaces.at(-1).onpointerdown([x, y]);
+    for (const [i, m] of p.path.entries()) {
+      if (i === 4) {
+        s = JSON.parse(JSON.stringify(s));
+        open();
+      }
+      if (m >= 4) tap(600, 450);
+      if (m === 0) keys.x();
+      else if (m !== 7) tap(132 + 246 * ((m - 1) % 3), 170);
+      for (let j = 0; j < 3; j++) frames.at(-1)(0.08);
+    }
+    assert.deepEqual(s.logs[k], p.path);
+    assert.equal(s.best[k], max);
+    assert.deepEqual(G.replay(l, s.logs[k]).at, Array(3).fill(l.len));
+    keys.n();
+  }
+  assert.equal(s.page, 0);
+});
+test('kaiten uses one action per plate, resets chains on saving and never spends a reserve twice', () => {
+  const G = require('../arcade/packs/kaiten.js'),
+    l = G.service(2);
+  const t = G.replay(l, [0, 0, 7]);
+  assert.equal(t.tray, 1);
+  assert.equal(t.holds, 0);
+  assert.equal(t.belt[2], 2);
+  assert.equal(G.move(l, t, 7), undefined);
+  const v = G.replay(l, [0, 0, 7, 3, 1, 3, 2]);
+  assert.equal(v.score, 52);
+  assert.equal(v.chain, 4);
+  const w = G.move(l, v, 4);
+  assert.equal(w.score, 68);
+  assert.equal(w.tray, -1);
+  assert.equal(G.move(l, w, 4), undefined);
+  assert.equal(G.move(l, w, 0).chain, 0);
+  const miss = G.replay(l, Array(18).fill(0));
+  assert.equal(miss.clock, 14);
+  assert.equal(miss.score, 0);
+  assert.equal(G.move(l, miss, 0), undefined);
+});
+test('kaiten pauses rush on return and keeps records and undo separate from planning', () => {
+  const keys = {},
+    frames = [],
+    s = M.start.kaiten(),
+    open = () => cabinet(A.get('kaiten'), s, keys, frames);
+  let click = open();
+  click('Advice');
+  click('Pass');
+  click('Rush mode');
+  const time = () => {
+    for (let i = 0; i < 48; i++) frames.at(-1)(0.08);
+  };
+  time();
+  assert.deepEqual(s.logs[10], []);
+  click('Start rush');
+  time();
+  assert.deepEqual(s.logs[10], [0]);
+  click = open();
+  time();
+  keys.x();
+  assert.deepEqual(s.logs[10], [0]);
+  keys[' ']();
+  keys.x();
+  for (const m of '131322') keys[m]();
+  assert.equal(s.best[10], 144);
+  click('Undo');
+  assert.equal(s.logs[10].length, 7);
+  click('Restart shift');
+  assert.equal(s.best[10], 144);
+  click('Plan mode');
+  assert.deepEqual(s.logs[0], [0]);
+  assert.equal(s.best[0], 0);
+  s.logs[0] = [7, 6, 0];
+  open();
+  assert.deepEqual(s.logs[0], [0]);
+  s.logs[10] = [8];
+  assert.ok(!M.valid('kaiten', s));
+  s.logs[10] = Array(12).fill(0);
+  assert.ok(!M.valid('kaiten', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

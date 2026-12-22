@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 143);
+  assert.equal(A.games.length, 144);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -624,6 +624,41 @@ test('Arcade Pass restores solitaire, a clock, a local swarm turn, mid-spin and 
     100,
   );
   assert.equal(require('../arcade/packs/balcony.js').replay(0, read('balcony').logs[0]).types, 'LBF');
+});
+test('Arcade Pass restores word clues, a checkout, a domino tray, a sushi order and an older halfpipe run', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['hinges', 'bullseye', 'dominoes', 'kaiten', 'halfpipe'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  saves.hinges.words[0][0] = 'BAG';
+  saves.bullseye.logs[0] = [250];
+  saves.dominoes.moves[0] = [2, 1];
+  saves.kaiten.logs[0] = [0, 0, 1];
+  saves.halfpipe.age[0] = 110;
+  saves.halfpipe.logs[0] = [150, 301];
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, 0, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  assert.deepEqual(JSON.parse(dest.getItem(A.key)).installed, pass.installed);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  const H = require('../arcade/packs/hinges.js');
+  assert.equal(H.count(H.issue(0), read('hinges').words[0]), 1);
+  assert.equal(require('../arcade/packs/bullseye.js').replay(0, read('bullseye').logs[0]).win, true);
+  const D = require('../arcade/packs/dominoes.js');
+  assert.equal(D.used(D.board(D.layouts[0]), read('dominoes').moves[0]).busy.size, 4);
+  const G = require('../arcade/packs/kaiten.js');
+  assert.equal(G.replay(G.service(0), read('kaiten').logs[0]).score, 10);
+  assert.equal(
+    require('../arcade/packs/halfpipe.js').replay(0, read('halfpipe').logs[0], read('halfpipe').age[0])
+      .angle,
+    100,
+  );
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),
