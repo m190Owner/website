@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    strata: () => ({
+      page: 0,
+      paths: Array.from({ length: 14 }, () => []),
+      medals: Array(14).fill(0),
+      help: Array(14).fill(0),
+    }),
     skates: () => ({
       page: 0,
       speed: 1,
@@ -3190,6 +3196,21 @@
               Array.isArray(a) &&
               a.length === (i ? 20 : 30) &&
               a.every((row) => Array.isArray(row) && row.length <= 120 && row.every((n) => int(n, 7))),
+          )
+        );
+      case 'strata':
+        return (
+          int(s.page, 13) &&
+          list(s.medals, 14, 2) &&
+          list(s.help, 14, 1) &&
+          Array.isArray(s.paths) &&
+          s.paths.length === 14 &&
+          s.paths.every(
+            (row) =>
+              Array.isArray(row) &&
+              row.length <= 8 &&
+              row.every((n) => int(n, 7)) &&
+              new Set(row).size === row.length,
           )
         );
       case 'sand':

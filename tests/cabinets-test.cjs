@@ -11718,6 +11718,143 @@ test('skates swipe, pause and queued turns coexist with separate untimed practic
   frame(0.48);
   assert.equal(s.logs[10].length, 4);
 });
+test('strata all fourteen cliffs have exactly one reconstruction even if cards can be skipped', () => {
+  const G = require('../arcade/packs/strata.js');
+  const codes = [
+    '321',
+    '231',
+    '4231',
+    '4213',
+    '45321',
+    '45123',
+    '43512',
+    '543162',
+    '413625',
+    '245613',
+    '3724615',
+    '5473162',
+    '5623174',
+    '52147863',
+  ];
+  for (const [i, f] of G.cliffs.entries()) {
+    const answers = [];
+    function check(row, left, path) {
+      if (G.match(row, f.goal)) answers.push(path);
+      for (const j of left) {
+        const next = G.apply(row, f.deck[j]);
+        if (next)
+          check(
+            next,
+            left.filter((k) => k !== j),
+            path + (j + 1),
+          );
+      }
+    }
+    check(f.start, [...f.deck.keys()], '');
+    assert.deepEqual(answers, [codes[i]], f.name);
+    assert.deepEqual(G.solve(f, f.start, 0, 2), [[...codes[i]].map((v) => v - 1)]);
+  }
+});
+test('strata keyboard earns every star after reloads, previews do not commit and review is reversible', () => {
+  const codes = [
+    '321',
+    '231',
+    '4231',
+    '4213',
+    '45321',
+    '45123',
+    '43512',
+    '543162',
+    '413625',
+    '245613',
+    '3724615',
+    '5473162',
+    '5623174',
+    '52147863',
+  ];
+  let s = M.start.strata(),
+    k = {};
+  cabinet(A.get('strata'), s, k);
+  for (const [i, line] of codes.entries()) {
+    for (const [j, key] of [...line].entries()) {
+      if (j === 2) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('strata'), s, k);
+      }
+      k[key]();
+      assert.equal(s.paths[i].length, j);
+      k.g();
+    }
+    assert.equal(s.medals[i], 2);
+    k.v();
+    k.ArrowRight();
+    k.r();
+    k.g();
+    k.u();
+    k.v();
+    assert.deepEqual(
+      s.paths[i],
+      [...line].map((n) => n - 1),
+    );
+    k.n();
+  }
+  assert.equal(s.page, 0);
+  assert.equal(
+    s.medals.reduce((a, b) => a + b),
+    28,
+  );
+});
+test('strata hints find the first divergence, and a new attempt can improve the record', () => {
+  const s = M.start.strata(),
+    k = {},
+    surfaces = [];
+  let click = cabinet(A.get('strata'), s, k, [], surfaces);
+  click('3 · Lime 4–6');
+  click('Apply');
+  k[1]();
+  k[1]();
+  k.h();
+  assert.deepEqual(s.paths[0], [2, 0]);
+  k.k();
+  assert.deepEqual(s.paths[0], [2]);
+  k.h();
+  k.g();
+  k.h();
+  k.g();
+  assert.equal(s.medals[0], 1);
+  k.r();
+  for (const n of '321') {
+    k[n]();
+    k.g();
+  }
+  assert.equal(s.medals[0], 2);
+  const tap = surfaces.at(-1).onpointerdown;
+  tap([502, 200]);
+  tap([385, 378]);
+  k.k();
+  assert.deepEqual(s.paths[0], [2, 1]);
+  assert.equal(s.medals[0], 2);
+  k.n();
+  k.p();
+  assert.equal(s.paths[0].length, 2);
+});
+test('strata surface erosion and basal subsidence act on opposite ends and flooding never cuts into peaks', () => {
+  const G = require('../arcade/packs/strata.js'),
+    row = ['BSC', 'B', 'S', 'L', 'AAA', '', 'CSCSCS'];
+  const apply = (op) => G.apply(row, G.event(op));
+  assert.deepEqual(apply('E01').slice(0, 2), ['BS', '']);
+  assert.deepEqual(apply('D01').slice(0, 2), ['SC', '']);
+  assert.deepEqual(apply('U01').slice(0, 2), ['BBSC', 'BB']);
+  assert.deepEqual(apply('F2'), ['BSC', 'BF', 'SF', 'LF', 'AAA', 'FF', 'CSCSCS']);
+  assert.equal(apply('S06'), null);
+  assert.equal(G.apply(Array(7).fill(''), G.event('E06')), null);
+  const s = M.start.strata();
+  s.paths[0] = [7];
+  cabinet(A.get('strata'), s);
+  assert.deepEqual(s.paths[0], []);
+  s.paths[0] = [1, 1];
+  assert.equal(M.valid('strata', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

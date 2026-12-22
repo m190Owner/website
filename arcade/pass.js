@@ -2101,6 +2101,17 @@
     '#69fff3',
     'skates',
   ]);
+  rows.push([
+    'strata',
+    'Written in Stone',
+    'Puzzle',
+    'Read the layers of fourteen cliffs. Rewind floods, ash falls and earthquakes to reconstruct their histories.',
+    'stars',
+    28,
+    'Deep Time',
+    '#ffd47b',
+    'strata',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

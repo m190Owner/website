@@ -3602,6 +3602,21 @@ function cover(canvas, id, color) {
     txt('1', 211, 52, 21, dark);
     return;
   }
+  if (id === 'strata') {
+    dot(171, 34, 21, gold);
+    for (let i = 0; i < 24; i++) {
+      const h = 10 + Math.floor(12 * Math.sin(i * 0.32)) + (i > 12 ? 30 : 0);
+      for (const [j, col] of ['#89e8be', '#ffd47b', '#ff876b', '#b6a4e2', '#84a1bc'].entries()) {
+        const y = 22 + h + j * 15;
+        r(i * 10, y, 10, 16, col);
+        r(i * 10 + 2, y + 5 + ((j + i) % 5), 4, 2, '#19193355');
+      }
+    }
+    r(0, 112, 240, 8, '#84a1bc');
+    for (let i = 0; i < 6; i++) r(120 + 10 * i, 77, 10, 35, '#68c8ff');
+    for (let i = 0; i < 4; i++) r(125 + i * 12, 82 + i * 5, 9, 2, white);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
