@@ -84,6 +84,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 113 | Chalk & Crag. Twelve climbing walls with independent hands and feet, balance costs, star detours, specialty holds and minimum energy hints. |
 | 114 | Velvet Circus. Twelve juggling patterns for three to five props, timed arc animation, two tempos and separate mid-act saves. |
 | 115 | After the Splice. Twelve continuity puzzles with prop tracking, timeline swaps, one coherent edit per film and a screening of each restored reel. |
+| 116 | Seed & Shell. Eight seed-sowing matches, computer rivals, same-device play, protected rows and chain capture previews. |
 
 ## First 35 concepts
 

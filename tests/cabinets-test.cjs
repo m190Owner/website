@@ -4247,6 +4247,93 @@ test('reel cuts respect off-screen props, partial dead ends and reject duplicate
     assert.equal(M.valid('reel', s), false);
   }
 });
+test('sowing wins against all eight computer gardeners through the controls with mid-turn restores', () => {
+  const G = require('../arcade/packs/sowing.js'),
+    plans = [
+      '003250223102154050110214051304155',
+      '001150305020354050020501022504050304',
+      '02142511224030011302133405200',
+      '1001145133215114200115020',
+      '00302422105022435431032215140324102',
+      '120440233511554021433405225531221433250415500',
+      '332035220015022113021325',
+      '1124134330511021441314355405425025540305013153122413243550011',
+    ],
+    keys = {};
+  let s = M.start.sowing(),
+    frames = [];
+  cabinet(A.get('sowing'), s, keys, frames);
+  for (const [k, path] of plans.entries()) {
+    for (let j = 0; j < path.length; j += 2) {
+      keys[+path[j] + 1]();
+      keys.x();
+      assert.equal(s.logs[k], path.slice(0, j + 1));
+      keys.x();
+      if (j === 4) {
+        s = JSON.parse(JSON.stringify(s));
+        frames = [];
+        cabinet(A.get('sowing'), s, keys, frames);
+      }
+      for (let n = 0; n < 35; n++) frames.at(-1)(0.08);
+      assert.equal(s.logs[k], path.slice(0, j + 2));
+    }
+    const a = G.replay(k, path);
+    assert.ok(a.done && s.best[k] > 0);
+    assert.equal(s.best[k], a.stores[0] - a.stores[1]);
+    assert.equal(
+      a.cups.concat(a.stores).reduce((n, i) => n + i),
+      2 * (a.target - 1),
+    );
+    keys.ArrowRight();
+  }
+});
+test('sowing protects a bare row, chains captures and skips the source on long laps', () => {
+  const G = require('../arcade/packs/sowing.js'),
+    a = G.start(0);
+  const b = G.sow(a, 5);
+  assert.equal(b.stores[0], 6);
+  assert.deepEqual(b.chain, [7, 6]);
+  const bare = { ...a, cups: [1, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0] };
+  assert.deepEqual(G.legal(bare), [4, 5]);
+  bare.cups[6] = 1;
+  const keep = G.sow(bare, 4);
+  assert.ok(keep.spared);
+  assert.equal(keep.stores[0], 0);
+  assert.equal(keep.cups[6], 2);
+  const lap = G.sow({ ...a, cups: [14, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1] }, 0);
+  assert.equal(lap.path.length, 14);
+  assert.equal(lap.cups[0], 0);
+  assert.equal(lap.cups[1], 2);
+  assert.ok(G.sow({ ...a, dry: 15 }, 0).sweep);
+  assert.ok(G.sow({ ...a, turn: 99 }, 0).sweep);
+});
+test('sowing local board uses opposite rows, cancels pending AI and rejects broken records', () => {
+  const s = M.start.sowing(),
+    keys = {},
+    frames = [],
+    surfaces = [];
+  cabinet(A.get('sowing'), s, keys, frames, surfaces);
+  const tap = surfaces[0].onpointerdown;
+  tap([627, 296]);
+  keys.x();
+  keys.z();
+  for (let i = 0; i < 35; i++) frames[0](0.08);
+  assert.equal(s.logs[0], '');
+  keys.m();
+  tap([92, 296]);
+  keys.x();
+  for (let i = 0; i < 10; i++) frames[0](0.08);
+  tap([628, 158]);
+  keys.x();
+  keys.z();
+  assert.equal(s.logs[8], '00');
+  keys.m();
+  assert.equal(s.logs[0], '');
+  for (const bad of ['7', '1'.repeat(101), false]) {
+    s.logs[0] = bad;
+    assert.equal(M.valid('sowing', s), false);
+  }
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

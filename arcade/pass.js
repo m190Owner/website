@@ -1276,6 +1276,17 @@
     '#ffd477',
     'reel',
   ]);
+  rows.push([
+    'sowing',
+    'Seed & Shell',
+    'Strategy',
+    'Sow seeds around a carved board and chain captures without stripping the far row. Challenge eight gardeners or a friend.',
+    'rivals',
+    8,
+    'Master Gardener',
+    '#9df4c2',
+    'sowing',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

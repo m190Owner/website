@@ -2032,6 +2032,20 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'sowing') {
+    r(8, 17, 224, 92, '#5f3840');
+    r(10, 13, 220, 92, '#b97845');
+    for (let j = 0; j < 2; j++)
+      for (let i = 0; i < 6; i++) {
+        const x = 30 + i * 36,
+          y = 38 + j * 41;
+        dot(x, y, 17, j ? lime : pink);
+        dot(x, y, 14, dark);
+        for (let v = 0; v < ((i + j) % 4) + 1; v++)
+          dot(x - 5 + (v % 2) * 10, y - 5 + Math.floor(v / 2) * 10, 4, gold);
+      }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
