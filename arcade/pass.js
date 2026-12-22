@@ -2079,6 +2079,17 @@
     '#ffd779',
     'poise',
   ]);
+  rows.push([
+    'roots',
+    'Root Rivals',
+    'Strategy',
+    'Grow two roots across a shared garden. Steal springs, cut off rival tips and score the richest soil.',
+    'gardens',
+    10,
+    'Root Champion',
+    '#92ffc6',
+    'roots',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

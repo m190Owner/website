@@ -11436,6 +11436,150 @@ test('poise late finishes allow a new gold score and keep the shortest replay', 
   assert.equal(s.best[0], 1);
   assert.deepEqual(s.records[0], [19]);
 });
+test('roots all ten solo gardens have winning moves through the keyboard, including after restore', () => {
+  const G = require('../arcade/packs/roots.js'),
+    paths = [
+      '3541102043',
+      '4424001143',
+      '4541022414',
+      '2033350420',
+      '4231205514',
+      '1021043353',
+      '4013511143',
+      '1340115154',
+      '3254542000',
+      '2135451411',
+    ];
+  let s = M.start.roots(),
+    k = {};
+  cabinet(A.get('roots'), s, k);
+  for (const [i, line] of paths.entries()) {
+    for (const [j, c] of [...line].entries()) {
+      if (j === 4) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('roots'), s, k);
+      }
+      k[Number(c) + 1]();
+      k.g();
+    }
+    const { r, history } = G.replay(G.boards[i], s.logs[i]);
+    assert.equal(r.turn, -1);
+    assert.equal(history.length, s.logs[i].length);
+    assert.ok(r.scores[0] > r.scores[1]);
+    assert.equal(s.wins[i], 1);
+    k.n();
+  }
+  assert.equal(s.page, 0);
+  assert.equal(
+    s.wins.reduce((a, b) => a + b),
+    10,
+  );
+});
+test('roots selecting, previewing and cancelling do not spend a turn, review cannot edit a match', () => {
+  const s = M.start.roots(),
+    k = {},
+    surfaces = [];
+  const click = cabinet(A.get('roots'), s, k, [], surfaces),
+    tap = surfaces[0].onpointerdown;
+  tap([420, 479]);
+  tap([340, 399]);
+  click('Replies');
+  k.Escape();
+  k.g();
+  assert.deepEqual(s.logs[0], []);
+  tap([340, 399]);
+  k.g();
+  assert.equal(s.logs[0][0], 3);
+  for (let i = 1; i < 10; i++) {
+    k.h();
+    k.g();
+  }
+  assert.equal(s.wins[0], 1);
+  const log = s.logs[0].slice();
+  k.v();
+  k.ArrowRight();
+  k.ArrowLeft();
+  k.u();
+  k.r();
+  k.h();
+  k.g();
+  assert.deepEqual(s.logs[0], log);
+  k.v();
+  k.u();
+  assert.ok(s.logs[0].length < log.length);
+  k.r();
+  assert.equal(s.wins[0], 1);
+  assert.equal(s.logs[0].length, 0);
+});
+test('roots spring grants one extra move and undo unwinds the whole rival response', () => {
+  const s = M.start.roots(),
+    k = {};
+  s.page = 3;
+  cabinet(A.get('roots'), s, k);
+  k[3]();
+  k.g();
+  assert.deepEqual(s.logs[3], [2]);
+  k[1]();
+  k.g();
+  assert.ok(s.logs[3].length >= 4);
+  k.u();
+  assert.deepEqual(s.logs[3], [2]);
+  k.u();
+  assert.deepEqual(s.logs[3], []);
+});
+test('roots local players have a separate match without solo credit', () => {
+  const G = require('../arcade/packs/roots.js'),
+    s = M.start.roots(),
+    k = {};
+  cabinet(A.get('roots'), s, k);
+  k.m();
+  for (const code of '3541102043') {
+    k[Number(code) + 1]();
+    k.g();
+    let r = G.replay(G.boards[0], s.logs[10]).r;
+    while (r.turn === 1) {
+      const a = G.rival(G.boards[0], r);
+      k[a.code - 5]();
+      k.g();
+      r = G.play(G.boards[0], r, a);
+    }
+  }
+  const result = G.replay(G.boards[0], s.logs[10]).r;
+  assert.equal(result.turn, -1);
+  assert.ok(result.scores[0] > result.scores[1]);
+  assert.equal(s.wins[0], 0);
+  const n = s.logs[10].length;
+  k.u();
+  assert.equal(s.logs[10].length, n - 1);
+  k.m();
+  assert.deepEqual(s.logs[0], []);
+});
+test('roots every move stays inside the bed and consumes new soil, invalid logs are bounded', () => {
+  const G = require('../arcade/packs/roots.js');
+  for (const f of G.boards)
+    for (let seed = 0; seed < 50; seed++) {
+      let r = G.start(),
+        occupied = new Set(r.tips);
+      while (r.turn >= 0) {
+        const moves = G.options(f, r);
+        for (const a of moves) {
+          assert.ok(Math.abs((a.p % 6) - (a.q % 6)) <= 1);
+          assert.ok(!occupied.has(a.q));
+          assert.notEqual(f.cells[a.q], '#');
+        }
+        const m = moves[(seed * 13 + r.ply * 7) % moves.length];
+        occupied.add(m.q);
+        r = G.play(f, r, m);
+        assert.ok(r.ply <= 20);
+      }
+    }
+  const s = M.start.roots();
+  s.logs[0] = [6, 7];
+  cabinet(A.get('roots'), s);
+  assert.deepEqual(s.logs[0], []);
+  s.logs[0] = Array(21).fill(1);
+  assert.equal(M.valid('roots', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

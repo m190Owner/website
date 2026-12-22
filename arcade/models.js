@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    roots: () => ({
+      page: 0,
+      local: false,
+      logs: Array.from({ length: 20 }, () => []),
+      wins: Array(10).fill(0),
+    }),
     poise: () => ({
       page: 0,
       logs: Array.from({ length: 14 }, () => []),
@@ -3159,6 +3165,15 @@
                 (row) => Array.isArray(row) && row.length <= 128 && row.every((n) => int(n, 63)),
               ),
           )
+        );
+      case 'roots':
+        return (
+          int(s.page, 9) &&
+          typeof s.local === 'boolean' &&
+          list(s.wins, 10, 1) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 20 &&
+          s.logs.every((row) => Array.isArray(row) && row.length <= 20 && row.every((n) => int(n, 11)))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

@@ -157,6 +157,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 186 | Whale Way. Twelve migration charts with one to three whales, shared clockwise eddies, swipe controls, route tracing, stepping and best-voyage playback. |
 | 187 | Afterglow. Sixteen memory sketches with a moving pen, distance-based grading, error overlays, replayable strokes and separate trace practice. |
 | 188 | Perfect Poise. Fourteen uniquely balanced mobiles with swinging arms, swap previews, torque breakdowns, shortest solutions and move review. Backup transfers cover 185–188 and Star Tethers. |
+| 189 | Root Rivals. Ten gardens with solo opponents, move previews, spring bonuses, match review and local two-player duels. |
 
 ## First 35 concepts
 

@@ -3551,6 +3551,30 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'roots') {
+    for (let j = 0; j < 4; j++)
+      for (let i = 0; i < 8; i++) r(1 + 30 * i, 1 + 30 * j, 28, 28, (i + j) % 2 ? '#3b344b' : '#3f3a55');
+    for (const [x, y, dx, dy, col] of [
+      [45, 105, 30, -30, '#92ffc6'],
+      [195, 15, -30, 30, pink],
+    ]) {
+      line(x, y, x + dx, y + dy, col, 7);
+      line(x + dx, y + dy, x + dx, y + 2 * dy, col, 7);
+      line(x + dx, y + 2 * dy, x + 2 * dx, y + 3 * dy, col, 7);
+      dot(x + 2 * dx, y + 3 * dy, 12, col);
+      dot(x, y, 9, col);
+    }
+    for (const [x, y] of [
+      [45, 45],
+      [195, 75],
+      [105, 75],
+      [135, 45],
+    ]) {
+      dot(x, y, 10, gold);
+      txt('3', x, y + 5, 14, dark);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
