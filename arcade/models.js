@@ -2,6 +2,17 @@
 (function (root) {
   const games = {};
   const start = {
+    post: () => ({
+      page: 0,
+      cleared: 0,
+      gold: 0,
+      drafts: Array.from({ length: 8 }, (_, i) => ({
+        route: '0'.repeat(i < 2 ? 4 : 5),
+        assisted: false,
+        sent: false,
+        notes: Array(i < 2 ? 4 : 5).fill(0),
+      })),
+    }),
     diver: () => ({ site: 0, stamps: Array(12).fill(0) }),
     museum: () => ({ pieces: Array(12).fill(0), work: 0, drafts: Array(12).fill(0) }),
     roommate: () => ({ choices: '', order: '', round: 0, endings: 0 }),
@@ -547,6 +558,28 @@
           int(s.site, 11) &&
           s.stamps.slice(0, s.site).every(Boolean) &&
           s.stamps.every((x, i) => !x || !i || s.stamps[i - 1])
+        );
+      case 'post':
+        return (
+          int(s.cleared, 8) &&
+          int(s.page, Math.min(7, s.cleared)) &&
+          int(s.gold, (1 << s.cleared) - 1) &&
+          Array.isArray(s.drafts) &&
+          s.drafts.length === 8 &&
+          s.drafts.every((d, i) => {
+            const n = i < 2 ? 4 : 5;
+            return (
+              d &&
+              Object.keys(d).sort().join() === 'assisted,notes,route,sent' &&
+              typeof d.assisted === 'boolean' &&
+              typeof d.sent === 'boolean' &&
+              list(d.notes, n, (1 << n) - 1) &&
+              typeof d.route === 'string' &&
+              (i < 2 ? /^[0-4]{4}$/ : /^[0-5]{5}$/).test(d.route) &&
+              new Set(d.route.replaceAll('0', '')).size === d.route.replaceAll('0', '').length &&
+              (!d.sent || (i < s.cleared && !d.route.includes('0') && !d.assisted))
+            );
+          })
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

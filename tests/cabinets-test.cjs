@@ -104,6 +104,82 @@ function cabinet(g, s = M.start[g.id]?.() || {}, bindings = {}, frames = []) {
   };
 }
 for (const g of A.games.filter((g) => g.pack)) test('start and render ' + g.name, () => cabinet(g));
+test('all eight mailbags have exactly one solution and survive a reload after every address', () => {
+  const P = require('../arcade/packs/post.js');
+  let s = M.start.post();
+  for (const [i, c] of P.cases.entries()) {
+    const valid = P.solutions(c);
+    assert.equal(valid.length, 1, c.name);
+    assert.equal(c.mail.length, c.houses.length);
+    for (const n of valid[0]) {
+      const keys = {};
+      cabinet(A.get('post'), s, keys);
+      keys[n]();
+      s = JSON.parse(JSON.stringify(s));
+      assert.ok(M.valid('post', s));
+    }
+    const click = cabinet(A.get('post'), s);
+    click('Send mail');
+    assert.equal(s.cleared, i + 1);
+    assert.ok(s.drafts[i].sent);
+    if (i < 7) click('Next case ›');
+  }
+  assert.equal(s.gold, 255);
+});
+test('pencil marks follow letters and a returned package never earns a first-pass seal', () => {
+  const s = M.start.post(),
+    keys = {};
+  const click = cabinet(A.get('post'), s, keys);
+  const row = s.drafts[0];
+  click('Pencil');
+  keys[2]();
+  keys[4]();
+  assert.equal(row.notes[0], 10);
+  keys.b();
+  assert.equal(row.notes[1], 0);
+  keys.a();
+  click('Address mode');
+  for (const n of [1, 3, 2, 4]) keys[n]();
+  click('Send mail');
+  assert.equal(s.cleared, 0);
+  assert.ok(row.assisted);
+  click('Help');
+  keys.a();
+  keys[3]();
+  assert.equal(row.route, '3124');
+  click('Send mail');
+  assert.equal(s.gold, 0);
+  assert.equal(s.cleared, 1);
+  click('Next case ›');
+  keys[3]();
+  keys.p();
+  keys[2]();
+  click('‹ Case');
+  click('Sort again');
+  assert.equal(row.notes[0], 0);
+  for (const n of [3, 1, 2, 4]) keys[n]();
+  click('Send mail');
+  assert.equal(s.gold, 1);
+  click('Next case ›');
+  assert.equal(s.drafts[1].route, '3000');
+  assert.equal(s.drafts[1].notes[1], 2);
+});
+test('address erasing and moving cannot duplicate a destination or corrupt imports', () => {
+  const { assign } = require('../arcade/packs/post.js');
+  assert.equal(assign('0123', 0, 2), '2103');
+  assert.equal(assign('0123', 1, 1), '0023');
+  for (const change of [
+    { route: '3333' },
+    { route: '5000' },
+    { route: '000' },
+    { sent: true },
+    { notes: [0, 1, 2, 16] },
+  ]) {
+    const s = M.start.post();
+    Object.assign(s.drafts[0], change);
+    assert.ok(!M.valid('post', s));
+  }
+});
 test('all twelve pearl routes work via aim, cast, lift and saved site selection', () => {
   let s = M.start.diver();
   const routes = [

@@ -627,6 +627,17 @@
     '#73f2dc',
     'diver',
   ]);
+  rows.push([
+    'post',
+    'Dead Letter Office',
+    'Puzzle',
+    'Recover a flooded town’s lost mail. Match clues to houses and piece together a lighthouse mystery.',
+    'cases',
+    8,
+    'Postmaster',
+    '#ffd283',
+    'post',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
