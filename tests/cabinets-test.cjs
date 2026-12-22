@@ -1896,6 +1896,111 @@ test('all alpine hazards lie on the trail and every slope requires active steeri
     assert.ok(a.miss > 0);
   }
 });
+test('all twelve Rook Court verdicts require unique evidence and recover notes and testimony after each interview', () => {
+  const G = require('../arcade/packs/rook.js'),
+    keys = {},
+    surfaces = [];
+  let s = M.start.rook();
+  const boot = () => cabinet(A.get('rook'), s, keys, [], surfaces);
+  boot();
+  for (let i = 0; i < 12; i++) {
+    const p = G.trial(i);
+    let r = G.replay(p, '');
+    assert.ok(r.left.length > 1);
+    assert.ok(!G.check(p, r, p.answer.cast, p.answer.culprit).won);
+    for (let j = 0; j < G.targets[i]; j++) {
+      keys.h();
+      keys.x();
+      s = JSON.parse(JSON.stringify(s));
+      boot();
+      r = G.replay(p, s.logs[i]);
+      assert.ok(r.left.includes(p.answer));
+      assert.equal(r.prior.length, j + 2);
+    }
+    assert.deepEqual(r.left, [p.answer]);
+    keys.v();
+    keys.x();
+    assert.equal(s.closed[i], 0);
+    p.answer.cast.forEach((type, j) => {
+      for (let k = 0; k < type; k++) surfaces.at(-1).onpointerdown([((j + 0.5) * 680) / p.n, 91]);
+    });
+    for (let j = 0; j < p.answer.culprit; j++) keys.ArrowRight();
+    s = JSON.parse(JSON.stringify(s));
+    boot();
+    keys.v();
+    keys.x();
+    assert.equal(s.closed[i], 1);
+    assert.equal(s.best[i], G.targets[i]);
+    keys.z();
+    assert.equal(s.closed[i], 0);
+    keys.h();
+    keys.x();
+    keys.v();
+    keys.x();
+    assert.equal(s.closed[i], 1);
+    keys.n();
+  }
+  assert.equal(s.best.filter(Boolean).length, 12);
+});
+test('every possible witness lineup and culprit can be distinguished using the available questions', () => {
+  const G = require('../arcade/packs/rook.js');
+  for (let i = 0; i < 12; i++) {
+    const p = G.trial(i);
+    for (const w of p.worlds) {
+      p.answer = w;
+      let log = '',
+        r = G.replay(p, log);
+      while (r.left.length > 1 && log.length < 24) {
+        const h = G.advise(p, r);
+        assert.ok(h.cut || h.setup);
+        log += String.fromCharCode(h.q + 33);
+        r = G.replay(p, log);
+      }
+      assert.deepEqual(r.left, [w]);
+      assert.ok(G.check(p, r, w.cast, w.culprit).won);
+      assert.ok(!G.check(p, r, w.cast, (w.culprit + 1) % p.n).won);
+    }
+  }
+});
+test('court alternation follows each individual witness, including the opener, and contradictory notes point to testimony', () => {
+  const G = require('../arcade/packs/rook.js'),
+    p = G.trial(11),
+    w = p.answer;
+  assert.equal(w.cast[0], 2);
+  assert.equal(G.reply(p, w, 0, []), false);
+  assert.equal(G.reply(p, w, 0, [1, 0, 1]), true);
+  assert.equal(G.reply(p, w, 0, [0, 0]), false);
+  const r = G.replay(p, '');
+  assert.equal(G.check(p, r, w.cast, 0).j, 0);
+  const s = M.start.rook(),
+    keys = {};
+  cabinet(A.get('rook'), s, keys);
+  keys[1]();
+  keys.x();
+  assert.equal(s.logs[0], '');
+  keys[2]();
+  keys.x();
+  keys.x();
+  assert.equal(s.logs[0].length, 1);
+  for (const v of ['000004', '200000', '1111111', null]) {
+    s.notes[0] = v;
+    assert.equal(M.valid('rook', s), false);
+  }
+});
+test('the court role button edits the named witness and preserves the written verdict', () => {
+  const s = M.start.rook(),
+    keys = {};
+  const click = cabinet(A.get('rook'), s, keys);
+  keys.v();
+  click('Change Ash');
+  assert.equal(s.notes[0], '010000');
+  keys.ArrowLeft();
+  assert.equal(s.notes[0], '010002');
+  const restored = cabinet(A.get('rook'), s, keys);
+  keys.v();
+  restored('File verdict');
+  assert.equal(s.closed[0], 0);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

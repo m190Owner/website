@@ -1449,6 +1449,28 @@ function cover(canvas, id, color) {
     for (let i = 0; i < 10; i++) dot(154 + i * 6, 108 - (i % 4) * 5, 3, blue);
     return;
   }
+  if (id === 'rook') {
+    r(0, 0, 240, 120, '#382c50');
+    for (let i = 0; i < 8; i++) r(10 + i * 32, 0, 10, 88, '#593750');
+    dot(120, 35, 43, gold);
+    for (const x of [45, 120, 195]) {
+      const y = x === 120 ? 42 : 62;
+      dot(x, y + 28, 32, dark);
+      dot(x + 3, y, 24, '#303054');
+      for (let i = 0; i < 12; i++) r(x + 18, y + i, 28 - 2 * i, 1, gold);
+      dot(x + 12, y - 6, 6, white);
+      dot(x + 14, y - 5, 3, dark);
+      r(x - 22, y + 21, 46, 6, x === 120 ? pink : lime);
+      if (x === 120) {
+        r(x - 30, y - 23, 60, 7, dark);
+        r(x - 20, y - 40, 40, 20, dark);
+      }
+    }
+    r(0, 90, 240, 30, '#703c3c');
+    r(0, 90, 240, 5, gold);
+    txt('COURT', 120, 114, 18, white);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

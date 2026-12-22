@@ -968,6 +968,17 @@
     '#84d9ff',
     'piste',
   ]);
+  rows.push([
+    'rook',
+    'Rook Court',
+    'Puzzle',
+    'Interview a flock of unreliable witnesses. Expose liars and prove who did it in twelve courtroom mysteries.',
+    'cases',
+    12,
+    'Feather detective',
+    '#ffce73',
+    'rook',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

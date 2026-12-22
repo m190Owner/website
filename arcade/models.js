@@ -2,6 +2,13 @@
 (function (root) {
   const games = {};
   const start = {
+    rook: () => ({
+      page: 0,
+      logs: Array(12).fill(''),
+      closed: Array(12).fill(0),
+      best: Array(12).fill(0),
+      notes: Array(12).fill('000000'),
+    }),
     piste: () => ({
       page: 0,
       slow: false,
@@ -1158,6 +1165,24 @@
               Array.isArray(a) &&
               a.length === (i ? 10 : 20) &&
               a.every((v) => typeof v === 'string' && /^[0-8]{0,1500}$/.test(v)),
+          )
+        );
+      case 'rook':
+        return (
+          int(s.page, 11) &&
+          list(s.closed, 12, 1) &&
+          list(s.best, 12, 24) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 12 &&
+          s.logs.every((v) => typeof v === 'string' && /^[!-k]{0,24}$/.test(v)) &&
+          Array.isArray(s.notes) &&
+          s.notes.length === 12 &&
+          s.notes.every(
+            (v, i) =>
+              typeof v === 'string' &&
+              /^[012]{5}[0-4]$/.test(v) &&
+              Number(v[5]) < (i < 2 ? 3 : i < 6 ? 4 : 5) &&
+              (i === 5 || i >= 8 || !v.slice(0, 5).includes('2')),
           )
         );
       case 'sand':

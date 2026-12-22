@@ -56,6 +56,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 85 | Spider Silk. Twelve trellis puzzles with drag previews, strand tracing, thorn hazards and shortest solutions calculated from every position. |
 | 86 | Gemblade Vaults. Ten seven-room card expeditions with blade changes, tactical previews, guardian fights, best routes and shuffled practice. |
 | 87 | Powder Dash. Ten slalom races with carving, speed boosts, pine penalties, separate practice runs and saved ghosts. |
+| 88 | Rook Court. Twelve witness mysteries with evolving testimony, alternating truth tellers, a searchable theory space and saved verdicts. |
 
 ## First 35 concepts
 
