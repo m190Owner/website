@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    court: () => ({ page: 0, rival: 0, logs: Array(24).fill(''), wins: Array(6).fill(0) }),
     kiln: () => ({
       page: 0,
       lastOrder: 0,
@@ -798,6 +799,18 @@
               typeof v === 'string' &&
               /^[1-9]{7}[0-9a-f]$/.test(v) &&
               [...v.slice(0, 7)].reduce((n, x) => n + Number(x), 0) === 28,
+          )
+        );
+      case 'court':
+        return (
+          int(s.page, 5) &&
+          int(s.rival, 3) &&
+          list(s.wins, 6, 7) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 24 &&
+          s.logs.every(
+            (v, i) =>
+              typeof v === 'string' && /^[A-Za-w]{0,16}$/.test(v) && (i % 4 === 3 || v.length % 2 === 0),
           )
         );
       case 'sand':

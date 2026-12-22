@@ -1004,6 +1004,25 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'court') {
+    r(0, 0, 240, 120, '#1a1530');
+    for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++) r(i * 30 + 1, j * 30 + 1, 28, 28, '#35334e');
+    for (const [x, y, col] of [
+      [45, 45, gold],
+      [195, 75, blue],
+    ]) {
+      line(x, 0, x, 120, col, 3);
+      line(x, y, 120, y, col, 4);
+      line(120, y, 120, y === 45 ? 0 : 120, col, 4);
+      line(109, y + 11, 131, y - 11, white, 6);
+      dot(x, y, 28, col + '55');
+      r(x - 15, y - 20, 30, 40, dark);
+      r(x - 12, y - 16, 24, 32, col);
+      for (let k = -9; k < 10; k += 9) r(x - 11, y + k, 22, 2, '#21183855');
+      r(x - 3, y + 20, 6, 6, col);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

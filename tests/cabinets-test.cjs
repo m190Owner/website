@@ -104,6 +104,102 @@ function cabinet(g, s = M.start[g.id]?.() || {}, bindings = {}, frames = [], sur
   };
 }
 for (const g of A.games.filter((g) => g.pack)) test('start and render ' + g.name, () => cabinet(g));
+test('all 18 solo court matches are winnable, including a reload after every reply', () => {
+  const C = require('../arcade/packs/court.js');
+  const runs = [
+    ['YShCVweu', 'nPeNDVTw', 'VSebDtIo'],
+    ['DVtNirQQ', 'QVtbBEvY', 'wDVNrYFj'],
+    ['BqDuUdiO', 'AbQuDVfZ', 'gpDVtfXU'],
+    ['YEQhAmpq', 'YEPhsHCK', 'EsHWKZQm'],
+    ['AmPLhXdJ', 'XoJdLGgF', 'ImLhZQkg'],
+    ['JhfdGAEu', 'wdLZAfGq', 'vhXGAQlj'],
+  ];
+  let s = M.start.court();
+  const keys = {},
+    surfaces = [];
+  let click = cabinet(A.get('court'), s, keys, [], surfaces);
+  for (const [page, lines] of runs.entries()) {
+    for (const [rival, log] of lines.entries()) {
+      const index = 4 * page + rival;
+      for (const [n, c] of [...log].entries()) {
+        const i = C.alphabet.indexOf(c);
+        surfaces.at(-1).onpointerdown([57 + (i % 7) * 65, 77 + Math.floor(i / 7) * 65]);
+        assert.equal(s.logs[index].length, n * 2, 'preview is temporary');
+        keys.x();
+        assert.equal(s.logs[index].length, n * 2 + 2);
+        s = JSON.parse(JSON.stringify(s));
+        click = cabinet(A.get('court'), s, keys, [], surfaces);
+      }
+      const end = C.replay(page, s.logs[index]);
+      assert.equal(end.turn, 16);
+      assert.ok(C.utility(end, 0) > 0);
+      assert.equal(s.wins[page], (2 << rival) - 1);
+      const finished = s.logs[index];
+      click('Review');
+      for (let i = 0; i < 16; i++) keys.ArrowRight();
+      keys.z();
+      keys.x();
+      assert.equal(s.logs[index], finished);
+      click('Return');
+      click('Undo');
+      assert.equal(s.logs[index].length, 14);
+      assert.equal(s.wins[page], (2 << rival) - 1);
+      keys.d();
+    }
+    keys.d();
+    keys.n();
+  }
+  assert.deepEqual(s.wins, Array(6).fill(7));
+});
+test('court light reflects both ways, double-lit squares cancel and blockers stop rays', () => {
+  const { start, apply, rays } = require('../arcade/packs/court.js');
+  const lit = apply(start(0), 7);
+  assert.equal(rays(lit).lit[1], 1);
+  assert.equal(rays(lit).lit[9], 0);
+  const flipped = apply(lit, 8);
+  assert.equal(rays(flipped).lit[1], 0);
+  assert.equal(rays(flipped).lit[15], 1);
+  assert.equal(apply(flipped, 8), null);
+  const shared = apply(apply(start(0), 24), 19);
+  assert.deepEqual(rays(shared).score, [14, 11]);
+  assert.equal(rays(shared).lit[17], 3);
+  assert.equal(rays(apply(start(1), 8)).lit[10], 0);
+  assert.equal(rays(apply(apply(start(0), 0), 1)).lit[2], 2);
+});
+test('local mirror budgets, confirmation and completed matches stay separate from solo wins', () => {
+  const C = require('../arcade/packs/court.js');
+  const s = M.start.court(),
+    keys = {},
+    surfaces = [];
+  const click = cabinet(A.get('court'), s, keys, [], surfaces);
+  for (let i = 0; i < 3; i++) keys.d();
+  const play = (k) => {
+    surfaces[0].onpointerdown([57 + (k % 7) * 65, 77 + Math.floor(k / 7) * 65]);
+    keys.x();
+  };
+  play(8);
+  play(8);
+  assert.equal(s.logs[3].length, 1);
+  play(0);
+  play(12);
+  play(1);
+  play(36);
+  assert.equal(s.logs[3].length, 4);
+  click('Rematch');
+  click('Clear');
+  assert.equal(s.logs[3].length, 4);
+  for (let i = 4; i < 16; i++) {
+    const a = C.replay(0, s.logs[3]);
+    play(C.choices(a)[0]);
+  }
+  assert.equal(s.logs[3].length, 16);
+  assert.equal(s.wins[0], 0);
+  keys.d();
+  assert.equal(s.logs[0], '');
+  assert.equal(s.logs[3].length, 16);
+  s.logs[0] = 'a';
+  assert.equal(M.valid('court', s), false);
+});
 test('wheel and fire shapes every order at par with the actual narrow and wide controls', () => {
   const K = require('../arcade/packs/kiln.js');
   const runs = [

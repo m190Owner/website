@@ -748,6 +748,17 @@
     '#ffae76',
     'kiln',
   ]);
+  rows.push([
+    'court',
+    'Lantern Court',
+    'Strategy',
+    'Place lanterns, divert beams and contest a courtyard against three rivals or a friend.',
+    'courts',
+    6,
+    'Keeper of light',
+    '#ffba69',
+    'court',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
