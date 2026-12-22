@@ -803,6 +803,17 @@
     '#6ee1ed',
     'rink',
   ]);
+  rows.push([
+    'velvet',
+    'The Velvet Job',
+    'Strategy',
+    'Read the patrols, cut the lights and slip out with ten museum diamonds. Risk the crown for a perfect haul.',
+    'heists',
+    10,
+    'Night fox',
+    '#97efcc',
+    'velvet',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

@@ -1105,6 +1105,27 @@ function cover(canvas, id, color) {
     dot(49, 65, 6, dark);
     return;
   }
+  if (id === 'velvet') {
+    for (let i = 0; i < 6; i++)
+      for (let j = 0; j < 3; j++) r(i * 40 + 1, j * 40 + 1, 38, 38, (i + j) % 2 ? '#39365b' : '#303054');
+    for (let i = 0; i < 5; i++) r(41 + 40 * i, 41, 38, 38, '#923a58');
+    line(40, 60, 240, 60, pink, 4);
+    dot(30, 60, 16, pink);
+    txt('>', 30, 66, 19, dark);
+    dot(100, 92, 21, lime);
+    r(77, 83, 46, 16, dark);
+    r(88, 88, 7, 6, white);
+    r(105, 88, 7, 6, white);
+    sprite(
+      [' xx   xx   xx ', ' xx   xx   xx ', ' xxxxxxxxxxxx ', ' xxxxxxxxxxxx ', ' xxxxxxxxxxxx '],
+      157,
+      11,
+      3,
+      gold,
+    );
+    sprite(['  xxxx  ', ' xxxxxx ', 'xxxxxxxx', ' xxxxxx ', '  xxxx  ', '   xx   '], 186, 79, 4, blue);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

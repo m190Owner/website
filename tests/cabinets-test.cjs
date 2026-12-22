@@ -352,6 +352,105 @@ test('Magnet League gate markers use the same clock as the puck and reject inval
   s.gold = 1;
   assert.equal(M.valid('rink', s), false);
 });
+test('The Velvet Job has ten clean escape routes and ten optional crowns through the play controls', () => {
+  const V = require('../arcade/packs/velvet.js'),
+    keys = {},
+    surfaces = [];
+  let s = M.start.velvet(),
+    click = cabinet(A.get('velvet'), s, keys, [], surfaces);
+  for (const [i, h] of V.halls.entries()) {
+    for (const all of [false, true]) {
+      const plan = V.solve(h, V.start(h), all);
+      assert.ok(plan, h.title);
+      assert.equal(
+        plan.length,
+        (all ? [17, 30, 33, 40, 33, 33, 23, 23, 33, 33] : [13, 20, 21, 20, 15, 25, 17, 18, 24, 21])[i],
+      );
+      for (const [j, c] of [...plan].entries()) {
+        if (c.toUpperCase() === c) keys.x();
+        keys[
+          { u: 'ArrowUp', d: 'ArrowDown', r: 'ArrowRight', l: 'ArrowLeft', w: 'w' }[c.toLowerCase()]
+        ]();
+        assert.equal(s.logs[i], plan.slice(0, j + 1));
+        if (j === 6) {
+          s = JSON.parse(JSON.stringify(s));
+          click = cabinet(A.get('velvet'), s, keys, [], surfaces);
+        }
+      }
+      assert.equal(V.replay(h, s.logs[i]).status, 'out');
+      if (!all) {
+        assert.equal(s.best[i], plan.length);
+        assert.equal(s.crown[i], 0);
+        click('Retry');
+      } else {
+        assert.equal(s.crown[i], plan.length);
+        assert.ok(s.best[i] < plan.length);
+        keys.n();
+      }
+    }
+  }
+});
+test('Patrol forecasts never cross walls, collide or step off the map, even at closing time', () => {
+  const V = require('../arcade/packs/velvet.js');
+  for (const h of V.halls) {
+    assert.equal(h.board.length, 63);
+    assert.ok(!h.scan(0).watch.has(h.start));
+    for (let t = 0; t < 80; t++) {
+      const cur = h.scan(t),
+        next = h.scan(t + 1);
+      assert.equal(new Set(cur.patrol).size, cur.patrol.length);
+      cur.patrol.forEach((q, i) => {
+        assert.ok(h.floor(q));
+        assert.equal(V.neighbour(q, cur.look[i]), next.patrol[i]);
+      });
+      for (const p of cur.watch) assert.ok(h.floor(p));
+    }
+  }
+  const h = V.halls[0];
+  assert.equal(V.replay(h, 'w'.repeat(80)).status, 'late');
+  const a = { ...V.start(h), q: h.scan(1).patrol[0], power: 1 };
+  assert.equal(V.move(h, a, 'U').status, 'guard');
+  assert.equal(V.move(h, a, 'W').status, 'guard');
+});
+test('The Velvet Job supports undo after alarm, pointer waits, mid-hall hints, safe retries and save validation', () => {
+  const V = require('../arcade/packs/velvet.js'),
+    s = M.start.velvet(),
+    keys = {},
+    surfaces = [];
+  const click = cabinet(A.get('velvet'), s, keys, [], surfaces);
+  const tap = surfaces[0].onpointerdown;
+  tap([44, 267]);
+  assert.equal(s.logs[0], 'w');
+  keys.z();
+  keys.ArrowLeft();
+  assert.equal(s.logs[0], '');
+  for (let i = 0; i < 6; i++) keys.ArrowRight();
+  assert.equal(V.replay(V.halls[0], s.logs[0]).status, 'light');
+  keys.z();
+  keys.h();
+  keys.r();
+  assert.equal(s.logs[0], 'rrrrr');
+  click('Confirm retry');
+  assert.equal(s.logs[0], '');
+  keys.n();
+  keys.n();
+  keys.ArrowRight();
+  keys.ArrowRight();
+  keys.ArrowRight();
+  keys.h();
+  keys.ArrowDown();
+  assert.equal(s.logs[2], 'rrrD');
+  keys.z();
+  keys.ArrowDown();
+  assert.equal(V.replay(V.halls[2], s.logs[2]).status, 'light');
+  for (const log of ['w'.repeat(81), '?', 'Q', false]) {
+    s.logs[2] = log;
+    assert.equal(M.valid('velvet', s), false);
+  }
+  s.logs[2] = '';
+  s.crown[0] = 1;
+  assert.equal(M.valid('velvet', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

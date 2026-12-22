@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    velvet: () => ({
+      page: 0,
+      logs: Array(10).fill(''),
+      best: Array(10).fill(0),
+      crown: Array(10).fill(0),
+    }),
     rink: () => ({
       page: 0,
       local: false,
@@ -898,6 +904,16 @@
               v[1] > 0 &&
               int(v[2], 7),
           )
+        );
+      case 'velvet':
+        return (
+          int(s.page, 9) &&
+          list(s.best, 10, 80) &&
+          list(s.crown, 10, 80) &&
+          s.crown.every((x, i) => !x || (s.best[i] > 0 && s.best[i] <= x)) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 10 &&
+          s.logs.every((log) => typeof log === 'string' && /^[urdlwURDLW]{0,80}$/.test(log))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
