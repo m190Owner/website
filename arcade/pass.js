@@ -273,6 +273,30 @@
       'resize',
     ],
   );
+  rows.push(
+    [
+      'interview',
+      'The Interview',
+      'Sim',
+      'Apply for a job at the Ministry of Minutes. Seven futures hide in your answers.',
+      'endings',
+      7,
+      'Overtime',
+      '#ffc580',
+      'interview',
+    ],
+    [
+      'archive',
+      'The Forgotten Server',
+      'Puzzle',
+      'Restore a 2003 radio club website and find out why the last show cut out.',
+      'fragments',
+      4,
+      'On air',
+      '#84f4ca',
+      'archive',
+    ],
+  );
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

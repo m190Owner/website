@@ -2,6 +2,8 @@
 (function (root) {
   const games = {};
   const start = {
+    interview: () => ({ path: '', ends: 0 }),
+    archive: () => ({ fixed: 0, mistakes: 0, entry: '', offset: 0, invert: false }),
     undo: () => ({ cleared: 0, room: 0, best: Array(12).fill(0) }),
     resize: () => ({ cleared: 0, room: 0, perfect: 0 }),
     sand: () => ({ world: [], discoveries: 0 }),
@@ -75,6 +77,17 @@
           int(s.cleared, 16) &&
           int(s.room, Math.min(15, s.cleared)) &&
           int(s.perfect, (1 << s.cleared) - 1)
+        );
+      case 'interview':
+        return int(s.ends, 127) && typeof s.path === 'string' && /^[0-3]{0,12}$/.test(s.path);
+      case 'archive':
+        return (
+          int(s.fixed, 4) &&
+          int(s.mistakes) &&
+          int(s.offset, 7) &&
+          typeof s.invert === 'boolean' &&
+          typeof s.entry === 'string' &&
+          [/^[LEAFKOPR]{0,4}$/, /^[0-3]{0,4}$/, /^$/, /^[012]{0,3}$/, /^$/][s.fixed].test(s.entry)
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

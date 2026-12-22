@@ -9,6 +9,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 01–20 | Original library through Pulse Stop |
 | 21–24 | Sand Engine, Gravity Is Optional, Black Hole Janitor, Liquid Desktop. Eight recipes, 24 solved rooms, five contracts and six perfect routes. |
 | 25–26 | Undo Universe and Resize Reality. Twelve echo replays and sixteen grid solutions. |
+| 27–28 | The Interview and The Forgotten Server. Seven branching endings and four stages of a radio mystery. |
 
 ## First 35 concepts
 
@@ -42,9 +43,9 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 - [ ] Time Sculptor
 - [ ] Do Not Look Away
 - [ ] Something Lives in Your Desktop
-- [ ] The Interview
+- [x] The Interview
 - [ ] You Are the NPC
-- [ ] The Forgotten Server
+- [x] The Forgotten Server
 - [ ] Please Remain Still
 - [ ] The Museum of You
 

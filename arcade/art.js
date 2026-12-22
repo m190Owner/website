@@ -300,6 +300,42 @@ function cover(canvas, id, color) {
     r(184, 41, 30, 50, blue);
     txt('↔', 199, 72, 23, dark);
   }
+  if (id === 'interview') {
+    r(72, 72, 96, 42, dark);
+    r(101, 73, 38, 37, white);
+    r(114, 80, 12, 30, pink);
+    dot(120, 48, 37, dark);
+    dot(120, 48, 32, gold);
+    dot(120, 48, 28, white);
+    for (let j = 0; j < 12; j++)
+      dot(120 + 24 * Math.sin((j * Math.PI) / 6), 48 + 24 * Math.cos((j * Math.PI) / 6), 2, dark);
+    line(120, 48, 120, 26, pink, 3);
+    line(120, 48, 103, 48, dark, 5);
+    r(0, 105, 240, 15, '#713947');
+    r(82, 95, 76, 20, gold);
+    txt('08:59', 120, 110, 15, dark);
+  }
+  if (id === 'archive') {
+    r(21, 21, 198, 78, dark);
+    r(26, 26, 188, 68, '#3e5490');
+    r(32, 32, 80, 56, dark);
+    for (let j = 0; j < 6; j++)
+      line(
+        38 + j * 12,
+        50 + 16 * Math.sin(j * 2),
+        50 + j * 12,
+        50 + 16 * Math.sin((j + 1) * 2),
+        lime,
+        3,
+      );
+    txt('FM  42', 165, 51, 18, white);
+    for (let x of [139, 169, 199]) {
+      dot(x, 73, 12, dark);
+      dot(x, 73, 8, blue);
+      r(x - 1, 64, 3, 10, white);
+    }
+    line(46, 21, 111, 1, white);
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

@@ -22,6 +22,8 @@ The other games use `/arcade/play.html?game=ID`. The catalogue in `pass.js` defi
 | packs/liquid.js | liquid |
 | packs/undo.js | undo |
 | packs/resize.js | resize |
+| packs/interview.js | interview |
+| packs/archive.js | archive |
 
 New games specify a pack filename without the extension in the last catalogue field. The play page loads that file on demand. Register a function under the matching game ID and export the rules for tests. Add an initial state and validation in `models.js` for games with persistent progress, plus artwork in `art.js`. Append catalogue entries to preserve the original numbering.
 
@@ -44,8 +46,7 @@ Open `http://127.0.0.1:8765/arcade/`. Serve over HTTP(S) so the chess worker can
 ## Validation
 
 ```powershell
-node tests/arcade-test.cjs
-node --test tests/dunes-test.cjs tests/library-test.cjs tests/rounds-test.cjs tests/matter-test.cjs tests/folds-test.cjs
+node --test "tests/*-test.cjs"
 ```
 
 The tests cover chess, clicker progression, dune conservation, the pass, simulation rules, Minesweeper, timed rounds, gravity puzzle solutions, water routing, salvage contracts, material reactions and backup validation and rollback.
