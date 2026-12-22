@@ -535,6 +535,30 @@
       'century',
     ],
   );
+  rows.push(
+    [
+      'nested',
+      'Recursive Rooms',
+      'Puzzle',
+      'Step inside a miniature room. Open doors across copies and carry every star back home.',
+      'houses',
+      12,
+      'Housekeeper',
+      '#9cebdc',
+      'nested',
+    ],
+    [
+      'cosmos',
+      'Pocket Universe',
+      'Action',
+      'Bend particle paths around debris, grow a galaxy and guide a seed into a life-bearing orbit.',
+      'ages',
+      7,
+      'World maker',
+      '#c4a5ff',
+      'cosmos',
+    ],
+  );
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

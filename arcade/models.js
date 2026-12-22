@@ -2,6 +2,8 @@
 (function (root) {
   const games = {};
   const start = {
+    nested: () => ({ plan: 0, path: '', solved: 0, perfect: 0 }),
+    cosmos: () => ({ age: 0, dust: 0, angle: 0, thrust: 95, shots: 0 }),
     walk: () => ({
       last: Date.now(),
       leg: 0,
@@ -459,6 +461,26 @@
           s.order.every((i) => s.grid[i]) &&
           list(s.gifts, 18, 2) &&
           s.gifts.every((v, i) => !v || i <= s.era)
+        );
+      case 'nested':
+        return (
+          int(s.plan, 11) &&
+          typeof s.path === 'string' &&
+          /^[0-4]{0,512}$/.test(s.path) &&
+          int(s.solved, 4095) &&
+          int(s.perfect, 4095) &&
+          (s.solved & s.perfect) === s.perfect &&
+          (s.plan === 0 || !!(s.solved & (1 << (s.plan - 1))))
+        );
+      case 'cosmos':
+        return (
+          int(s.age, 7) &&
+          int(s.dust, [0, 1, 2, 3, 4, 5, 0, 0][s.age]) &&
+          Number.isInteger(s.angle) &&
+          Math.abs(s.angle) <= 110 &&
+          int(s.thrust, 185) &&
+          s.thrust >= 40 &&
+          int(s.shots)
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

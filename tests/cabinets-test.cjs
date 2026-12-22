@@ -98,6 +98,55 @@ function cabinet(g, s = M.start[g.id]?.() || {}) {
   };
 }
 for (const g of A.games.filter((g) => g.pack)) test('start and render ' + g.name, () => cabinet(g));
+test('every Pocket Universe stage renders and the final one can restart', () => {
+  for (let age = 0; age <= 7; age++) {
+    const s = { ...M.start.cosmos(), age };
+    const click = cabinet(A.get('cosmos'), s);
+    if (age === 7) {
+      click('New universe');
+      assert.deepEqual(s, M.start.cosmos());
+    } else click('Hint');
+  }
+});
+test('every nested scale renders from a saved path, including each solved house', () => {
+  const N = require('../arcade/packs/nested.js');
+  for (let plan = 0; plan < 12; plan++) {
+    const h = N.design(plan),
+      path = N.solve(h);
+    for (let n = 0; n <= path.length; n++)
+      if (path[n - 1] === '4' || n === path.length) {
+        cabinet(A.get('nested'), { plan, path: path.slice(0, n), solved: (1 << plan) - 1, perfect: 0 });
+      }
+  }
+});
+test('all heating tiers, the full mural, and a full lunar map render from disk', () => {
+  for (let tier = 0; tier < 9; tier++) cabinet(A.get('boil'), { ...M.start.boil(), tier });
+  cabinet(A.get('mural'), { ...M.start.mural(), tiles: Array(1000).fill(1e6), found: 1023 });
+  cabinet(A.get('moon'), { ...M.start.moon(), grid: Array(800).fill(4), best: 800, pitch: -10 });
+});
+test('every travel stop, vehicle and anniversary chapter renders', () => {
+  const W = require('../arcade/packs/walk.js'),
+    C = require('../arcade/packs/century.js');
+  for (let leg = 0; leg <= 24; leg++) {
+    cabinet(A.get('walk'), {
+      ...M.start.walk(),
+      leg,
+      ride: W.unlocks.filter((n) => n <= leg).length - 1,
+      pet: W.bonds.filter((n) => n <= leg).length - 1,
+    });
+  }
+  const born = Date.UTC(2020, 1, 29);
+  for (let era = 0; era < 18; era++) {
+    const s = {
+      ...M.start.century(),
+      born,
+      era,
+      last: C.when(born, era),
+      gifts: Array.from({ length: 18 }, (_, i) => (i <= era ? 1 + (i % 2) : 0)),
+    };
+    cabinet(A.get('century'), s);
+  }
+});
 test('each interrupted journey resumes at the right repair and all passengers can board', () => {
   const g = A.get('loading');
   for (let cleared = 0; cleared < 9; cleared++) cabinet(g, { cleared, found: 0, jammed: true });

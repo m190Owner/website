@@ -19,6 +19,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 42–43 | Civilization.exe and The Eternal Train. Six council legacies, five travel eras, offline play and route bonuses. |
 | 44–45 | Boil the Ocean and One Billion Pixels. Nine heat reservoirs, ten mural clues and exact per-pixel progress. |
 | 46–48 | The Longest Walk, Paint the Moon and The 100-Year Game. A real-time expedition, a rotating lunar canvas and a century of island life. |
+| 49–50 | Recursive Rooms and Pocket Universe. Twelve nested houses, shared switches and an orbit challenge with seven transitions. |
 
 ## First 35 concepts
 
@@ -47,8 +48,8 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 - [x] Build a Computer From Sand
 - [x] Paint the Moon
 - [x] The 100-Year Game
-- [ ] Pocket Universe
-- [ ] Recursive Rooms
+- [x] Pocket Universe
+- [x] Recursive Rooms
 - [ ] Time Sculptor
 - [ ] Do Not Look Away
 - [ ] Something Lives in Your Desktop

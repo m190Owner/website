@@ -625,6 +625,29 @@ function cover(canvas, id, color) {
       for (let i = 0; i < 6; i++) r(x - 4 + i * 3, 55 - 3 * i, 34 - 6 * i, 4, pink);
     }
   }
+  if (id === 'nested') {
+    for (let i = 0; i < 5; i++) {
+      const x = 55 + i * 18,
+        y = 6 + i * 12,
+        w = 141 - i * 30,
+        h = 111 - i * 24;
+      r(x, y, w, h, [blue, pink, gold, lime, white][i]);
+      r(x + 4, y + 4, w - 8, h - 8, dark);
+    }
+    txt('★', 92, 96, 27, gold);
+    sprite(['  xxxx ', '  xoxo ', '  xxxx ', ' xxxxxx', ' xxx xx', ' xx  xx'], 21, 66, 6, lime);
+  }
+  if (id === 'cosmos') {
+    for (let i = 0; i < 180; i++) {
+      const a = i * 0.065 + (i % 3) * 2.094,
+        b = 105 - i * 0.43;
+      dot(122 + b * Math.cos(a), 60 + 0.49 * b * Math.sin(a), i % 11 ? 2 : 4, i % 5 ? blue : gold);
+    }
+    dot(122, 60, 26, '#cd97ff');
+    dot(122, 60, 20, pink);
+    dot(122, 60, 12, white);
+    dot(187, 38, 9, gold);
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
