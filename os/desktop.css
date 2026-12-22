@@ -1,0 +1,355 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  --bar: 56px;
+  --edge: #ffffff24;
+  --active: #a1eafa;
+}
+body {
+  margin: 0;
+  color: white;
+  font:
+    14px 'Segoe UI',
+    system-ui,
+    sans-serif;
+  background: #141329;
+  overflow: hidden;
+}
+button,
+a {
+  color: inherit;
+  font: inherit;
+  border: 0;
+  background: none;
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: 6px;
+}
+button:hover,
+a:hover,
+button[aria-expanded='true'] {
+  background: #ffffff1e;
+}
+:focus-visible {
+  outline: 2px solid var(--active);
+  outline-offset: -2px;
+}
+#wallpaper,
+#desktop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#wallpaper {
+  image-rendering: pixelated;
+}
+#desktop {
+  height: calc(100% - var(--bar));
+  overflow: hidden;
+}
+#shortcuts {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: flex;
+  flex-flow: column wrap;
+  align-content: flex-start;
+  padding: 14px;
+  gap: 6px;
+  pointer-events: none;
+}
+.shortcut {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px;
+  text-align: left;
+}
+.shortcut svg,
+.app-icon {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  filter: drop-shadow(0 3px 2px #090c2244);
+}
+#shortcuts .shortcut {
+  pointer-events: auto;
+  flex-direction: column;
+  gap: 6px;
+  justify-content: center;
+  width: 106px;
+  min-height: clamp(76px, 14vh, 110px);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  text-shadow:
+    0 1px 3px #000,
+    0 1px 6px #121029;
+}
+#shortcuts svg {
+  width: 48px;
+  height: 48px;
+}
+#shortcuts button:hover {
+  background: #32365766;
+  outline: 1px solid #ffffff40;
+}
+footer,
+#menu {
+  position: fixed;
+  z-index: 10;
+  background: #101427eb;
+  backdrop-filter: blur(22px);
+  border: 1px solid var(--edge);
+}
+footer {
+  inset: auto 0 0;
+  height: var(--bar);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 12px;
+  border-width: 1px 0 0;
+}
+footer button,
+footer a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 100%;
+  padding: 0 12px;
+}
+#start {
+  font-size: 17px;
+  font-weight: 750;
+  letter-spacing: -0.7px;
+}
+#start i {
+  width: 10px;
+  height: 10px;
+  background: #67eeef;
+  box-shadow:
+    12px 0 #79aaff,
+    0 12px #b99bff,
+    12px 12px #ff90b0;
+  margin: 0 16px 12px 0;
+  transform: skewY(-6deg);
+}
+#tasks {
+  flex: 1;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  height: 100%;
+  align-items: stretch;
+}
+#tasks button {
+  font-size: 12px;
+  white-space: nowrap;
+  border-bottom: 2px solid #ffffff50;
+}
+#tasks button.active {
+  background: #ffffff14;
+  border-color: var(--active);
+}
+#tasks svg,
+.title svg {
+  width: 23px;
+  height: 23px;
+}
+#clock {
+  text-align: right;
+  font-size: 12px;
+  white-space: pre-line;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+#show {
+  width: 9px;
+  padding: 0;
+  border-left: 1px solid #ffffff55;
+  border-radius: 0;
+}
+#menu {
+  bottom: calc(var(--bar) + 6px);
+  left: 8px;
+  padding: 14px;
+  width: min(350px, 100vw - 16px);
+  border-radius: 14px;
+  box-shadow: 0 15px 55px #08041977;
+  max-height: calc(100% - var(--bar) - 12px);
+  overflow: auto;
+}
+#menu header,
+.preferences {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px 14px;
+}
+#menu header {
+  font-size: 18px;
+  border-bottom: 1px solid var(--edge);
+}
+#menu small {
+  font: 12px monospace;
+  color: var(--active);
+}
+#menu .shortcut {
+  width: 100%;
+}
+.preferences {
+  border-top: 1px solid var(--edge);
+  font-size: 12px;
+  padding: 12px 4px;
+}
+.preferences button,
+#menu > a {
+  padding: 8px;
+}
+.preferences [aria-pressed='true'] {
+  background: #ffffff24;
+  color: var(--active);
+}
+#menu > a {
+  display: block;
+  font-size: 13px;
+}
+#apps {
+  margin: 6px 0;
+}
+.window {
+  position: absolute;
+  background: #0b1020;
+  border: 1px solid #747993;
+  border-radius: 11px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 22px 68px #05031588;
+  overflow: hidden;
+  resize: both;
+  min-width: min(340px, 100%);
+  min-height: min(280px, 100%);
+  max-width: 100%;
+  max-height: 100%;
+}
+.window[hidden] {
+  display: none;
+}
+.window.full {
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  resize: none;
+  border-radius: 0;
+}
+.title {
+  display: flex;
+  gap: 8px;
+  height: 42px;
+  flex: none;
+  align-items: center;
+  padding: 4px 5px 4px 12px;
+  background: #222638;
+  font-size: 13px;
+  user-select: none;
+  touch-action: none;
+  cursor: move;
+}
+.title span {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.title button,
+.title a {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 32px;
+  font-size: 17px;
+}
+.title button:last-child:hover {
+  background: #b63961;
+}
+.window iframe,
+.terminal {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  min-height: 0;
+}
+.terminal {
+  overflow: auto;
+  background: #0b1019;
+  color: #adf1dd;
+  padding: 20px;
+  font:
+    14px/1.7 Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+}
+.terminal pre {
+  margin: 0;
+  white-space: pre-wrap;
+  font: inherit;
+}
+.terminal label {
+  display: flex;
+  gap: 8px;
+  color: var(--active);
+}
+.terminal input {
+  min-width: 0;
+  flex: 1;
+  background: transparent;
+  color: white;
+  outline: none;
+  border: none;
+  font: inherit;
+}
+@media (max-width: 800px) {
+  #tasks span {
+    display: none;
+  }
+  footer {
+    gap: 3px;
+    padding: 6px;
+  }
+  footer button,
+  footer a {
+    padding: 0 8px;
+  }
+  #tasks button {
+    padding: 0 5px;
+  }
+  #shortcuts {
+    padding: 6px;
+    gap: 1px;
+  }
+  #shortcuts .shortcut {
+    font-size: 12px;
+    width: 96px;
+  }
+  #shortcuts svg {
+    width: 40px;
+    height: 40px;
+  }
+  .title {
+    gap: 3px;
+  }
+}
+@media (max-height: 540px) {
+  #shortcuts .shortcut {
+    min-height: 0;
+    padding: 5px;
+    font-size: 11px;
+  }
+  #shortcuts svg {
+    width: 32px;
+    height: 32px;
+  }
+}

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>3D GitHub City · m190 OS</title>
+    <meta
+      name="description"
+      content="Explore the public repositories of m190Owner as a three-dimensional city."
+    />
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="stylesheet" href="/os/lab.css" />
+    <script defer src="/os/lab.js"></script>
+    <script defer src="city.js"></script>
+    <style>
+      .city {
+        --color: #ffc989;
+      }
+      .info,
+      #legend,
+      #error {
+        position: absolute;
+        border: 1px solid #ffffff24;
+        background: #091327ef;
+        border-radius: 12px;
+        padding: 12px;
+        z-index: 1;
+      }
+      .info {
+        bottom: 90px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: max-content;
+        max-width: 96%;
+      }
+      .info select {
+        min-width: 0;
+        max-width: 38vw;
+      }
+      .info a {
+        white-space: nowrap;
+        font-size: 13px;
+        color: var(--color);
+      }
+      #facts {
+        font:
+          12px/1.6 Consolas,
+          monospace;
+      }
+      #legend {
+        right: 14px;
+        top: 18px;
+        max-width: min(300px, 95%);
+        font-size: 13px;
+      }
+      #legend summary {
+        cursor: pointer;
+      }
+      #legend p {
+        margin: 10px 0;
+      }
+      #languages {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      #error {
+        top: 45%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: max-content;
+        max-width: 95%;
+      }
+      @media (max-width: 620px) {
+        #legend {
+          padding: 7px;
+          font-size: 11px;
+          right: 8px;
+          top: 8px;
+        }
+        .info {
+          gap: 6px;
+          padding: 8px;
+          flex-wrap: wrap;
+          width: calc(100% - 22px);
+          justify-content: space-between;
+          bottom: 80px;
+        }
+        #facts {
+          order: 3;
+          width: 100%;
+          text-align: center;
+        }
+        .info select {
+          max-width: none;
+          flex: 1;
+        }
+        .city .overlay small {
+          display: block;
+          max-width: calc(100vw - 118px);
+          letter-spacing: 0.6px;
+        }
+      }
+    </style>
+  </head>
+  <body class="city">
+    <nav><a href="/os/">▦ &nbsp;m190 OS</a><strong>3D GitHub City</strong><a href="/">Home ↗</a></nav>
+    <main>
+      <canvas
+        class="scene"
+        id="city"
+        tabindex="0"
+        aria-label="3D GitHub City. Drag to orbit, pinch or scroll to zoom. Choose a project below."
+      ></canvas>
+      <header class="overlay">
+        <small id="feed">Loading repositories…</small>
+        <h1>3D GitHub City</h1>
+        <p>Drag to orbit · Scroll to zoom · Select a tower</p>
+      </header>
+      <details id="legend">
+        <summary>Map key</summary>
+        <p>
+          One tower per public project. Height follows repository size on a logarithmic scale. Colour
+          shows the primary language. A gold beacon marks starred projects.
+        </p>
+        <div id="languages"></div>
+      </details>
+      <section class="info">
+        <select aria-label="Select repository" id="repos"></select
+        ><span id="facts"></span><a id="visit" target="_blank" rel="noopener">GitHub ↗</a>
+      </section>
+      <div class="dock row">
+        <button id="left" aria-label="Rotate left">↶</button
+        ><button id="right" aria-label="Rotate right">↷</button>
+        <button id="less" aria-label="Zoom out">−</button
+        ><button id="more" aria-label="Zoom in">+</button><button id="home">Reset</button
+        ><button class="primary" id="orbit">Orbit</button>
+      </div>
+      <p id="error" hidden>Couldn’t load projects. <button id="retry">Retry</button></p>
+    </main>
+    <noscript>Enable JavaScript to run 3D GitHub City.</noscript>
+  </body>
+</html>

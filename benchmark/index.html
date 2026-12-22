@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Hardware Benchmark · m190 OS</title>
+    <meta
+      name="description"
+      content="Measure browser CPU, graphics and animation performance on this device."
+    />
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="stylesheet" href="/os/lab.css" />
+    <script defer src="/os/lab.js"></script>
+    <script defer src="benchmark.js"></script>
+    <style>
+      .benchmark {
+        --color: #85f2ca;
+      }
+      progress {
+        width: 100%;
+        accent-color: var(--color);
+        height: 7px;
+        margin: 22px 0;
+      }
+      #metrics {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 20px;
+      }
+      article h2 {
+        font:
+          600 32px/1.6 Consolas,
+          monospace;
+      }
+      .panel p {
+        font-size: 13px;
+      }
+      #preview {
+        width: 100%;
+        background: #070d1b;
+        margin: 20px 0 12px;
+        border-radius: 8px;
+      }
+      table {
+        width: 100%;
+        margin: 18px 0;
+        border-collapse: collapse;
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+      }
+      td,
+      th {
+        padding: 9px 6px;
+        text-align: right;
+        border-bottom: 1px solid var(--edge);
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+      }
+    </style>
+  </head>
+  <body class="benchmark">
+    <nav>
+      <a href="/os/">▦ &nbsp;m190 OS</a><strong>Hardware Benchmark</strong><a href="/">Home ↗</a>
+    </nav>
+    <main>
+      <small>Performance lab &nbsp; / &nbsp; Local only</small>
+      <h1>Hardware Benchmark</h1>
+      <p>
+        Run three short browser tests. Keep this tab visible and close busy apps for a fair comparison.
+        Results stay on this device.
+      </p>
+      <section class="panel" style="margin: 24px 0">
+        <div class="row">
+          <button id="run" class="primary">Run benchmark</button
+          ><button id="cancel" disabled>Stop</button><span role="status" id="status">Ready</span>
+        </div>
+        <progress id="progress" max="3" value="0" aria-label="Tests completed"></progress>
+        <div id="metrics">
+          <article>
+            <small>CPU · single worker</small>
+            <h2 id="cpu">—</h2>
+            <p>Million arithmetic loops per second</p>
+          </article>
+          <article>
+            <small>WebGL · 512²</small>
+            <h2 id="gpu">—</h2>
+            <p>Million shaded pixels per second</p>
+          </article>
+          <article>
+            <small>Canvas · 2,000 sprites</small>
+            <h2 id="fps">—</h2>
+            <p>Frames per second</p>
+          </article>
+        </div>
+        <canvas id="preview" width="800" height="220" aria-label="Animation test"></canvas>
+        <p id="hardware"></p>
+      </section>
+      <div class="panel">
+        <div class="row">
+          <h2>Recent runs</h2>
+          <button id="export" disabled>Download JSON</button>
+        </div>
+        <div style="overflow: auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Local time</th>
+                <th>CPU</th>
+                <th>WebGL</th>
+                <th>FPS</th>
+              </tr>
+            </thead>
+            <tbody id="history"></tbody>
+          </table>
+        </div>
+        <p id="saved"></p>
+      </div>
+      <p style="margin-top: 18px">
+        Compare runs in the same browser. Power settings, display refresh rate and software graphics can
+        affect these results. WebGL measures the whole rendering path, including synchronization.
+      </p>
+    </main>
+    <noscript>Enable JavaScript to run Hardware Benchmark.</noscript>
+  </body>
+</html>

@@ -339,23 +339,31 @@ document.getElementById('music-toggle').addEventListener('click', () => {
 const hamburger = document.getElementById('hamburger');
 const mobileNav = document.getElementById('mobile-nav');
 
+function setMenu(open) {
+    hamburger.classList.toggle('open', open);
+    hamburger.setAttribute('aria-expanded', String(open));
+    mobileNav.classList.toggle('open', open);
+}
 hamburger.addEventListener('click', (e) => {
     e.stopPropagation();
-    hamburger.classList.toggle('open');
-    mobileNav.classList.toggle('open');
+    setMenu(!mobileNav.classList.contains('open'));
 });
 
 mobileNav.querySelectorAll('.nav-link').forEach(link => {
     link.addEventListener('click', () => {
-        hamburger.classList.remove('open');
-        mobileNav.classList.remove('open');
+        setMenu(false);
     });
 });
 
 document.addEventListener('click', (e) => {
     if (!hamburger.contains(e.target) && !mobileNav.contains(e.target)) {
-        hamburger.classList.remove('open');
-        mobileNav.classList.remove('open');
+        setMenu(false);
+    }
+});
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && mobileNav.classList.contains('open')) {
+        setMenu(false);
+        hamburger.focus();
     }
 });
 

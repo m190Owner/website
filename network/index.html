@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Network Visualizer · m190 OS</title>
+    <meta
+      name="description"
+      content="Explore an animated HTTPS request through DNS, a web server and a database."
+    />
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="stylesheet" href="/os/lab.css" />
+    <script defer src="/os/lab.js"></script>
+    <script defer src="network.js"></script>
+    <style>
+      .network svg {
+        width: 100%;
+        display: block;
+        max-height: 36vh;
+        margin: 0 auto 12px;
+      }
+      .network .panel h2 {
+        margin: 12px 0 6px;
+      }
+      #timeline button {
+        display: grid;
+        grid-template-columns: 1fr 2fr 65px;
+        align-items: center;
+        text-align: left;
+        width: 100%;
+        margin: 5px 0;
+        gap: 10px;
+        font-size: 13px;
+      }
+      #timeline button[aria-current='true'] {
+        border-color: var(--color);
+        background: #14304c;
+      }
+      #timeline i {
+        display: block;
+        background: var(--color);
+        height: 6px;
+        border-radius: 4px;
+      }
+      #timeline span {
+        text-align: right;
+        font-family: monospace;
+      }
+      @media (max-width: 500px) {
+        #timeline button {
+          grid-template-columns: 1fr 1fr 60px;
+        }
+        .network svg {
+          width: calc(100% + 24px);
+          margin-left: -12px;
+        }
+      }
+    </style>
+  </head>
+  <body class="network">
+    <nav>
+      <a href="/os/">▦ &nbsp;m190 OS</a><strong>Network Visualizer</strong><a href="/">Home ↗</a>
+    </nav>
+    <main>
+      <small>Interactive simulation · HTTPS</small>
+      <h1>Network Visualizer</h1>
+      <p>
+        Follow a request for <b>/projects/</b> on a fictional site. Compare the steps and timings across
+        connections.
+      </p>
+      <div class="row" style="margin: 22px 0">
+        <select id="scenario" aria-label="Connection scenario">
+          <option value="cold">First visit</option>
+          <option value="warm">Cached DNS</option>
+          <option value="slow">Slow connection</option>
+          <option value="fail">DNS failure</option>
+        </select>
+        <button class="primary" id="play">Send request</button><button id="step">Step →</button
+        ><button id="reset">Reset</button>
+      </div>
+      <section class="panel">
+        <svg
+          viewBox="0 0 600 284"
+          role="img"
+          aria-label="Browser connects to DNS and the web server. Only the server contacts the database."
+        >
+          <path
+            d="M80 173 L265 54 M80 173H308 M308 173H520"
+            fill="none"
+            stroke="#354b72"
+            stroke-width="3"
+            stroke-dasharray="5 5"
+          />
+          <path id="trail" fill="none" stroke="var(--color)" stroke-width="4" />
+          <g id="nodes"></g>
+          <circle id="packet" r="8" fill="#ffcf77" stroke="#fff2cb" stroke-width="2" />
+        </svg>
+        <div class="row" style="justify-content: space-between">
+          <small id="phase"></small><strong id="timing"></strong>
+        </div>
+        <h2 role="status" id="title"></h2>
+        <p id="explain"></p>
+      </section>
+      <h2 style="margin: 22px 0 12px">Request timeline</h2>
+      <div id="timeline"></div>
+      <p style="margin-top: 16px">
+        Illustrative timings in milliseconds. Playback is slowed down to show each exchange. No traffic
+        is captured or sent by the simulation.
+      </p>
+    </main>
+    <noscript>Enable JavaScript to run Network Visualizer.</noscript>
+  </body>
+</html>

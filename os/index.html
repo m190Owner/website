@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>m190 OS · Logan Sandivar</title>
+    <meta name="theme-color" content="#101327" />
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="stylesheet" href="desktop.css" />
+    <script defer src="wallpaper.js"></script>
+    <script defer src="desktop.js"></script>
+  </head>
+  <body>
+    <canvas id="wallpaper" aria-hidden="true"></canvas>
+    <main id="desktop" aria-label="m190 OS desktop">
+      <nav id="shortcuts" aria-label="Apps"></nav>
+      <div id="windows"></div>
+    </main>
+    <section id="menu" hidden aria-label="Start menu">
+      <header><b>m190 OS</b><small>v1.0</small></header>
+      <div id="apps"></div>
+      <div class="preferences">
+        Wallpaper <button data-palette="sunset">Dusk</button
+        ><button data-palette="night">Midnight</button><button data-palette="dawn">Dawn</button>
+      </div>
+      <a href="/">← Back to logansandivar.com</a>
+    </section>
+    <footer>
+      <button id="start" aria-controls="menu" aria-expanded="false"><i></i> m190</button>
+      <div id="tasks"></div>
+      <a href="/" title="Back to website" aria-label="Back to website"
+        ><svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+        >
+          <path d="M2 11 12 3 22 11 M5 9V21H10V15H14V21H19V9" /></svg
+      ></a>
+      <time id="clock"></time>
+      <button id="show" title="Show desktop" aria-label="Show desktop"></button>
+    </footer>
+    <noscript>Enable JavaScript to open the desktop.</noscript>
+  </body>
+</html>

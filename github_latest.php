@@ -22,6 +22,10 @@ if (file_exists($cacheFile)) {
     }
 }
 
+if (!function_exists('curl_init')) {
+    echo file_exists($cacheFile) ? file_get_contents($cacheFile) : json_encode(['ok' => false]);
+    exit;
+}
 $ch = curl_init('https://api.github.com/users/m190Owner/repos?sort=created&direction=desc&per_page=100&type=public');
 curl_setopt_array($ch, [
     CURLOPT_RETURNTRANSFER => true,
@@ -54,6 +58,7 @@ foreach ($repos as $r) {
             'description' => $r['description'] ?? '',
             'url'         => $r['html_url'],
             'stars'       => $r['stargazers_count'] ?? 0,
+            'size_kb'     => $r['size'] ?? 0,
             'language'    => $r['language'] ?? '',
         ];
     }

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Infinite Zoom · m190 OS</title>
+    <meta name="description" content="Travel through an endless sequence of illustrated worlds." />
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="stylesheet" href="/os/lab.css" />
+    <script defer src="/os/lab.js"></script>
+    <script defer src="zoom.js"></script>
+  </head>
+  <body class="zoom">
+    <nav><a href="/os/">▦ &nbsp;m190 OS</a><strong>Infinite Zoom</strong><a href="/">Home ↗</a></nav>
+    <main>
+      <canvas
+        class="scene"
+        id="world"
+        aria-label="Nested worlds. Scroll, pinch, drag vertically or use arrow keys to zoom."
+        tabindex="0"
+      ></canvas>
+      <header class="overlay">
+        <small id="layer"></small>
+        <h1 id="place"></h1>
+        <p>Scroll, pinch or drag to dive through the portal.</p>
+      </header>
+      <div class="dock row">
+        <button id="out" aria-label="Zoom out">−</button><output id="scale"></output
+        ><button id="in" aria-label="Zoom in">+</button>
+        <button class="primary" id="travel">Auto dive</button><button id="reset">Reset</button>
+      </div>
+    </main>
+    <noscript>Enable JavaScript to run Infinite Zoom.</noscript>
+  </body>
+</html>
