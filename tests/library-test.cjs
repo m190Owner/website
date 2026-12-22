@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 127);
+  assert.equal(A.games.length, 128);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -491,6 +491,35 @@ test('Arcade Pass restores towers, riders, net throws, constellation angles and 
   assert.equal(require('../arcade/packs/glade.js').replay(0, read('glade').logs[0]).score, 12);
   assert.equal(require('../arcade/packs/orrery.js').view(0, read('orrery').angles[0]).pass, true);
   assert.equal(require('../arcade/packs/soar.js').replay(0, read('soar').records[0]).status, 'Home');
+});
+test('Arcade Pass restores witness marks, fishing modes, circuits, a local hex duel and an old star map', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['alibi', 'angler', 'marquee', 'shoves', 'orrery'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  saves.alibi.logs[0] = [0, 6, 10];
+  saves.angler.timed = true;
+  saves.angler.logs[10] = [7, 7];
+  saves.marquee.logs[4] = [65, 24];
+  saves.shoves.local = true;
+  saves.shoves.logs[8] = [77];
+  saves.orrery.angles[0] = [35, 0, 0];
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, 0, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  assert.deepEqual(JSON.parse(dest.getItem(A.key)).installed, pass.installed);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  assert.ok(require('../arcade/packs/alibi.js').replay(0, read('alibi').logs[0]).closed);
+  assert.equal(require('../arcade/packs/angler.js').replay(0, read('angler').logs[10]).distance, 6);
+  assert.equal(require('../arcade/packs/marquee.js').build(read('marquee').logs[4]).at(-1), 63);
+  assert.equal(require('../arcade/packs/shoves.js').replay(0, read('shoves').logs[8]).turn, 2);
+  assert.ok(require('../arcade/packs/orrery.js').view(0, read('orrery').angles[0]).pass);
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),

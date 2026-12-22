@@ -5173,6 +5173,82 @@ test('marquee pointer input, duplicate rejection, chase and shortest hints work 
   }
   assert.equal(s.best[17], 5);
 });
+test('shoves all eight computer opponents lose to two ring outs after mid-bout saves', () => {
+  const G = require('../arcade/packs/shoves.js'),
+    keys = {},
+    surfaces = [],
+    plans = [
+      [77, 82, 19, 48, 88, 58],
+      [111, 89, 78, 107, 39, 31],
+      [88, 48, 72, 63],
+      [107, 89, 38, 63, 47, 18, 88, 8, 26],
+      [63, 72, 83, 32],
+      [106, 42, 93, 83, 88, 24, 39, 59],
+      [93, 83, 72, 88, 83, 33],
+      [83, 89, 113, 47, 93, 20, 43, 63, 56, 87, 77],
+    ];
+  let s = M.start.shoves();
+  for (const [k, plan] of plans.entries()) {
+    cabinet(A.get('shoves'), s, keys, [], surfaces);
+    for (const [i, m] of plan.entries()) {
+      if (i === 2) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('shoves'), s, keys, [], surfaces);
+      }
+      const [x, y] = G.hex[Math.floor(m / 6)];
+      surfaces.at(-1).onpointerdown([222 + x * 84 + y * 42, 246 + y * 73]);
+      keys[(m % 6) + 1]();
+      keys.x();
+    }
+    const t = G.replay(k, s.logs[k]);
+    assert.equal(t.winner, 1);
+    assert.equal(t.score[0], 2);
+    assert.equal(s.best[k], plan.length);
+    keys.n();
+  }
+});
+test('shoves line strength, pits, edge safety and forty turn limit', () => {
+  const G = require('../arcade/packs/shoves.js'),
+    t = G.start(0);
+  t.board.fill(0);
+  t.board[7] = t.board[8] = 1;
+  t.board[9] = t.board[10] = 2;
+  assert.equal(G.move(t, 42), undefined);
+  assert.equal(G.move(t, 45), undefined);
+  t.board[10] = -1;
+  const win = G.move(t, 42);
+  assert.equal(win.score[0], 1);
+  assert.equal(win.board[10], -1);
+  assert.equal(win.board[9], 1);
+  const final = G.move({ ...G.start(0), ply: 39 }, 77);
+  assert.equal(final.winner, 3);
+  assert.equal(G.moves(final).length, 0);
+});
+test('shoves duel has separate moves, directional taps and single turn undo', () => {
+  const s = M.start.shoves(),
+    keys = {},
+    surfaces = [],
+    click = cabinet(A.get('shoves'), s, keys, [], surfaces);
+  keys.h();
+  keys.x();
+  assert.equal(s.logs[0].length, 2);
+  click('Local duel');
+  const tap = (x, y) => surfaces[0].onpointerdown([x, y]);
+  tap(96, 319);
+  tap(626, 167);
+  tap(580, 247);
+  assert.deepEqual(s.logs[8], [77]);
+  keys.h();
+  keys.x();
+  keys.z();
+  assert.deepEqual(s.logs[8], [77]);
+  keys.m();
+  keys.z();
+  assert.deepEqual(s.logs[0], []);
+  assert.deepEqual(s.logs[8], [77]);
+  s.logs[8].push(114);
+  assert.ok(!M.valid('shoves', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

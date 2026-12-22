@@ -1408,6 +1408,17 @@
     '#ffd66c',
     'marquee',
   ]);
+  rows.push([
+    'shoves',
+    'Ring Rush',
+    'Strategy',
+    'Push opposing stones out of a hexagonal ring. Build a stronger line or spring a trap beside a pit.',
+    'rings',
+    8,
+    'Ring Champion',
+    '#86f0ca',
+    'shoves',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

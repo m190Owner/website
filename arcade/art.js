@@ -2227,6 +2227,19 @@ function cover(canvas, id, color) {
       }
     return;
   }
+  if (id === 'shoves') {
+    for (let j = -1; j <= 1; j++)
+      for (let x = 24 + j * 18; x < 240; x += 39) {
+        dot(x, 60 + j * 34, 18, '#484363');
+        if (!j && x < 184) {
+          dot(x, 60, 15, x < 118 ? gold : color);
+          dot(x, 60, 6, dark);
+        }
+      }
+    line(95, 60, 183, 60, white, 4);
+    for (let d of [-1, 1]) line(165, 60 + d * 12, 183, 60, white, 4);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

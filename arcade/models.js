@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    shoves: () => ({
+      page: 0,
+      local: false,
+      logs: Array.from({ length: 16 }, () => []),
+      best: Array(8).fill(0),
+    }),
     marquee: () => ({
       page: 0,
       playing: false,
@@ -1885,6 +1891,15 @@
               a.length <= 6 &&
               a.every((m, j) => int(m, 319) && Math.floor(m / 8) % 8 < j + 3 && m % 8 < j + 3),
           )
+        );
+      case 'shoves':
+        return (
+          int(s.page, 7) &&
+          typeof s.local === 'boolean' &&
+          list(s.best, 8, 20) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 16 &&
+          s.logs.every((a) => Array.isArray(a) && a.length <= 40 && a.every((m) => int(m, 113)))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
