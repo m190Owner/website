@@ -2184,6 +2184,22 @@ function cover(canvas, id, color) {
     });
     return;
   }
+  if (id === 'alibi') {
+    for (let i = 0; i < 3; i++) {
+      const x = 45 + 75 * i,
+        y = i === 1 ? 46 : 59,
+        col = [blue, gold, pink][i];
+      r(x - 33, y - 38, 66, 87, col);
+      r(x - 30, y - 35, 60, 81, dark);
+      dot(x, y, 21, col);
+      r(x - 21, y - 24, 42, 14, col);
+      r(x - 28, y - 12, 56, 5, white);
+      for (const a of [-1, 1]) dot(x + a * 8, y, 4, dark);
+      r(x - 8, y + 10, 16, 3, dark);
+      txt(i === 1 ? '?' : '•', x, y + 41, 21, white);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

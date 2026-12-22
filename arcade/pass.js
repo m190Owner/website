@@ -1375,6 +1375,17 @@
     '#80dfff',
     'orrery',
   ]);
+  rows.push([
+    'alibi',
+    'The Alibi Club',
+    'Puzzle',
+    'Question five unreliable witnesses. Identify the liars and the person behind each disappearance.',
+    'cases',
+    12,
+    'Truth Teller',
+    '#ffcc67',
+    'alibi',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

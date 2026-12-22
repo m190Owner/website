@@ -93,6 +93,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 122 | Breakaway Club. Ten timed cycling stages with rider forecasts, drafting, elevation, wind, feed zones, undo and tactical coaching. |
 | 123 | Glow Garden. Twelve firefly swarms with moving moths, three delayed nets, landing previews, fine timing, rewind and perfect catches. |
 | 124 | Parallax Atlas. Twelve spatial star maps with three-axis rotation, drag controls, a second projection, matching aids and perfect alignment awards. Backup verification covers 121–124 alongside Thermal Run. |
+| 125 | The Alibi Club. Twelve uniquely solvable mysteries with paired testimonies, honesty links, contradiction feedback and case records. |
 
 ## First 35 concepts
 

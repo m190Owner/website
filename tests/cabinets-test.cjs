@@ -4981,6 +4981,64 @@ test('orrery drag and dial controls distinguish a close match from perfect, and 
   s.angles[0][1] = 7;
   assert.ok(!M.valid('orrery', s));
 });
+test('alibi twelve unique assignments close the cases after a saved interrogation', () => {
+  const G = require('../arcade/packs/alibi.js'),
+    keys = {};
+  let s = M.start.alibi();
+  for (const [k, l] of G.cases.entries()) {
+    const sol = G.solve(l);
+    assert.equal(sol.length, 1);
+    const [{ who, lies }] = sol;
+    cabinet(A.get('alibi'), s, keys);
+    for (let i = 0; i < l.lines.length; i++) if ((lies >> i) & 1) keys[i + 1]();
+    s = JSON.parse(JSON.stringify(s));
+    cabinet(A.get('alibi'), s, keys);
+    for (let i = 0; i < who; i++) keys.ArrowDown();
+    keys.a();
+    keys.f();
+    assert.ok(G.replay(k, s.logs[k]).closed);
+    assert.equal(s.best[k], 1);
+    keys.n();
+  }
+  assert.equal(s.page, 0);
+});
+test('alibi lying and stealing are independent, with paired claims and double negatives', () => {
+  const G = require('../arcade/packs/alibi.js');
+  assert.ok(G.truth('!02', 1, 1));
+  assert.ok(!G.truth('=02', 1, 1));
+  assert.ok(G.truth('?23', 2, 0));
+  assert.ok(!G.truth('b', 1, 1));
+  assert.ok(G.truth('5', 1, 1));
+  const v = G.check(G.cases[0], 0, 1);
+  assert.deepEqual(v.bad[0], [true, false]);
+  assert.ok(!v.pass);
+  assert.ok(G.check(G.cases[0], 1, 1).pass);
+  assert.ok(G.check(G.cases[2], 2, 6).pass);
+});
+test('alibi wrong filings cost an attempt, undo and reopen retain the record', () => {
+  const s = M.start.alibi(),
+    keys = {},
+    surfaces = [],
+    click = cabinet(A.get('alibi'), s, keys, [], surfaces);
+  keys.f();
+  assert.deepEqual(s.logs[0], []);
+  const tap = (x, y) => surfaces[0].onpointerdown([x, y]);
+  tap(40, 220);
+  tap(600, 220);
+  keys.f();
+  assert.equal(s.best[0], 0);
+  tap(600, 300);
+  keys.f();
+  assert.equal(s.best[0], 2);
+  click('Undo');
+  click('Reopen');
+  assert.deepEqual(s.logs[0], []);
+  assert.equal(s.best[0], 2);
+  for (let i = 0; i < 242; i++) keys[1]();
+  assert.ok(M.valid('alibi', s));
+  s.logs[0].push(11);
+  assert.ok(!M.valid('alibi', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

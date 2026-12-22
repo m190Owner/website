@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    alibi: () => ({
+      page: 0,
+      logs: Array.from({ length: 12 }, () => []),
+      offsets: Array(12).fill(0),
+      best: Array(12).fill(0),
+    }),
     orrery: () => ({
       page: 0,
       fine: false,
@@ -1835,6 +1841,15 @@
               a.length === 3 &&
               a.every((v) => typeof v === 'number' && int(v + 180, 359) && v % 5 === 0),
           )
+        );
+      case 'alibi':
+        return (
+          int(s.page, 11) &&
+          list(s.best, 12, 100239) &&
+          list(s.offsets, 12, 99999) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 12 &&
+          s.logs.every((a) => Array.isArray(a) && a.length <= 240 && a.every((m) => int(m, 10)))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
