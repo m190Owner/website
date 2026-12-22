@@ -293,9 +293,23 @@ h1 em {
 }
 .cards {
   display:grid;
-  grid-template-columns:1fr 1fr;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));
   gap:26px;
   margin-top:42px
+}
+.card-art.dunes-art {
+  background:
+    radial-gradient(ellipse 95% 55% at 95% 115%,#46213a 99%,transparent 100%),
+    radial-gradient(ellipse 88% 48% at 0% 100%,#923c3e 99%,transparent 100%),
+    radial-gradient(ellipse 80% 50% at 90% 93%,#d47446 99%,transparent 100%),
+    radial-gradient(circle at 64% 38%,#fff0b3 0 41px,transparent 42px),
+    linear-gradient(#352856,#dd6958 50%,#ffb464);
+}
+.dunes-art .art-label { color:#fff0b3; text-shadow:0 1px 3px #231329; }
+@media(max-width:650px) {
+  .brand .tiny,.nav-home { display:none }
+  .site-nav { flex-wrap:wrap; gap:10px }
+  .nav-links { gap:10px }
 }
 .game-card {
   text-decoration:none;

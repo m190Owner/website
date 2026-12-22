@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#141419" />
+    <meta
+      name="description"
+      content="Collect one million bytes, one grain of sand at a time. A slow, quiet incremental game across 100 dunes."
+    />
+    <title>Byte Dunes · Micro Arcade</title>
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="stylesheet" href="dunes.css" />
+    <script defer src="game.js"></script>
+    <script defer src="landscape.js"></script>
+    <script defer src="play.js"></script>
+  </head>
+  <body>
+    <nav>
+      <a href="../">← &nbsp; Micro Arcade</a><span id="save">Local save</span
+      ><button id="sound" aria-pressed="false">Sound off</button><button id="help">How to play</button>
+    </nav>
+    <main>
+      <header>
+        <div>
+          <small>03 &nbsp; / &nbsp; SAND COLLECTION</small>
+          <h1>Byte Dunes<span>.</span></h1>
+        </div>
+        <section class="total" aria-label="Lifetime collection">
+          <div><b id="collected">0</b> / 1,000,000 bytes</div>
+          <progress id="progress" aria-label="Lifetime bytes" max="1000000" value="0"></progress>
+        </section>
+      </header>
+      <div class="layout">
+        <section class="field">
+          <div class="scene">
+            <canvas
+              id="sand"
+              tabindex="0"
+              role="button"
+              aria-label="Collect sand. Hold Space or Enter to scoop. Use left and right arrows to move."
+              aria-describedby="hint"
+            ></canvas>
+            <div class="location">
+              <small id="dune">DUNE 01 / 100</small>
+              <h2 id="area">Copper Basin</h2>
+            </div>
+            <div id="remaining"></div>
+            <div id="toast" role="status"></div>
+            <div id="victory" hidden>
+              <small>100 DUNES CLEARED</small>
+              <h2>One million bytes.</h2>
+              <p id="recap"></p>
+              <button id="again">Play again</button>
+            </div>
+          </div>
+          <div class="under">
+            <p id="hint">Hold and drag across the sand to collect. Each grain is one byte.</p>
+            <div class="seam">
+              <span id="seam">Rich seam</span
+              ><progress max="100" value="0" id="meter" aria-label="Rich seam progress"></progress
+              ><span id="streak"></span>
+            </div>
+          </div>
+        </section>
+        <aside>
+          <div class="wallet">
+            <small>AVAILABLE BYTES</small><strong id="balance">0</strong>
+            <p>Spent bytes still count toward your goal.</p>
+          </div>
+          <h2>Workshop</h2>
+          <div id="shop"></div>
+        </aside>
+      </div>
+      <section class="route">
+        <div>
+          <h2>Your crossing</h2>
+          <span id="cleared">0 / 100 dunes cleared</span>
+        </div>
+        <div id="map" aria-hidden="true"></div>
+      </section>
+      <footer>
+        <span id="away">Your progress saves in this browser.</span
+        ><button id="restart">Reset game</button>
+      </footer>
+    </main>
+    <dialog id="instructions" aria-labelledby="guide">
+      <small>FIELD GUIDE</small>
+      <h2 id="guide">Collect a million grains</h2>
+      <p>
+        Hold your finger or mouse on the sand. Drag to choose where to dig. Using a keyboard, focus the
+        landscape and hold Space or Enter. Move with the arrow keys.
+      </p>
+      <p>
+        After 100 hand scoops, you hit a rich seam. Your next 12 scoops collect twice as much. Clear
+        10,000 grains to reach a fresh dune. The sky changes every 10 dunes.
+      </p>
+      <p>
+        Spend your available bytes to dig faster or build a wind catcher. It works while you’re away for
+        up to four hours per visit. Progress stays in this browser.
+      </p>
+      <form method="dialog"><button>Got it</button></form>
+    </dialog>
+    <dialog id="confirm" aria-labelledby="question">
+      <h2 id="question">Start over?</h2>
+      <p>This erases your Byte Dunes collection and tools in this browser.</p>
+      <form method="dialog">
+        <button value="cancel">Keep playing</button><button value="reset">Start over</button>
+      </form>
+    </dialog>
+    <noscript>Enable JavaScript to collect the sand.</noscript>
+  </body>
+</html>

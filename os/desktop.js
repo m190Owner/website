@@ -36,6 +36,12 @@ const programs = {
     '#e0f581',
     '<path d="M13 13H35Q40 13 42 23L44 35Q43 42 36 36L30 30H18L12 36Q5 42 4 35L6 23Q8 13 13 13Z M14 18v8m-4-4h8m13 2h1m3-5h1"/>',
   ],
+  dunes: [
+    'Byte Dunes',
+    '/arcade/dunes/',
+    '#ffcc82',
+    '<circle cx="31" cy="14" r="8"/><path d="M3 30Q13 16 26 30T45 31V41H3Z M5 39Q20 37 30 27T45 24"/>',
+  ],
   projects: ['Projects', '/projects/', '#ffdc89', '<path d="M4 39V10h14l5 5h21v24Z M4 20h40"/>'],
 };
 const small = matchMedia('(max-width:800px), (max-height:500px)');
@@ -88,8 +94,8 @@ function shortcut(id) {
   b.onclick = () => launch(id);
   return b;
 }
-Object.keys(programs).forEach((id, i) => {
-  if (i < 6) $('shortcuts').append(shortcut(id));
+Object.keys(programs).forEach((id) => {
+  if (id !== 'projects') $('shortcuts').append(shortcut(id));
   $('apps').append(shortcut(id));
 });
 function terminal() {
