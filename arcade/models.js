@@ -2,6 +2,14 @@
 (function (root) {
   const games = {};
   const start = {
+    ice: () => ({
+      mode: 0,
+      drill: 0,
+      drills: 0,
+      titles: 0,
+      logs: [[], [], [], []],
+      seeds: [4, 6, 8, 0],
+    }),
     lantern: () => ({
       page: 0,
       log: Array.from({ length: 16 }, () => []),
@@ -611,6 +619,35 @@
           s.log.every((a) => Array.isArray(a) && a.length <= 14 && list(a, a.length, 80)) &&
           int(s.gold, (1 << s.best.filter(Boolean).length) - 1) &&
           int(s.hints, 65535)
+        );
+      case 'ice':
+        return (
+          int(s.mode, 4) &&
+          int(s.drill, 5) &&
+          int(s.drills, 63) &&
+          int(s.titles, 7) &&
+          list(s.seeds, 4, 999999) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 4 &&
+          s.logs.every(
+            (log) =>
+              Array.isArray(log) &&
+              log.length <= 30 &&
+              log.every(
+                (t) =>
+                  Array.isArray(t) &&
+                  t.length === 4 &&
+                  Number.isInteger(t[0]) &&
+                  Math.abs(t[0]) <= 22 &&
+                  int(t[1], 125) &&
+                  t[1] >= 42 &&
+                  [-1, 0, 1].includes(t[2]) &&
+                  Array.isArray(t[3]) &&
+                  t[3].length <= 67 &&
+                  list(t[3], t[3].length, 1200) &&
+                  t[3].every((n, i) => !i || n > t[3][i - 1]),
+              ),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

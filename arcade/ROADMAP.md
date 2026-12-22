@@ -28,6 +28,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 57 | Dead Letter Office. Eight linked mail cases with one verified solution each and saved drafts. |
 | 58 | Brasswing. Eight aerial duels with three ships, attack forecasts and saved flight logs. |
 | 59 | Lantern Press. Sixteen kirigami designs with multi-layer punches, individual drafts and unfolding. |
+| 60 | Pebble Ice. Six trick shots, three computer clubs and local curling with replayable match logs. |
 
 ## First 35 concepts
 

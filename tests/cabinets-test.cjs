@@ -104,6 +104,148 @@ function cabinet(g, s = M.start[g.id]?.() || {}, bindings = {}, frames = []) {
   };
 }
 for (const g of A.games.filter((g) => g.pack)) test('start and render ' + g.name, () => cabinet(g));
+function throwStone(keys, [angle, power, spin]) {
+  for (let i = 0; i < Math.abs(angle); i++) keys[angle < 0 ? 'ArrowUp' : 'ArrowDown']();
+  for (let i = 0; i < Math.abs(power - 79); i++) keys[power < 79 ? 'ArrowLeft' : 'ArrowRight']();
+  if (spin) keys.c();
+  if (spin < 0) keys.c();
+  keys.x();
+  keys.q();
+}
+test('six trick shots can be made with player controls including a curved shot around a guard', () => {
+  const s = M.start.ice(),
+    keys = {},
+    frames = [];
+  const click = cabinet(A.get('ice'), s, keys, frames);
+  const routes = [
+    [0, 79, 0],
+    [-8, 101, 0],
+    [-9, 81, 1],
+    [0, 95, 0],
+    [0, 79, 0],
+    [-2, 107, 0],
+  ];
+  for (const [i, shot] of routes.entries()) {
+    throwStone(keys, shot);
+    frames[0](0.05);
+    assert.equal(s.drills, (2 << i) - 1, 'shot ' + i);
+    if (i < 5) click('Next shot ›');
+  }
+});
+test('every computer club is beatable with legal throws and a replay between ends', () => {
+  const { restore, teamAt, finished, scorecard } = require('../arcade/packs/ice.js');
+  const games = [
+    [
+      [1, 82, 0],
+      [-11, 125, 1],
+      [-1, 80, 0],
+      [8, 109, -1],
+      [-9, 108, 1],
+      [0, 80, 0],
+      [1, 81, 0],
+      [0, 80, 0],
+      [3, 108, 0],
+    ],
+    [
+      [1, 82, 0],
+      [-11, 109, 1],
+      [-5, 124, 1],
+      [1, 80, 0],
+      [-6, 81, 1],
+      [6, 110, -1],
+      [3, 125, -1],
+      [1, 82, 0],
+      [-5, 109, 1],
+    ],
+    [
+      [1, 80, 0],
+      [-5, 109, 1],
+      [-10, 110, 1],
+      [-5, 125, 1],
+      [13, 110, -1],
+      [0, 109, 0],
+      [1, 82, 0],
+      [4, 110, -1],
+      [-3, 82, 1],
+      [-2, 110, 0],
+      [7, 109, 0],
+      [11, 108, -1],
+    ],
+  ];
+  let s = M.start.ice();
+  for (const [i, throws] of games.entries()) {
+    s.mode = i + 1;
+    const keys = {};
+    let click = cabinet(A.get('ice'), s, keys);
+    for (let j = 0; j <= 30; j++) {
+      const log = s.logs[i];
+      const { rounds, stones } = restore(log);
+      if (finished(rounds)) {
+        const [red, blue] = scorecard(rounds);
+        assert.ok(red > blue);
+        assert.equal(stones.length, 6);
+        break;
+      }
+      if (!teamAt(rounds, stones.length)) throwStone(keys, throws.shift());
+      else click('Finish blue shot');
+      assert.equal(log.length, j + 1);
+      if (log.length % 6 === 0) {
+        s = JSON.parse(JSON.stringify(s));
+        click = cabinet(A.get('ice'), s, keys);
+      }
+    }
+    assert.equal(s.titles, (2 << i) - 1);
+    assert.ok(M.valid('ice', s));
+  }
+});
+test('local curling saves sweep timing and has identical results with and without fast finish', () => {
+  const { restore } = require('../arcade/packs/ice.js');
+  function play(skip) {
+    const s = M.start.ice();
+    s.mode = 4;
+    const keys = {},
+      frames = [];
+    const click = cabinet(A.get('ice'), s, keys, frames);
+    click('Slide Red');
+    keys.x();
+    if (skip) keys.q();
+    else for (let j = 0; j < 90; j++) frames[0](0.05);
+    click('Slide Blue');
+    keys.q();
+    assert.ok(s.logs[3][0][3].length >= 66);
+    assert.equal(s.logs[3].length, 2);
+    return restore(s.logs[3]);
+  }
+  assert.deepEqual(play(true), play(false));
+});
+test('curling edge cases include tied distances, blank ends, contact and out of bounds', () => {
+  const { parked, standings, teamAt, finished, simulate } = require('../arcade/packs/ice.js');
+  assert.deepEqual(standings([parked(528, 188, 0), parked(568, 188, 1)]), [0, 0]);
+  assert.equal(
+    teamAt(
+      [
+        [0, 1],
+        [0, 0],
+      ],
+      0,
+    ),
+    1,
+  );
+  assert.ok(
+    !finished([
+      [0, 0],
+      [1, 0],
+      [0, 1],
+    ]),
+  );
+  assert.ok(finished(Array(5).fill([0, 0])));
+  assert.ok(simulate([], 0, 22, 125, 0)[0].out);
+  const clash = simulate([parked(525, 188, 1)], 0, 0, 125, 0);
+  assert.ok(clash[0].out && !clash[1].out);
+  const s = M.start.ice();
+  s.logs[0] = [[0, 75, 1, [1, 2, 2]]];
+  assert.ok(!M.valid('ice', s));
+});
 test('all lanterns can be folded through player controls, saved, unfolded and displayed together', () => {
   const L = require('../arcade/packs/lantern.js');
   let s = M.start.lantern();

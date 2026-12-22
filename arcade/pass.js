@@ -660,6 +660,17 @@
     '#ffd16c',
     'lantern',
   ]);
+  rows.push([
+    'ice',
+    'Pebble Ice',
+    'Strategy',
+    'Curl around guards, sweep the ice and steal the last point against three clubs or a friend.',
+    'wins',
+    9,
+    'Skip',
+    '#a4dcff',
+    'ice',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

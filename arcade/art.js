@@ -821,6 +821,28 @@ function cover(canvas, id, color) {
           }
     }
   }
+  if (id === 'ice') {
+    r(0, 0, 240, 120, '#bed7e6');
+    for (const [k, col] of [
+      [54, '#476cbd'],
+      [39, white],
+      [27, pink],
+      [12, white],
+    ])
+      dot(170, 60, k, col);
+    line(170, 0, 170, 120, '#283b5a44');
+    line(0, 60, 240, 60, '#283b5a44');
+    for (let i = 0; i < 9; i++) dot(12 + i * 12, 28 + i * i * 0.5, 2, dark);
+    for (const [x, y, col] of [
+      [126, 70, pink],
+      [181, 50, '#476cbd'],
+      [61, 86, '#476cbd'],
+    ]) {
+      dot(x, y + 2, 16, dark);
+      dot(x, y, 14, col);
+      r(x - 8, y - 3, 16, 6, white);
+    }
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
