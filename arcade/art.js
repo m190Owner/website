@@ -3388,6 +3388,30 @@ function cover(canvas, id, color) {
     for (let j = 0; j < 12; j++) r(6 + j * 19, 68 - 7 * (j % 4), 9, 3, blue);
     return;
   }
+  if (id === 'freekick') {
+    r(0, 46, 240, 80, '#218164');
+    for (let y = 48; y < 120; y += 16) r(0, y, 240, 8, '#15705a');
+    for (let x = 48; x <= 192; x += 12) r(x, 14, 1, 42, '#ccdcee99');
+    for (let y = 14; y < 56; y += 8) r(48, y, 144, 1, '#ccdcee99');
+    r(46, 11, 148, 4, white);
+    r(46, 12, 4, 46, white);
+    r(190, 12, 4, 46, white);
+    dot(169, 29, 11, gold);
+    dot(169, 29, 7, dark);
+    for (const x of [87, 106, 125]) {
+      r(x, 62, 5, 18, dark);
+      r(x + 8, 62, 5, 18, dark);
+      r(x - 1, 45, 15, 21, pink);
+      dot(x + 6, 39, 6, gold);
+    }
+    for (let j = 0; j < 16; j++) {
+      const t = j / 15;
+      dot(112 + 57 * t + 52 * Math.sin(t * Math.PI), 105 - 76 * t, 2, gold);
+    }
+    dot(112, 104, 11, white);
+    dot(112, 104, 5, dark);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

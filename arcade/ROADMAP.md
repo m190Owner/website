@@ -151,6 +151,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 180 | Railflip. Twelve magnetic tunnels with moving gates, gravity reversals, rechargeable air brakes, practice coaching, rewind and live ghost replays. Backup checks cover 177–180 and Faultline Freight. |
 | 181 | Ferry Flags. Ten hex maps, paired crossings, three opponent levels, route previews, tactical advice, saved local matches and move review. |
 | 182 | Seven Calls. Connect six coastal lines under deadlines and collect ten endings with a rewindable call log. |
+| 183 | Bend the Match. Twelve free kicks with jumping walls, spin, keeper dives, drag aiming, flight traces, coaching and best-goal replays. |
 
 ## First 35 concepts
 

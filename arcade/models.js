@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    freekick: () => ({ page: 0, shots: Array(12).fill(10237), best: Array(12).fill(-1) }),
     operator: () => ({ goal: 2, log: [], records: Array.from({ length: 10 }, () => []) }),
     ferries: () => ({
       page: 0,
@@ -3062,6 +3063,14 @@
           s.records.every(
             (v) => Array.isArray(v) && (v.length === 0 || v.length === 7) && v.every((n) => int(n, 22)),
           )
+        );
+      case 'freekick':
+        return (
+          int(s.page, 11) &&
+          list(s.shots, 12, 27539) &&
+          Array.isArray(s.best) &&
+          s.best.length === 12 &&
+          s.best.every((v) => v === -1 || int(v, 27539))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

@@ -2013,6 +2013,17 @@
     '#ffcd84',
     'operator',
   ]);
+  rows.push([
+    'freekick',
+    'Bend the Match',
+    'Action',
+    'Bend a free kick around the wall, wrong-foot the keeper and put the ball through the gold ring.',
+    'stars',
+    24,
+    'Set Piece Artist',
+    '#86ffc5',
+    'freekick',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

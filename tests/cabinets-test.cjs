@@ -10681,6 +10681,111 @@ test('operator invalid history is isolated and cannot unlock a phantom ending', 
   assert.ok(!M.valid('operator', { ...s, log: [23] }));
   assert.ok(!M.valid('operator', { ...s, records: [[]] }));
 });
+test('freekick scores every challenge with the actual aim, bend, power and shot controls', () => {
+  const G = require('../arcade/packs/freekick.js'),
+    keys = {},
+    frames = [],
+    g = A.get('freekick');
+  let s = M.start.freekick(),
+    click = cabinet(g, s, keys, frames);
+  const plans = [17134, 17063, 8844, 12409, 7929, 23778, 19383, 26301, 15490, 12761, 14820, 19509];
+  for (const [i, n] of plans.entries()) {
+    const { x, z, spin, power } = G.decode(n);
+    const steps = (d, neg, pos) => {
+      for (let j = 0; j < Math.abs(d); j++) keys[d < 0 ? neg : pos]();
+    };
+    steps(x, 'ArrowLeft', 'ArrowRight');
+    steps(z - 6, 'ArrowDown', 'ArrowUp');
+    steps(spin, 'a', 'd');
+    steps(power - 1, 's', 'w');
+    assert.equal(s.shots[i], n);
+    click('Shoot');
+    keys.w();
+    keys.ArrowLeft();
+    assert.equal(s.shots[i], n);
+    for (let j = 0; j < 65; j++) frames[0](0.05);
+    assert.equal(s.best[i], n);
+    assert.equal(G.kick(G.pitches[i], n).stars, 3);
+    s = JSON.parse(JSON.stringify(s));
+    frames.length = 0;
+    click = cabinet(g, s, keys, frames);
+    keys.n();
+  }
+  assert.deepEqual(s.best, plans);
+});
+test('freekick drag aim, replay, near misses and interruptions retain the best shot', () => {
+  const g = A.get('freekick'),
+    G = require('../arcade/packs/freekick.js'),
+    s = M.start.freekick(),
+    surfaces = [],
+    keys = {};
+  const click = cabinet(g, s, keys, [], surfaces),
+    board = surfaces[0];
+  board.onpointerdown([360, 141]);
+  board.onpointermove([526, 116]);
+  board.onpointerup();
+  board.onpointermove([220, 130]);
+  click('Faster');
+  click('Trace');
+  click('←');
+  click('→');
+  click('↓');
+  click('↑');
+  click('Shoot');
+  click('Skip flight');
+  assert.equal(s.best[0], 17225);
+  board.onpointerdown([628, 103]);
+  keys.f();
+  keys.f();
+  const wide = s.shots[0];
+  assert.equal(G.kick(G.pitches[0], wide).result, 'Wide');
+  click('Best shot');
+  keys.f();
+  click('Return to aim');
+  assert.equal(s.shots[0], wide);
+  assert.equal(s.best[0], 17225);
+  keys.n();
+  keys.f();
+  keys.p();
+  assert.equal(s.best[1], -1);
+});
+test('freekick trajectories land at the marker, clear a jumping wall or hit a defender', () => {
+  const G = require('../arcade/packs/freekick.js');
+  assert.equal(G.kick(G.pitches[0], 10237).result, 'Saved');
+  const block = G.kick(G.pitches[1], 10237);
+  assert.equal(block.result, 'Wall');
+  assert.equal(block.stop, block.w);
+  const low = G.kick(G.pitches[5], 23778);
+  assert.ok(low.under && low.pass.z + 0.1 <= low.rise);
+  const lob = G.kick(G.pitches[9], 12761);
+  assert.ok(lob.over && lob.pass.z >= 1.94 + lob.rise);
+  for (const f of G.pitches)
+    for (const n of [10237, 40, 22011, 24750]) {
+      const shot = G.kick(f, n),
+        cfg = G.decode(n);
+      assert.ok(Math.abs(shot.at(1).z - cfg.z / 5) < 1e-8);
+      assert.ok(Math.abs(shot.at(1).x - cfg.x / 5) < 1e-8);
+      assert.equal(shot.at(0).x, f.start);
+    }
+});
+test('freekick coach can find a gold shot from both extremes on all twelve pitches', () => {
+  const G = require('../arcade/packs/freekick.js');
+  for (const f of G.pitches)
+    for (const n of [0, 27539, 10237]) {
+      const code = G.coach(f, n);
+      assert.equal(G.kick(f, code).stars, 3);
+      assert.equal(G.coach(f, code), code);
+    }
+});
+test('freekick save bounds reject an invalid pitch, shot or missing record', () => {
+  const s = M.start.freekick();
+  assert.ok(!M.valid('freekick', { ...s, page: 12 }));
+  s.shots[0] = 27540;
+  assert.ok(!M.valid('freekick', s));
+  s.shots[0] = 0;
+  s.best.pop();
+  assert.ok(!M.valid('freekick', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();
