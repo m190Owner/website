@@ -51,6 +51,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 80 | Bramble Crown. Eight orchard duels against three computer rivals, tactical planting previews and local two-player saves. |
 | 81 | Skyhook Express. Ten pendulum crossings with mail pickups, optional catch pauses, fine timing and best-run replays. |
 | 82 | The Beaver Bureau. Ten river valleys with live water forecasts, split channels, dam planning and animated flood releases. |
+| 83 | Witch’s Pantry. Sixteen six-brew orders, chained dice charms, a look-ahead almanac, optimal payout targets and wild practice deals. |
 
 ## First 35 concepts
 

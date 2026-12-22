@@ -1308,6 +1308,117 @@ test('beaver inspection, dam limits, impossible plans, wrong turns and bad saves
     assert.equal(M.valid('beaver', s), false);
   }
 });
+test('all sixteen pantry orders reach exact gold with pointer controls, saved mid-order, then replayed', () => {
+  const G = require('../arcade/packs/pantry.js'),
+    keys = {},
+    surfaces = [];
+  let s = M.start.pantry();
+  const boot = () => cabinet(A.get('pantry'), s, keys, [], surfaces);
+  const tap = (x, y) => surfaces.at(-1).onpointerdown([x, y]);
+  const gold = [43, 44, 46, 46, 42, 45, 41, 45, 40, 37, 42, 40, 42, 43, 43, 44];
+  boot();
+  for (let i = 0; i < 16; i++) {
+    const p = G.market(i),
+      plan = G.planner(p);
+    let state = G.start(p);
+    assert.equal(plan(state).value, gold[i]);
+    for (let turn = 0; turn < 6; turn++) {
+      const m = G.options(p, state).find((x) => x.code === plan(state).code);
+      assert.notEqual(m.k, 3);
+      for (const j of m.pair) tap(83 + 158 * j, 115);
+      tap(180, 235 + m.k * 65);
+      if (turn < 5) tap(83 + 158 * m.i, 115);
+      keys.x();
+      assert.equal(s.logs[i].at(-1), m.code);
+      state = m.next;
+      s = JSON.parse(JSON.stringify(s));
+      boot();
+    }
+    assert.equal(s.best[i], gold[i]);
+    keys.v();
+    keys.v();
+    keys.z();
+    assert.equal(s.logs[i].length, 5);
+    keys.h();
+    keys.x();
+    assert.equal(s.best[i], gold[i]);
+    keys.r();
+    assert.equal(s.logs[i], '');
+    keys.n();
+  }
+  assert.deepEqual(s.best, gold);
+});
+test('pantry charm arithmetic, bonus chains, always available broth, and wild rolls', () => {
+  const G = require('../arcade/packs/pantry.js');
+  assert.equal(G.charm(1, '-2'), 5);
+  assert.equal(G.charm(5, '+2'), 1);
+  assert.equal(G.charm(5, 'flip'), 2);
+  assert.equal(G.charm(5, 'keep'), 5);
+  for (let seed = 0; seed < 40; seed++) {
+    const p = G.market(16, seed);
+    let state = G.start(p);
+    while (state.turn < 6) {
+      const moves = G.options(p, state),
+        broth = moves.filter((m) => m.k === 3);
+      assert.equal(broth.length, state.turn === 5 ? 6 : 12);
+      for (const m of moves) {
+        assert.ok(!m.pair.includes(m.i));
+        assert.ok(m.next.carry > 0 && m.next.carry <= 6);
+        assert.equal(m.bonus, state.last !== -1 && m.k !== state.last && m.k < 3 ? 2 : 0);
+        if (m.k === 3) {
+          assert.equal(m.gain, 1);
+          assert.equal(m.next.last, -1);
+        }
+      }
+      state = moves[0].next;
+    }
+  }
+});
+test('pantry mistakes, retry confirmation, practice and damaged saves preserve records', () => {
+  const s = M.start.pantry(),
+    keys = {},
+    click = cabinet(A.get('pantry'), s, keys);
+  keys[1]();
+  keys.x();
+  keys[1]();
+  keys[2]();
+  keys.x();
+  assert.equal(s.logs[0], '');
+  keys[1]();
+  keys.f();
+  keys.v();
+  keys.x();
+  assert.equal(s.logs[0], '');
+  keys.v();
+  keys.x();
+  keys.r();
+  assert.equal(s.logs[0].length, 1);
+  click('Confirm retry');
+  for (let t = 0; t < 6; t++) {
+    keys[1]();
+    keys[2]();
+    keys.f();
+    keys.x();
+  }
+  assert.equal(s.best[0], 0);
+  click('Wild deal');
+  assert.equal(s.page, 16);
+  for (let t = 0; t < 6; t++) {
+    keys.h();
+    keys.x();
+  }
+  assert.equal(s.logs[16].length, 6);
+  assert.equal(s.best.filter(Boolean).length, 0);
+  s.logs[16] = 'ww';
+  assert.equal(M.valid('pantry', s), false);
+  s.logs[16] = 'AAAAAAA';
+  assert.equal(M.valid('pantry', s), false);
+  s.page = 0;
+  s.logs[16] = '';
+  s.logs[0] = 'Q';
+  cabinet(A.get('pantry'), s, keys);
+  assert.equal(s.logs[0], '');
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

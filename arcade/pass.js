@@ -913,6 +913,17 @@
     '#89ead6',
     'beaver',
   ]);
+  rows.push([
+    'pantry',
+    'Witch’s Pantry',
+    'Strategy',
+    'Brew potions with pairs of dice. Charm a spare for the next roll and chain recipes across sixteen market deals.',
+    'orders',
+    16,
+    'Master brewer',
+    '#d6afff',
+    'pantry',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

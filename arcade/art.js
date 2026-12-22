@@ -1334,6 +1334,36 @@ function cover(canvas, id, color) {
     for (let x of [88, 149]) dot(x, 87, 9, fur);
     return;
   }
+  if (id === 'pantry') {
+    r(0, 0, 240, 120, '#322245');
+    r(0, 97, 240, 23, '#765064');
+    for (let i = 0; i < 45; i++) r((i * 29) % 240, (i * 31) % 96, 2, 2, '#a27eac');
+    for (let i = 0; i < 3; i++) {
+      const x = 48 + 72 * i,
+        y = i === 1 ? 61 : 74,
+        co = [lime, '#cd8dff', pink][i];
+      r(x - 10, y - 52, 20, 19, '#d38a59');
+      r(x - 13, y - 42, 26, 23, white);
+      dot(x, y, 29, white);
+      dot(x, y, 25, dark);
+      dot(x, y + 4, 20, co);
+      r(x - 20, y - 7, 40, 9, co);
+      r(x - 16, y - 13, 6, 12, white);
+      dot(x + 16, y - 45, 4, co);
+      dot(x + 10, y - 58, 2, co);
+    }
+    for (let i = 0; i < 2; i++) {
+      const x = 87 + 37 * i;
+      r(x, 78, 32, 32, white);
+      for (let j of [-1, 1]) dot(x + 16 + 8 * j, 94 + 8 * j, 3, dark);
+      if (i) {
+        dot(x + 16, 94, 3, dark);
+        dot(x + 8, 102, 3, dark);
+        dot(x + 24, 86, 3, dark);
+      }
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
