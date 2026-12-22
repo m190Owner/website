@@ -2186,6 +2186,90 @@ test('scouting caps medals for the entire bout and rematch restores the gold opp
   keys.r();
   assert.equal(s.scouted[2], 0);
 });
+test('all Marshlight photography briefs score 100 with timeline, aim, lens and album controls', () => {
+  const G = require('../arcade/packs/hide.js'),
+    keys = {},
+    surfaces = [];
+  const shots = [
+    [0, 421, 288, 0],
+    [97, 417, 167, 0],
+    [201, 157, 307, 0],
+    [0, 362, 252, 0],
+    [135, 565, 163, 0],
+    [86, 191, 301, 0],
+    [477, 548, 281, 0],
+    [48, 547, 262, 1],
+    [340, 276, 184, 1],
+    [391, 264, 250, 2],
+  ];
+  let s = M.start.hide();
+  const boot = () => cabinet(A.get('hide'), s, keys, [], surfaces);
+  boot();
+  for (const [i, [t, x, y, l]] of shots.entries()) {
+    const c = surfaces.at(-1);
+    c.onpointerdown([29 + (t * 662) / 719, 466]);
+    c.onpointerup();
+    for (let j = 0; j < l; j++) keys.z();
+    c.onpointerdown([x, y]);
+    c.onpointerup();
+    assert.deepEqual(s.drafts[i], shots[i]);
+    s = JSON.parse(JSON.stringify(s));
+    boot();
+    keys.x();
+    assert.equal(G.grade(i, s.album[i]).points, 100);
+    keys.v();
+    keys.p();
+    keys.d();
+    keys.x();
+    keys.z();
+    keys.v();
+    assert.deepEqual(s.drafts[i], shots[i]);
+    keys.k();
+    keys.ArrowLeft();
+    keys.x();
+    assert.deepEqual(s.album[i], shots[i]);
+    keys.n();
+  }
+  assert.deepEqual(s.album, shots);
+});
+test('marsh camera rejects incomplete subjects, occlusion, incorrect poses and forbidden extras', () => {
+  const G = require('../arcade/packs/hide.js'),
+    reasons = new Set();
+  for (let i = 0; i < 10; i++)
+    for (let t = 0; t < 720; t++) {
+      const { x, y, l } = G.compose(i, t);
+      const g = G.grade(i, [t, x, y, l]);
+      if (!g.points) reasons.add(g.reason);
+    }
+  assert.ok(reasons.has('Wait for separation'));
+  assert.ok(reasons.has('Wait for clear reeds'));
+  assert.ok(reasons.has('Wait for diving'));
+  assert.ok(reasons.has('Keep Heron out'));
+  assert.equal(G.grade(0, [0, 110, 140, 0]).points, 0);
+});
+test('marsh playback wraps, scrubbing pauses, lens bounds hold and bad negatives stay out of albums', () => {
+  const s = M.start.hide(),
+    keys = {},
+    frames = [],
+    surfaces = [];
+  cabinet(A.get('hide'), s, keys, frames, surfaces);
+  keys.a();
+  assert.equal(s.drafts[0][0], 719);
+  keys.p();
+  frames[0](0.08);
+  assert.equal(s.drafts[0][0], 1);
+  surfaces[0].onpointerdown([691, 466]);
+  frames[0](0.08);
+  assert.equal(s.drafts[0][0], 719);
+  keys.z();
+  keys.z();
+  surfaces[0].onpointerdown([0, 0]);
+  assert.deepEqual(s.drafts[0], [719, 250, 230, 2]);
+  for (const bad of [[720, 0, 0, 0], [0, 0, 0, 3], [0, 0, null, 0], null]) {
+    s.album[0] = bad;
+    assert.equal(M.valid('hide', s), false);
+  }
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

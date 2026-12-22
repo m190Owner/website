@@ -1528,6 +1528,31 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'hide') {
+    r(0, 0, 240, 120, '#f1a479');
+    dot(170, 38, 29, gold);
+    for (let i = 0; i < 8; i++) dot(35 * i, 76, 26 + (i % 3) * 7, '#626080');
+    r(0, 70, 240, 50, '#477994');
+    for (let j = 0; j < 24; j++) r((j * 97) % 240, 75 + ((j * 11) % 42), 16, 2, blue);
+    for (let x of [84, 100]) line(x, 69, x - 4, 98, dark, 3);
+    dot(93, 64, 20, white);
+    dot(81, 62, 16, '#aab4d1');
+    line(102, 66, 113, 32, white, 11);
+    dot(116, 30, 11, white);
+    dot(119, 27, 3, dark);
+    line(126, 29, 149, 31, gold, 5);
+    for (let j = 0; j < 7; j++) {
+      const x = 183 + j * 7;
+      line(x, 120, x - 3, 60 + j * 6, '#294b42', 4);
+      r(x - 6, 47 + j * 6, 6, 16, '#704133');
+    }
+    for (let x of [12, 228])
+      for (let y of [12, 108]) {
+        line(x, y, x + (x === 12 ? 18 : -18), y, white, 3);
+        line(x, y, x, y + (y === 12 ? 16 : -16), white, 3);
+      }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

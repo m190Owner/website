@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    hide: () => ({
+      page: 0,
+      meter: true,
+      album: Array.from({ length: 10 }, () => []),
+      drafts: Array.from({ length: 10 }, () => [0, 360, 240, 0]),
+    }),
     foil: () => ({
       page: 0,
       local: false,
@@ -1224,6 +1230,26 @@
             (v, i) =>
               typeof v === 'string' &&
               (i >= 8 && s.ready[i - 8] ? /^[0-5]{3,6}$/ : /^[0-5]{0,3}$/).test(v),
+          )
+        );
+      case 'hide':
+        return (
+          int(s.page, 9) &&
+          typeof s.meter === 'boolean' &&
+          [s.album, s.drafts].every(
+            (a, i) =>
+              Array.isArray(a) &&
+              a.length === 10 &&
+              a.every(
+                (v) =>
+                  Array.isArray(v) &&
+                  ((!i && v.length === 0) ||
+                    (v.length === 4 &&
+                      int(v[0], 719) &&
+                      int(v[1], 720) &&
+                      int(v[2], 430) &&
+                      int(v[3], 2))),
+              ),
           )
         );
       case 'sand':

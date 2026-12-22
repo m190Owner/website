@@ -1001,6 +1001,17 @@
     '#75d8ff',
     'foil',
   ]);
+  rows.push([
+    'hide',
+    'Marshlight',
+    'Sim',
+    'Frame otters, foxes and birds in a living wetland. Find ten cover shots and collect your strongest prints.',
+    'prints',
+    10,
+    'Wildlife editor',
+    '#ffca89',
+    'hide',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
