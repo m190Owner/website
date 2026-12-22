@@ -1100,6 +1100,17 @@
     '#afffeb',
     'reef',
   ]);
+  rows.push([
+    'hundred',
+    'The Hundredth Door',
+    'Puzzle',
+    'Explore a shuttered arcade in first person. Cross mirrors, reverse gates and recover ten lost keepsakes to bring the lights back.',
+    'gifts',
+    10,
+    'Keeper of the Keys',
+    '#ffda7a',
+    'hundred',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

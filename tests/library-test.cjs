@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 99);
+  assert.equal(A.games.length, 100);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -275,6 +275,34 @@ test('Arcade Pass transfers fossil marks, lightning replays, a live trick and a 
   assert.equal(R.estimate(get('radio').mixes[11], R.stations[11][3]).index, 4);
   assert.deepEqual(JSON.parse(to.getItem('m190.byte-dunes.v1')), dune);
   assert.deepEqual(JSON.parse(to.getItem(A.key)).installed, pass.installed);
+});
+test('an arcade backup restores robot cards, an active storm, a reef layout, gate progress and an older radio save', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['patrol', 'halo', 'reef', 'hundred', 'radio'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  saves.patrol.cards[0] = saves.patrol.best[0] = 'FP';
+  saves.halo.runs[0] = '0'.repeat(80) + '2'.repeat(28);
+  saves.reef.logs[0] = [146, 83];
+  saves.hundred.page = 9;
+  saves.hundred.logs[9] = 'RFFFF';
+  saves.radio.mixes[0] = [1];
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, +(id === 'patrol'), 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  const P = require('../arcade/packs/patrol.js');
+  assert.equal(P.run(P.boards[0], read('patrol').best[0]).reason, 'won');
+  assert.equal(require('../arcade/packs/halo.js').replay(0, read('halo').runs[0]).points, 23);
+  assert.equal(require('../arcade/packs/reef.js').replay(0, 0, read('reef').logs[0]).turn, 2);
+  assert.equal(require('../arcade/packs/hundred.js').replay(9, read('hundred').logs[9]).phase, 1);
+  assert.equal(read('radio').mixes[0][0], 1);
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),

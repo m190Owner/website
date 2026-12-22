@@ -1723,6 +1723,29 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'hundred') {
+    r(0, 0, 240, 120, dark);
+    for (let i = 0; i < 7; i++) {
+      const x = 6 + i * 14,
+        y = 2 + i * 5;
+      for (let z of [x, 240 - x]) {
+        r(z, y, 4, 120 - y * 2, i % 2 ? pink : blue);
+        line(z, 120 - y, 120, 74, '#5b5088', 2);
+      }
+      r(x, y, 240 - x * 2, 2, '#564b84');
+    }
+    r(91, 23, 58, 84, gold);
+    r(96, 28, 48, 79, dark);
+    txt('100', 120, 48, 17, gold);
+    sprite(
+      ['   x   ', '  xxx  ', 'xxxxxxx', ' xxxxx ', ' xxxxx ', ' xx xx ', 'x     x'],
+      106,
+      58,
+      4,
+      gold,
+    );
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

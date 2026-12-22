@@ -68,6 +68,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 97 | Punchcard Patrol. Twelve robot yards with a shared looping program, per-beat debugger, editable cards and shortest program challenges. |
 | 98 | Solstice Guard. Ten orbital defense storms, curved ice, charged flares, independent practice saves, record replays and a bonus survival run. |
 | 99 | Tidepool Draft. Ten habitat challenges with rotating trays, live neighbor scoring, a nine-tide forecast, unlimited undo and shuffled wild pools. |
+| 100 | The Hundredth Door. A first-person arcade with ten floors, reversible gates, mirror travel, an exploration map, collectible gifts and shortest-path guidance. |
 
 ## First 35 concepts
 

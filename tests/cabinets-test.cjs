@@ -2963,6 +2963,84 @@ test('reef previews never plant over stone, undo restores trays and wild pools k
   s.logs[3] = [289];
   assert.ok(!M.valid('reef', s));
 });
+test('all ten keepsakes can be collected at par, including mid-floor reloads and compass checks', () => {
+  const H = require('../arcade/packs/hundred.js'),
+    keys = {},
+    surfaces = [];
+  let s = M.start.hundred();
+  const mount = () => cabinet(A.get('hundred'), s, keys, [], surfaces);
+  mount();
+  for (let j = 0; j < 10; j++) {
+    const start = H.start(j),
+      path = H.guidePath(start);
+    assert.equal(path.length, H.par[j]);
+    assert.equal(start.b.map.length, 100);
+    keys.m();
+    for (const [index, d] of [...path].entries()) {
+      if (index === 9) {
+        s = structuredClone(s);
+        mount();
+        keys.h();
+      }
+      const v = H.replay(j, s.logs[j]);
+      assert.equal(v.cost, index);
+      const k = v.pos + [-10, 1, 10, -1][Number(d)];
+      surfaces.at(-1).onpointerdown([40 + (k % 10) * 44, 40 + Math.floor(k / 10) * 44]);
+    }
+    assert.equal(s.best[j], H.par[j]);
+    keys.m();
+    keys.u();
+    assert.equal(H.replay(j, s.logs[j]).won, false);
+    keys.n();
+  }
+  keys.g();
+  surfaces.at(-1).onpointerdown([598, 284]);
+  assert.equal(s.page, 9);
+  assert.equal(s.best.filter(Boolean).length, 10);
+});
+test('arcade walls, sealed doors, switch changes and mirrors respect facing and reversible saves', () => {
+  const H = require('../arcade/packs/hundred.js'),
+    s = M.start.hundred(),
+    keys = {};
+  s.page = 9;
+  cabinet(A.get('hundred'), s, keys);
+  keys.s();
+  assert.equal(s.logs[9], '');
+  for (const k of 'dwwww') keys[k]();
+  assert.equal(H.replay(9, s.logs[9]).phase, 1);
+  keys.u();
+  assert.equal(H.replay(9, s.logs[9]).phase, 0);
+  const v = H.start(4);
+  v.pos = 33;
+  assert.ok(H.move(v, 'F'));
+  assert.equal(v.pos, 67);
+  assert.equal(v.d, 1);
+  const door = H.start(0);
+  door.pos = 17;
+  assert.equal(H.move(door, 'F'), false);
+  assert.equal(door.cost, 0);
+  s.logs[0] = 'LZ';
+  assert.ok(!M.valid('hundred', s));
+  s.logs[0] = 'R'.repeat(901);
+  assert.ok(!M.valid('hundred', s));
+});
+test('the corridor renderer has a finite wall depth in every direction for every reachable tile and gate phase', () => {
+  const H = require('../arcade/packs/hundred.js');
+  for (let j = 0; j < 10; j++) {
+    const v = H.start(j);
+    for (v.phase = 0; v.phase < 2; v.phase++)
+      for (v.pos = 0; v.pos < 100; v.pos++) {
+        if (H.solid(v, v.pos)) continue;
+        for (v.d = 0; v.d < 4; v.d++)
+          for (let i = -9; i <= 9; i++) {
+            const hit = H.ray(v, i / 10);
+            assert.ok(
+              hit.dist >= 0.5 && hit.dist < 14 && hit.tex >= 0 && hit.tex < 1 && H.solid(v, hit.k),
+            );
+          }
+      }
+  }
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

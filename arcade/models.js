@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    hundred: () => ({ page: 0, map: false, logs: Array(10).fill(''), best: Array(10).fill(0) }),
     reef: () => ({
       page: 0,
       seed: 77291,
@@ -1404,6 +1405,15 @@
           Array.isArray(s.logs) &&
           s.logs.length === 11 &&
           s.logs.every((a) => Array.isArray(a) && a.length <= 9 && a.every((v) => int(v, 288)))
+        );
+      case 'hundred':
+        return (
+          int(s.page, 9) &&
+          typeof s.map === 'boolean' &&
+          list(s.best, 10, 900) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 10 &&
+          s.logs.every((row) => typeof row === 'string' && /^[FLRB]{0,900}$/.test(row))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
