@@ -67,6 +67,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 96 | Signal Found. Twelve intercepted calls, harmonic sliders, optional audio comparison, on-screen wave analysis and illustrated transmissions. |
 | 97 | Punchcard Patrol. Twelve robot yards with a shared looping program, per-beat debugger, editable cards and shortest program challenges. |
 | 98 | Solstice Guard. Ten orbital defense storms, curved ice, charged flares, independent practice saves, record replays and a bonus survival run. |
+| 99 | Tidepool Draft. Ten habitat challenges with rotating trays, live neighbor scoring, a nine-tide forecast, unlimited undo and shuffled wild pools. |
 
 ## First 35 concepts
 

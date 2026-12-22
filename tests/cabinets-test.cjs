@@ -2870,6 +2870,99 @@ test('orbital pause, practice and defeat preserve the normal save and discard br
   s.runs[0] = 'w';
   assert.ok(!M.valid('halo', s));
 });
+test('gold in ten pools using tray swaps, rotated touch placements, passes and restored tide forecasts', () => {
+  const R = require('../arcade/packs/reef.js'),
+    keys = {},
+    surfaces = [];
+  let s = M.start.reef();
+  const mount = () => cabinet(A.get('reef'), s, keys, [], surfaces);
+  mount();
+  for (const [j, path] of [
+    [146, 83, 232, 18, 248, 141, 59, 93, 0],
+    [14, 146, 49, 62, 141, 227, 59, 120, 160],
+    [3, 191, 158, 280, 223, 107, 156, 24, 288],
+    [144, 2, 4, 105, 203, 126, 282, 7, 160],
+    [164, 248, 120, 18, 107, 39, 197, 4, 288],
+    [0, 192, 50, 103, 287, 129, 77, 197, 288],
+    [236, 247, 230, 148, 95, 107, 288, 74, 201],
+    [144, 281, 171, 105, 39, 138, 41, 288, 42],
+    [62, 237, 270, 147, 80, 141, 288, 191, 251],
+    [146, 37, 8, 58, 168, 53, 126, 288, 288],
+  ].entries()) {
+    for (const [t, m] of path.entries()) {
+      s = structuredClone(s);
+      mount();
+      keys.f();
+      keys.f();
+      if (m === 288) keys.p();
+      else {
+        const v = R.replay(j, s.seed, s.logs[j]),
+          choices = R.legal(v),
+          slot = Math.floor(m / 144),
+          first = choices.find((c) => Math.floor(c.m / 144) === slot);
+        if (slot !== Number(!choices.some((q) => q.m < 144))) keys.a();
+        const initial = R.place(v.board, v.map.market[t][slot], 14) ? 0 : Math.floor(first.m / 36) % 4;
+        for (let n = 0; n < (4 + (Math.floor(m / 36) % 4) - initial) % 4; n++) keys.t();
+        surfaces.at(-1).onpointerdown([47 + (m % 6) * 73, 53 + Math.floor((m % 36) / 6) * 73]);
+        keys.x();
+      }
+      assert.deepEqual(s.logs[j], path.slice(0, t + 1));
+    }
+    assert.ok(s.best[j] >= R.gold[j]);
+    keys.n();
+  }
+});
+test('neighbor scoring accounts for shell crowding, fed crabs, kelp pairs, water and rocks', () => {
+  const R = require('../arcade/packs/reef.js'),
+    board = Array(36).fill(-2);
+  board[0] = board[1] = 0;
+  board[3] = 1;
+  board[4] = 2;
+  board[14] = 3;
+  board[30] = 3;
+  assert.deepEqual(R.grade(board, 0).detail.slice(0, 5), [3, 3, 0, 4, 5]);
+  assert.equal(R.grade(board, 0).detail[14], 1);
+  assert.equal(R.grade(board, 0).detail[30], 3);
+  board[9] = 1;
+  board[15] = -1;
+  assert.equal(R.grade(board, 0).detail[3], 1);
+  assert.equal(R.grade(board, 0).detail[14], 3);
+  assert.equal(
+    R.place(
+      Array(36).fill(-1),
+      [
+        [0, 0, 0],
+        [1, 0, 1],
+      ],
+      5,
+    ),
+    null,
+  );
+});
+test('reef previews never plant over stone, undo restores trays and wild pools keep campaign scores', () => {
+  const keys = {},
+    surfaces = [],
+    s = M.start.reef(),
+    click = cabinet(A.get('reef'), s, keys, [], surfaces);
+  surfaces[0].onpointerdown([120, 126]);
+  keys.x();
+  assert.equal(s.logs[0].length, 0);
+  keys.p();
+  keys.v();
+  keys.u();
+  assert.equal(s.logs[0].length, 0);
+  keys.x();
+  assert.equal(s.logs[0].length, 1);
+  click('Wild pool');
+  const seed = s.seed;
+  keys.p();
+  click('Reseed');
+  assert.notEqual(s.seed, seed);
+  assert.deepEqual(s.logs[10], []);
+  assert.equal(s.logs[0].length, 1);
+  s.logs[3] = [289];
+  assert.ok(!M.valid('reef', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

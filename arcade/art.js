@@ -1704,6 +1704,25 @@ function cover(canvas, id, color) {
       r(191 + Math.abs(i), 29 + i, 26 - 2 * Math.abs(i), 1, i < 0 ? white : blue);
     return;
   }
+  if (id === 'reef') {
+    for (let i = 0; i < 8; i++) {
+      const x = i * 31;
+      dot(x, 113, 22, dark);
+      for (let k = 0; k < 4; k++) {
+        line(x + 6, 94, x - 5 + k * 6, 75 - (i % 4) * 10, lime, 3);
+        dot(x - 5 + k * 6, 75 - (i % 4) * 10, 4, lime);
+      }
+    }
+    dot(120, 56, 29, pink);
+    for (const a of [-1, 1]) {
+      line(120 + a * 25, 66, 120 + a * 46, 41, pink, 7);
+      dot(120 + a * 47, 38, 14, pink);
+      dot(120 + a * 11, 46, 7, white);
+      dot(120 + a * 11, 45, 4, dark);
+      for (let k = 0; k < 3; k++) line(120 + a * 19, 60 + k * 6, 120 + a * 39, 64 + k * 8, pink, 5);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

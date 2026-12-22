@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    reef: () => ({
+      page: 0,
+      seed: 77291,
+      logs: Array.from({ length: 11 }, () => []),
+      best: Array(11).fill(0),
+    }),
     halo: () => ({ page: 0, slow: false, runs: Array(22).fill(''), records: Array(22).fill('') }),
     patrol: () => ({ page: 0, fast: false, cards: Array(12).fill(''), best: Array(12).fill('') }),
     radio: () => ({
@@ -1389,6 +1395,15 @@
                   /^[0-9a-v]*$/.test(log),
               ),
           )
+        );
+      case 'reef':
+        return (
+          int(s.page, 10) &&
+          int(s.seed, 4294967295) &&
+          list(s.best, 11, 216) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 11 &&
+          s.logs.every((a) => Array.isArray(a) && a.length <= 9 && a.every((v) => int(v, 288)))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

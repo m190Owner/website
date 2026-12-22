@@ -1089,6 +1089,17 @@
     '#84e9ff',
     'halo',
   ]);
+  rows.push([
+    'reef',
+    'Tidepool Draft',
+    'Strategy',
+    'Choose one tray each tide. Grow kelp forests, find shells for crabs and keep water open for anemones.',
+    'pools',
+    10,
+    'Reef Keeper',
+    '#afffeb',
+    'reef',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
