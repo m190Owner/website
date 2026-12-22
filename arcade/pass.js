@@ -1749,6 +1749,17 @@
     '#ffc55e',
     'pollen',
   ]);
+  rows.push([
+    'icing',
+    'Fair Slice',
+    'Puzzle',
+    'Cut twelve cakes to order. Estimate the area, keep every berry whole and save your closest slices.',
+    'stars',
+    24,
+    'Pastry Chef',
+    '#ffbfa3',
+    'icing',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

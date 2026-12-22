@@ -2,6 +2,13 @@
 (function (root) {
   const games = {};
   const start = {
+    icing: () => ({
+      page: 0,
+      fine: false,
+      knives: Array.from({ length: 12 }, () => [0, 0]),
+      best: Array(12).fill(null),
+      tries: Array(12).fill(0),
+    }),
     pollen: () => ({
       page: 0,
       logs: Array.from({ length: 18 }, () => []),
@@ -2575,6 +2582,26 @@
               v.length <= 24 &&
               v.every((m) => int(m, 48)) &&
               new Set(v).size === v.length,
+          )
+        );
+      case 'icing':
+        return (
+          int(s.page, 11) &&
+          typeof s.fine === 'boolean' &&
+          list(s.tries, 12, 9999) &&
+          [s.knives, s.best].every(
+            (rows, j) =>
+              Array.isArray(rows) &&
+              rows.length === 12 &&
+              rows.every(
+                (v) =>
+                  (j === 1 && v === null) ||
+                  (Array.isArray(v) &&
+                    v.length === 2 &&
+                    int(v[0], 359) &&
+                    Number.isInteger(v[1]) &&
+                    Math.abs(v[1]) <= 210),
+              ),
           )
         );
       case 'sand':

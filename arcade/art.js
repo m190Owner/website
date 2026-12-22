@@ -2851,6 +2851,35 @@ function cover(canvas, id, color) {
     dot(180, 57, 2, white);
     return;
   }
+  if (id === 'icing') {
+    dot(120, 60, 59, '#483758');
+    dot(120, 60, 54, '#6c5265');
+    r(57, 30, 126, 69, '#a54e43');
+    r(57, 26, 126, 65, '#ffac93');
+    r(57, 26, 47, 65, '#946e84');
+    for (let i = 0; i <= 9; i++) {
+      dot(57 + 14 * i, 26, 4, white);
+      dot(57 + 14 * i, 90, 4, white);
+    }
+    for (let i = 0; i <= 4; i++) {
+      dot(57, 33 + 13 * i, 4, white);
+      dot(183, 33 + 13 * i, 4, white);
+    }
+    for (const [x, y, col] of [
+      [79, 47, pink],
+      [132, 69, blue],
+      [161, 46, pink],
+      [82, 70, blue],
+    ]) {
+      dot(x, y, 10, dark);
+      dot(x, y, 8, col);
+      dot(x - 2, y - 3, 2, white);
+    }
+    r(102, 10, 5, 96, dark);
+    for (let i = 0; i < 9; i++) r(103, 15 + i * 10, 3, 6, white);
+    txt('25%', 212, 68, 15, gold);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

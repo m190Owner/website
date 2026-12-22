@@ -127,6 +127,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 156 | Postcards Without Vowels. Twenty-four original messages with constrained vowel trays, swaps, clues, word checks and saved drafts. Backup checks cover 153–156 and Echo Music Box. |
 | 157 | Claw Parade. Ten timed crane shows with twin shelves, swing, momentum, center bonuses, a landing forecast and frame stepping. |
 | 158 | Honeycomb Trail. Eighteen uniquely solvable gardens, ordered flowers, wind, paired tunnels, drag tracing and trail recovery hints. |
+| 159 | Fair Slice. Twelve pastry orders with freehand cuts, exact area scoring, fruit clearance, adjustable precision, angle tips and best-cut overlays. |
 
 ## First 35 concepts
 

@@ -7905,6 +7905,95 @@ test('pollen ends the drag at a tunnel so moving back over the entry cannot eras
   click('Undo');
   assert.deepEqual(G.restore(f, s.logs[17]), f.path.slice(0, 8));
 });
+test('icing all twelve orders can earn three stars with a freehand stroke, then a saved knife and best overlay', () => {
+  const G = require('../arcade/packs/icing.js'),
+    keys = {},
+    surfaces = [];
+  let s = M.start.icing();
+  for (const [i, cake] of G.recipes.entries()) {
+    s.page = i;
+    let click = cabinet(A.get('icing'), s, keys, [], surfaces);
+    click('Angle tip');
+    const a = G.coach(cake, 0),
+      r = (a * Math.PI) / 180;
+    const b = Array.from({ length: 421 }, (_, i) => i - 210).find((b) => G.cut(cake, a, b).stars === 3);
+    assert.ok(Number.isInteger(b));
+    const p = (t) => [360 + b * Math.sin(r) + t * Math.cos(r), 267 - b * Math.cos(r) + t * Math.sin(r)],
+      c = surfaces.at(-1);
+    c.onpointerdown(p(-45));
+    c.onpointermove(p(45));
+    keys.s();
+    assert.equal(s.tries[i], 0);
+    c.onpointerup(p(45));
+    assert.deepEqual(s.knives[i], [a, b]);
+    s = JSON.parse(JSON.stringify(s));
+    click = cabinet(A.get('icing'), s, keys);
+    keys.s();
+    keys.s();
+    assert.equal(s.tries[i], 1);
+    assert.deepEqual(s.best[i], [a, b]);
+    click('Show best');
+    click('Center');
+    click('Hide best');
+    assert.deepEqual(s.best[i], [a, b]);
+  }
+  assert.equal(
+    s.best.reduce((sum, v, i) => sum + G.cut(G.recipes[i], ...v).stars, 0),
+    36,
+  );
+});
+test('icing flipped cuts conserve area, crossed fruit never serves and each order has multiple winning angles', () => {
+  const G = require('../arcade/packs/icing.js');
+  for (const cake of G.recipes) {
+    const angles = new Set();
+    for (let a = 0; a < 360; a += 7)
+      for (const b of [-210, -91, 0, 21, 164, 210]) {
+        const r = G.cut(cake, a, b),
+          rev = G.cut(cake, (a + 180) % 360, -b);
+        assert.ok(Math.abs(r.percent + rev.percent - 100) < 1e-8);
+        assert.deepEqual(r.hits, rev.hits);
+        if (r.hits.length) assert.equal(r.stars, 0);
+      }
+    for (let a = 0; a < 360 && angles.size < 4; a++)
+      for (let b = -210; b <= 210; b++) {
+        if (G.cut(cake, a, b).stars === 3) {
+          angles.add(a);
+          break;
+        }
+      }
+    assert.equal(angles.size, 4, cake.name);
+  }
+  assert.equal(G.cut(G.recipes[1], 0, -28).legal, false);
+  assert.equal(G.cut(G.recipes[1], 0, -100).stars, 0);
+  assert.equal(G.stroke([0, 0], [1, 1]), undefined);
+});
+test('icing keyboard precision reaches an exact quarter and keeps it over inferior servings', () => {
+  const s = M.start.icing(),
+    keys = {},
+    click = cabinet(A.get('icing'), s, keys);
+  for (let i = 0; i < 7; i++) keys.ArrowDown();
+  keys.x();
+  for (let i = 0; i < 3; i++) click('Less');
+  click('Serve');
+  assert.deepEqual(s.best[0], [0, 73]);
+  keys.f();
+  assert.deepEqual(s.knives[0], [180, -73]);
+  keys.s();
+  keys.f();
+  keys.ArrowUp();
+  keys.s();
+  assert.deepEqual(s.best[0], [0, 73]);
+  assert.equal(s.tries[0], 3);
+  click('Previous');
+  assert.equal(s.page, 11);
+  keys.n();
+  assert.deepEqual(s.knives[0], [0, 72]);
+  s.knives[0][1] = -211;
+  assert.ok(!M.valid('icing', s));
+  s.knives[0][1] = 0;
+  s.best[1] = [360, 0];
+  assert.ok(!M.valid('icing', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();
