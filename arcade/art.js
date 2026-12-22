@@ -1364,6 +1364,28 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'choir') {
+    r(0, 0, 240, 120, '#242245');
+    for (let i = 0; i < 6; i++) r(0, 10 + i * 19, 240, 2, '#585383');
+    for (let i = 0; i < 7; i++) {
+      const y = 10 + [4, 3, 2, 1, 3, 2, 1][i] * 19;
+      r(34 * i, y - 5, 27, 10, [blue, lime, pink, gold][i % 4]);
+    }
+    for (let i = 0; i < 9; i++) dot(12 + 28 * i, 124 - 10 * Math.cos(i), 23, '#b5b9ed');
+    line(91, 14, 91, 111, white, 2);
+    dot(91, 48, 28, dark);
+    dot(91, 48, 25, gold);
+    r(112, 45, 16, 8, '#f68153');
+    dot(102, 40, 6, dark);
+    dot(73, 55, 16, white);
+    for (const x of [155, 198]) {
+      const y = x === 155 ? 71 : 42;
+      dot(x, y, 7, white);
+      r(x + 4, y - 24, 3, 24, white);
+      r(x + 6, y - 24, 8, 5, white);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

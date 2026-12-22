@@ -924,6 +924,17 @@
     '#d6afff',
     'pantry',
   ]);
+  rows.push([
+    'choir',
+    'Cloud Choir',
+    'Action',
+    'Fly a songbird through twelve melodies. Glide along sustained notes and dive into rests to keep the flock in tune.',
+    'songs',
+    12,
+    'Dawn soloist',
+    '#ffcf76',
+    'choir',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

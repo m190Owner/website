@@ -1419,6 +1419,154 @@ test('pantry mistakes, retry confirmation, practice and damaged saves preserve r
   cabinet(A.get('pantry'), s, keys);
   assert.equal(s.logs[0], '');
 });
+test('sing all twelve charts using touch and keys across frame rates, resume mid-note and replay each recording', () => {
+  const G = require('../arcade/packs/choir.js'),
+    keys = {},
+    frames = [],
+    surfaces = [];
+  let s = M.start.choir();
+  const boot = () => cabinet(A.get('choir'), s, keys, frames, surfaces);
+  let click = boot();
+  for (let i = 0; i < 12; i++) {
+    const song = G.chart(i),
+      dt = 1 / [20, 30, 60][i % 3],
+      target = song.notes.map((n) => String(n.pitch).repeat(n.len * 20)).join('');
+    const advance = () => frames.at(-1)(dt);
+    keys.x();
+    let resumed = false;
+    for (let f = 0; f < 4000 && s.runs[i].length < target.length; f++) {
+      const n = s.runs[i].length;
+      if (!resumed && n > 47) {
+        keys.x();
+        advance();
+        assert.equal(s.runs[i].length, n);
+        s = JSON.parse(JSON.stringify(s));
+        click = boot();
+        keys.x();
+        resumed = true;
+      }
+      const v = Number(target[n]);
+      if (i % 2) surfaces.at(-1).onpointerdown([215, 461 - 62 * v]);
+      else keys[v]();
+      advance();
+    }
+    assert.equal(s.runs[i].length, target.length);
+    assert.equal(G.judge(song, s.records[i]).pct, 100);
+    const saved = JSON.stringify(s);
+    click('My best');
+    for (let j = 0; j < 600; j++) frames.at(-1)(0.08);
+    assert.equal(JSON.stringify(s), saved);
+    click('Back to song');
+    keys.n();
+  }
+  assert.equal(s.records.filter(Boolean).length, 12);
+});
+test('cloud choir demo and slow practice never replace a performance, even on reload', () => {
+  const G = require('../arcade/packs/choir.js'),
+    s = M.start.choir(),
+    keys = {},
+    frames = [];
+  const click = cabinet(A.get('choir'), s, keys, frames);
+  const run = () => {
+    for (let i = 0; i < 600; i++) frames.at(-1)(0.08);
+  };
+  keys.d();
+  run();
+  assert.equal(s.runs[0], '');
+  click('Back to song');
+  keys.x();
+  run();
+  assert.equal(s.records[0], '');
+  const original = s.runs[0];
+  keys.p();
+  keys.x();
+  const target = G.chart(0)
+    .notes.map((n) => String(n.pitch).repeat(n.len * 20))
+    .join('');
+  for (let i = 0; i < 1500 && !s.runs[12].endsWith(target); i++) {
+    keys[target[s.runs[12].length] || 0]();
+    frames.at(-1)(0.04);
+  }
+  assert.equal(G.judge(G.chart(0), s.runs[12]).pct, 100);
+  assert.equal(s.records[0], '');
+  assert.equal(s.runs[0], original);
+  keys.p();
+  keys.r();
+  assert.equal(s.runs[0], '');
+  assert.equal(s.runs[12].length, 640);
+});
+test('cloud choir demands rests and rejects out of range notes and partial replays', () => {
+  const G = require('../arcade/packs/choir.js'),
+    song = G.chart(2),
+    s = M.start.choir();
+  const target = song.notes.map((n) => String(n.pitch).repeat(n.len * 20)).join('');
+  assert.ok(G.judge(song, target.replaceAll('0', '6')).pct < 100);
+  for (let i = 0; i < 12; i++)
+    for (let v = 0; v < 7; v++) assert.ok(G.judge(G.chart(i), String(v).repeat(1600)).pct < 75);
+  for (const bad of ['0', '6'.repeat(641), '7'.repeat(640), false]) {
+    s.records[0] = bad;
+    assert.equal(M.valid('choir', s), false);
+  }
+});
+test('choir silences a sustained pitch and pauses the run when scrolled away', () => {
+  const oldAudio = global.AudioContext,
+    oldObserver = global.IntersectionObserver,
+    volume = [],
+    freq = [];
+  let visible,
+    stops = 0;
+  try {
+    global.IntersectionObserver = class {
+      constructor(cb) {
+        visible = cb;
+      }
+      observe() {}
+    };
+    global.AudioContext = class {
+      currentTime = 0;
+      resume() {}
+      createGain() {
+        return {
+          connect: noop,
+          gain: { cancelScheduledValues: noop, setTargetAtTime: (v) => volume.push(v) },
+        };
+      }
+      createOscillator() {
+        return {
+          connect: noop,
+          start: noop,
+          stop: () => stops++,
+          frequency: { setTargetAtTime: (v) => freq.push(v) },
+        };
+      }
+    };
+    const keys = {},
+      s = M.start.choir(),
+      frames = [];
+    cabinet(A.get('choir'), s, keys, frames);
+    keys.m();
+    keys.x();
+    for (let i = 0; i < 25; i++) frames[0](0.08);
+    assert.equal(freq.at(-1), 261.63);
+    keys[0]();
+    assert.equal(volume.at(-1), 0);
+    keys[3]();
+    assert.ok(volume.at(-1) > 0);
+    visible([{ isIntersecting: false }]);
+    assert.equal(volume.at(-1), 0);
+    const prior = s.runs[0];
+    assert.ok(prior.length);
+    frames[0](0.08);
+    assert.equal(prior, s.runs[0]);
+    keys.m();
+    assert.equal(stops, 1);
+  } finally {
+    if (oldAudio) global.AudioContext = oldAudio;
+    else delete global.AudioContext;
+    if (oldObserver) global.IntersectionObserver = oldObserver;
+    else delete global.IntersectionObserver;
+  }
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();
