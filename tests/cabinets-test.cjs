@@ -2270,6 +2270,86 @@ test('marsh playback wraps, scrubbing pauses, lens bounds hold and bad negatives
     assert.equal(M.valid('hide', s), false);
   }
 });
+test('Six Minutes to June reaches all five endings by station controls and preserves every discovery across reloads', () => {
+  const G = require('../arcade/packs/orbit.js'),
+    keys = {},
+    surfaces = [];
+  let s = M.start.orbit();
+  const boot = () => cabinet(A.get('orbit'), s, keys, [], surfaces);
+  const walk = (path) => {
+    for (const code of path) {
+      const n = code.charCodeAt(0) - 65;
+      surfaces.at(-1).onpointerdown([72 + 144 * Math.floor(n / 3), 144]);
+      keys['asd'[n % 3]]();
+      s = JSON.parse(JSON.stringify(s));
+      boot();
+      assert.equal(s.log.at(-1), code);
+    }
+  };
+  boot();
+  for (const [i, path] of ['JK', 'JAEK', 'FB', 'MADGHC'].entries()) {
+    walk(path);
+    assert.equal(s.found, (1 << (i + 1)) - 1);
+    keys.r();
+    assert.equal(s.log, '');
+  }
+  walk('MADGHN');
+  assert.equal(s.notes, 255);
+  assert.equal(s.found, 15);
+  const before = G.replay(s.log, s.base, s.context);
+  assert.equal(before.a.ending, -1);
+  assert.equal(before.history.at(-1), 'Decode reply');
+  assert.equal(G.replay(s.log, s.notes).a.ending, 4);
+  keys.j();
+  keys[8]();
+  keys.j();
+  keys.v();
+  keys[4]();
+  keys.v();
+  keys.z();
+  walk('N');
+  assert.equal(s.found, 31);
+  assert.equal(G.replay(s.log, s.base, s.context).a.ending, 4);
+  keys.r();
+  assert.equal(s.loop, 6);
+  assert.equal(s.notes, 255);
+});
+test('orbital clock enforces the beam window, inventory prerequisites and six-minute limit', () => {
+  const G = require('../arcade/packs/orbit.js');
+  assert.equal(G.replay('DDDDDD', 0).a.items.includes('Prism'), true);
+  assert.deepEqual(G.replay('DD', 255).a.items, []);
+  assert.equal(G.replay('AADGHN', 0).a.ending, -1);
+  assert.equal(G.replay('AADGHN', 255).a.ending, 4);
+  const expired = G.replay('AAAAAAJ', 255);
+  assert.equal(expired.history.length, 6);
+  assert.equal(G.options(expired.a, 255, 0).length, 0);
+  assert.equal(G.replay('AAAJK', 255).a.ending, -1);
+  assert.equal(G.replay('JKFB', 0).a.ending, 0);
+});
+test('orbital map and journal never spend time, retries require confirmation and bad logs are refused', () => {
+  const keys = {},
+    s = M.start.orbit(),
+    click = cabinet(A.get('orbit'), s, keys);
+  keys[3]();
+  keys.j();
+  keys.a();
+  keys.v();
+  keys.d();
+  keys.v();
+  assert.equal(s.log, '');
+  keys[1]();
+  keys.a();
+  keys.r();
+  assert.equal(s.log, 'A');
+  click('Confirm loop');
+  assert.equal(s.notes, 1);
+  assert.equal(s.log, '');
+  assert.equal(s.loop, 2);
+  for (const log of ['X', 'AAA', 'AAAAAAA']) {
+    s.log = log;
+    assert.equal(M.valid('orbit', s), false);
+  }
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

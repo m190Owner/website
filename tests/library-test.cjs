@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 91);
+  assert.equal(A.games.length, 92);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -206,6 +206,44 @@ test('an established pass and seven in-progress games survive export and restore
   assert.ok(N.matches(N.tracks[0], beats.tuning[0]));
   assert.equal(W.replay(W.boards[0], loom.logs[0]), W.boards[0].solution);
   assert.equal(Backups.collect(to), raw);
+});
+test('Arcade Pass transfers coupled cars, a sealed duel, a wildlife print and a time-loop discovery with older saves', () => {
+  const from = storage(),
+    to = storage(),
+    pass = A.fresh();
+  const ids = ['shunt', 'foil', 'hide', 'orbit', 'dunes'];
+  pass.installed = ids;
+  for (const id of ids) A.advance(pass, id, 1, 1);
+  const shunt = M.start.shunt(),
+    foil = M.start.foil(),
+    hide = M.start.hide(),
+    orbit = M.start.orbit();
+  shunt.logs[0] = '"';
+  foil.local = true;
+  foil.ready[0] = 1;
+  foil.drafts[8] = '4423';
+  hide.album[0] = [0, 421, 288, 0];
+  orbit.log = 'MADGHN';
+  orbit.context = [0, 3, 3, 3, 19, 83];
+  orbit.notes = 211;
+  from.setItem(A.key, JSON.stringify(pass));
+  from.setItem('m190.byte-dunes.v1', JSON.stringify(ByteDunes.create()));
+  for (const [id, state] of Object.entries({ shunt, foil, hide, orbit }))
+    from.setItem(A.file(id), JSON.stringify(state));
+  const raw = Backups.collect(from);
+  Backups.restore(to, raw);
+  assert.equal(Backups.collect(to), raw);
+  const read = (id) => JSON.parse(to.getItem(A.file(id)));
+  const train = require('../arcade/packs/shunt.js');
+  assert.deepEqual(train.replay(train.yard(0), read('shunt').logs[0]).tracks, ['A', 'BB', 'A']);
+  assert.equal(read('foil').drafts[8], '4423');
+  assert.equal(read('foil').ready[0], 1);
+  assert.equal(require('../arcade/packs/hide.js').grade(0, read('hide').album[0]).points, 100);
+  const save = read('orbit');
+  assert.equal(
+    require('../arcade/packs/orbit.js').replay(save.log, save.base, save.context).history.at(-1),
+    'Decode reply',
+  );
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),

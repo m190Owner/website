@@ -1012,6 +1012,17 @@
     '#ffca89',
     'hide',
   ]);
+  rows.push([
+    'orbit',
+    'Six Minutes to June',
+    'Sim',
+    'A rescue call is coming from your future. Explore five station modules, keep a journal and change the ending of a six-minute loop.',
+    'endings',
+    5,
+    'Timekeeper',
+    '#ffda81',
+    'orbit',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

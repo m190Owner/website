@@ -60,6 +60,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 89 | Shunt Yard. Twelve rail puzzles with coupled freight, fixed cars, end changes and a dispatcher that finds the shortest remaining route. |
 | 90 | Three Beats. Eight fencing rivals with simultaneous moves, energy management, animated exchanges, hidden plans and separate local duels. |
 | 91 | Marshlight. Ten wildlife photography briefs with animated marsh scenes, timeline scrubbing, three lenses and a saved print album. |
+| 92 | Six Minutes to June. A turn-based time loop with five endings, eight journal entries, persistent discoveries and reversible decisions. |
 
 ## First 35 concepts
 

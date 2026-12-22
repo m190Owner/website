@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    orbit: () => ({ loop: 1, notes: 0, base: 0, found: 0, log: '', context: [] }),
     hide: () => ({
       page: 0,
       meter: true,
@@ -1251,6 +1252,17 @@
                       int(v[3], 2))),
               ),
           )
+        );
+      case 'orbit':
+        return (
+          int(s.loop, 99999) &&
+          s.loop > 0 &&
+          int(s.notes, 255) &&
+          int(s.base, 255) &&
+          int(s.found, 31) &&
+          typeof s.log === 'string' &&
+          /^[A-O]{0,6}$/.test(s.log) &&
+          list(s.context, s.log.length, 255)
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

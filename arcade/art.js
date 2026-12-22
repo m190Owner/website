@@ -1553,6 +1553,27 @@ function cover(canvas, id, color) {
       }
     return;
   }
+  if (id === 'orbit') {
+    r(0, 0, 240, 120, '#151935');
+    for (let i = 0; i < 42; i++) r((i * 23) % 240, (i * 37) % 120, 2, 2, white);
+    dot(49, 34, 25, gold);
+    dot(83, 26, 11, pink);
+    dot(202, 168, 105, blue);
+    dot(209, 172, 103, '#28517a');
+    line(29, 76, 207, 52, white, 8);
+    for (let i = 0; i < 5; i++) {
+      const x = 40 + i * 38,
+        y = 74 - i * 5;
+      dot(x, y, 17, dark);
+      dot(x, y, 14, [blue, lime, pink, gold, white][i]);
+      dot(x, y, 9, dark);
+    }
+    dot(193, 54, 19, white);
+    dot(193, 54, 15, dark);
+    line(193, 54, 193, 42, gold, 3);
+    line(193, 54, 183, 49, gold, 3);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
