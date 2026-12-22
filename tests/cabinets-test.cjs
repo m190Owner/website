@@ -9229,6 +9229,93 @@ test('shuttle local and solo games have independent undo, coaching and touch tar
   s.logs[8].push(100);
   assert.ok(!M.valid('shuttle', s));
 });
+test('puppet completes each shortest play, restores every cue and runs the saved performance', () => {
+  const G = require('../arcade/packs/puppet.js'),
+    keys = {},
+    frames = [],
+    surfaces = [];
+  let s = M.start.puppet();
+  function restore() {
+    s = JSON.parse(JSON.stringify(s));
+    frames.length = 0;
+    return cabinet(A.get('puppet'), s, keys, frames, surfaces);
+  }
+  let click = restore();
+  for (const [i, f] of G.acts.entries()) {
+    const path = G.route(f, G.fresh(f));
+    assert.equal(path.length, f.par);
+    let cues = 0,
+      flips = 0;
+    for (const [j, m] of path.entries()) {
+      const before = G.replay(f, s.logs[i]);
+      assert.equal(G.route(f, before).length, path.length - j);
+      keys.h();
+      keys['abcde'[m]]();
+      assert.equal(s.logs[i].length, j + 1);
+      const after = G.replay(f, s.logs[i]);
+      assert.equal(after.used, j + 1);
+      flips += Number(after.flipped !== before.flipped);
+      if (after.cue !== before.cue) {
+        cues++;
+        assert.ok(G.matches(after.pos, f.cues[cues - 1]));
+        click = restore();
+      }
+    }
+    assert.equal(cues, f.cues.length);
+    assert.equal(flips > 0, i >= 6);
+    assert.equal(G.stars(f, s.records[i]), 3);
+    click('Best play');
+    click('Step');
+    click('Back');
+    click('Watch');
+    for (let j = 0; j < 350; j++) frames[0](0.06);
+    click('Back');
+    click('Return');
+    keys.u();
+    assert.equal(s.logs[i].length, path.length - 1);
+    assert.deepEqual(s.records[i], path);
+    click('Next play');
+  }
+  assert.equal(s.page, 0);
+  assert.equal(
+    s.records.reduce((a, p, i) => a + G.stars(G.acts[i], p), 0),
+    36,
+  );
+});
+test('puppet blocks collisions and edge crossings, flips on entry and never lets a missed cue advance', () => {
+  const G = require('../arcade/packs/puppet.js'),
+    f = G.acts[0],
+    begin = G.fresh(f);
+  const a = G.pull(f, begin, 0);
+  assert.equal(G.pull(f, a, 0), a);
+  assert.equal(G.pull(f, begin, 1).cue, 0);
+  const b = G.pull(f, G.pull(f, begin, 2), 2);
+  assert.equal(G.pull(f, b, 2), b);
+  const mirror = G.acts[6],
+    enter = G.pull(mirror, G.fresh(mirror), 4);
+  assert.ok(enter.flipped);
+  const exit = G.pull(mirror, enter, 4);
+  assert.ok(exit.flipped);
+  assert.deepEqual(exit.pos, mirror.start);
+  assert.equal(G.route(f, { pos: [3, 4, 6], cue: 0, flipped: false }), null);
+});
+test('puppet touch pulls, damaged logs, invalid records and undo', () => {
+  const keys = {},
+    surfaces = [],
+    s = M.start.puppet();
+  s.logs[0] = [0, 0, 1];
+  s.records[0] = [1, 1, 0, 2];
+  const click = cabinet(A.get('puppet'), s, keys, [], surfaces);
+  assert.deepEqual(s.logs[0], [0]);
+  assert.deepEqual(s.records[0], []);
+  surfaces[0].onpointerdown([365, 450]);
+  keys.c();
+  assert.deepEqual(s.records[0], [0, 1, 2]);
+  click('Reset play');
+  assert.deepEqual(s.logs[0], []);
+  s.logs[0] = [7];
+  assert.equal(M.valid('puppet', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

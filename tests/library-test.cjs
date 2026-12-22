@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 171);
+  assert.equal(A.games.length, 172);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -896,6 +896,47 @@ test('Arcade Pass restores a convoy, the night market, fireworks, rain and a son
   assert.equal(D.scoreRun(D.replay(D.gardens[0], read('dew').best[10])), 130);
   const B = require('../arcade/packs/batlight.js');
   assert.equal(B.replay(B.caverns[0], read('batlight').logs[0]).echoes, 2);
+});
+test('Arcade Pass restores bundles, marked changes, badminton, puppet records and a greenhouse run', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['parcel', 'twins', 'shuttle', 'puppet', 'dew'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  saves.parcel.logs[0] = [3, 3, 7, 11, 11, 12];
+  saves.parcel.wins = 1;
+  saves.parcel.drafts[24] = 27;
+  saves.twins.rounds[0].found = 35074;
+  saves.twins.best[0] = 3;
+  saves.shuttle.logs[0] = [6, 8, 8, 6, 27, 8];
+  saves.shuttle.logs[8] = [9];
+  saves.puppet.records[0] = [0, 1, 2];
+  saves.puppet.logs[6] = [4];
+  saves.dew.logs[0] = [30, 30, 30, 91, 30];
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, 0, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  assert.deepEqual(JSON.parse(dest.getItem(A.key)).installed, pass.installed);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  const P = require('../arcade/packs/parcel.js'),
+    port = P.routes[0];
+  assert.equal(P.gap(port, P.replay(P.manifest(port, 0), read('parcel').logs[0])), 15);
+  assert.equal(read('parcel').drafts[24], 27);
+  const T = require('../arcade/packs/twins.js');
+  assert.equal(T.grade(T.scenes[0], read('twins').rounds[0]), 3);
+  const B = require('../arcade/packs/shuttle.js');
+  assert.deepEqual(B.replay(read('shuttle').logs[0]).r.points, [1, 0]);
+  assert.equal(B.replay(read('shuttle').logs[8]).r.turn, 1);
+  const Mnt = require('../arcade/packs/puppet.js');
+  assert.equal(Mnt.stars(Mnt.acts[0], read('puppet').records[0]), 3);
+  assert.ok(Mnt.replay(Mnt.acts[6], read('puppet').logs[6]).flipped);
+  const D = require('../arcade/packs/dew.js');
+  assert.equal(D.replay(D.gardens[0], read('dew').logs[0]).mass, 2);
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),

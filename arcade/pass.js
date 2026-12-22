@@ -1892,6 +1892,17 @@
     '#84f4cf',
     'shuttle',
   ]);
+  rows.push([
+    'puppet',
+    'Pocket Theatre',
+    'Puzzle',
+    'Pull shared strings to guide a fox, frog and owl through twelve plays. Beware the mark that reverses every arrow.',
+    'stars',
+    24,
+    'Puppet Master',
+    '#faaa71',
+    'puppet',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

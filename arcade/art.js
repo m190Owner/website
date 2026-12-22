@@ -3145,6 +3145,28 @@ function cover(canvas, id, color) {
     dot(147, 46, 7, gold);
     return;
   }
+  if (id === 'puppet') {
+    r(0, 0, 240, 120, '#352449');
+    for (const [x, col] of [
+      [52, '#ff9657'],
+      [122, '#8cdb79'],
+      [193, '#c1a3fa'],
+    ]) {
+      for (let k = -1; k <= 1; k++) line(x + 24 * k, 0, x + 24 * k, 74, white, 1);
+      line(x - 24, 75, x + 24, 75, col, 6);
+      dot(x, 78, 15, col);
+      dot(x, 52, 21, col);
+      for (const d of [-1, 1]) {
+        dot(x + 9 * d, 51, 8, white);
+        dot(x + 9 * d, 51, 4, dark);
+        r(x + 8 * d - 3, 89, 6, 18, col);
+      }
+    }
+    for (let i = 0; i < 8; i++) dot(15 + i * 30, 0, 21, '#dc495a');
+    r(0, 107, 240, 13, '#8b5043');
+    r(0, 107, 240, 3, gold);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

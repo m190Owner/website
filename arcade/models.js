@@ -2,6 +2,11 @@
 (function (root) {
   const games = {};
   const start = {
+    puppet: () => ({
+      page: 0,
+      logs: Array.from({ length: 12 }, () => []),
+      records: Array.from({ length: 12 }, () => []),
+    }),
     shuttle: () => ({ page: 0, local: false, wins: 0, logs: Array.from({ length: 9 }, () => []) }),
     twins: () => ({
       page: 0,
@@ -2843,6 +2848,16 @@
           Array.isArray(s.logs) &&
           s.logs.length === 9 &&
           s.logs.every((v) => Array.isArray(v) && v.length <= 126 && v.every((n) => int(n, 32)))
+        );
+      case 'puppet':
+        return (
+          int(s.page, 11) &&
+          [s.logs, s.records].every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length === 12 &&
+              a.every((v) => Array.isArray(v) && v.length <= 100 && v.every((n) => int(n, 4))),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
