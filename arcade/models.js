@@ -2,6 +2,14 @@
 (function (root) {
   const games = {};
   const start = {
+    dugout: () => ({
+      page: 0,
+      free: false,
+      seed: 0,
+      park: 0,
+      logs: Array.from({ length: 13 }, () => []),
+      best: Array(13).fill(0),
+    }),
     stitch: () => ({
       page: 0,
       hue: 0,
@@ -1976,6 +1984,18 @@
           Array.isArray(s.logs) &&
           s.logs.length === 14 &&
           s.logs.every((v) => Array.isArray(v) && v.length <= 23 && v.every((m) => int(m, 24)))
+        );
+      case 'dugout':
+        return (
+          int(s.page, 11) &&
+          int(s.park, 11) &&
+          typeof s.free === 'boolean' &&
+          int(s.seed, 900000) &&
+          (!s.free || s.seed > 0) &&
+          list(s.best, 13, 11) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 13 &&
+          s.logs.every((v) => Array.isArray(v) && v.length <= 11 && v.every((m) => int(m, 7)))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

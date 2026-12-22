@@ -2319,6 +2319,31 @@ function cover(canvas, id, color) {
     for (const x of [16, 60]) r(x, 62, 6, 38, gold);
     return;
   }
+  if (id === 'dugout') {
+    dot(120, 85, 82, '#245963');
+    dot(120, 85, 67, '#44876b');
+    const pts = [
+      [120, 22],
+      [183, 65],
+      [120, 106],
+      [57, 65],
+      [120, 22],
+    ];
+    for (let j = 1; j < 5; j++) {
+      line(...pts[j - 1], ...pts[j], '#dc8b58', 14);
+      line(...pts[j - 1], ...pts[j], white);
+    }
+    for (const [x, y] of pts) r(x - 5, y - 5, 10, 10, white);
+    for (const x of [80, 125]) {
+      r(x + 3, 48, 36, 36, dark);
+      r(x, 45, 36, 36, x === 80 ? white : gold);
+      for (const dx of [9, 27]) for (const dy of [9, 27]) dot(x + dx, 45 + dy, 3, dark);
+    }
+    dot(143, 63, 3, dark);
+    dot(181, 61, 10, dark);
+    dot(181, 61, 7, gold);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

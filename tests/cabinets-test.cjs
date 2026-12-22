@@ -5584,6 +5584,102 @@ test('stitch recover a stranded needle on Crown with undo and take hints to fini
   keys.p();
   assert.equal(s.page, 2);
 });
+test('dugout wins all twelve parks at maximum score through the dice and keeps runners on reload', () => {
+  const G = require('../arcade/packs/dugout.js'),
+    keys = {},
+    frames = [],
+    surfaces = [];
+  let s = M.start.dugout(),
+    click = cabinet(A.get('dugout'), s, keys, frames, surfaces);
+  const best = [7, 7, 6, 7, 8, 7, 8, 8, 8, 10, 9, 8];
+  for (let k = 0; k < 12; k++) {
+    const d = G.deck(k),
+      p = G.solve(d);
+    assert.equal(p.runs, best[k]);
+    assert.ok(best[k] >= G.targets[k]);
+    for (const [j, m] of p.path.entries()) {
+      keys[['q', 'a', 'd', 'b'][m >> 1]]();
+      surfaces.at(-1).onpointerdown([m % 2 ? 500 : 150, 425]);
+      for (let i = 0; i < 8; i++) frames.at(-1)(0.08);
+      if (j === 3) {
+        const snapshot = G.replay(d, s.logs[k]);
+        s = JSON.parse(JSON.stringify(s));
+        click = cabinet(A.get('dugout'), s, keys, frames, surfaces);
+        assert.deepEqual(G.replay(d, s.logs[k]), snapshot);
+      }
+    }
+    assert.deepEqual(s.logs[k], p.path);
+    assert.ok(G.replay(d, s.logs[k]).done);
+    keys.n();
+  }
+  assert.deepEqual(s.best.slice(0, 12), best);
+  click('Replay');
+  assert.equal(s.best[0], 7);
+});
+test('dugout sacrifices, catches, grand slams and third outs obey base and focus rules', () => {
+  const G = require('../arcade/packs/dugout.js'),
+    d = {
+      pitch: 4,
+      bunt: true,
+      focus: 1,
+      walls: 3,
+      pairs: [
+        [3, 1],
+        [2, 4],
+      ],
+    },
+    v = G.start(d),
+    full = { ...v, bases: 7 };
+  assert.equal(G.play(d, v, 6), undefined);
+  assert.equal(G.play(d, full, 0).hit, 'Caught');
+  assert.equal(G.play(d, full, 0).bases, 7);
+  assert.equal(G.play(d, full, 3), undefined);
+  const homer = G.play(d, full, 4);
+  assert.equal(homer.runs, 4);
+  assert.equal(homer.bases, 0);
+  assert.equal(homer.pitch, 1);
+  assert.equal(G.play(d, homer, 4), undefined);
+  const bunt = G.play(d, full, 7);
+  assert.equal(bunt.runs, 1);
+  assert.equal(bunt.bases, 6);
+  assert.equal(bunt.outs, 1);
+  assert.equal(G.play(d, bunt, 6), undefined);
+  const late = { ...full, outs: 2 };
+  assert.equal(G.play(d, late, 7), undefined);
+  assert.ok(G.play(d, late, 1).done);
+  for (const k of [3, 7, 11]) {
+    const park = G.deck(k);
+    assert.ok(G.solve(park).runs > G.solve({ ...park, bunt: false }).runs);
+  }
+});
+test('dugout practice, coaching, undo and park selection preserve separate games', () => {
+  const G = require('../arcade/packs/dugout.js'),
+    s = M.start.dugout(),
+    keys = {};
+  const click = cabinet(A.get('dugout'), s, keys);
+  keys[1]();
+  keys[2]();
+  keys.z();
+  assert.deepEqual(s.logs[0], [0]);
+  keys.n();
+  keys.m();
+  const p = G.solve(G.deck(1, s.seed));
+  for (const m of p.path) {
+    keys.h();
+    keys[(m % 2) + 1]();
+  }
+  assert.equal(s.best[12], p.runs);
+  assert.equal(s.best[1], 0);
+  keys.p();
+  keys.m();
+  assert.deepEqual(s.logs[12], p.path);
+  assert.equal(s.park, 1);
+  click('New lineup');
+  assert.deepEqual(s.logs[12], []);
+  assert.deepEqual(s.logs[0], [0]);
+  s.logs[12] = [8];
+  assert.equal(M.valid('dugout', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

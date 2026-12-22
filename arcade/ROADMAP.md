@@ -101,6 +101,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 130 | Spectrum Lab. Fourteen optics puzzles with mirrors, splitters, mixed colors, primary tracing and shortest route hints. |
 | 131 | Caravan Ledger. Ten trade contracts with adjustable bundles, limited stock, tolls, spoilage, advance scouting, optimal advice and shuffled practice markets. |
 | 132 | Needlework. Fourteen two-sided embroidery puzzles, minimum-thread hints, four thread colors and undo. Backup checks cover games 129–132 alongside Ring Rush. |
+| 133 | Dugout Dice. Twelve ballparks with chained pitches, focus swings, sacrifice bunts, fielders, coaching, undo and shuffled practice. |
 
 ## First 35 concepts
 

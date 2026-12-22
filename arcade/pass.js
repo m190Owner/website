@@ -1463,6 +1463,17 @@
     '#ffcca3',
     'stitch',
   ]);
+  rows.push([
+    'dugout',
+    'Dugout Dice',
+    'Strategy',
+    'Swing one die and face the other as your next pitch. Bring runners home across twelve ballparks.',
+    'parks',
+    12,
+    'Pennant Winner',
+    '#8cf0ad',
+    'dugout',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
