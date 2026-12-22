@@ -638,6 +638,17 @@
     '#ffd283',
     'post',
   ]);
+  rows.push([
+    'brass',
+    'Brasswing',
+    'Strategy',
+    'Read two turns ahead in a sky duel. Dodge, redirect volleys and line up a steam-powered lance.',
+    'rivals',
+    8,
+    'Ace pilot',
+    '#87f8df',
+    'brass',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

@@ -783,6 +783,25 @@ function cover(canvas, id, color) {
     dot(152, 73, 17, '#ac3834');
     txt('A', 152, 80, 22, white);
   }
+  if (id === 'brass') {
+    for (let i = 0; i < 8; i++) r((i * 71) % 240, (i * 37) % 120, 41, 8, '#d4f9fb70');
+    for (let i of [-1, 1]) {
+      const x = 120 + i * 55,
+        y = 60 + i * 25,
+        col = i === 1 ? lime : pink;
+      r(x - 41, y - 7, 82, 14, dark);
+      r(x - 38, y - 4, 76, 7, col);
+      r(x - 14, y - 20, 28, 40, dark);
+      r(x - 11, y - 16, 22, 32, col);
+      r(x - 9, y - 9, 18, 17, dark);
+      for (let k of [-1, 1]) {
+        r(x + 33 * k - 5, y - 12, 10, 24, dark);
+        r(x + 33 * k - 3, y - 7, 6, 13, col);
+        r(x + 5 * k - 2, y - 3, 4, 5, white);
+      }
+    }
+    for (let i = 0; i < 4; i++) line(82 + 18 * i, 42 + 8 * i, 94 + 18 * i, 47 + 8 * i, gold, 4);
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

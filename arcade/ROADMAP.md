@@ -26,6 +26,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 55 | The Museum of You. A 3D arcade history, twelve sculpture restorations and hidden rooms. |
 | 56 | Bell Diver. Twelve current charts with tested pearl routes, tide prediction and replayable casts. |
 | 57 | Dead Letter Office. Eight linked mail cases with one verified solution each and saved drafts. |
+| 58 | Brasswing. Eight aerial duels with three ships, attack forecasts and saved flight logs. |
 
 ## First 35 concepts
 

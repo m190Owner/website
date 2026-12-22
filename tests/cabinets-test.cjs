@@ -104,6 +104,67 @@ function cabinet(g, s = M.start[g.id]?.() || {}, bindings = {}, frames = []) {
   };
 }
 for (const g of A.games.filter((g) => g.pack)) test('start and render ' + g.name, () => cabinet(g));
+test('Brasswing can clear every rival unscathed with each ship, undo and reload', () => {
+  const buttons = ['ArrowLeft', 'ArrowRight', 'c', 'm', 'l', 'v'];
+  const common = [
+    '354',
+    '53034',
+    '0313534',
+    '0130110530110534',
+    '011304051134',
+    '350353134',
+    '13530353034',
+    '1200131353010013032',
+  ];
+  for (let rig = 0; rig < 3; rig++) {
+    const paths = common.slice();
+    if (rig === 1) paths[7] = '140013135301001303';
+    if (rig === 2) paths.splice(0, 3, '3514', '530322', '03135314');
+    let s = M.start.brass();
+    s.rig = rig;
+    for (const [i, path] of paths.entries()) {
+      const keys = {},
+        frames = [];
+      let click = cabinet(A.get('brass'), s, keys, frames);
+      for (const [j, m] of [...path].entries()) {
+        keys[buttons[m]]();
+        frames.at(-1)(0.06);
+        if (!j) {
+          click('Undo');
+          assert.equal(s.moves, '');
+          keys[buttons[m]]();
+          s = JSON.parse(JSON.stringify(s));
+          click = cabinet(A.get('brass'), s, keys, frames);
+        }
+      }
+      assert.equal(s.records[i], path.length);
+      assert.equal(s.medals, (2 << i) - 1);
+      if (i < 7) click('Next rival ›');
+    }
+  }
+});
+test('Brasswing respects plating, piercing, cooldown, hull damage and campaign bounds', () => {
+  const { start, step, replay } = require('../arcade/packs/brass.js');
+  assert.equal(step(2, start(2), 2), null);
+  assert.equal(step(2, start(2, 1), 4).boss, 8);
+  assert.equal(step(3, start(3), 3), null);
+  assert.equal(step(0, { ...start(0), cool: true }, 3), null);
+  assert.equal(step(0, start(0), 0).hp, 8);
+  assert.equal(step(0, start(0), 2).hp, 6);
+  assert.equal(step(0, { ...start(0), turn: 30 }, 5), null);
+  assert.equal(step(0, { ...start(0), hp: 1 }, 5).hp, 0);
+  assert.equal(step(0, replay(0, 0, '354'), 5), null);
+  assert.equal(replay(2, 1, '00'), null);
+  assert.equal(step(0, { ...start(0, 2), hp: 5, turn: 1 }, 5).hp, 6);
+  for (const patch of [
+    { medals: 1 },
+    { level: 1 },
+    { rig: 3 },
+    { moves: 'K' },
+    { moves: '1'.repeat(31) },
+  ])
+    assert.ok(!M.valid('brass', { ...M.start.brass(), ...patch }));
+});
 test('all eight mailbags have exactly one solution and survive a reload after every address', () => {
   const P = require('../arcade/packs/post.js');
   let s = M.start.post();

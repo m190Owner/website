@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    brass: () => ({ level: 0, rig: 0, records: Array(8).fill(0), moves: '', medals: 0 }),
     post: () => ({
       page: 0,
       cleared: 0,
@@ -580,6 +581,17 @@
               (!d.sent || (i < s.cleared && !d.route.includes('0') && !d.assisted))
             );
           })
+        );
+      case 'brass':
+        return (
+          int(s.level, 7) &&
+          int(s.rig, 2) &&
+          list(s.records, 8, 30) &&
+          s.records.every((x, i) => !x || !i || s.records[i - 1]) &&
+          s.level <= s.records.filter(Boolean).length &&
+          typeof s.moves === 'string' &&
+          /^[0-5]{0,30}$/.test(s.moves) &&
+          int(s.medals, (1 << s.records.filter(Boolean).length) - 1)
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
