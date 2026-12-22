@@ -3474,6 +3474,30 @@ function cover(canvas, id, color) {
     for (let j = -14; j <= 14; j++) r(55 + Math.abs(j), 85 + j, 34 - 2 * Math.abs(j), 1, blue);
     return;
   }
+  if (id === 'whaleway') {
+    r(0, 0, 240, 120, '#194e6a');
+    for (let j = 0; j < 55; j++) r((j * 79) % 240, (j * 29) % 120, 11, 2, '#63ddff55');
+    for (let j = 0; j < 2; j++) {
+      const x = 74 + j * 72,
+        y = 42 + j * 45,
+        k = 1 - j * 0.3,
+        col = j ? pink : blue;
+      line(x - 28 * k, y, x - 55 * k, y + 16 * k, col, 10);
+      line(x - 28 * k, y, x - 55 * k, y - 16 * k, col, 10);
+      for (let i = -35; i <= 35; i++) {
+        const a = Math.sqrt(1 - (i / 36) ** 2) * (18 + i / 5);
+        r(x + i * k, y - a * k, 2, 2 * a * k, col);
+      }
+      dot(x + 20 * k, y - 4, 3, dark);
+      line(x - 8 * k, y, x + 8 * k, y, white, 3);
+    }
+    dot(186, 35, 24, lime);
+    dot(186, 35, 20, dark);
+    line(186, 20, 186, 48, white, 4);
+    line(174, 36, 186, 48, white, 4);
+    line(198, 36, 186, 48, white, 4);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

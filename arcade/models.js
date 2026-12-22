@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    whaleway: () => ({ page: 0, logs: Array.from({ length: 12 }, () => []), best: Array(12).fill(-1) }),
     burrow: () => ({
       page: 0,
       wild: false,
@@ -3105,6 +3106,21 @@
           Array.isArray(s.rows) &&
           s.rows.length === 20 &&
           s.rows.every((row) => Array.isArray(row) && row.length <= 1024 && row.every((k) => int(k, 7)))
+        );
+      case 'whaleway':
+        return (
+          int(s.page, 11) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 12 &&
+          s.logs.every(
+            (a, i) =>
+              Array.isArray(a) &&
+              a.length <= 100 &&
+              a.every((n) => int(n, 5 ** (i < 2 ? 4 : i < 6 ? 6 : 8) - 1)),
+          ) &&
+          Array.isArray(s.best) &&
+          s.best.length === 12 &&
+          s.best.every((n, i) => n === -1 || int(n, 5 ** (i < 2 ? 4 : i < 6 ? 6 : 8) - 1))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

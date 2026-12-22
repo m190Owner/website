@@ -2046,6 +2046,17 @@
     '#ffcb6c',
     'burrow',
   ]);
+  rows.push([
+    'whaleway',
+    'Whale Way',
+    'Puzzle',
+    'Draw currents to guide a whale pod home. Time the turning eddies and gather both schools of fish.',
+    'stars',
+    24,
+    'Pod Pilot',
+    '#84eddb',
+    'whaleway',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

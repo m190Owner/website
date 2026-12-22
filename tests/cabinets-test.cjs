@@ -11039,6 +11039,141 @@ test('burrow 1200 shuffled expeditions obey the rig and depth limits and end in 
       assert.ok(r.total <= 255);
     }
 });
+test('whaleway all twelve gold migrations play through direction controls with restored currents', () => {
+  const G = require('../arcade/packs/whaleway.js'),
+    g = A.get('whaleway'),
+    keys = {},
+    frames = [];
+  let s = M.start.whaleway(),
+    click = cabinet(g, s, keys, frames);
+  const routes = [
+    '2001',
+    '3210',
+    '022103',
+    '330200',
+    '330040',
+    '241004',
+    '33204300',
+    '34034000',
+    '32102000',
+    '10010203',
+    '11422000',
+    '13420300',
+  ];
+  for (const [i, f] of G.bays.entries()) {
+    const plan = Array.from(routes[i], Number);
+    const gold = G.solve(f).filter((a) => a.food === 3 && G.used(a.plan) <= f.par);
+    assert.deepEqual(
+      gold.map((a) => a.plan),
+      [plan],
+    );
+    for (const [j, n] of plan.entries())
+      if (n) {
+        keys[String.fromCharCode(97 + j)]();
+        keys[['Backspace', 'ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'][n]]();
+      }
+    assert.equal(s.logs[i].at(-1), G.pack(plan));
+    frames.length = 0;
+    s = JSON.parse(JSON.stringify(s));
+    click = cabinet(g, s, keys, frames);
+    click('Trace');
+    click('Step');
+    click('Step back');
+    click('Sail');
+    for (let j = 0; j < 100; j++) frames[0](0.08);
+    assert.equal(s.best[i], G.pack(plan));
+    assert.equal(G.stars(f, plan, G.sail(f, plan)), 3);
+    keys.n();
+  }
+});
+test('whaleway eddies update once per visitor after simultaneous departures', () => {
+  const G = require('../arcade/packs/whaleway.js'),
+    f = G.bays[6];
+  const r = G.sail(f, G.unpack(f, 11943));
+  assert.deepEqual(
+    r.frames[7].pod.map((w) => w.p),
+    [16, 16],
+  );
+  assert.equal(r.frames[7].eddies[0], 1);
+  assert.deepEqual(
+    r.frames[8].pod.map((w) => w.p),
+    [24, 24],
+  );
+  assert.equal(r.frames[8].eddies[0], 3);
+  assert.equal(r.home, 2);
+});
+test('whaleway swipe, cancel, rewind and best voyage review preserve an unfinished draft', () => {
+  const g = A.get('whaleway'),
+    s = M.start.whaleway(),
+    keys = {},
+    frames = [],
+    surfaces = [];
+  const click = cabinet(g, s, keys, frames, surfaces),
+    c = surfaces[0];
+  c.onpointerdown([288, 81]);
+  c.onpointercancel();
+  c.onpointerup([288, 154]);
+  assert.deepEqual(s.logs[0], []);
+  c.onpointerdown([288, 81]);
+  c.onpointerup([288, 154]);
+  c.onpointerdown([288, 481]);
+  c.onpointerup([361, 481]);
+  assert.deepEqual(s.logs[0], [2, 127]);
+  keys.s();
+  frames[0](0.08);
+  click('Pause');
+  for (let j = 0; j < 12; j++) frames[0](0.08);
+  assert.equal(s.best[0], -1);
+  for (let j = 0; j < 11; j++) click('Step');
+  assert.equal(s.best[0], 127);
+  click('Undo');
+  click('Best voyage');
+  keys.a();
+  keys.ArrowRight();
+  keys.u();
+  for (let j = 0; j < 100; j++) frames[0](0.08);
+  click('Back to draft');
+  assert.deepEqual(s.logs[0], [2]);
+  assert.equal(s.best[0], 127);
+});
+test('whaleway awards optional fish, detects repeated paths and prevents edge wrapping', () => {
+  const G = require('../arcade/packs/whaleway.js'),
+    f = G.bays[0];
+  for (const [row, n] of [
+    ['0000', 0],
+    ['0200', 1],
+    ['2021', 2],
+    ['2001', 3],
+  ]) {
+    const plan = Array.from(row, Number);
+    assert.equal(G.stars(f, plan, G.sail(f, plan)), n);
+  }
+  assert.equal(G.sail(f, [3, 0, 0, 0]).end, 'Reef');
+  assert.equal(G.sail(f, [1, 3, 0, 0]).end, 'Loop');
+  assert.equal(G.move(7, 0), -1);
+  assert.equal(G.move(8, 2), -1);
+});
+test('whaleway hints free a wasted arrow before painting a gold current', () => {
+  const G = require('../arcade/packs/whaleway.js'),
+    s = M.start.whaleway(),
+    keys = {};
+  cabinet(A.get('whaleway'), s, keys);
+  for (const k of 'abc') {
+    keys[k]();
+    keys.ArrowRight();
+  }
+  keys.d();
+  keys.ArrowRight();
+  assert.equal(s.logs[0].length, 3);
+  const f = G.bays[0],
+    plan = G.unpack(f, s.logs[0].at(-1));
+  assert.deepEqual(G.guideTo(f, plan), { i: 1, d: 0 });
+  keys.i();
+  keys.Backspace();
+  assert.deepEqual(G.unpack(f, s.logs[0].at(-1)), [1, 0, 1, 0]);
+  s.logs[0].push(625);
+  assert.equal(M.valid('whaleway', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();
