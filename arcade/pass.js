@@ -1694,6 +1694,17 @@
     '#9af5b5',
     'meadow',
   ]);
+  rows.push([
+    'inlay',
+    'Mosaic Market',
+    'Strategy',
+    'Draft a shared supply of tiles. Cover stars, finish lines and deny a rival the piece they need.',
+    'markets',
+    8,
+    'Master Tiler',
+    '#e99ac6',
+    'inlay',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

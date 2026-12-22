@@ -2742,6 +2742,22 @@ function cover(canvas, id, color) {
     r(210, 62, 7, 12, '#fa844d');
     return;
   }
+  if (id === 'inlay') {
+    r(0, 0, 240, 120, '#282440');
+    for (let j = 0; j < 2; j++) {
+      const x = j * 122 + 12;
+      r(x - 4, 8, 104, 104, j ? pink : blue);
+      r(x, 12, 96, 96, dark);
+      const a = j ? '0112011220111200332000000' : '2220033200300113300100111';
+      for (let i = 0; i < 25; i++) {
+        const px = x + 2 + 19 * (i % 5),
+          py = 14 + 19 * Math.floor(i / 5);
+        r(px, py, 17, 17, ['#48435f', blue, pink, gold][a[i]]);
+        if (i === 4 || i === 20) txt('★', px + 8, py + 13, 13, white);
+      }
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

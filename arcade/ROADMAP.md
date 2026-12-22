@@ -122,6 +122,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 151 | Carom Club. Twelve pocketless tables with side spin, cushion counts, rubber posts, low-power goals, progressive coaching and best-shot replays. |
 | 152 | Echo Music Box. Twelve uniquely solvable looping scores with pitch-shifted echoes, optional sound, two tempos and a sixteen-beat studio. Backup checks include games 149–152 and Marble Workshop. |
 | 153 | Meadow Watch. Ten wildlife reserves with weather forecasts, interdependent populations, weekly tradeoffs, history graphs and optimal seasonal advice. |
+| 154 | Mosaic Market. Eight shared tile markets with rotating pieces, line bonuses, tactical previews, three rival strengths and local two-player matches. |
 
 ## First 35 concepts
 

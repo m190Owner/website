@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    inlay: () => ({
+      page: 0,
+      level: 0,
+      logs: Array.from({ length: 32 }, () => []),
+      won: Array(8).fill(0),
+    }),
     meadow: () => ({ page: 0, logs: Array.from({ length: 10 }, () => []), best: Array(10).fill(0) }),
     cylinder: () => ({
       page: 0,
@@ -2465,6 +2471,15 @@
           s.logs.every(
             (v, i) => Array.isArray(v) && v.length <= 8 + Math.floor(i / 2) && v.every((m) => int(m, 4)),
           )
+        );
+      case 'inlay':
+        return (
+          int(s.page, 7) &&
+          int(s.level, 3) &&
+          list(s.won, 8, 3) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 32 &&
+          s.logs.every((v) => Array.isArray(v) && v.length <= 14 && v.every((i) => int(i, 302)))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

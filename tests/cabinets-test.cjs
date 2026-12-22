@@ -7429,6 +7429,101 @@ test('meadow planning, weather, undo and saved field journals work through the c
   s.logs[0] = Array(9).fill(0);
   assert.ok(!M.valid('meadow', s));
 });
+test('inlay every market is winnable against the first rival through rotation and placement controls', () => {
+  const G = require('../arcade/packs/inlay.js'),
+    keys = {},
+    surfaces = [];
+  let s = M.start.inlay(),
+    open = () => cabinet(A.get('inlay'), s, keys, [], surfaces);
+  let click = open();
+  const paths = [
+    [28, 5, 0, 210, 243, 216, 222],
+    [16, 226, 128, 68, 20, 29, 1],
+    [101, 136, 153, 280, 33, 18, 215],
+    [33, 100, 27, 16, 210, 123, 301],
+    [176, 290, 19, 23, 13, 230, 2],
+    [1, 20, 2, 233, 205, 107, 217],
+    [11, 126, 202, 125, 118, 240, 282],
+    [100, 128, 223, 212, 220, 238, 280],
+  ];
+  for (const [k, path] of paths.entries()) {
+    for (const [i, m] of path.entries()) {
+      if (i === 3) {
+        s = JSON.parse(JSON.stringify(s));
+        click = open();
+      }
+      const slot = m >= 300 ? m - 300 : Math.floor(m / 100);
+      keys[slot + 1]();
+      if (m < 300) {
+        for (let r = 0; r < Math.floor((m % 100) / 25); r++) keys.r();
+        const a = m % 25;
+        surfaces.at(-1).onpointerdown([54 + (a % 5) * 68, 98 + Math.floor(a / 5) * 68]);
+      }
+      keys.x();
+      assert.equal(s.logs[k][2 * i], m);
+    }
+    const l = G.fair(k),
+      t = G.replay(l, s.logs[k]);
+    assert.equal(t.turn, 14);
+    assert.ok(G.points(l, t, 0) > G.points(l, t, 1));
+    assert.equal(s.won[k], 1);
+    click('Undo');
+    assert.equal(s.logs[k].length, 12);
+    keys.n();
+  }
+  assert.equal(s.page, 0);
+});
+test('inlay scoring, holes, rejects, market refill and mandatory scraps are enforced', () => {
+  const G = require('../arcade/packs/inlay.js'),
+    l = G.fair(0),
+    t = G.start(l);
+  assert.equal(G.place(l, t, 300), undefined);
+  assert.equal(G.place(l, t, 24), undefined);
+  const v = G.place(l, t, 0);
+  assert.equal(v.market[0], l.bag[3]);
+  assert.equal(G.points(l, v, 0), 6);
+  const full = { ...v, boards: [31, 33554431] };
+  assert.deepEqual(G.moves(l, full), [300, 301, 302]);
+  const after = G.place(l, full, 302);
+  assert.equal(G.points(l, after, 1), G.points(l, full, 1) - 2);
+  assert.equal(G.points(l, full, 0), 13);
+  assert.equal(G.place(l, after, 100), undefined);
+  const b = G.fair(1);
+  assert.equal(G.place(b, G.start(b), 12), undefined);
+  for (let k = 0; k < 8; k++) {
+    const f = G.fair(k);
+    let q = G.start(f);
+    while (q.turn < 14) {
+      const m = G.think(f, q, q.turn % 2 ? 1 : 2);
+      assert.ok(G.moves(f, q).includes(m));
+      q = G.place(f, q, m);
+      assert.ok(q.boards.every((n) => !(n & f.blocked)));
+    }
+  }
+});
+test('inlay local play undoes one move and never awards solo wins or overwrites another mode', () => {
+  const s = M.start.inlay(),
+    keys = {};
+  const click = cabinet(A.get('inlay'), s, keys);
+  keys.x();
+  const prev = s.logs[0].slice();
+  assert.equal(prev.length, 2);
+  keys.m();
+  keys.m();
+  keys.m();
+  for (let i = 0; i < 14; i++) {
+    keys.h();
+    keys.x();
+  }
+  assert.equal(s.logs[24].length, 14);
+  assert.equal(s.won[0], 0);
+  click('Undo');
+  assert.equal(s.logs[24].length, 13);
+  keys.m();
+  assert.deepEqual(s.logs[0], prev);
+  s.logs[0] = [303];
+  assert.ok(!M.valid('inlay', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();
