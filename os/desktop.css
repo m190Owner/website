@@ -221,6 +221,17 @@ footer a {
 #apps {
   margin: 6px 0;
 }
+#gameSearch {
+  color: white;
+  background:#191c35;
+  border:1px solid #676287;
+  border-radius:8px;
+  font:inherit;
+  width:100%;
+  padding:11px;
+  margin-top:10px;
+}
+#matches:not(:empty) {padding:8px 0}
 .window {
   position: absolute;
   background: #0b1020;

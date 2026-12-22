@@ -4,6 +4,32 @@
     $ = (id) => document.getElementById(id);
   let filter = 'All',
     pass;
+  const pages = { pages: 0, recordPages: 0 };
+  const ordered = [...A.games.filter((g) => g.pack).reverse(), ...A.games.filter((g) => !g.pack)];
+  $('count').textContent =
+    (A.games.length - 2).toLocaleString('en-US') + ' games. Two secrets. One more go.';
+  function slice(list, id, draw) {
+    const size = 24,
+      last = Math.max(0, Math.ceil(list.length / size) - 1);
+    const current = (pages[id] = Math.min(last, pages[id]));
+    const bar = $(id);
+    bar.replaceChildren();
+    if (last) {
+      function jump(n) {
+        pages[id] = n;
+        draw();
+        $(id === 'pages' ? 'filters' : 'findRecord').scrollIntoView({ block: 'start' });
+      }
+      const back = node(bar, 'button', '← Previous');
+      back.disabled = !current;
+      back.onclick = () => jump(current - 1);
+      node(bar, 'span', current + 1 + ' / ' + (last + 1) + ' · ' + list.length + ' games');
+      const next = node(bar, 'button', 'Next →');
+      next.disabled = current === last;
+      next.onclick = () => jump(current + 1);
+    }
+    return list.slice(current * size, (current + 1) * size);
+  }
   const fmt = (n) => n.toLocaleString('en-US');
   const time = (ms) => (ms < 60000 ? Math.floor(ms / 1000) + 's' : Math.floor(ms / 60000) + 'm');
   const hint = (id) => (id === 'echo' ? 'Play three different games' : 'Earn three game badges');
@@ -18,12 +44,14 @@
   function cards() {
     $('grid').replaceChildren();
     const q = $('search').value.trim().toLowerCase();
-    for (const g of A.games) {
-      if (
-        (filter !== 'All' && filter !== g.type) ||
-        !(title(g) + ' ' + g.type).toLowerCase().includes(q)
-      )
-        continue;
+    const matches = ordered.filter(
+      (g) =>
+        (filter === 'All' ||
+          filter === g.type ||
+          (filter === 'Played' && A.record(pass, g.id).played)) &&
+        (title(g) + ' ' + g.type + ' ' + g.num).toLowerCase().includes(q),
+    );
+    for (const g of slice(matches, 'pages', cards)) {
       const unlocked = A.unlocked(pass, g.id),
         r = A.record(pass, g.id);
       const link = node($('grid'), unlocked ? 'a' : 'article', null, 'tile');
@@ -54,7 +82,7 @@
       ['Level', 1 + Math.floor(xp / 250)],
       ['XP', fmt(xp)],
       ['Playtime', time(Object.values(pass.records).reduce((a, r) => a + r.ms, 0))],
-      ['Badges', A.badges(pass) + ' / 20'],
+      ['Badges', A.badges(pass) + ' / ' + A.games.length],
       ['Dailies', pass.days],
     ]) {
       const d = node($('summary'), 'div');
@@ -62,7 +90,10 @@
       node(d, 'b', value);
     }
     $('records').replaceChildren();
-    for (const g of A.games) {
+    const q = $('findRecord').value.trim().toLowerCase();
+    const matches = ordered.filter((g) => title(g).toLowerCase().includes(q));
+    if (!matches.length) node($('records'), 'p', 'No matching records.');
+    for (const g of slice(matches, 'recordPages', profile)) {
       const unlocked = A.unlocked(pass, g.id),
         r = A.record(pass, g.id);
       const row = node($('records'), 'div', null, 'record');
@@ -111,10 +142,11 @@
     cards();
   }
   cover($('horizon'), 'hero');
-  for (const cat of ['All', 'Action', 'Puzzle', 'Sim', 'Idle', 'Strategy', 'Secret']) {
+  for (const cat of ['All', 'Action', 'Puzzle', 'Sim', 'Idle', 'Strategy', 'Secret', 'Played']) {
     const b = node($('filters'), 'button', cat);
     b.onclick = () => {
       filter = cat;
+      pages.pages = 0;
       cards();
     };
   }
@@ -123,7 +155,14 @@
     const options = A.games.filter((g) => A.unlocked(pass, g.id));
     location.assign(options[Math.floor(Math.random() * options.length)].url);
   };
-  $('search').oninput = cards;
+  $('search').oninput = () => {
+    pages.pages = 0;
+    cards();
+  };
+  $('findRecord').oninput = () => {
+    pages.recordPages = 0;
+    profile();
+  };
   $('export').onclick = () => {
     try {
       const data = Backups.collect(localStorage);

@@ -94,6 +94,34 @@ function shortcut(id) {
   b.onclick = () => launch(id);
   return b;
 }
+function findGame() {
+  const q = $('gameSearch').value.trim().toLowerCase();
+  const panel = $('matches');
+  panel.replaceChildren();
+  $('apps').hidden = !!q;
+  if (!q) return;
+  const pass = Arcade.read();
+  const list = Arcade.games.filter(
+    (g) => Arcade.unlocked(pass, g.id) && (g.name + ' ' + g.num).toLowerCase().includes(q),
+  );
+  if (!list.length) panel.textContent = 'No unlocked games found.';
+  for (const game of list.slice(0, 12)) {
+    const b = document.createElement('button');
+    b.className = 'shortcut';
+    b.textContent = game.num + '  ·  ' + game.name;
+    b.onclick = () => {
+      programs[game.id] ??= [game.name, game.url, game.color, programs.arcade[3]];
+      launch(game.id);
+      $('gameSearch').value = '';
+      findGame();
+    };
+    panel.append(b);
+  }
+}
+$('gameSearch').oninput = findGame;
+$('gameSearch').onkeydown = (e) => {
+  if (e.key === 'Enter') $('matches').querySelector('button')?.click();
+};
 const builtins = Object.keys(programs).filter((id) => id !== 'dunes');
 const duneShortcut = programs.dunes;
 let installedIds;

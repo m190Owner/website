@@ -203,8 +203,55 @@
       '#77efe2',
     ],
   ];
-  const games = rows.map(([id, name, type, info, unit, target, badge, color], i) => ({
+  rows.push(
+    [
+      'sand',
+      'Sand Engine',
+      'Sim',
+      'Build a volcanic laboratory. Turn sand into glass, wire a spark and condense rain.',
+      'discoveries',
+      8,
+      'Alchemist',
+      '#ffc27e',
+      'elements',
+    ],
+    [
+      'tilt',
+      'Gravity Is Optional',
+      'Puzzle',
+      'Turn the room to guide a little robot through switches, portals and spikes.',
+      'rooms',
+      24,
+      'Axis pilot',
+      '#80edf2',
+      'tilt',
+    ],
+    [
+      'janitor',
+      'Black Hole Janitor',
+      'Action',
+      'Sweep up space junk, grow your orbit and keep the research ships intact.',
+      'contracts',
+      5,
+      'Event horizon',
+      '#cc9bff',
+      'janitor',
+    ],
+    [
+      'liquid',
+      'Liquid Desktop',
+      'Strategy',
+      'Flood a desktop and move windows to channel water into the recycle bin.',
+      'desktops',
+      6,
+      'Flow state',
+      '#66c5ff',
+      'liquid',
+    ],
+  );
+  const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
+    pack,
     name,
     type,
     info,
@@ -215,7 +262,8 @@
     num: String(i + 1).padStart(2, '0'),
     url: '/arcade/' + (i < 3 ? id + '/' : 'play.html?game=' + id),
   }));
-  const get = (id) => games.find((g) => g.id === id);
+  const catalogue = new Map(games.map((g) => [g.id, g]));
+  const get = (id) => catalogue.get(id);
   const day = () => Math.floor(Date.now() / 86400000);
   const tasks = [
     ['packet', 8, 'Route 8 packets'],

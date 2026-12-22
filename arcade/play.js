@@ -1,14 +1,28 @@
-(() => {
+(async () => {
   'use strict';
   const A = Arcade,
     M = Cabinets,
     $ = (id) => document.getElementById(id),
     p = A.read(),
     g = A.get(new URLSearchParams(location.search).get('game'));
-  if (!g || !Object.hasOwn(M.games, g.id) || !A.unlocked(p, g.id)) {
+  if (!g || !A.unlocked(p, g.id)) {
     location.replace('./');
     return;
   }
+  if (['chess', 'reload', 'dunes'].includes(g.id)) {
+    location.replace(g.url);
+    return;
+  }
+  try {
+    if (g.pack) await import('./packs/' + g.pack + '.js?v=2');
+    if (!Object.hasOwn(M.games, g.id)) throw new Error('Missing game');
+  } catch {
+    $('name').textContent = g.name;
+    $('message').textContent = 'Game files could not load. Refresh to try again.';
+    $('reset').hidden = $('pin').hidden = true;
+    return;
+  }
+
   const { id, color } = g,
     key = A.file(id),
     report = A.track(id);

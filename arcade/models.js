@@ -2,6 +2,10 @@
 (function (root) {
   const games = {};
   const start = {
+    sand: () => ({ world: [], discoveries: 0 }),
+    tilt: () => ({ cleared: 0, room: 0, stars: Array(24).fill(0) }),
+    janitor: () => ({ contracts: 0, best: 0 }),
+    liquid: () => ({ cleared: 0, stage: 0, records: Array(6).fill(0) }),
     planet: () => ({
       tiles: Array(384).fill(0),
       people: 0,
@@ -62,6 +66,14 @@
       return false;
     if ('last' in s && (!Number.isSafeInteger(s.last) || s.last < 0)) return false;
     switch (id) {
+      case 'sand':
+        return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
+      case 'tilt':
+        return int(s.cleared, 24) && int(s.room, Math.min(s.cleared, 23)) && list(s.stars, 24, 3);
+      case 'janitor':
+        return int(s.contracts, 5) && int(s.best);
+      case 'liquid':
+        return int(s.cleared, 6) && int(s.stage, Math.min(s.cleared, 5)) && list(s.records, 6, 100);
       case 'planet':
         return (
           list(s.tiles, 384, 4) &&

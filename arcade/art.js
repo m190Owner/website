@@ -257,6 +257,54 @@ function cover(canvas, id, color) {
     dot(120, 56, 33, id === 'locked' ? '#27253d' : '#d9425b');
     txt(id === 'locked' ? '?' : '○', 120, 74, 51, white);
   }
+  if (id === 'janitor') {
+    for (let i = 0; i < 6; i++) dot(120, 60, 53 - i * 4, '#cc71ff34');
+    dot(120, 60, 32, '#ffe3ff');
+    dot(120, 60, 29, dark);
+    c.beginPath();
+    c.ellipse(120, 60, 81, 13, -0.36, 0, Math.PI * 2);
+    c.lineWidth = 4;
+    c.strokeStyle = '#ffb2ef';
+    c.stroke();
+    for (let i = 0; i < 9; i++)
+      r(19 + i * 23, 12 + ((i * 33) % 93), 5 + (i % 4), 6, i % 3 ? gold : pink);
+  }
+  if (id === 'liquid') {
+    for (let i = 0; i < 3; i++) {
+      let x = 30 + i * 47,
+        y = 18 + i * 26;
+      r(x, y, 83, 38, '#142d6a');
+      r(x + 2, y + 2, 79, 11, '#8db5ff');
+      txt('×', x + 73, y + 11, 11, dark);
+    }
+    for (let i = 0; i < w; i += 2) {
+      let y = 90 + 5 * Math.sin(i * 0.13);
+      r(i, y, 2, 50, '#3071de');
+      r(i, y, 2, 3, '#baffff');
+    }
+    for (let i = 0; i < 11; i++) dot(52 + Math.floor(i / 4) * 58, i * 9, 3, blue);
+  }
+  if (id === 'tilt') {
+    for (let i = 0; i < 7; i++)
+      for (let j = 0; j < 4; j++)
+        if (j === 3 || i === 0 || i === 6 || (i === 4 && j === 2)) {
+          r(43 + i * 22, 17 + j * 22, 21, 21, '#273451');
+          r(43 + i * 22, 17 + j * 22, 21, 3, '#6288a0');
+        }
+    sprite([' xxxxxx ', 'xxxxxxxx', 'xoooooox', 'xowoowox', 'xxxxxxxx', ' xx  xx '], 79, 51, 5, color);
+    txt('★', 161, 50, 34, gold);
+    txt('↑', 110, 36, 22, white);
+  }
+  if (id === 'sand') {
+    for (let x = 0; x < 240; x += 3) {
+      const y = 48 + Math.sin(x * 0.047) * 16 + x * 0.18;
+      r(x, y, 3, 90, x < 120 ? '#a85139' : '#3466bb');
+      r(x, y, 3, 6, x < 120 ? gold : blue);
+      for (let j = 0; j < 18; j++) r(x, y + ((j * 31 + x) % 45), 2, 2, '#fffc');
+    }
+    for (let j = 0; j < 45; j++) r(87 + ((j * 7) % 15), 5 + ((j * 13) % 60), 3, 3, gold);
+    for (let i = 0; i < 5; i++) dot(138 + i * 7, 60 - i * 9, 3 + i, '#ffffff66');
+  }
   if (id === 'rain') {
     for (let i = 0; i < 80; i++)
       txt((i % 7) % 2, 12 + (i % 16) * 15, 17 + Math.floor(i / 16) * 23, 17, i % 6 ? lime : white);

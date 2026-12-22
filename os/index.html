@@ -6,10 +6,10 @@
     <title>m190 OS · Logan Sandivar</title>
     <meta name="theme-color" content="#101327" />
     <link rel="icon" href="/favicon.svg" />
-    <link rel="stylesheet" href="desktop.css" />
+    <link rel="stylesheet" href="desktop.css?v=2" />
     <script defer src="wallpaper.js"></script>
-    <script defer src="/arcade/pass.js"></script>
-    <script defer src="desktop.js"></script>
+    <script defer src="/arcade/pass.js?v=2"></script>
+    <script defer src="desktop.js?v=2"></script>
   </head>
   <body>
     <canvas id="wallpaper" aria-hidden="true"></canvas>
@@ -19,6 +19,14 @@
     </main>
     <section id="menu" hidden aria-label="Start menu">
       <header><b>m190 OS</b><small>v1.0</small></header>
+      <input
+        id="gameSearch"
+        type="search"
+        placeholder="Find a game…"
+        aria-label="Find a game"
+        autocomplete="off"
+      />
+      <div id="matches"></div>
       <div id="apps"></div>
       <div class="preferences">
         Wallpaper <button data-palette="sunset">Dusk</button

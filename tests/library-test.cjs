@@ -8,9 +8,14 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(new Set(A.games.map((g) => g.url)).size, 20);
-  assert.equal(A.games.filter((g) => g.type !== 'Secret').length, 18);
-  for (const g of A.games.slice(3)) assert.equal(typeof M.games[g.id], 'function', g.name);
+  assert.equal(A.games.length, 24);
+  for (const key of ['name', 'id', 'url'])
+    assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
+  assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
+  for (const g of A.games.slice(3)) {
+    const entry = g.pack ? require('../arcade/packs/' + g.pack + '.js')[g.id] : M.games[g.id];
+    assert.equal(typeof entry, 'function', g.name);
+  }
   for (const [id, start] of Object.entries(M.start)) assert.ok(M.valid(id, start()), id);
 });
 test('daily rewards once, distinguishes new moves from restored scores and resets at UTC midnight', () => {

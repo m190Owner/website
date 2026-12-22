@@ -1,6 +1,6 @@
 # Micro Arcade
 
-The library contains 18 games and two unlockable games. Open the Arcade Pass at `/arcade/#pass` to check badge targets, install desktop shortcuts and transfer progress.
+The catalogue includes two unlockable games. Search by title in the library or the m190 OS Start menu. Open the Arcade Pass at `/arcade/#pass` to check badge targets, install desktop shortcuts and transfer progress.
 
 - `/arcade/`: game selector.
 - `/arcade/chess/`: Pocket Gambit. Original chess rules, bounded computer search in a Web Worker, promotion picker, undo, board flip, and replay-based local saves. White is human; black is the computer. Search levels target 1–3 plies within a 1.6-second budget; this is a casual opponent, not a tournament engine. Draw handling includes stalemate, threefold repetition, the 50-move rule, and common insufficient-material positions, not exhaustive dead-position analysis.
@@ -16,6 +16,12 @@ The other games use `/arcade/play.html?game=ID`. The catalogue in `pass.js` defi
 | puzzle.js | escape, mines, dig, button, echo |
 | action.js | packet, battery, rain, dungeon, pulse |
 | physics.js | gravity, golf, defence |
+| packs/elements.js | sand |
+| packs/tilt.js | tilt |
+| packs/janitor.js | janitor |
+| packs/liquid.js | liquid |
+
+New games specify a pack filename without the extension in the last catalogue field. The play page loads that file on demand. Register a function under the matching game ID and export the rules for tests. Add an initial state and validation in `models.js` for games with persistent progress, plus artwork in `art.js`. Append catalogue entries to preserve the original numbering.
 
 Playing three titles unlocks Echo Chamber. Completing three badges unlocks Pulse Stop. Each daily task uses UTC and awards 75 XP once. Badge progress and records survive individual game restarts. Playtime counts visible game pages, including time spent reading instructions. Multiple windows can accumulate time independently.
 
@@ -37,10 +43,10 @@ Open `http://127.0.0.1:8765/arcade/`. Serve over HTTP(S) so the chess worker can
 
 ```powershell
 node tests/arcade-test.cjs
-node --test tests/dunes-test.cjs tests/library-test.cjs tests/rounds-test.cjs
+node --test tests/dunes-test.cjs tests/library-test.cjs tests/rounds-test.cjs tests/matter-test.cjs
 ```
 
-The tests cover chess, clicker progression, dune conservation, the pass, simulation rules, Minesweeper, timed rounds and backup validation and rollback.
+The tests cover chess, clicker progression, dune conservation, the pass, simulation rules, Minesweeper, timed rounds, gravity puzzle solutions, water routing, salvage contracts, material reactions and backup validation and rollback.
 
 Browser smoke checks: make a chess move and wait for the reply, reload to restore, take back, flip, and test keyboard navigation. For the clicker, reload to earn, buy an upgrade, verify the increased reward survives refresh, and check mobile layout. Auto refresh pauses in hidden tabs and during the reset dialog; a fresh visit starts with auto refresh paused.
 

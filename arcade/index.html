@@ -6,18 +6,18 @@
     <title>Micro Arcade · Logan Sandivar</title>
     <meta
       name="description"
-      content="Play 18 original browser games, discover two secret titles and earn badges with your m190 Arcade Pass."
+      content="Play original browser games, discover two secret titles and earn badges with your m190 Arcade Pass."
     />
     <link rel="icon" href="/favicon.svg" />
-    <link rel="stylesheet" href="library.css" />
-    <script defer src="pass.js"></script>
-    <script defer src="models.js"></script>
+    <link rel="stylesheet" href="library.css?v=2" />
+    <script defer src="pass.js?v=2"></script>
+    <script defer src="models.js?v=2"></script>
     <script defer src="chess/engine.js"></script>
     <script defer src="dunes/game.js"></script>
     <script defer src="reload/economy.js"></script>
     <script defer src="backups.js"></script>
-    <script defer src="art.js"></script>
-    <script defer src="library.js"></script>
+    <script defer src="art.js?v=2"></script>
+    <script defer src="library.js?v=2"></script>
   </head>
   <body>
     <nav>
@@ -29,9 +29,9 @@
         <div id="hero">
           <canvas id="horizon" aria-hidden="true" width="1160" height="300"></canvas>
           <div class="banner">
-            <small id="edition">M190 / COLLECTION 01</small>
+            <small id="edition">M190 / COLLECTION 02</small>
             <h1>Micro <em>Arcade.</em></h1>
-            <p>18 games. Two secrets. One more go.</p>
+            <p id="count">Two secrets. One more go.</p>
             <a id="shuffle" class="primary" href="#">▶ &nbsp; Surprise me</a>
           </div>
         </div>
@@ -44,6 +44,7 @@
           <input type="search" id="search" placeholder="Search games…" aria-label="Search games" />
         </div>
         <div id="grid"></div>
+        <div class="page-controls" id="pages"></div>
         <p id="empty" hidden>No games match this search. Try another name or genre.</p>
       </section>
       <section id="profile" hidden>
@@ -62,7 +63,14 @@
         </p>
         <h2>Badges &amp; records</h2>
         <p>Use the install buttons to put games on your m190 OS desktop.</p>
+        <input
+          type="search"
+          id="findRecord"
+          placeholder="Find a game…"
+          aria-label="Find a game record"
+        />
         <div id="records"></div>
+        <div class="page-controls" id="recordPages"></div>
         <section class="backup">
           <h2>Take your saves with you</h2>
           <p>

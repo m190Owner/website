@@ -1,6 +1,34 @@
 * {
   box-sizing: border-box;
 }
+.recipe-list,
+.page-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 12px;
+  font: 13px var(--mono);
+}
+.recipe-list button {
+  font: 12px var(--mono);
+  padding: 7px 9px;
+}
+.recipe-list .found {
+  color: #9effae;
+  border-color: #478365;
+}
+.page-controls:empty {
+  display: none;
+}
+#findRecord {
+  margin-bottom: 12px;
+}
+#filters,
+#findRecord {
+  scroll-margin-top: 16px;
+}
 [hidden] {
   display: none !important;
 }
