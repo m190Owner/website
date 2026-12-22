@@ -500,6 +500,41 @@
       'mural',
     ],
   );
+  rows.push(
+    [
+      'walk',
+      'The Longest Walk',
+      'Idle',
+      'Circle Aster in real time. Discover 24 landmarks, collect keepsakes and travel with three companions.',
+      'meters',
+      13614030,
+      'Meridian walker',
+      '#9de3c7',
+      'walk',
+    ],
+    [
+      'moon',
+      'Paint the Moon',
+      'Action',
+      'Compensate for crosswinds, turn the globe and cover its far side with bright capsules.',
+      'patches',
+      800,
+      'Lunar artist',
+      '#f8aedb',
+      'moon',
+    ],
+    [
+      'century',
+      'The 100-Year Game',
+      'Strategy',
+      'Plan a town today. Watch a century of real anniversaries change its island.',
+      'harmony',
+      45,
+      'Timekeeper',
+      '#fed298',
+      'century',
+    ],
+  );
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

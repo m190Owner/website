@@ -41,12 +41,17 @@ The other games use `/arcade/play.html?game=ID`. The catalogue in `pass.js` defi
 | packs/rail.js | rail |
 | packs/boil.js | boil |
 | packs/mural.js | mural |
+| packs/walk.js | walk |
+| packs/moon.js | moon |
+| packs/century.js | century |
 
 Build a Computer From Sand uses a four-bit accumulator. The eight-hour offline allowance is capped at twice the current invention cost. Grow a Mountain stores a 121-column height map with a four-hour wind allowance.
 
 Civilization.exe starts paused. Run council advances one decade every 15 seconds, up to the end of the current charter. The Eternal Train resumes exactly one scheduled leg while away and waits at the next platform. Both use the browser clock.
 
 Boil the Ocean carries upgrades between reservoirs and pauses automatic heat at each boiling point. One Billion Pixels has a 40,000 by 25,000 image split into 1,000 sections. Each section stores a starting offset and a count. Advancing by 7,919 modulo 1,000,000 visits every position once. The game computes the visible colors at the current zoom and stores no bitmap.
+
+The Longest Walk tracks elapsed time only on the current leg. At a landmark the game waits for the player to choose a keepsake. Paint the Moon stores 800 surface patches and keeps the current colors when resuming. The 100-Year Game starts its calendar only on the first placement or explicit start. Milestones use UTC and February 29 birthdays use February 28 in non-leap years. Export Arcade Pass backups to keep the local timeline when replacing a device.
 
 New games specify a pack filename without the extension in the last catalogue field. The play page loads that file on demand. Register a function under the matching game ID and export the rules for tests. Add an initial state and validation in `models.js` for games with persistent progress, plus artwork in `art.js`. Append catalogue entries to preserve the original numbering.
 

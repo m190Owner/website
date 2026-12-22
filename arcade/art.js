@@ -580,6 +580,51 @@ function cover(canvas, id, color) {
     for (let x = 0; x < 240; x += 8)
       for (let y = 0; y < 120; y += 8) if (x + y < 69 || x - y > 153) r(x, y, 8, 8, dark);
   }
+  if (id === 'walk') {
+    dot(163, 40, 33, gold);
+    for (let a = 0; a < 3; a++)
+      for (let x = 0; x < 240; x += 4)
+        r(x, 60 + a * 18 + Math.cos(x * 0.046 + a) * 13, 4, 80, ['#507b88', '#385967', dark][a]);
+    sprite(
+      ['   ooo  ', '  ooooo ', '  xxo   ', ' xxoo   ', ' xxx    ', ' xxx    ', ' o o    ', 'oo  oo  '],
+      76,
+      42,
+      7,
+      '#ff805c',
+    );
+    dot(57, 68, 7, gold);
+    line(44, 63, 50, 66, white, 2);
+  }
+  if (id === 'moon') {
+    dot(137, 60, 53, white);
+    dot(124, 41, 16, '#b6a6c1');
+    dot(163, 76, 21, '#b6a6c1');
+    for (let i = 0; i < 17; i++)
+      dot(
+        120 + Math.cos(i * 11) * 31,
+        60 + Math.sin(17 * i) * 33,
+        6 + (i % 8),
+        [pink, blue, gold, lime][i % 4],
+      );
+    for (let i = 0; i < 16; i++) dot(12 + 5 * i, 91 - 71 * Math.sin(i * 0.133), 2, gold);
+    r(0, 85, 27, 20, dark);
+    dot(87, 27, 8, pink);
+  }
+  if (id === 'century') {
+    dot(170, 48, 37, gold);
+    dot(170, 48, 33, dark);
+    for (let i = 0; i < 12; i++)
+      dot(170 + 28 * Math.sin((i * Math.PI) / 6), 48 + 28 * Math.cos((i * Math.PI) / 6), 2, white);
+    line(170, 48, 170, 27, gold, 4);
+    line(170, 48, 188, 55, gold, 4);
+    r(0, 86, 240, 34, '#37587d');
+    for (let i = 0; i < 5; i++) r(19 + i * 7, 95 - i * 4, 150 - i * 14, 9, '#5e9e86');
+    for (const x of [38, 78, 105]) {
+      r(x, 55, 26, 28, white);
+      r(x + 8, 66, 9, 17, dark);
+      for (let i = 0; i < 6; i++) r(x - 4 + i * 3, 55 - 3 * i, 34 - 6 * i, 4, pink);
+    }
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

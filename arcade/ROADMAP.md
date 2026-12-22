@@ -18,6 +18,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 40–41 | Internet Aquarium and The Infinite Tower. Four-trait breeding puzzles, a shared reef, wind-balanced floors and a public elevator. |
 | 42–43 | Civilization.exe and The Eternal Train. Six council legacies, five travel eras, offline play and route bonuses. |
 | 44–45 | Boil the Ocean and One Billion Pixels. Nine heat reservoirs, ten mural clues and exact per-pixel progress. |
+| 46–48 | The Longest Walk, Paint the Moon and The 100-Year Game. A real-time expedition, a rotating lunar canvas and a century of island life. |
 
 ## First 35 concepts
 
@@ -42,10 +43,10 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 - [x] Grow a Mountain
 - [x] Boil the Ocean
 - [x] One Billion Pixels
-- [ ] The Longest Walk
+- [x] The Longest Walk
 - [x] Build a Computer From Sand
-- [ ] Paint the Moon
-- [ ] The 100-Year Game
+- [x] Paint the Moon
+- [x] The 100-Year Game
 - [ ] Pocket Universe
 - [ ] Recursive Rooms
 - [ ] Time Sculptor

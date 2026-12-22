@@ -2,6 +2,32 @@
 (function (root) {
   const games = {};
   const start = {
+    walk: () => ({
+      last: Date.now(),
+      leg: 0,
+      walking: false,
+      meters: 0,
+      foot: 2,
+      ride: 0,
+      pet: 0,
+      trail: 0,
+      boost: 0,
+      album: Array(24).fill(0),
+      laps: 0,
+    }),
+    moon: () => ({ yaw: 0, pitch: 0, shots: 0, mode: 0, best: 0, color: 1, grid: Array(800).fill(0) }),
+    century: () => ({
+      last: 0,
+      born: 0,
+      era: 0,
+      yearbook: 0,
+      best: 0,
+      crown: 0,
+      grid: Array(36).fill(0),
+      city: Array(36).fill(0),
+      order: [],
+      gifts: Array(18).fill(0),
+    }),
     boil: () => ({
       last: Date.now(),
       tier: 0,
@@ -381,6 +407,58 @@
           int(s.found, 1023) &&
           int(s.chain) &&
           range(s.fraction, 1)
+        );
+      case 'walk':
+        return (
+          int(s.leg, 24) &&
+          typeof s.walking === 'boolean' &&
+          range(
+            s.meters,
+            [
+              40, 110, 180, 800, 1200, 1800, 2400, 7500, 9000, 15000, 18000, 24000, 30000, 104000,
+              150000, 190000, 230000, 290000, 350000, 1040000, 1550000, 2100000, 3000000, 4500000, 0,
+            ][s.leg],
+          ) &&
+          (!s.walking || s.leg < 24) &&
+          int(s.foot, 2) &&
+          int(s.ride, 4) &&
+          [0, 3, 7, 13, 19][s.ride] <= s.leg &&
+          int(s.pet, 3) &&
+          [0, 2, 9, 15][s.pet] <= s.leg &&
+          int(s.trail, 1) &&
+          range(s.boost, 90) &&
+          list(s.album, 24, 3) &&
+          int(s.laps)
+        );
+      case 'moon':
+        return (
+          int(s.yaw, 39) &&
+          int(s.pitch + 10, 19) &&
+          int(s.shots) &&
+          int(s.mode, 2) &&
+          int(s.best, 800) &&
+          int(s.color, 5) &&
+          s.color > 0 &&
+          list(s.grid, 800, 5) &&
+          s.grid.filter(Boolean).length === s.best
+        );
+      case 'century':
+        return (
+          int(s.born, 1e14) &&
+          s.last >= s.born &&
+          s.last <= 1e14 &&
+          int(s.era, 17) &&
+          int(s.yearbook) &&
+          int(s.best, 256) &&
+          int(s.crown, s.best) &&
+          list(s.grid, 36, 4) &&
+          list(s.city, 36, 4) &&
+          Array.isArray(s.order) &&
+          list(s.order, s.grid.filter(Boolean).length, 35) &&
+          new Set(s.order).size === s.order.length &&
+          s.order.every((i) => s.grid[i]) &&
+          list(s.gifts, 18, 2) &&
+          s.gifts.every((v, i) => !v || i <= s.era)
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
