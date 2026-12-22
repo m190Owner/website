@@ -2,6 +2,13 @@
 (function (root) {
   const games = {};
   const start = {
+    batlight: () => ({
+      page: 0,
+      practice: false,
+      pending: Array(10).fill(0),
+      logs: Array.from({ length: 20 }, () => []),
+      records: Array.from({ length: 20 }, () => []),
+    }),
     orbits: () => ({
       page: 0,
       level: 0,
@@ -2696,6 +2703,18 @@
           Array.isArray(s.logs) &&
           s.logs.length === 32 &&
           s.logs.every((log) => Array.isArray(log) && log.length <= 36 && log.every((v) => int(v, 71)))
+        );
+      case 'batlight':
+        return (
+          int(s.page, 9) &&
+          list(s.pending, 10, 1) &&
+          typeof s.practice === 'boolean' &&
+          [s.logs, s.records].every(
+            (rows) =>
+              Array.isArray(rows) &&
+              rows.length === 20 &&
+              rows.every((log) => Array.isArray(log) && log.length <= 22 && log.every((v) => int(v, 7))),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

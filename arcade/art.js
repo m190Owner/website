@@ -2976,6 +2976,29 @@ function cover(canvas, id, color) {
     txt('↺', 205, 76, 42, blue);
     return;
   }
+  if (id === 'batlight') {
+    r(0, 0, 240, 120, '#172241');
+    for (let j = 0; j < 12; j++) {
+      let n = 8 + 16 * Math.abs(Math.sin(j * 2));
+      r(j * 20, 0, 19, n, '#443958');
+      r(j * 20, 120 - n, 19, n, '#443958');
+    }
+    for (let d of [-1, 1]) {
+      line(58, 60, 58 + 32 * d, 42, '#a99aff', 14);
+      dot(58 + 27 * d, 51, 10, '#a99aff');
+      dot(58 + d * 10, 50, 6, pink);
+      dot(185 + d * 8, 64, 8, gold);
+    }
+    dot(58, 61, 14, '#764db4');
+    dot(53, 61, 2, white);
+    dot(63, 61, 2, white);
+    for (let i = 0; i < 3; i++)
+      for (let j = 0; j < 13; j++) {
+        let a = j * 0.12 - 0.72;
+        dot(69 + (41 + i * 16) * Math.cos(a), 60 + (41 + i * 16) * Math.sin(a), 2, blue);
+      }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

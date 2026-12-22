@@ -8424,6 +8424,121 @@ test('orbits touch preview and brake work in local duels without disturbing any 
   s.logs[0][0] = 72;
   assert.ok(!M.valid('orbits', s));
 });
+test('batlight flies every timed cave without a hit and collects every moth through lane controls', () => {
+  const G = require('../arcade/packs/batlight.js'),
+    keys = {},
+    frames = [];
+  let s = M.start.batlight(),
+    click;
+  const mount = () => {
+    frames.length = 0;
+    click = cabinet(A.get('batlight'), s, keys, frames);
+  };
+  for (const [k, f] of G.caverns.entries()) {
+    s.page = k;
+    mount();
+    const best = G.route(f);
+    keys.f();
+    for (const [i, lane] of best.log.entries()) {
+      if (i === 4) {
+        s = JSON.parse(JSON.stringify(s));
+        mount();
+        click('Resume');
+      }
+      keys[lane + 1]();
+      let t = 0;
+      while (s.logs[k].length <= i && t++ < 27) frames[0](0.08);
+      assert.equal(s.logs[k].length, i + 1);
+    }
+    assert.deepEqual(s.records[k], best.log);
+    const end = G.replay(f, s.records[k]);
+    assert.equal(end.hearts, 3);
+    assert.equal(end.points, best.gain);
+    assert.equal(end.moths, f.gates.filter((g) => g.includes('*')).length);
+    click('Retry');
+    click('Best route');
+    click('Hide route');
+    assert.equal(s.logs[k].length, 0);
+    assert.deepEqual(s.records[k], best.log);
+  }
+});
+test('batlight keeps a pending pulse across a reload and scout switch and spends it only once', () => {
+  const G = require('../arcade/packs/batlight.js'),
+    keys = {},
+    frames = [],
+    surfaces = [];
+  let s = M.start.batlight();
+  cabinet(A.get('batlight'), s, keys, frames, surfaces);
+  keys.p();
+  keys.p();
+  assert.equal(s.pending[0], 1);
+  s = JSON.parse(JSON.stringify(s));
+  frames.length = 0;
+  const click = cabinet(A.get('batlight'), s, keys, frames, surfaces);
+  click('Scout');
+  click('Flight tip');
+  click('Advance');
+  assert.deepEqual(s.logs[10], [1]);
+  click('Undo');
+  click('Live flight');
+  keys.p();
+  surfaces.at(-1).onpointerdown([90, 490]);
+  for (let i = 0; i < 25; i++) frames[0](0.08);
+  keys.f();
+  frames[0](0.08);
+  assert.deepEqual(s.logs[0], [5]);
+  assert.equal(s.pending[0], 0);
+  const r = G.replay(G.caverns[0], s.logs[0]);
+  assert.equal(r.echoes, 2);
+  assert.equal(r.lit, 3);
+  keys.p();
+  click('Retry');
+  assert.equal(s.pending[0], 0);
+  s.logs[0] = [8];
+  assert.ok(!M.valid('batlight', s));
+});
+test('batlight scouting hints navigate all ten caves on a separate save with a turn per gate', () => {
+  const G = require('../arcade/packs/batlight.js'),
+    s = M.start.batlight(),
+    keys = {},
+    surfaces = [],
+    click = cabinet(A.get('batlight'), s, keys, [], surfaces);
+  click('Scout');
+  for (const [k, f] of G.caverns.entries()) {
+    for (const col of f.gates) {
+      assert.equal(col.length, 4);
+      click('Flight tip');
+      keys.f();
+    }
+    assert.deepEqual(s.records[10 + k], G.route(f).log);
+    assert.equal(s.records[k].length, 0);
+    click('Next cave');
+  }
+  click('Retry');
+  surfaces[0].onpointerdown([200, 405]);
+  keys.f();
+  assert.deepEqual(s.logs[10], [2]);
+});
+test('batlight legal shifts, spider hits, lost hearts and energy caps are deterministic', () => {
+  const G = require('../arcade/packs/batlight.js'),
+    c = { gates: ['#*..', '!.**', '.++.', '##..', '##..', '##..', '##..'] },
+    r = G.fresh();
+  assert.equal(G.cross(c, r, 3), r);
+  assert.equal(G.gate(c, 1)[1], '!');
+  const hit = G.replay(c, [5, 5]);
+  assert.equal(hit.hearts, 2);
+  assert.equal(hit.chain, 0);
+  assert.equal(hit.echoes, 1);
+  const boosted = G.cross(c, hit, 5);
+  assert.equal(boosted.echoes, 1);
+  const lost = G.replay(c, [5, 5, 5, 1, 1, 1]);
+  assert.equal(lost.step, 5);
+  assert.equal(lost.hearts, 0);
+  assert.equal(G.cross(c, lost, 2), lost);
+  const empty = G.replay(c, [5, 6, 7]);
+  assert.equal(empty.echoes, 0);
+  assert.equal(G.cross(c, empty, 6), empty);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

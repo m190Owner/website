@@ -132,6 +132,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 161 | Pearl Nursery. Twelve layered pearls, sixteen jewelry orders, neighboring color bonuses, tide boosts, a gallery, rack and pump upgrades and automatic harvests for up to one day away. |
 | 162 | Letter Squall. Ten typing storms with overlapping words, freeze and repair bonuses, an on-screen keyboard, shuffled runs and independent untimed drills. |
 | 163 | Orbit Four. Eight rotating boards with drifting stones, single-use brakes, tactical previews, three rivals, separate local duels and move-by-move replays. |
+| 164 | Batlight. Ten sonar flights with moth chains, limited pulses, hidden hazards, saved routes and separate scouting. Backup checks cover 161–164 and Fox by Moonlight. |
 
 ## First 35 concepts
 

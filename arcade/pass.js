@@ -1804,6 +1804,17 @@
     '#ffcf70',
     'orbits',
   ]);
+  rows.push([
+    'batlight',
+    'Batlight',
+    'Action',
+    'Fly by sonar, dodge cave spiders and string together a trail of golden moths across ten dark caverns.',
+    'points',
+    1500,
+    'Echo Pilot',
+    '#a99aff',
+    'batlight',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

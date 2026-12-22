@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 163);
+  assert.equal(A.games.length, 164);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -817,6 +817,48 @@ test('Arcade Pass restores a crane grab, tunnel exit, knife, fox search and olde
   assert.equal(F.history(f, read('fox').logs[0], F.planner(f)).at(-1).pos, 5);
   const V = require('../arcade/packs/vowels.js');
   assert.deepEqual(V.tray(V.letter(0), read('vowels').drafts[0]), [1, 1, 0, 1, 0]);
+});
+test('Arcade Pass restores a pearl harvest, live word, rotating rings, sonar run and older fox search', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['nacre', 'squall', 'orbits', 'batlight', 'fox'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  const N = require('../arcade/packs/nacre.js');
+  N.settle(saves.nacre, saves.nacre.last + 8000);
+  N.deliver(saves.nacre);
+  saves.squall.rounds[0].typed = 'ba';
+  saves.squall.rounds[0].clock = 50;
+  saves.orbits.logs[0] = [14, 14, 20, 25, 51, 52];
+  saves.batlight.logs[0] = [5, 2, 2];
+  saves.batlight.records[10] = [1, 2, 2, 1, 0, 1, 2, 3, 2, 1, 0, 1];
+  saves.fox.logs[0] = [2, 4];
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, 0, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  assert.deepEqual(JSON.parse(dest.getItem(A.key)).installed, pass.installed);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  const n = read('nacre');
+  assert.equal(N.ready(n), 1);
+  assert.equal(n.cash, 2);
+  assert.equal(N.settle(n, n.last), 0);
+  const S = require('../arcade/packs/squall.js'),
+    r = read('squall').rounds[0];
+  S.type(S.front(0, 0), r, 'y');
+  assert.equal(r.points, 35);
+  const O = require('../arcade/packs/orbits.js');
+  assert.equal(O.replay(O.boards[0], read('orbits').logs[0]).brakes, 0);
+  const B = require('../arcade/packs/batlight.js');
+  assert.equal(B.replay(B.caverns[0], read('batlight').logs[0]).echoes, 2);
+  assert.equal(B.replay(B.caverns[0], read('batlight').records[10]).points, 245);
+  const F = require('../arcade/packs/fox.js'),
+    f = F.maps[0];
+  assert.equal(F.history(f, read('fox').logs[0], F.planner(f)).at(-1).pos, 5);
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),
