@@ -1654,6 +1654,127 @@ test('silk drag preview and cancellation do not change saves, locked posts and t
   s.logs[0] = '?'.repeat(100);
   assert.equal(M.valid('silk', s), false);
 });
+test('all ten Gemblade Vaults have verified top scores and playable saved gold routes', () => {
+  const G = require('../arcade/packs/vault.js'),
+    keys = {},
+    surfaces = [];
+  let s = M.start.vault(),
+    click;
+  const boot = () => {
+    click = cabinet(A.get('vault'), s, keys, [], surfaces);
+  };
+  boot();
+  for (let i = 0; i < 10; i++) {
+    const p = G.deal(i),
+      plan = G.planner(p),
+      max = [61, 63, 65, 50, 55, 52, 52, 57, 53, 53][i];
+    let a = G.initial(p);
+    function search(state) {
+      if (!state.hp) return 0;
+      if (state.room === 7) return state.hp + state.gold;
+      let score = 0;
+      for (const m of G.moves(p, state)) score = Math.max(score, search(m.next));
+      return score;
+    }
+    assert.equal(search(a), max);
+    assert.equal(plan(a).value, max);
+    for (let j = 0; j < 14; j++) {
+      const n = plan(a).i;
+      if (i % 2) {
+        keys.h();
+        keys.x();
+      } else {
+        const c = surfaces.at(-1);
+        c.onpointerdown([114 + n * 216, 230]);
+        assert.equal(s.logs[i].length, j);
+        c.onpointerdown([114 + n * 216, 230]);
+      }
+      a = G.moves(p, a).find((m) => m.i === n).next;
+      s = JSON.parse(JSON.stringify(s));
+      boot();
+      assert.deepEqual(G.replay(p, s.logs[i]).at(-1), a);
+    }
+    assert.equal(G.value(a), max);
+    assert.equal(s.best[i], s.logs[i]);
+    keys.v();
+    keys.v();
+    keys.z();
+    assert.equal(s.best[i].length, 14);
+    keys.h();
+    keys.x();
+    click('Retry');
+    assert.equal(s.logs[i], '');
+    assert.equal(s.best[i].length, 14);
+    keys.n();
+  }
+  assert.equal(s.best.filter(Boolean).length, 10);
+});
+test('gemblade damage, healing, forge, fatal traps and the mandatory crown', () => {
+  const G = require('../arcade/packs/vault.js'),
+    p = G.deal(0),
+    a = G.initial(p);
+  const [frost, ember, spring] = G.moves(p, a);
+  assert.equal(frost.next.hp, 9);
+  assert.equal(frost.next.blade, 2);
+  assert.equal(ember.next.hp, 14);
+  assert.equal(spring.next.hp, 14);
+  const forge = G.moves(p, { ...a, room: 2 }).find((m) => m.kind === 5);
+  assert.equal(forge.next.guard, 2);
+  assert.equal(forge.next.blade, 1);
+  const hit = G.moves(p, forge.next).find((m) => m.kind === 2);
+  assert.equal(hit.block, 4);
+  assert.equal(hit.next.guard, 0);
+  const loss = G.moves(p, { ...a, hp: 2, room: 1 }).find((m) => m.kind === 4);
+  assert.equal(loss.next.hp, 0);
+  assert.deepEqual(G.moves(p, loss.next), []);
+  const boss = p.rooms[6].findIndex((c) => c.boss);
+  for (const m of G.moves(p, { ...a, room: 6 })) {
+    const choices = G.moves(p, m.next);
+    if (m.i === boss) assert.equal(choices.length, 2);
+    else
+      assert.deepEqual(
+        choices.map((v) => v.i),
+        [boss],
+      );
+  }
+});
+test('gemblade prevents duplicate picks, confirms resets, protects saved routes and keeps shuffle separate', () => {
+  const G = require('../arcade/packs/vault.js'),
+    s = M.start.vault(),
+    keys = {};
+  const click = cabinet(A.get('vault'), s, keys);
+  keys.m();
+  keys[1]();
+  keys.x();
+  assert.equal(s.logs[0], '');
+  keys.m();
+  keys[1]();
+  keys.x();
+  keys[1]();
+  keys.x();
+  assert.equal(s.logs[0], '0');
+  keys.r();
+  assert.equal(s.logs[0], '0');
+  click('Confirm retry');
+  assert.equal(s.logs[0], '');
+  keys[2]();
+  keys.x();
+  click('Shuffle');
+  assert.equal(s.page, 10);
+  const p = G.deal(10, s.seed);
+  assert.ok(G.planner(p)(G.initial(p)).value > 0);
+  for (let i = 0; i < 14; i++) {
+    keys.h();
+    keys.x();
+  }
+  assert.equal(s.logs[10].length, 14);
+  assert.equal(s.logs[0], '1');
+  assert.equal(s.best.filter(Boolean).length, 0);
+  for (const bad of ['00', '5', '010101010101010', null]) {
+    s.logs[0] = bad;
+    assert.equal(M.valid('vault', s), false);
+  }
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

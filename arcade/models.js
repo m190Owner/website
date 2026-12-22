@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    vault: () => ({ page: 0, seed: 1, logs: Array(11).fill(''), best: Array(10).fill('') }),
     silk: () => ({ page: 0, logs: Array(12).fill(''), best: Array(12).fill(0) }),
     choir: () => ({ page: 0, slow: false, runs: Array(24).fill(''), records: Array(12).fill('') }),
     pantry: () => ({ page: 0, seed: 5921, logs: Array(17).fill(''), best: Array(16).fill(0) }),
@@ -1122,6 +1123,23 @@
           Array.isArray(s.logs) &&
           s.logs.length === 12 &&
           s.logs.every((v) => typeof v === 'string' && /^[!-z]{0,99}$/.test(v))
+        );
+      case 'vault':
+        return (
+          int(s.page, 10) &&
+          int(s.seed, 999999999) &&
+          [s.logs, s.best].every(
+            (a, i) =>
+              Array.isArray(a) &&
+              a.length === 11 - i &&
+              a.every(
+                (v) =>
+                  typeof v === 'string' &&
+                  /^[012]{0,14}$/.test(v) &&
+                  (!i || !v || v.length === 14) &&
+                  [...v].every((c, j) => j % 2 === 0 || c !== v[j - 1]),
+              ),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

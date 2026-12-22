@@ -1409,6 +1409,29 @@ function cover(canvas, id, color) {
     for (let i = 0; i < 7; i++) dot(12 + i * 33, 92 + 10 * Math.sin(i), 3, lime);
     return;
   }
+  if (id === 'vault') {
+    r(0, 0, 240, 120, '#221634');
+    for (let j = 0; j < 6; j++)
+      for (let i = 0; i < 7; i++) r(40 * i - 20 * (j % 2), 20 * j, 38, 18, '#3c294b');
+    [pink, lime, blue].forEach((col, i) => {
+      const x = 45 + i * 75,
+        y = i === 1 ? 49 : 70;
+      r(x - 32, y - 38, 64, 78, col);
+      r(x - 29, y - 35, 58, 72, dark);
+      for (const d of [-1, 1]) line(x + d * 10, y, x + d * 22, y - 19, col, 7);
+      dot(x, y, 19, col);
+      r(x - 15, y - 4, 30, 9, dark);
+      for (const d of [-1, 1]) dot(x + d * 8, y, 3, white);
+      if (i === 1) {
+        r(x - 15, y - 20, 30, 8, gold);
+        for (const d of [-1, 0, 1]) r(x + d * 12 - 3, y - 28, 6, 11, gold);
+      }
+    });
+    line(98, 114, 144, 68, white, 8);
+    line(96, 94, 118, 116, gold, 6);
+    dot(98, 114, 6, blue);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

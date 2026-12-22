@@ -946,6 +946,17 @@
     '#83f3d3',
     'silk',
   ]);
+  rows.push([
+    'vault',
+    'Gemblade Vaults',
+    'Strategy',
+    'Pick two cards per chamber, steal the gems of fallen monsters and survive the crowned guardians of ten vaults.',
+    'vaults',
+    10,
+    'Gem hunter',
+    '#ffbd85',
+    'vault',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
