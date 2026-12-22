@@ -2009,6 +2009,29 @@ function cover(canvas, id, color) {
     r(154, 102, 44, 8, pink);
     return;
   }
+  if (id === 'reel') {
+    r(0, 12, 240, 96, dark);
+    for (let j = 0; j < 15; j++) for (let y of [14, 98]) r(j * 17 + 2, y, 9, 7, white);
+    for (let j = 0; j < 3; j++) {
+      const x = 40 + j * 80;
+      r(x - 36, 26, 72, 66, '#514674');
+      if (j === 0) {
+        dot(x - 7, 58, 15, gold);
+        dot(x - 7, 58, 8, dark);
+        r(x + 4, 54, 21, 6, gold);
+        r(x + 19, 57, 6, 11, gold);
+      } else {
+        r(x - 19, 43, 38, 30, pink);
+        r(x - 19, 51, 38, 6, white);
+        r(x - 3, 32, 6, 12, gold);
+        if (j === 2) {
+          r(x - 12, 73, 6, 13, white);
+          r(x + 6, 73, 6, 13, white);
+        }
+      }
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

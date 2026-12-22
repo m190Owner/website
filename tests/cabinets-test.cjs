@@ -4173,6 +4173,80 @@ test('circus drops mistimed catches and locks a failed act until encore', () => 
     assert.equal(M.valid('circus', s), false);
   }
 });
+test('reel has one continuous cut for each short and awards gold after screening through the controls', () => {
+  const G = require('../arcade/packs/reel.js'),
+    keys = {};
+  let s = M.start.reel(),
+    frames = [];
+  cabinet(A.get('reel'), s, keys, frames);
+  for (let k = 0; k < 12; k++) {
+    const answers = G.continuations(k);
+    assert.equal(answers.length, 1);
+    const path = [...answers[0]].map((c) => G.layouts[k].indexOf(c)).join('');
+    assert.equal(path.length, G.films[k][3].length);
+    for (const [j, c] of [...path].entries()) {
+      keys[+c + 1]();
+      keys.x();
+      assert.equal(s.orders[k], path.slice(0, j + 1));
+      if (j === 3) {
+        s = JSON.parse(JSON.stringify(s));
+        frames = [];
+        cabinet(A.get('reel'), s, keys, frames);
+      }
+    }
+    assert.equal(s.awards[k], 0);
+    keys[' ']();
+    assert.equal(s.awards[k], 2);
+    keys[' ']();
+    keys.z();
+    assert.equal(s.orders[k], path);
+    keys[' ']();
+    for (let t = 0; t < 180; t++) frames.at(-1)(0.08);
+    keys.ArrowRight();
+  }
+});
+test('reel identifies missing props, swaps slots and saves assisted clears independently', () => {
+  const G = require('../arcade/packs/reel.js'),
+    s = M.start.reel(),
+    keys = {},
+    surfaces = [];
+  const click = cabinet(A.get('reel'), s, keys, [], surfaces);
+  const tap = surfaces[0].onpointerdown;
+  tap([215, 453]);
+  keys.x();
+  keys.x();
+  assert.equal(s.orders[0], '10');
+  keys[' ']();
+  assert.equal(s.tries[0], 1);
+  keys.z();
+  keys[4]();
+  keys.x();
+  tap([70, 40]);
+  tap([209, 43]);
+  assert.equal(s.orders[0], '31');
+  assert.equal(G.cut(0, G.arrange(0, s.orders[0])).frames.length, 2);
+  for (let i = 0; i < 3; i++) {
+    keys.h();
+    keys.x();
+  }
+  click('Screen cut');
+  assert.equal(s.awards[0], 1);
+  click('Rewind');
+  click('Rewind');
+  assert.equal(s.tries[0], 0);
+  assert.equal(s.awards[0], 1);
+});
+test('reel cuts respect off-screen props, partial dead ends and reject duplicated clips', () => {
+  const G = require('../arcade/packs/reel.js'),
+    s = M.start.reel();
+  assert.equal(G.cut(2, '4').frames.length, 1);
+  assert.deepEqual(G.continuations(2, '4'), []);
+  assert.equal(G.details(0, 'aC'), '−Key +Cake');
+  for (const bad of ['00', '5', 'b', null]) {
+    s.orders[0] = bad;
+    assert.equal(M.valid('reel', s), false);
+  }
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

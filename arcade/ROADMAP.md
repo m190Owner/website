@@ -83,6 +83,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 112 | The Restless Inn. Thirteen haunted hotel arrangements with nine linked room requests, rotating rows and columns, and shortest path hints. |
 | 113 | Chalk & Crag. Twelve climbing walls with independent hands and feet, balance costs, star detours, specialty holds and minimum energy hints. |
 | 114 | Velvet Circus. Twelve juggling patterns for three to five props, timed arc animation, two tempos and separate mid-act saves. |
+| 115 | After the Splice. Twelve continuity puzzles with prop tracking, timeline swaps, one coherent edit per film and a screening of each restored reel. |
 
 ## First 35 concepts
 

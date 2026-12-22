@@ -1265,6 +1265,17 @@
     '#ffda78',
     'circus',
   ]);
+  rows.push([
+    'reel',
+    'After the Splice',
+    'Puzzle',
+    'Restore twelve surreal silent films. Track props across scenes, swap mismatched frames and screen your finished cut.',
+    'films',
+    12,
+    'Projectionist',
+    '#ffd477',
+    'reel',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

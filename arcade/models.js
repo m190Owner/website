@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    reel: () => ({
+      page: 0,
+      orders: Array(12).fill(''),
+      tries: Array(12).fill(0),
+      awards: Array(12).fill(0),
+    }),
     circus: () => ({
       page: 0,
       slow: false,
@@ -1681,6 +1687,21 @@
               Array.isArray(l) &&
               l.length <= [13, 14, 15, 18, 18, 18, 21, 20, 21, 24, 24, 24][i % 12] &&
               l.every((m) => int(m, 767) && (m === 0 || (m >= 129 && m % 100 >= 29 && m % 100 <= 67))),
+          )
+        );
+      case 'reel':
+        return (
+          int(s.page, 11) &&
+          list(s.awards, 12, 2) &&
+          list(s.tries, 12, 999) &&
+          Array.isArray(s.orders) &&
+          s.orders.length === 12 &&
+          s.orders.every(
+            (v, i) =>
+              typeof v === 'string' &&
+              /^[0-7]{0,8}$/.test(v) &&
+              v.length === new Set(v).size &&
+              [...v].every((c) => +c < [5, 5, 5, 6, 6, 6, 7, 7, 7, 7, 8, 8][i]),
           )
         );
       case 'sand':
