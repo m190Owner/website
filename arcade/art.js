@@ -3329,6 +3329,27 @@ function cover(canvas, id, color) {
     for (let j = 0; j < 2; j++) line(10 + j * 10, 12, 17 + j * 10, 108, gold, 4);
     return;
   }
+  if (id === 'railflip') {
+    r(0, 0, 240, 120, '#252453');
+    for (let i = 0; i < 10; i++) r(i * 24, 45 + ((i * 23) % 39), 18, 70, '#393874');
+    r(0, 6, 240, 4, blue);
+    r(0, 110, 240, 4, blue);
+    r(152, 10, 9, 19, pink);
+    r(152, 79, 9, 31, pink);
+    dot(156, 54, 11, gold);
+    dot(156, 54, 6, dark);
+    r(39, 55, 52, 25, lime);
+    r(68, 66, 25, 10, dark);
+    r(78, 68, 7, 5, white);
+    for (const x of [51, 78]) {
+      dot(x, 54, 7, dark);
+      dot(x, 54, 4, lime);
+    }
+    for (let i = 0; i < 4; i++) dot(106 + i * 11, 68 - i * 4, 2, white);
+    line(15, 63, 39, 63, lime, 3);
+    line(25, 73, 39, 73, white, 3);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

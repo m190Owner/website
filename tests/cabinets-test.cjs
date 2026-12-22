@@ -10192,6 +10192,253 @@ test('bento pointer removal and repeated edits preserve the last undo across com
   s.hints[1] = 100;
   assert.ok(!M.valid('bento', s));
 });
+test('railflip full ring live routes with reloaded logs and independent best-run playback', () => {
+  const G = require('../arcade/packs/railflip.js'),
+    keys = {},
+    frames = [],
+    routes = [
+      [
+        [81, 1],
+        [129, 1],
+        [177, 1],
+        [273, 1],
+      ],
+      [
+        [29, 1],
+        [117, 1],
+        [205, 1],
+        [249, 1],
+        [293, 1],
+        [337, 1],
+      ],
+      [
+        [75, 1],
+        [159, 1],
+        [237, 1],
+        [279, 1],
+        [327, 1],
+      ],
+      [
+        [25, 1],
+        [71, 1],
+        [151, 1],
+        [271, 1],
+        [351, 1],
+        [385, 1],
+      ],
+      [
+        [71, 1],
+        [146, 1],
+        [220, 1],
+        [265, 1],
+        [339, 1],
+      ],
+      [
+        [22, 1],
+        [57, 1],
+        [101, 1],
+        [179, 1],
+        [248, 1],
+        [295, 1],
+        [373, 1],
+      ],
+      [
+        [22, 1],
+        [53, 1],
+        [62, 2],
+        [132, 1],
+        [141, 2],
+        [211, 1],
+        [245, 1],
+        [279, 1],
+        [327, 1],
+        [398, 1],
+      ],
+      [
+        [56, 1],
+        [65, 2],
+        [131, 1],
+        [140, 2],
+        [198, 1],
+        [211, 2],
+        [272, 1],
+        [285, 2],
+        [357, 1],
+        [425, 1],
+      ],
+      [
+        [34, 1],
+        [95, 1],
+        [104, 2],
+        [161, 1],
+        [170, 2],
+        [245, 1],
+        [315, 1],
+        [339, 1],
+        [372, 1],
+        [381, 2],
+        [443, 1],
+        [456, 2],
+      ],
+      [
+        [18, 1],
+        [52, 1],
+        [65, 2],
+        [116, 1],
+        [129, 2],
+        [196, 1],
+        [267, 1],
+        [322, 1],
+        [331, 2],
+        [370, 1],
+        [404, 1],
+        [465, 1],
+      ],
+      [
+        [17, 1],
+        [30, 2],
+        [49, 1],
+        [80, 1],
+        [89, 2],
+        [148, 1],
+        [157, 2],
+        [219, 1],
+        [245, 1],
+        [258, 2],
+        [309, 1],
+        [318, 2],
+        [384, 1],
+        [391, 2],
+        [445, 1],
+        [454, 2],
+      ],
+      [
+        [10, 1],
+        [19, 2],
+        [44, 1],
+        [70, 1],
+        [83, 2],
+        [140, 1],
+        [149, 2],
+        [203, 1],
+        [212, 2],
+        [263, 1],
+        [276, 2],
+        [333, 1],
+        [342, 2],
+        [400, 1],
+        [407, 2],
+        [457, 1],
+        [466, 2],
+        [528, 1],
+      ],
+    ];
+  let s = M.start.railflip();
+  const load = () => {
+    frames.length = 0;
+    s = JSON.parse(JSON.stringify(s));
+    return cabinet(A.get('railflip'), s, keys, frames);
+  };
+  let click = load();
+  for (const [i, f] of G.strips.entries()) {
+    const cmds = new Map(routes[i]);
+    keys.p();
+    for (let tick = 1; tick <= f.end; tick++) {
+      if (tick === 88) {
+        click = load();
+        keys.p();
+      }
+      const cmd = cmds.get(tick);
+      if (cmd === 1) keys.f();
+      else if (cmd === 2) keys.b();
+      else frames[0](1 / 30);
+      assert.equal(s.logs[i].length, tick, f.name + ' tick ' + tick);
+    }
+    const r = G.replay(f, s.best[i]);
+    assert.equal(r.status, 'Home');
+    assert.equal(r.rings, f.gates.length);
+    assert.equal(G.stars(f, r), 3);
+    assert.deepEqual(s.best[i], s.logs[i]);
+    click('Retry');
+    click('Show ghost');
+    click('Replay best');
+    const old = JSON.stringify(s);
+    for (let j = 0; j < f.end + 2; j++) frames[0](1 / 30);
+    assert.equal(JSON.stringify(s), old);
+    click('Stop replay');
+    click('Next tunnel');
+  }
+});
+test('railflip coach has a perfect practice line through every static and moving gate', () => {
+  const G = require('../arcade/packs/railflip.js'),
+    keys = {},
+    s = M.start.railflip();
+  const click = cabinet(A.get('railflip'), s, keys);
+  click('Practice');
+  for (const [i, f] of G.strips.entries()) {
+    let r = G.start();
+    while (!r.status) {
+      const plan = G.coach(f, r);
+      if (r.cleared < f.gates.length) assert.ok(plan);
+      const { r: a, trail } = G.forecast(f, r, plan?.cmds);
+      const cmds = new Map(plan?.cmds);
+      for (const item of trail) keys['sfb'[cmds.get(item.tick) || 0]]();
+      assert.deepEqual(G.replay(f, s.logs[12 + i]), a);
+      assert.ok(a.tick > r.tick);
+      r = a;
+    }
+    assert.equal(G.stars(f, r), 3);
+    assert.equal(s.best[i].length, 0);
+    assert.equal(s.logs[i].length, 0);
+    keys.n();
+  }
+});
+test('railflip air brake holds eight ticks, can be released with a flip and recharges on landing', () => {
+  const G = require('../arcade/packs/railflip.js'),
+    f = G.strips[0];
+  assert.equal(G.move(f, G.start(), 2), null);
+  let r = G.replay(f, [1, 0, 0, 0, 2]);
+  const y = r.y;
+  assert.equal(r.brake, 7);
+  assert.equal(G.move(f, r, 2), null);
+  const release = G.move(f, r, 1);
+  assert.equal(release.brake, 0);
+  assert.ok(release.y > y);
+  for (let i = 0; i < 7; i++) {
+    r = G.move(f, r, 0);
+    assert.equal(r.y, y);
+  }
+  assert.equal(r.ready, false);
+  for (let i = 0; i < 20; i++) r = G.move(f, r, 0);
+  assert.ok(r.ready);
+  assert.equal(r.y, 12);
+  assert.equal(G.center({ at: 20, y: 120, drift: -1 }, 18), 125);
+});
+test('railflip touch collisions, checkpoint recovery, invalid saves and no double scoring', () => {
+  const G = require('../arcade/packs/railflip.js'),
+    keys = {},
+    s = M.start.railflip(),
+    frames = [],
+    surfaces = [];
+  const click = cabinet(A.get('railflip'), s, keys, frames, surfaces),
+    tap = surfaces[0].onpointerdown;
+  tap([400, 412]);
+  for (let i = 0; i < 110; i++) frames[0](1 / 30);
+  assert.equal(G.replay(G.strips[0], s.logs[0]).status, 'Hit');
+  tap([620, 420]);
+  assert.equal(s.logs[0].length, 50);
+  click('Practice');
+  tap([80, 421]);
+  tap([600, 421]);
+  assert.deepEqual(s.logs[12], [1, 2]);
+  click('Live mode');
+  assert.equal(s.logs[0].length, 50);
+  s.logs[12].push(3);
+  assert.ok(!M.valid('railflip', s));
+  s.logs[12].pop();
+  s.best[0] = Array(307).fill(0);
+  assert.ok(!M.valid('railflip', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

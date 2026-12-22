@@ -1980,6 +1980,17 @@
     '#ffad7e',
     'bento',
   ]);
+  rows.push([
+    'railflip',
+    'Railflip',
+    'Action',
+    'Flip a magnetic train between floor and ceiling. Brake in midair to catch rings through moving gates.',
+    'stars',
+    24,
+    'Night Express',
+    '#72efd5',
+    'railflip',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

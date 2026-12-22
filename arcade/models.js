@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    railflip: () => ({
+      page: 0,
+      practice: false,
+      logs: Array.from({ length: 24 }, () => []),
+      best: Array.from({ length: 12 }, () => []),
+    }),
     bento: () => ({
       page: 0,
       logs: Array.from({ length: 12 }, () => []),
@@ -3004,6 +3010,22 @@
                   int(n, 1791) &&
                   Math.floor(n / 256) < [4, 5, 4, 5, 5, 5, 6, 6, 5, 7, 7, 7][i] &&
                   (n % 256 === 31 || n % 32 < [12, 16, 16, 20, 20, 20, 25, 25, 25, 30, 30, 30][i]),
+              ),
+          )
+        );
+      case 'railflip':
+        return (
+          int(s.page, 11) &&
+          typeof s.practice === 'boolean' &&
+          [s.logs, s.best].every(
+            (v, j) =>
+              Array.isArray(v) &&
+              v.length === (j ? 12 : 24) &&
+              v.every(
+                (a, i) =>
+                  Array.isArray(a) &&
+                  a.length <= [306, 370, 396, 418, 405, 435, 431, 452, 480, 499, 514, 562][i % 12] &&
+                  a.every((c) => int(c, 2)),
               ),
           )
         );

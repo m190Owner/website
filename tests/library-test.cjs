@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 179);
+  assert.equal(A.games.length, 180);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -986,6 +986,54 @@ test('Arcade Pass restores a weather project, tram track, sugar replay, ore and 
   const Mnt = require('../arcade/packs/puppet.js');
   assert.equal(Mnt.stars(Mnt.acts[0], read('puppet').records[0]), 3);
   assert.ok(Mnt.replay(Mnt.acts[6], read('puppet').logs[6]).flipped);
+});
+test('Arcade Pass restores a shifted mask, a tuned car, a packed tray, suspended rail brakes and a mining run', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['parade', 'derby', 'bento', 'railflip', 'seam'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  saves.parade.page = 11;
+  saves.parade.logs[11] = [0, 1, 24, 2];
+  saves.parade.seen[5] = 1;
+  saves.derby.parts[11] = 541;
+  saves.derby.best[0] = 16;
+  saves.bento.logs[0] = [2, 265, 544, 804];
+  saves.bento.best[0] = 3;
+  saves.bento.logs[11] = [96, 466];
+  saves.railflip.practice = true;
+  saves.railflip.logs[12] = Array(25).fill(0).concat(1, 0, 0, 0, 2);
+  saves.railflip.best[0] = Array.from({ length: 306 }, (_, i) =>
+    [81, 129, 177, 273].includes(i + 1) ? 1 : 0,
+  );
+  saves.seam.logs[0] = [1, 1, 2, 1];
+  saves.seam.best[0] = [1, 1, 2, 1, 0, 1, 1];
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, 0, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  assert.deepEqual(JSON.parse(dest.getItem(A.key)).installed, pass.installed);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  const P = require('../arcade/packs/parade.js'),
+    r = P.replay(P.stages[11], read('parade').seeds[11], read('parade').logs[11]);
+  assert.equal(r.miss, 1);
+  assert.equal(P.cast[r.board[r.held[0]]][0], 'Toad');
+  const D = require('../arcade/packs/derby.js');
+  assert.equal(D.race(D.races[0], read('derby').best[0]).time, 741);
+  assert.equal(D.race(D.races[11], read('derby').parts[11]).time, 1605);
+  const B = require('../arcade/packs/bento.js');
+  assert.ok(B.replay(B.boxes[0], read('bento').logs[0]).board.every(Boolean));
+  assert.equal(B.replay(B.boxes[11], read('bento').logs[11]).board.filter(Boolean).length, 2);
+  const F = require('../arcade/packs/railflip.js');
+  assert.equal(F.replay(F.strips[0], read('railflip').logs[12]).brake, 7);
+  assert.equal(F.stars(F.strips[0], F.replay(F.strips[0], read('railflip').best[0])), 3);
+  const G = require('../arcade/packs/seam.js');
+  assert.deepEqual(G.replay(G.mines[0], read('seam').logs[0]).hold, [1, 1, 1]);
+  assert.equal(G.take(G.replay(G.mines[0], read('seam').best[0])), 52);
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),
