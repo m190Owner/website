@@ -8088,6 +8088,117 @@ test('fox ranger pairs require two distinct sites and cannot revisit impossible 
   s.logs[0] = Array(21).fill(1);
   assert.ok(!M.valid('fox', s));
 });
+test('nacre fills sixteen gallery orders through the rack controls with repeated offline harvests', () => {
+  const G = require('../arcade/packs/nacre.js'),
+    keys = {},
+    surfaces = [];
+  let s = M.start.nacre(),
+    click;
+  function mount() {
+    s = JSON.parse(JSON.stringify(s));
+    click = cabinet(A.get('nacre'), s, keys, [], surfaces);
+  }
+  mount();
+  for (let i = 0; i < 16; i++) {
+    assert.equal(s.page, i);
+    let tries = 0;
+    while (G.bill(s, i).missing.length) {
+      assert.ok(++tries < 8);
+      G.bill(s, i)
+        .missing.slice(0, G.slots(s))
+        .forEach((id, j) => {
+          keys[j + 1]();
+          surfaces.at(-1).onpointerdown([30 + 60 * id, 480]);
+          keys.g();
+          assert.equal(s.crop[j], id);
+        });
+      s.last -= 300000;
+      mount();
+    }
+    keys.s();
+    assert.equal(G.ready(s), i + 1);
+    let before = s.cash;
+    keys.s();
+    assert.equal(s.cash, before);
+    if (s.cash >= G.price(s, 'pump')) click('Pump · ' + G.price(s, 'pump'));
+    if (s.cash >= G.price(s, 'rack')) click('Rack · ' + G.price(s, 'rack'));
+    keys.ArrowDown();
+  }
+  mount();
+  assert.equal(s.page, 0);
+  assert.equal(s.rack, 3);
+  assert.equal(G.ready(s), 16);
+  assert.equal(A.get('nacre').target, 16);
+});
+test('nacre harvests are independent of visit frequency and cap at 24 hours with no duplicate credit', () => {
+  const G = require('../arcade/packs/nacre.js'),
+    s = M.start.nacre();
+  s.rack = 3;
+  s.pump = 5;
+  s.crop = [0, 0, 1, 3, 4, 11];
+  const clone = structuredClone(s),
+    base = s.last;
+  for (let i = 1; i <= 503; i++) G.settle(s, base + i * 35941);
+  G.settle(clone, s.last);
+  assert.deepEqual(s, clone);
+  assert.equal(G.settle(s, s.last - 9000), 0);
+  const elapsed = s.last;
+  G.settle(s, elapsed + 86400000);
+  G.settle(clone, elapsed + 864000000);
+  assert.equal(G.settle(clone, clone.last), 0);
+  s.last = clone.last;
+  assert.deepEqual(s, clone);
+  assert.ok(M.valid('nacre', s));
+  assert.equal(G.buy(s, 'rack'), false);
+  assert.equal(G.buy(s, 'pump'), false);
+});
+test('nacre outer layers boost neighbors, changing crops cannot mint pearls, and duplicate beads consume stock once', () => {
+  const G = require('../arcade/packs/nacre.js'),
+    s = M.start.nacre();
+  assert.equal(G.gain(s, 0), 1.5);
+  G.plant(s, 1, 4);
+  assert.equal(G.gain(s, 0), 1.25);
+  G.plant(s, 0, 6);
+  G.settle(s, s.last + 120000);
+  const stock = s.box.slice();
+  G.plant(s, 0, 0);
+  assert.deepEqual(s.box, stock);
+  assert.equal(s.growth[0], G.need(s, 0) - 1);
+  G.wave(s);
+  assert.equal(s.box[0], stock[0] + 1);
+  assert.equal(s.tide, 1);
+  s.page = 1;
+  s.box[2] = 1;
+  assert.equal(G.deliver(s), 0);
+  s.box[2] = 2;
+  assert.equal(G.deliver(s), 3);
+  assert.equal(s.box[2], 0);
+  assert.equal(G.sell(s), 0);
+  assert.equal(G.plant(s, 4, 11), false);
+  assert.equal(G.buy(s, 'pick'), false);
+  s.growth[0] = G.need(s, 0);
+  assert.ok(!M.valid('nacre', s));
+});
+test('nacre tap selection, tide cycle and selling spares fund the first pump', () => {
+  const s = M.start.nacre(),
+    keys = {},
+    surfaces = [],
+    click = cabinet(A.get('nacre'), s, keys, [], surfaces);
+  for (let i = 0; i < 42; i++) keys.w();
+  assert.equal(s.tide, 0);
+  click('String piece');
+  assert.equal(s.cash, 2);
+  click('Sell 1 · +1');
+  click('Sell 1 · +1');
+  click('Pump · 4');
+  assert.equal(s.pump, 1);
+  keys.ArrowUp();
+  surfaces[0].onpointerdown([360, 90]);
+  assert.equal(s.pick, 8);
+  surfaces[0].onpointerdown([600, 215]);
+  keys.g();
+  assert.equal(s.crop[2], 8);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

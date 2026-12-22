@@ -1771,6 +1771,17 @@
     '#9cf4cd',
     'fox',
   ]);
+  rows.push([
+    'nacre',
+    'Pearl Nursery',
+    'Idle',
+    'Raise layered pearls on a tide rack. Mix neighboring colors for faster harvests and string sixteen pieces for the gallery.',
+    'pieces',
+    16,
+    'Pearl Diver',
+    '#f9a7b4',
+    'nacre',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

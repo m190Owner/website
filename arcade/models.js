@@ -2,6 +2,20 @@
 (function (root) {
   const games = {};
   const start = {
+    nacre: () => ({
+      last: Date.now(),
+      page: 0,
+      rack: 0,
+      pump: 0,
+      cash: 0,
+      tide: 0,
+      pick: 0,
+      selected: 0,
+      crop: [0, 1, 2, 3, 4, 5],
+      growth: Array(6).fill(0),
+      box: Array(12).fill(0),
+      done: Array(16).fill(0),
+    }),
     fox: () => ({ page: 0, logs: Array.from({ length: 12 }, () => []), best: Array(12).fill(0) }),
     icing: () => ({
       page: 0,
@@ -2614,6 +2628,21 @@
           s.logs.every(
             (v) => Array.isArray(v) && v.length <= 20 && v.every((m) => int(m, 8191) && m > 0),
           )
+        );
+      case 'nacre':
+        return (
+          int(s.page, 15) &&
+          int(s.rack, 3) &&
+          int(s.pump, 5) &&
+          int(s.cash, 999999) &&
+          int(s.tide, 2 + s.rack) &&
+          int(s.pick, 11) &&
+          int(s.selected, 2 + s.rack) &&
+          list(s.crop, 6, 11) &&
+          list(s.growth, 6, 2399999) &&
+          s.growth.every((v, i) => v < (s.crop[i] < 3 ? 96000 : s.crop[i] < 6 ? 480000 : 2400000)) &&
+          list(s.box, 12, 999999) &&
+          list(s.done, 16, 1)
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

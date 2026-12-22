@@ -2909,6 +2909,33 @@ function cover(canvas, id, color) {
     dot(113, 69, 5, dark);
     return;
   }
+  if (id === 'nacre') {
+    r(0, 0, 240, 120, '#16455c');
+    for (let i = 0; i < 17; i++) {
+      dot(7 + i * 14, 9 + ((i * 43) % 102), 4, blue);
+      dot(7 + i * 14, 9 + ((i * 43) % 102), 3, '#16455c');
+    }
+    for (let j = -1; j <= 1; j++) {
+      const x = 120 + 77 * j,
+        y = j ? 87 : 96;
+      for (let i = -4; i <= 4; i++)
+        line(
+          x,
+          y,
+          x + 33 * Math.sin(i * 0.3),
+          y - 50 * Math.cos(i * 0.3),
+          i % 2 ? '#ce7eaf' : '#995e9c',
+          10,
+        );
+      line(x - 34, y - 5, x, y + 1, white, 6);
+      line(x + 34, y - 5, x, y + 1, white, 6);
+      dot(x, y - 29, 23, dark);
+      dot(x, y - 29, 20, [pink, gold, blue][j + 1]);
+      dot(x, y - 29, 13, [gold, blue, pink][j + 1]);
+      dot(x - 6, y - 37, 5, white);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
