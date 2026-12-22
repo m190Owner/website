@@ -104,6 +104,73 @@ function cabinet(g, s = M.start[g.id]?.() || {}, bindings = {}, frames = [], sur
   };
 }
 for (const g of A.games.filter((g) => g.pack)) test('start and render ' + g.name, () => cabinet(g));
+test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
+  const L = require('../arcade/packs/lift.js');
+  let s = M.start.lift();
+  const keys = {},
+    frames = [],
+    surfaces = [];
+  let click = cabinet(A.get('lift'), s, keys, frames, surfaces);
+  for (const [i, [name, t]] of L.shifts.entries()) {
+    const best = L.route(t);
+    assert.equal(best.length, [8, 14, 13, 14, 18, 19, 20, 21, 20, 27][i], name);
+    for (const [j, k] of [...best].entries()) {
+      if ('+-='.includes(k)) keys[{ '+': 'ArrowUp', '-': 'ArrowDown', '=': 'w' }[k]]();
+      else {
+        const index = 'ABCDEFG'.indexOf(k);
+        surfaces.at(-1).onpointerdown([450, 100 + index * 42]);
+        s = JSON.parse(JSON.stringify(s));
+        click = cabinet(A.get('lift'), s, keys, frames, surfaces);
+      }
+      frames.at(-1)(0.05);
+      assert.equal(s.logs[i], best.slice(0, j + 1));
+      assert.ok(L.space(t, L.replay(t, s.logs[i])) <= 3);
+    }
+    assert.equal(s.best[i], best.length);
+    assert.equal(s.gold, (2 << i) - 1);
+    if (i < 9) click('Shift ›');
+  }
+});
+test('hotel boarding enforces space and release times and includes a punctual arrival', () => {
+  const L = require('../arcade/packs/lift.js');
+  const t = [
+    [0, 1, 0, 2, 2],
+    [0, 2, 0, 7, 2],
+    [0, 1, 1, 9, 1],
+  ];
+  assert.equal(L.act(t, L.start(), 'C'), null);
+  assert.equal(L.act(t, L.replay(t, 'A'), 'B'), null);
+  assert.equal(L.replay(t, 'A+').off, 1);
+  assert.equal(L.replay(t, '=A').status, 'late');
+  assert.equal(L.route(t, L.replay(t, '=')), null);
+  assert.equal(L.act(t, L.start(), '-'), null);
+});
+test('hotel undo, redo and radio advice do not overwrite other shift drafts', () => {
+  const s = M.start.lift(),
+    keys = {};
+  const click = cabinet(A.get('lift'), s, keys);
+  click('Board Kit');
+  keys.b();
+  keys.n();
+  keys.w();
+  keys.p();
+  assert.equal(s.logs[0], 'AB');
+  assert.equal(s.logs[1], '=');
+  for (let i = 0; i < 7; i++) keys.w();
+  keys.z();
+  keys.y();
+  assert.equal(s.logs[0], 'AB=====');
+  for (let i = 0; i < 5; i++) keys.z();
+  click('Radio');
+  for (const k of ['ArrowUp', 'ArrowUp', 'ArrowUp', 'c', 'ArrowUp', 'ArrowUp']) keys[k]();
+  assert.equal(s.gold, 0);
+  assert.equal(s.best[0], 8);
+  assert.equal(s.help, 1);
+  click('Retry');
+  assert.equal(s.help, 0);
+  assert.equal(s.logs[1], '=');
+  assert.equal(s.best[0], 8);
+});
 test('all 18 solo court matches are winnable, including a reload after every reply', () => {
   const C = require('../arcade/packs/court.js');
   const runs = [

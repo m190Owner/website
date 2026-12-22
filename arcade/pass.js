@@ -759,6 +759,17 @@
     '#ffba69',
     'court',
   ]);
+  rows.push([
+    'lift',
+    'Lobby Rush',
+    'Strategy',
+    'Run a three-space hotel lift. Juggle luggage, staggered pickups and tight deadlines across six floors.',
+    'shifts',
+    10,
+    'Golden key',
+    '#ffc082',
+    'lift',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

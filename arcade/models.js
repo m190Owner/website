@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    lift: () => ({ page: 0, logs: Array(10).fill(''), best: Array(10).fill(0), gold: 0, help: 0 }),
     court: () => ({ page: 0, rival: 0, logs: Array(24).fill(''), wins: Array(6).fill(0) }),
     kiln: () => ({
       page: 0,
@@ -812,6 +813,16 @@
             (v, i) =>
               typeof v === 'string' && /^[A-Za-w]{0,16}$/.test(v) && (i % 4 === 3 || v.length % 2 === 0),
           )
+        );
+      case 'lift':
+        return (
+          int(s.page, 9) &&
+          list(s.best, 10, 36) &&
+          int(s.gold, 1023) &&
+          int(s.help, 1023) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 10 &&
+          s.logs.every((l) => typeof l === 'string' && /^[A-G+=-]{0,36}$/.test(l))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
