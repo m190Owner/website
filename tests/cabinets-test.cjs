@@ -1012,6 +1012,106 @@ test('Ink masks mix by channel and invalid print data cannot load', () => {
   s.canvases[1] = '9'.repeat(64);
   assert.equal(M.valid('press', s), false);
 });
+test('Bramble Crown wins all eight groves through the board with a reload and undo against each rival', () => {
+  const B = require('../arcade/packs/bramble.js'),
+    keys = {},
+    surfaces = [],
+    letters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVW';
+  const plans = [
+    'imKPRiUNVAQWRQSRLMJhCFDEKJwxvw',
+    'kTlnzNxvqrjSibjiqx',
+    'RTbewzvyadbcpqwxDEKLRSQRJKCDvwophiov',
+    'JPOmKDJoKOJMvwJvLESVURNGUNSULJKL',
+    'VfAwBxWSBWABOPVTAVHIAmyFAyONAztOut',
+    'vBywxcyxTUQTRS',
+    'SLVfmkVWHIVStuVmHGABVTtsVUOVHOAH',
+    'vxosQSoQacoapowbihpirkprwpvwJvKRJKCJ',
+  ];
+  let s = M.start.bramble();
+  cabinet(A.get('bramble'), s, keys, [], surfaces);
+  for (const [i, plan] of plans.entries()) {
+    for (let j = 0; j < plan.length; j += 2) {
+      const before = s.logs[i],
+        tap = () => {
+          for (const c of plan.slice(j, j + 2)) {
+            const q = letters.indexOf(c);
+            surfaces.at(-1).onpointerdown([53 + (q % 7) * 62, 67 + Math.floor(q / 7) * 62]);
+          }
+          keys.v();
+          keys.x();
+        };
+      tap();
+      assert.ok(s.logs[i].length > before.length);
+      if (j === 2) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('bramble'), s, keys, [], surfaces);
+        keys.z();
+        assert.equal(s.logs[i], before);
+        tap();
+      }
+    }
+    const final = B.replay(i, s.logs[i]);
+    assert.equal(final.turn, 1);
+    assert.equal(B.destinations(final).length, 0);
+    assert.equal(s.won, (2 << i) - 1);
+    keys.n();
+  }
+});
+test('Local orchard games save separately, resume on Frost and never award solo wins', () => {
+  const B = require('../arcade/packs/bramble.js'),
+    keys = {},
+    pads = [];
+  let s = M.start.bramble();
+  s.page = 7;
+  let click = cabinet(A.get('bramble'), s, keys, [], pads);
+  click('Local duel');
+  keys.ArrowRight();
+  keys.x();
+  keys.ArrowRight();
+  keys.x();
+  keys.x();
+  assert.equal(s.logs[15], 'RS');
+  s = JSON.parse(JSON.stringify(s));
+  click = cabinet(A.get('bramble'), s, keys, [], pads);
+  assert.equal(B.replay(7, s.logs[15]).turn, 1);
+  click('New game');
+  assert.equal(s.logs[15], 'RS');
+  click('Confirm reset');
+  for (let j = 0; j < 48; j++) {
+    const a = B.replay(7, s.logs[15]),
+      m = B.pick(a, 0);
+    if (!m) break;
+    for (const q of m) pads.at(-1).onpointerdown([53 + (q % 7) * 62, 67 + Math.floor(q / 7) * 62]);
+    keys.x();
+  }
+  assert.equal(B.destinations(B.replay(7, s.logs[15])).length, 0);
+  click('Solo');
+  assert.equal(s.logs[7], '');
+  assert.equal(s.won, 0);
+  keys.h();
+  keys.x();
+  assert.equal(s.logs[7].length, 4);
+  click('Local duel');
+  const old = s.logs[15];
+  keys.z();
+  assert.equal(s.logs[15], old.slice(0, -2));
+});
+test('Trees and gardeners block straight lines, planting back on the starting square is legal', () => {
+  const B = require('../arcade/packs/bramble.js'),
+    a = B.initial(7);
+  assert.equal(B.plant(a, 36, 42), null);
+  assert.equal(B.plant(a, 43, 45), null);
+  assert.equal(B.plant(a, 43, 43), null);
+  const b = B.plant(a, 43, 42);
+  assert.ok(b.blocked.has(42));
+  assert.ok(!a.blocked.has(42));
+  assert.equal(B.steps(a, 4, 6).includes(6), false);
+  const s = M.start.bramble();
+  for (const v of ['a', 'XY', null, 'ab'.repeat(48)]) {
+    s.logs[0] = v;
+    assert.equal(M.valid('bramble', s), false);
+  }
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

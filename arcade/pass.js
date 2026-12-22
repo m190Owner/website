@@ -880,6 +880,17 @@
     '#f79ebe',
     'press',
   ]);
+  rows.push([
+    'bramble',
+    'Bramble Crown',
+    'Strategy',
+    'Slide across the orchard, plant trees and trap the other gardener. Challenge three rivals or play a local duel.',
+    'groves',
+    8,
+    'Orchard monarch',
+    '#9deabc',
+    'bramble',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

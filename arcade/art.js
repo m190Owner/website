@@ -1259,6 +1259,36 @@ function cover(canvas, id, color) {
     for (let i = 0; i < 3; i++) r(13, 18 + 31 * i, 18, 24, [blue, pink, gold][i]);
     return;
   }
+  if (id === 'bramble') {
+    for (let i = 0; i < 8; i++)
+      for (let j = 0; j < 4; j++) r(30 * i + 1, j * 30 + 1, 28, 28, (i + j) % 2 ? '#275548' : '#204339');
+    for (let [x, y] of [
+      [15, 74],
+      [45, 16],
+      [105, 43],
+      [134, 74],
+      [163, 103],
+      [196, 17],
+      [224, 73],
+    ]) {
+      r(x - 3, y, 7, 14, gold);
+      dot(x, y - 3, 11, lime);
+      dot(x + 5, y, 4, pink);
+    }
+    for (const [x, y, col] of [
+      [65, 72, gold],
+      [174, 46, blue],
+    ]) {
+      dot(x, y, 23, dark);
+      dot(x, y, 20, col);
+      r(x - 20, y - 4, 40, 11, dark);
+      r(x - 14, y, 6, 4, white);
+      r(x + 8, y, 6, 4, white);
+      r(x - 22, y - 19, 44, 8, col);
+      r(x - 13, y - 26, 26, 10, col);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

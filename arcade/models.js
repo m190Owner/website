@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    bramble: () => ({ page: 0, local: false, won: 0, logs: Array(16).fill('') }),
     press: () => ({
       page: 0,
       slot: 0,
@@ -1031,6 +1032,15 @@
               a.length === (j ? 3 : 12) &&
               a.every((v) => typeof v === 'string' && /^[a-r]{0,180}$/.test(v)),
           )
+        );
+      case 'bramble':
+        return (
+          int(s.page, 7) &&
+          typeof s.local === 'boolean' &&
+          int(s.won, 255) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 16 &&
+          s.logs.every((v) => typeof v === 'string' && /^(?:[a-zA-W]{2}){0,47}$/.test(v))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
