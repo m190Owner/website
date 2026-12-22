@@ -369,6 +369,30 @@
       'loading',
     ],
   );
+  rows.push(
+    [
+      'walker',
+      'Window Walker',
+      'Puzzle',
+      'Carry a tiny visitor between sliding windows. Join the doors, collect two keys and escape.',
+      'desks',
+      14,
+      'Window seat',
+      '#add4ff',
+      'walker',
+    ],
+    [
+      'keepsake',
+      'The Website Remembers',
+      'Sim',
+      'Give a lighthouse keeper eight memories. Guide the boat home when the fog takes them away.',
+      'crossings',
+      12,
+      'Keeper of the light',
+      '#ffcea4',
+      'keepsake',
+    ],
+  );
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

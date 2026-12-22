@@ -423,6 +423,32 @@ function cover(canvas, id, color) {
     r(21, 99, 194, 6, dark);
     r(21, 99, 138, 6, lime);
   }
+  if (id === 'walker') {
+    for (let i = 0; i < 3; i++) {
+      let x = 19 + i * 68,
+        y = 20 + (i % 2) * 28;
+      r(x, y, 60, 56, [blue, gold, lime][i]);
+      r(x + 3, y + 12, 54, 41, dark);
+      r(x + 4, y + 4, 6, 5, dark);
+      if (i < 2) r(x + 55, y + (i ? 16 : 43), 17, 6, white);
+    }
+    sprite(['xxxxxx', 'xoooox', 'xowwox', 'xxxxxx', ' x  x '], 38, 42, 4, blue);
+    dot(117, 80, 7, gold);
+    r(117, 78, 16, 4, gold);
+    r(129, 80, 4, 6, gold);
+    txt('→', 185, 61, 24, lime);
+  }
+  if (id === 'keepsake') {
+    dot(180, 33, 23, white);
+    r(0, 80, 240, 40, '#314a73');
+    for (let i = 0; i < 19; i++) r((i * 49) % 231, 82 + ((i * 11) % 36), 19, 3, blue);
+    for (let i = 0; i < 7; i++) r(3, 79 + i * 6, 112 + i * 9, 7, '#364063');
+    for (let i = 0; i < 7; i++) r(54 - i, 33 + i * 7, 29 + i * 2, 7, i % 4 < 2 ? white : pink);
+    r(47, 22, 43, 14, dark);
+    r(56, 24, 24, 10, gold);
+    r(51, 16, 35, 7, pink);
+    for (let i = 0; i < 94; i += 3) r(80 + i, 29 - i * 0.14, 3, 3 + i * 0.3, '#ffd09d55');
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

@@ -13,6 +13,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 29–30 | The Website Is Melting and Please Remain Still. Five page rescues and five constellation photographs. |
 | 31–32 | Build a Computer From Sand and Grow a Mountain. A four-bit processor, six programs and a six-landmark landscape. |
 | 33–34 | Tab Wars and The Loading Screen. Solo and local two-tab battles, ten repairs and three hidden passengers. |
+| 35–36 | Window Walker and The Website Remembers. Fourteen solved desktops and twelve fog crossings with a persistent lighthouse journal. |
 
 ## First 35 concepts
 
@@ -24,8 +25,8 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 - [x] Resize Reality
 - [x] The Website Is Melting
 - [x] Tab Wars
-- [ ] The Website Remembers
-- [ ] Window Walker
+- [x] The Website Remembers
+- [x] Window Walker
 - [x] The Loading Screen
 - [ ] One Shared Island
 - [ ] The Last Tree

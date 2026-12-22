@@ -2,6 +2,18 @@
 (function (root) {
   const games = {};
   const start = {
+    walker: () => ({ page: 0, cleared: 0, gold: 0 }),
+    keepsake: () => ({
+      last: 0,
+      longest: 0,
+      visits: 0,
+      round: 0,
+      choices: [],
+      step: 0,
+      stars: 0,
+      errors: 0,
+      peeked: false,
+    }),
     loading: () => ({ cleared: 0, found: 0, jammed: false }),
     foundry: () => ({
       tier: 0,
@@ -161,6 +173,28 @@
           int(s.found, 7) &&
           typeof s.jammed === 'boolean' &&
           (s.cleared !== 10 || (s.found === 7 && !s.jammed))
+        );
+      case 'walker':
+        return (
+          int(s.cleared, 14) && int(s.page, Math.min(13, s.cleared)) && int(s.gold, (1 << s.cleared) - 1)
+        );
+      case 'keepsake':
+        return (
+          Number.isSafeInteger(s.longest) &&
+          s.longest >= 0 &&
+          int(s.visits) &&
+          int(s.round, 12) &&
+          Array.isArray(s.choices) &&
+          s.choices.length <= 8 &&
+          s.choices.length >= Math.min(8, s.round) &&
+          s.choices.every((x) => int(x, 2)) &&
+          int(
+            s.step,
+            s.round === 12 || (s.round < 8 && s.choices.length === s.round) ? 0 : Math.min(2, s.round),
+          ) &&
+          int(s.stars, (1 << s.round) - 1) &&
+          int(s.errors) &&
+          typeof s.peeked === 'boolean'
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
