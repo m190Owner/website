@@ -2112,6 +2112,21 @@ function cover(canvas, id, color) {
     dot(110, 48, 9, blue);
     return;
   }
+  if (id === 'vista') {
+    r(0, 0, 240, 120, '#474775');
+    dot(178, 34, 23, gold);
+    [2, 4, 1, 3, 5].forEach((h, i) => {
+      const x = 23 + i * 40,
+        y = 109 - 17 * h;
+      r(x, y, 35, 120, dark);
+      r(x, y, 35, 4, i === 2 || i === 3 ? pink : color);
+      for (let j = 0; j < h; j++)
+        for (let a = 0; a < 3; a++)
+          r(x + 5 + 9 * a, y + 9 + 17 * j, 5, 8, i === 2 || i === 3 ? '#535777' : gold);
+    });
+    line(5, 41, 170, 41, white, 2);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

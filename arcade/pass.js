@@ -1331,6 +1331,17 @@
     '#95ffbb',
     'soar',
   ]);
+  rows.push([
+    'vista',
+    'Skyline Survey',
+    'Puzzle',
+    'Build a city from its street views. Taller towers hide everything behind them.',
+    'cities',
+    16,
+    'City Surveyor',
+    '#75f5d3',
+    'vista',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

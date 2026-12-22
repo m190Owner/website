@@ -89,6 +89,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 118 | Feather Bluff. Eight dice rivals with distinct bidding habits, challenge reveals, wild dice, replayable deals and an optional probability guide. |
 | 119 | Glass Bells. Twelve hourglass scores, simultaneous flips, animated pours, reversible stops and optimal hints from the current position. |
 | 120 | Thermal Run. Ten glider races with airspeed and sink, thermals, predicted paths, step flight, rewind and personal ghosts. Backup checks include games 117–120 and Seed & Shell. |
+| 121 | Skyline Survey. Sixteen uniquely solvable tower grids with street profiles, duplicate warnings, reversible edits and position-aware clues. |
 
 ## First 35 concepts
 

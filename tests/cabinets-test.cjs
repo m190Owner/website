@@ -4617,6 +4617,75 @@ test('soar live controls pause without drift, circles catch lift and cloud limit
   assert.equal(G.replay(1, '3'.repeat(300)).status, 'In the clouds');
   assert.equal(G.replay(4, '3'.repeat(300)).status, 'Landed short');
 });
+test('vista all sixteen surveys have unique skylines and can be built after reloading', () => {
+  const G = require('../arcade/packs/vista.js'),
+    keys = {},
+    surfaces = [];
+  let s = M.start.vista();
+  for (const [k, l] of G.levels.entries()) {
+    const options = G.solutions(l, l.given);
+    assert.equal(options.length, 1);
+    const a = options[0];
+    assert.ok(G.evaluate(l, a).won);
+    cabinet(A.get('vista'), s, keys, [], surfaces);
+    for (let j = 0; j < a.length; j++) {
+      if (j === 4) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('vista'), s, keys, [], surfaces);
+      }
+      if (l.given[j]) continue;
+      const size = 396 / l.n;
+      surfaces
+        .at(-1)
+        .onpointerdown([60 + ((j % l.n) + 0.5) * size, 60 + (Math.floor(j / l.n) + 0.5) * size]);
+      keys[a[j]]();
+    }
+    assert.deepEqual(G.replay(l, s.logs[k]), a);
+    assert.equal(s.cleared[k], 1);
+    keys.n();
+  }
+  assert.equal(s.page, 0);
+});
+test('vista sightlines reverse from opposite edges, blanks never count and incorrect full views fail', () => {
+  const G = require('../arcade/packs/vista.js'),
+    l = G.levels[0];
+  assert.equal(G.count([0, 2, 1, 3, 0, 5]), 3);
+  assert.deepEqual(G.sight(3, 0), [0, 3, 6]);
+  assert.deepEqual(G.sight(3, 6), [6, 3, 0]);
+  assert.deepEqual(G.sight(3, 3), [2, 1, 0]);
+  const a = G.evaluate(l, [1, 2, 3, 2, 3, 1, 3, 1, 2]);
+  assert.ok(!a.won && a.status.includes(-1) && !a.conflicts.size);
+  assert.ok(G.evaluate(l, [3, 3, 2, 1, 2, 3, 2, 3, 1]).conflicts.has(1));
+});
+test('vista fixed towers resist edits, hints flag mistakes and undo retains medals', () => {
+  const G = require('../arcade/packs/vista.js'),
+    s = M.start.vista(),
+    keys = {},
+    surfaces = [];
+  const click = cabinet(A.get('vista'), s, keys, [], surfaces);
+  keys.ArrowLeft();
+  keys[2]();
+  assert.deepEqual(s.logs[0], []);
+  keys.ArrowRight();
+  keys[3]();
+  keys.v();
+  keys.h();
+  keys[1]();
+  keys.h();
+  keys[2]();
+  keys.h();
+  keys[1]();
+  keys.h();
+  keys[2]();
+  assert.equal(s.cleared[0], 1);
+  click('Undo');
+  assert.ok(!G.evaluate(G.levels[0], G.replay(G.levels[0], s.logs[0])).won);
+  assert.equal(s.cleared[0], 1);
+  click('Rebuild');
+  assert.deepEqual(s.logs[0], []);
+  s.logs[0].push(150);
+  assert.ok(!M.valid('vista', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();
