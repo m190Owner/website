@@ -1815,6 +1815,17 @@
     '#a99aff',
     'batlight',
   ]);
+  rows.push([
+    'sluice',
+    'Canal Keeper',
+    'Puzzle',
+    'Float two-way traffic through three locks. Balance water, double up small boats and use the side dock to beat the cost target.',
+    'stars',
+    18,
+    'Lockmaster',
+    '#8fe9c6',
+    'sluice',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

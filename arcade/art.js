@@ -2999,6 +2999,26 @@ function cover(canvas, id, color) {
       }
     return;
   }
+  if (id === 'sluice') {
+    r(0, 0, 240, 120, '#254462');
+    dot(199, 22, 15, gold);
+    for (let i = 0; i < 3; i++) {
+      const x = i * 80,
+        y = 47 + i * 22;
+      r(x, y, 80, 120 - y, '#207da0');
+      r(x, y, 80, 4, blue);
+      r(x, 37, 5, 83, dark);
+      if (i === 1) continue;
+      r(x + 16, y - 13, 49, 13, i ? pink : gold);
+      r(x + 24, y - 24, 23, 12, white);
+      r(x + 29, y - 22, 12, 6, dark);
+      r(x + 35, y - 31, 6, 9, dark);
+    }
+    line(116, 27, 116, 51, lime, 4);
+    line(106, 40, 116, 51, lime, 4);
+    line(126, 40, 116, 51, lime, 4);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

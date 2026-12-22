@@ -8539,6 +8539,85 @@ test('batlight legal shifts, spider hits, lost hearts and energy caps are determ
   assert.equal(empty.echoes, 0);
   assert.equal(G.cross(c, empty, 6), empty);
 });
+test('sluice dispatches every contract at minimum cost through controls, replay and a mid-run save', () => {
+  const G = require('../arcade/packs/sluice.js'),
+    keys = {},
+    letters = 'qawsedzxlr123b';
+  let s = M.start.sluice(),
+    click;
+  for (const [i, f] of G.contracts.entries()) {
+    s.page = i;
+    const plan = G.solve(f, G.fresh(f));
+    assert.equal(plan.cost, G.targets[i]);
+    assert.deepEqual(s.logs[i], []);
+    for (const [j, m] of plan.log.entries()) {
+      if (j === 0 || j === Math.floor(plan.log.length / 2)) {
+        s = JSON.parse(JSON.stringify(s));
+        click = cabinet(A.get('sluice'), s, keys);
+        keys.h();
+      }
+      keys[letters[m]]();
+      assert.equal(s.logs[i].length, j + 1);
+    }
+    assert.deepEqual(s.records[i], plan.log);
+    const end = G.replay(f, s.records[i]);
+    assert.ok(G.won(f, end.r));
+    assert.equal(end.cost, G.targets[i]);
+    click('Retry canal');
+    click('Best route');
+    for (const m of plan.log) keys.ArrowRight();
+    keys.ArrowLeft();
+    click('End replay');
+    assert.deepEqual(s.logs[i], []);
+    assert.deepEqual(s.records[i], plan.log);
+  }
+});
+test('sluice balance conserves levels and a side dock holds a pair of boats without splitting the convoy', () => {
+  const G = require('../arcade/packs/sluice.js'),
+    f = G.contracts[6];
+  const r = G.replay(f, [8, 8, 1, 10, 13]).r;
+  assert.equal(r.berth, 3);
+  assert.equal(r.boats[1], 0);
+  assert.equal(r.queue[0], 2);
+  const resume = G.move(f, r, 13);
+  assert.equal(resume.r.boats[1], 3);
+  assert.equal(resume.r.berth, 0);
+  const end = G.replay(f, [8, 8, 1, 10, 13, 13, 11, 5, 12]);
+  assert.equal(end.r.delivered, 2);
+  const b = G.contracts[8],
+    n = G.fresh(b);
+  assert.equal(G.move(b, n, 1), undefined);
+  const z = G.move(b, n, 6);
+  assert.equal(z.cost, 1);
+  assert.deepEqual(z.r.level, [1, 1, 0]);
+  assert.deepEqual(n.level, [0, 2, 0]);
+  assert.equal(G.move(b, z.r, 7), undefined);
+});
+test('sluice detects a blocked canal, rejects a second large launch and undoes touch commands', () => {
+  const G = require('../arcade/packs/sluice.js'),
+    s = M.start.sluice(),
+    keys = {},
+    surfaces = [];
+  s.page = 3;
+  const click = cabinet(A.get('sluice'), s, keys, [], surfaces),
+    tap = (x, y) => surfaces[0].onpointerdown([x, y]);
+  tap(63, 482);
+  tap(63, 482);
+  assert.deepEqual(s.logs[3], [8]);
+  tap(216, 482);
+  assert.deepEqual(s.logs[3], [8]);
+  keys.w();
+  tap(216, 482);
+  assert.deepEqual(s.logs[3], [8, 2, 10]);
+  click('Undo');
+  assert.deepEqual(s.logs[3], [8, 2]);
+  const f = G.contracts[11];
+  const jam = G.replay(f, [0, 8, 10, 13, 8, 9, 9, 10, 8]);
+  assert.equal(jam.used, 9);
+  assert.equal(G.solve(f, jam.r), null);
+  s.logs[3].push(14);
+  assert.equal(M.valid('sluice', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

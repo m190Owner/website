@@ -133,6 +133,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 162 | Letter Squall. Ten typing storms with overlapping words, freeze and repair bonuses, an on-screen keyboard, shuffled runs and independent untimed drills. |
 | 163 | Orbit Four. Eight rotating boards with drifting stones, single-use brakes, tactical previews, three rivals, separate local duels and move-by-move replays. |
 | 164 | Batlight. Ten sonar flights with moth chains, limited pulses, hidden hazards, saved routes and separate scouting. Backup checks cover 161–164 and Fox by Moonlight. |
+| 165 | Canal Keeper. Twelve lockkeeping puzzles with paired launches, water transfers, a side dock, broken valves, lowest-cost hints and replayable records. |
 
 ## First 35 concepts
 

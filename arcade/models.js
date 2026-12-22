@@ -2,6 +2,11 @@
 (function (root) {
   const games = {};
   const start = {
+    sluice: () => ({
+      page: 0,
+      logs: Array.from({ length: 12 }, () => []),
+      records: Array.from({ length: 12 }, () => []),
+    }),
     batlight: () => ({
       page: 0,
       practice: false,
@@ -2714,6 +2719,18 @@
               Array.isArray(rows) &&
               rows.length === 20 &&
               rows.every((log) => Array.isArray(log) && log.length <= 22 && log.every((v) => int(v, 7))),
+          )
+        );
+      case 'sluice':
+        return (
+          int(s.page, 11) &&
+          [s.logs, s.records].every(
+            (rows) =>
+              Array.isArray(rows) &&
+              rows.length === 12 &&
+              rows.every(
+                (log) => Array.isArray(log) && log.length <= 160 && log.every((v) => int(v, 13)),
+              ),
           )
         );
       case 'sand':
