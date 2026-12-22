@@ -6187,6 +6187,123 @@ test('firewind local turns undo individually and never award a campaign win', ()
   s.logs[0] = [50];
   assert.equal(M.valid('firewind', s), false);
 });
+test('halfpipe ten complete trick lines, paused mid-spin resumes and view-only record replays', () => {
+  const G = require('../arcade/packs/halfpipe.js'),
+    keys = {},
+    frames = [],
+    surfaces = [];
+  let s = M.start.halfpipe();
+  const goals = [
+    '122333',
+    '122333',
+    '121333',
+    '112333',
+    '122333',
+    '121333',
+    '121233',
+    '121233',
+    '122313',
+    '122321',
+  ];
+  for (const [k, seq] of goals.entries()) {
+    cabinet(A.get('halfpipe'), s, keys, frames, surfaces);
+    const t = G.start(k);
+    keys.x();
+    while (!t.done) {
+      const aim = +seq[t.run];
+      let m = -1;
+      if (!t.air && t.phase === Math.floor(G.travel(t) / 2)) m = 0;
+      if (t.air === 1 || (t.spin && t.angle >= aim * 360)) m = 1;
+      if (t.air === (aim === 3 ? 90 : 10)) m = 2;
+      if (m !== -1) {
+        assert.ok(G.action(t, m));
+        surfaces.at(-1).onpointerdown([130 + m * 260, 490]);
+        if (t.run === 1 && t.air === 1) {
+          s = JSON.parse(JSON.stringify(s));
+          cabinet(A.get('halfpipe'), s, keys, frames, surfaces);
+          assert.equal(G.replay(k, s.logs[k], s.age[k]).spin, 1);
+          keys.x();
+        }
+      }
+      G.step(t);
+      frames.at(-1)(1 / 45);
+    }
+    assert.ok(G.won(t));
+    assert.equal(s.best[k], t.points);
+    assert.equal(s.won[k], 1);
+    assert.deepEqual(G.replay(k, s.record[k], 1500), t);
+    const before = JSON.stringify(s);
+    keys.b();
+    for (let i = 0; i < t.age + 2; i++) frames.at(-1)(1 / 45);
+    keys.x();
+    assert.equal(JSON.stringify(s), before);
+    keys.n();
+  }
+});
+test('halfpipe early pump, spin brakes, grabs, bail and signature requirements', () => {
+  const G = require('../arcade/packs/halfpipe.js'),
+    t = G.start(9);
+  assert.equal(G.action(t, 0), false);
+  t.phase = 50;
+  assert.ok(G.action(t, 0));
+  assert.equal(G.action(t, 0), false);
+  while (!t.air) G.step(t);
+  assert.equal(t.power, 1);
+  G.action(t, 1);
+  G.action(t, 2);
+  for (let i = 0; i < 20; i++) G.step(t);
+  assert.equal(t.angle, 150);
+  G.action(t, 1);
+  while (t.air) G.step(t);
+  assert.equal(t.power, 0);
+  assert.equal(t.history[0].success, false);
+  const mock = {
+    ...t,
+    done: true,
+    points: 1400,
+    rotations: 3,
+    grabs: 5,
+    history: [1, 2, 3].map((turns) => ({ turns, success: true })),
+  };
+  assert.equal(G.won(mock), false);
+  mock.history.reverse();
+  assert.ok(G.won(mock));
+  mock.history[1].success = false;
+  assert.equal(G.won(mock), false);
+});
+test('halfpipe half speed and rewind respect the live recording', () => {
+  const s = M.start.halfpipe(),
+    keys = {},
+    frames = [];
+  cabinet(A.get('halfpipe'), s, keys, frames);
+  const run = (n) => {
+    for (let j = 0; j < n; j++) frames.at(-1)(1 / 45);
+  };
+  keys.x();
+  run(50);
+  keys.a();
+  run(50);
+  keys.d();
+  run(36);
+  keys.d();
+  run(100);
+  keys.x();
+  assert.equal(s.age[0], 236);
+  keys.z();
+  assert.equal(s.age[0], 193);
+  assert.equal(s.logs[0].length, 3);
+  keys.m();
+  keys.x();
+  run(100);
+  keys.a();
+  keys.x();
+  assert.equal(s.age[10], 50);
+  keys.m();
+  run(5);
+  assert.equal(s.age[0], 193);
+  s.logs[0].push(1);
+  assert.equal(M.valid('halfpipe', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

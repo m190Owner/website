@@ -1540,6 +1540,17 @@
     '#85f1fb',
     'firewind',
   ]);
+  rows.push([
+    'halfpipe',
+    'Halfpipe Nights',
+    'Action',
+    'Pump through a neon bowl, grab the deck and land a signature sequence of spins over six jumps.',
+    'parks',
+    10,
+    'Vert Champion',
+    '#ff7ea6',
+    'halfpipe',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

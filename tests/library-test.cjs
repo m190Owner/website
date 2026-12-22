@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 139);
+  assert.equal(A.games.length, 140);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -589,6 +589,41 @@ test('Arcade Pass restores a lineup, pending flick, dye notes, garden swap and o
   assert.equal(require('../arcade/packs/balcony.js').replay(0, read('balcony').logs[0]).types, 'LBF');
   const G = require('../arcade/packs/stitch.js');
   assert.equal(G.replay(G.pattern(0), read('stitch').logs[0]).at, 16);
+});
+test('Arcade Pass restores solitaire, a clock, a local swarm turn, mid-spin and an older garden', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['quay', 'escapement', 'firewind', 'halfpipe', 'balcony'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  saves.quay.logs[0] = [5, 5, 6];
+  saves.escapement.logs[0] = [2];
+  saves.firewind.local = true;
+  saves.firewind.logs[8] = [26];
+  saves.halfpipe.age[0] = 110;
+  saves.halfpipe.logs[0] = [150, 301];
+  saves.balcony.logs[0] = [3];
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, 0, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  assert.deepEqual(JSON.parse(dest.getItem(A.key)).installed, pass.installed);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  const Q = require('../arcade/packs/quay.js');
+  assert.equal(Q.replay(Q.deal(0), read('quay').logs[0]).points, 4);
+  const E = require('../arcade/packs/escapement.js');
+  assert.ok(E.calc(E.levels[0], E.replay(E.levels[0], read('escapement').logs[0])).won);
+  assert.equal(require('../arcade/packs/firewind.js').replay(0, read('firewind').logs[8]).turn, 1);
+  assert.equal(
+    require('../arcade/packs/halfpipe.js').replay(0, read('halfpipe').logs[0], read('halfpipe').age[0])
+      .angle,
+    100,
+  );
+  assert.equal(require('../arcade/packs/balcony.js').replay(0, read('balcony').logs[0]).types, 'LBF');
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),

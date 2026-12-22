@@ -2,6 +2,15 @@
 (function (root) {
   const games = {};
   const start = {
+    halfpipe: () => ({
+      page: 0,
+      slow: false,
+      logs: Array.from({ length: 20 }, () => []),
+      record: Array.from({ length: 20 }, () => []),
+      age: Array(20).fill(0),
+      best: Array(20).fill(0),
+      won: Array(20).fill(0),
+    }),
     firewind: () => ({
       page: 0,
       local: false,
@@ -2122,6 +2131,25 @@
           Array.isArray(s.logs) &&
           s.logs.length === 16 &&
           s.logs.every((a) => Array.isArray(a) && a.length <= 16 && a.every((v) => int(v, 49)))
+        );
+      case 'halfpipe':
+        return (
+          int(s.page, 9) &&
+          typeof s.slow === 'boolean' &&
+          list(s.age, 20, 1500) &&
+          list(s.best, 20, 2000) &&
+          list(s.won, 20, 1) &&
+          [s.logs, s.record].every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length === 20 &&
+              a.every(
+                (v) =>
+                  Array.isArray(v) &&
+                  v.length <= 60 &&
+                  v.every((m, j) => int(m, 4502) && (!j || m >= v[j - 1])),
+              ),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

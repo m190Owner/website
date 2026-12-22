@@ -2452,6 +2452,26 @@ function cover(canvas, id, color) {
     txt('↑', 147, 68, 25, white);
     return;
   }
+  if (id === 'halfpipe') {
+    dot(121, 55, 40, gold);
+    for (let i = 0; i < 18; i++) r(i * 15, 66 + ((i * 13) % 26), 14, 68, '#3b365b');
+    for (let i = -90; i <= 90; i++) {
+      const x = 120 + 94 * Math.sin(i * 0.01745),
+        y = 45 + 59 * Math.cos(i * 0.01745);
+      r(x, y, 3, 90, dark);
+      r(x, y, 3, 5, blue);
+    }
+    line(96, 64, 144, 54, dark, 10);
+    line(96, 63, 144, 53, pink, 5);
+    line(125, 48, 111, 57, dark, 8);
+    line(125, 48, 136, 54, dark, 7);
+    line(125, 49, 118, 31, blue, 11);
+    line(120, 35, 95, 30, dark, 5);
+    line(120, 35, 144, 29, dark, 5);
+    dot(116, 24, 9, dark);
+    r(105, 15, 22, 6, pink);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
