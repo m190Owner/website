@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 107);
+  assert.equal(A.games.length, 108);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -334,6 +334,39 @@ test('Arcade Pass restores traffic control, both word banks, a flight and a loca
   const farm = read('fence');
   assert.equal(require('../arcade/packs/fence.js').match(0, farm.logs[8], farm.local).v.turn, 2);
   assert.equal(require('../arcade/packs/hundred.js').replay(0, read('hundred').logs[0]).mask, 1);
+});
+test('Arcade Pass restores a balance, a spare, a fragile bridge and stacked frogs alongside Fence Fair', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['mint', 'bowl', 'pip', 'toads', 'fence'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  saves.mint.logs[0] = ['1200'];
+  saves.mint.pans[0] = '0012';
+  saves.bowl.logs[0] = [[0, -20, 0, 300]];
+  saves.pip.page = 3;
+  saves.pip.logs[3] = 'rrr';
+  saves.toads.logs[0] = '33';
+  saves.fence.logs[0] = [0, 1];
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, 0, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  assert.deepEqual(JSON.parse(dest.getItem(A.key)).installed, pass.installed);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  const m = read('mint');
+  assert.equal(require('../arcade/packs/mint.js').solve(0, m.seeds[0], m.logs[0]).a.length, 2);
+  assert.equal(m.pans[0], '0012');
+  const lane = require('../arcade/packs/bowl.js').match(false, read('bowl').logs[0]);
+  assert.deepEqual(lane.cards[0].frames[0], [9]);
+  assert.equal(require('../arcade/packs/pip.js').replay(3, read('pip').logs[3]).broken, 4);
+  const T = require('../arcade/packs/toads.js');
+  assert.equal(T.landing(T.replay(0, read('toads').logs[0]), 1).stack, '02');
+  assert.deepEqual(read('fence').logs[0], [0, 1]);
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),

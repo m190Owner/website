@@ -3580,6 +3580,87 @@ test('pip die keeps 24 orientations and each standard move reverses cleanly', ()
   assert.equal(G.win(G.replay(0, 'dddrrr')), false);
   assert.equal(G.replay(0, 'l').pos, 0);
 });
+test('toads win all eight ponds against computer jumps, including reload during its turn', () => {
+  const G = require('../arcade/packs/toads.js'),
+    plans = [
+      '3306615437220510',
+      '6247143154012637',
+      '5104336245137660',
+      '2301167015073624',
+      '6036435145136670',
+      '6251007377214016',
+      '6150063773455664',
+      '5137006261160033',
+    ],
+    keys = {};
+  let frames = [],
+    s = M.start.toads();
+  cabinet(A.get('toads'), s, keys, frames);
+  for (const [k, path] of plans.entries()) {
+    for (let i = 0; i < 16; i += 2) {
+      const m = +path[i];
+      keys[m < 4 ? 'a' : 'd']();
+      keys[(m % 4) + 1]();
+      keys.x();
+      keys.x();
+      assert.equal(s.logs[k], path.slice(0, i + 1));
+      if (i === 8) {
+        s = JSON.parse(JSON.stringify(s));
+        frames = [];
+        cabinet(A.get('toads'), s, keys, frames);
+      }
+      for (let j = 0; j < 10; j++) frames.at(-1)(0.08);
+      assert.equal(s.logs[k], path.slice(0, i + 2));
+    }
+    assert.ok(s.best[k] > 0);
+    assert.equal(s.best[k], G.margin(G.replay(k, path)));
+    keys.ArrowRight();
+  }
+});
+test('toads ride only when stacked and score the trailing frog twice', () => {
+  const G = require('../arcade/packs/toads.js');
+  let a = G.start(0);
+  assert.equal(G.landing(a, 0).stack, '0');
+  a = G.replay(0, '33');
+  assert.equal(G.landing(a, 1).stack, '02');
+  a = G.play(a, 1);
+  assert.deepEqual(a.p, [6, 0, 6, 0]);
+  assert.equal(G.landing(a, 2).stack, '2');
+  a = G.play(a, 2);
+  assert.deepEqual(a.p, [6, 0, 9, 0]);
+  assert.equal(G.landing(G.start(1), 2).pos, 5);
+  assert.equal(G.landing(G.start(3), 2).pos, 2);
+  assert.equal(G.scoreTeam(G.play(a, 6), 0), 12);
+});
+test('toads switch between local and CPU games, guard spent cards and undo a pending jump', () => {
+  const s = M.start.toads(),
+    keys = {},
+    surfaces = [],
+    frames = [];
+  cabinet(A.get('toads'), s, keys, frames, surfaces);
+  const tap = surfaces[0].onpointerdown;
+  tap([170, 432]);
+  tap([590, 438]);
+  keys.x();
+  assert.equal(s.logs[0], '7');
+  keys.z();
+  for (let i = 0; i < 15; i++) frames[0](0.08);
+  assert.equal(s.logs[0], '');
+  keys.m();
+  keys.x();
+  keys.x();
+  keys[1]();
+  keys.x();
+  keys.z();
+  assert.equal(s.logs[8], '001');
+  keys.m();
+  assert.equal(s.logs[0], '');
+  assert.equal(s.logs[8], '001');
+  for (const bad of ['004', 'x', '01230123012301230', false]) {
+    s.logs[0] = bad;
+    assert.equal(M.valid('toads', s), false);
+  }
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

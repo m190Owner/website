@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    toads: () => ({ page: 0, local: false, logs: Array(16).fill(''), best: Array(8).fill(0) }),
     pip: () => ({ page: 0, logs: Array(14).fill(''), best: Array(14).fill(0) }),
     bowl: () => ({
       mode: 0,
@@ -1564,6 +1565,23 @@
           Array.isArray(s.logs) &&
           s.logs.length === 14 &&
           s.logs.every((v) => typeof v === 'string' && /^[urdl]{0,250}$/.test(v))
+        );
+      case 'toads':
+        return (
+          int(s.page, 7) &&
+          typeof s.local === 'boolean' &&
+          list(s.best, 8, 160) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 16 &&
+          s.logs.every(
+            (v) =>
+              typeof v === 'string' &&
+              /^[0-7]{0,16}$/.test(v) &&
+              [...v].every((m, j) => {
+                for (let i = j - 2; i >= j - (j % 8); i -= 2) if (+v[i] % 4 === +m % 4) return false;
+                return true;
+              }),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

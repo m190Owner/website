@@ -1188,6 +1188,17 @@
     '#ffd76b',
     'pip',
   ]);
+  rows.push([
+    'toads',
+    'Hitch a Hop',
+    'Strategy',
+    'Leap onto rival frogs for a free ride. Race two frogs at once, save your best jumps for springs and double the points of your slower frog.',
+    'ponds',
+    8,
+    'Pond Champion',
+    '#b6f481',
+    'toads',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

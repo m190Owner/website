@@ -1877,6 +1877,27 @@ function cover(canvas, id, color) {
     txt('6', 41, 101, 24, white);
     return;
   }
+  if (id === 'toads') {
+    for (let x of [32, 122, 213]) {
+      dot(x, 86, 29, '#478463');
+      r(x, 85, 29, 4, dark);
+    }
+    for (const [x, y, hue] of [
+      [122, 75, pink],
+      [124, 41, lime],
+    ]) {
+      dot(x, y, 23, dark);
+      dot(x, y, 20, hue);
+      for (let d of [-1, 1]) {
+        dot(x + d * 14, y - 13, 10, hue);
+        dot(x + d * 14, y - 13, 7, white);
+        dot(x + d * 14, y - 13, 4, dark);
+      }
+      r(x - 8, y + 5, 16, 4, dark);
+    }
+    for (let i = 0; i < 6; i++) dot(146 + i * 13, 41 + 2 * (i - 2) ** 2, 3, gold);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
