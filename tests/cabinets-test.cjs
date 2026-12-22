@@ -104,6 +104,82 @@ function cabinet(g, s = M.start[g.id]?.() || {}, bindings = {}, frames = [], sur
   };
 }
 for (const g of A.games.filter((g) => g.pack)) test('start and render ' + g.name, () => cabinet(g));
+test('eight market campaigns are winnable using only basket value and weather', () => {
+  const G = require('../arcade/packs/grove.js');
+  let s = M.start.grove();
+  const strategies = [
+    '20-96cs',
+    '012-99cs',
+    '12-99cs',
+    '301-99c',
+    '21-73cs',
+    '32-99cs',
+    '32-99c',
+    '12-99c',
+  ];
+  for (const [i, strategy] of strategies.entries()) {
+    const [path, p] = strategy.split('-');
+    const keys = {},
+      frames = [];
+    let click = cabinet(A.get('grove'), s, keys, frames);
+    let a = G.start(G.seeds[i], i);
+    for (let n = 0; n < 140 && a.stage !== 'end'; n++) {
+      if (a.stage === 'camp') {
+        if (a.day <= 3 && p.includes('c') && !(a.gear & 1) && a.bank >= 8) click('Wax coat · 8');
+        else if (a.day <= 3 && p.includes('s') && !(a.gear & 2) && a.bank >= 6) click('Shears · 6');
+        else keys[+path[(a.day - 1) % path.length] + 1]();
+      } else if (a.stage === 'receipt') {
+        s = JSON.parse(JSON.stringify(s));
+        click = cabinet(A.get('grove'), s, keys, frames);
+        keys.n();
+      } else {
+        const value = G.cash(a).total;
+        if (a.basket && (value >= +p[0] * 3 || (a.rain === (a.gear & 1 ? 2 : 1) && value >= +p[1] * 3)))
+          keys.s();
+        else keys.x();
+      }
+      frames.at(-1)(0.05);
+      a = G.replay(G.seeds[i], i, s.logs[i]);
+      assert.equal(s.logs[i].length, n + 1);
+    }
+    assert.equal(a.stage, 'end');
+    assert.ok(G.goal(a));
+    assert.equal(s.best[i], a.bank);
+    assert.equal(s.won, (2 << i) - 1);
+    if (i !== 7) click('Next week ›');
+    else {
+      click('Replay week');
+      assert.equal(s.best[i], a.bank);
+      assert.equal(s.won, 255);
+    }
+  }
+});
+test('market rain, gear, order bonuses and terminal states', () => {
+  const { start, act, replay, cash, goal } = require('../arcade/packs/grove.js');
+  const a = replay(5, 0, '2888');
+  assert.equal(cash(a).total, 15);
+  assert.equal(act(a, 9).net, 15);
+  const wet = { ...a, rain: 1, deck: 'rct' };
+  const route = start(7, 1);
+  const rain = (s) => s.deck.split('r').length - 1;
+  assert.equal(rain(act({ ...route, lastTrail: 0 }, 0)), rain(act(route, 0)) + 2);
+  assert.equal(cash({ ...a, trail: 3, basket: 'bbmm' }).pair, 8);
+  assert.equal(act(wet, 8).net, 0);
+  assert.equal(act({ ...wet, gear: 8 }, 8).net, 5);
+  assert.equal(act({ ...wet, gear: 1 }, 8).rain, 2);
+  assert.equal(act({ ...wet, deck: 'st' }, 8).rain, 0);
+  assert.equal(act({ ...wet, deck: 'tc', gear: 2 }, 8).basket, a.basket);
+  const camp = { ...start(5, 0), bank: 8 };
+  const guide = act(camp, 6);
+  assert.equal(act(guide, 6), null);
+  const branch = act(guide, 1),
+    skipped = act(branch, 10);
+  assert.equal(skipped.deck.at(-1), branch.deck[0]);
+  assert.equal(act(skipped, 10), null);
+  assert.equal(act({ ...wet, stage: 'end' }, 8), null);
+  assert.equal(goal({ ...start(35, 7), bank: 120, sold: 2 }), false);
+  assert.equal(goal({ ...start(35, 7), bank: 92, sold: 3 }), true);
+});
 test('every Word Loom board fits all six clues and reaches the swap lower bound by pointer', () => {
   const { boards, cells, groups, replay, clue } = require('../arcade/packs/loom.js');
   let s = M.start.loom();

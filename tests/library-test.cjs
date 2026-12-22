@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 62);
+  assert.equal(A.games.length, 63);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -141,6 +141,68 @@ test('save transfer covers legacy games, new games and pass but leaves other key
   Backups.restore(to, raw);
   assert.equal(Backups.collect(to), raw);
   assert.equal(to.getItem('personal'), 'def');
+});
+test('an established pass and five in-progress games survive export and restore together', () => {
+  const from = storage(),
+    to = storage(),
+    pass = A.fresh();
+  A.advance(pass, 'dunes', 1, 1);
+  A.preserve(pass, 'dunes', [31, 18]);
+  A.advance(pass, 'museum', 12, 1);
+  const data = {};
+  for (const id of ['brass', 'ice', 'beats', 'lantern', 'loom']) {
+    pass.installed.push(id);
+    A.advance(pass, id, 1, 1);
+    data[id] = M.start[id]();
+  }
+  data.brass.records[0] = 3;
+  data.brass.level = 1;
+  data.brass.moves = '53';
+  data.lantern.best[0] = 2;
+  data.lantern.page = 1;
+  data.lantern.log[0] = [1, 25];
+  data.lantern.log[1] = [1, 9];
+  data.ice.mode = 1;
+  data.ice.drills = 1;
+  data.ice.logs[0] = [
+    [-6, 79, 1, [0, 1, 2, 3]],
+    [1, 82, 0, []],
+  ];
+  data.beats.bpm = 110;
+  data.beats.song[3] = '0010000100000010';
+  data.beats.logs[0] = 'F';
+  data.beats.tuning[0][1] = 1;
+  data.beats.records[0] = 1;
+  data.loom.records[0] = 2;
+  data.loom.logs[0] = 'ABDL';
+  data.loom.page = 1;
+  data.loom.logs[1] = 'CD';
+  const old = M.start.post();
+  old.drafts[0].route = '3100';
+  from.setItem(A.file('post'), JSON.stringify(old));
+  from.setItem(A.key, JSON.stringify(pass));
+  for (const [id, s] of Object.entries(data)) from.setItem(A.file(id), JSON.stringify(s));
+  const raw = Backups.collect(from);
+  Backups.restore(to, raw);
+  assert.deepEqual(JSON.parse(to.getItem(A.key)), pass);
+  assert.deepEqual(JSON.parse(to.getItem(A.file('post'))), old);
+  const states = {};
+  for (const id of Object.keys(data)) {
+    states[id] = JSON.parse(to.getItem(A.file(id)));
+    assert.deepEqual(states[id], data[id]);
+  }
+  const { brass, lantern, ice, beats, loom } = states;
+  const B = require('../arcade/packs/brass.js'),
+    L = require('../arcade/packs/lantern.js'),
+    I = require('../arcade/packs/ice.js'),
+    N = require('../arcade/packs/beats.js'),
+    W = require('../arcade/packs/loom.js');
+  assert.equal(B.replay(brass.level, brass.rig, brass.moves).turn, 2);
+  assert.equal(L.replay(L.designs[1], lantern.log[1]).stack.length, 2);
+  assert.equal(I.restore(ice.logs[0]).stones.length, 2);
+  assert.ok(N.matches(N.tracks[0], beats.tuning[0]));
+  assert.equal(W.replay(W.boards[0], loom.logs[0]), W.boards[0].solution);
+  assert.equal(Backups.collect(to), raw);
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),

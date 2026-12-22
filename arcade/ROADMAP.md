@@ -31,6 +31,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 60 | Pebble Ice. Six trick shots, three computer clubs and local curling with replayable match logs. |
 | 61 | Night Bus. Twelve ensemble puzzles and a saved sixteen-step drum sequencer with optional synthesized audio. |
 | 62 | Word Loom. Twelve letter-swap quilts, 72 crossword clues and optimal swap targets. |
+| 63 | The Mushroom Market. Eight six-day foraging campaigns with weather, tools and changing market orders. |
 
 ## First 35 concepts
 

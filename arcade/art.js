@@ -875,6 +875,24 @@ function cover(canvas, id, color) {
       line(193, 14 + i * 22, 224, 14 + i * 22, gold, 3);
     }
   }
+  if (id === 'grove') {
+    r(0, 0, 240, 120, '#477667');
+    dot(169, 35, 25, white);
+    for (let i = 0; i < 15; i++)
+      for (let j = 0; j < 10; j++)
+        r(i * 19 - 2 * j, 10 + ((i * 29) % 44) + 6 * j, 4 * j + 2, 8, i % 2 ? '#224039' : '#2a5748');
+    r(0, 100, 240, 20, '#192d32');
+    for (const [x, y, k, col] of [
+      [74, 72, 3, '#ff886d'],
+      [131, 83, 2, gold],
+      [178, 92, 1, pink],
+    ]) {
+      r(x - 3 * k, y, 6 * k, 11 * k, white);
+      dot(x, y - 4 * k, 8 * k, col);
+      r(x - 11 * k, y - 4 * k, 22 * k, 6 * k, col);
+      for (let i of [-5, 0, 5]) dot(x + i * k, y - (i === 0 ? 8 : 3) * k, 2 * k, white);
+    }
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

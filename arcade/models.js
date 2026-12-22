@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    grove: () => ({ page: 0, won: 0, logs: Array(8).fill(''), best: Array(8).fill(0) }),
     loom: () => ({
       page: 0,
       records: Array(12).fill(0),
@@ -707,6 +708,17 @@
           int(s.gold, (1 << s.records.filter(Boolean).length) - 1) &&
           int(s.help, 4095) &&
           typeof s.plain === 'boolean'
+        );
+      case 'grove':
+        return (
+          int(s.page, 7) &&
+          int(s.won, 255) &&
+          !(s.won & (s.won + 1)) &&
+          (s.page === 0 || !!(s.won & (1 << (s.page - 1)))) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 8 &&
+          s.logs.every((v) => typeof v === 'string' && /^[0-9ab]{0,140}$/.test(v)) &&
+          list(s.best, 8, 999)
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

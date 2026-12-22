@@ -693,6 +693,17 @@
     '#afa0fe',
     'loom',
   ]);
+  rows.push([
+    'grove',
+    'The Mushroom Market',
+    'Strategy',
+    'Forage a woodland trail, cash in recipe bonuses and decide when to head home before the rain.',
+    'weeks',
+    8,
+    'Forest merchant',
+    '#9ce6a3',
+    'grove',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
