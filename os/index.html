@@ -6,15 +6,20 @@
     <title>m190 OS · Logan Sandivar</title>
     <meta name="theme-color" content="#101327" />
     <link rel="icon" href="/favicon.svg" />
-    <link rel="stylesheet" href="desktop.css?v=2" />
+    <link rel="stylesheet" href="desktop.css?v=3" />
     <script defer src="wallpaper.js"></script>
-    <script defer src="/arcade/pass.js?v=16"></script>
-    <script defer src="desktop.js?v=2"></script>
+    <script defer src="/arcade/pass.js?v=17"></script>
+    <script defer src="/arcade/packs/roommate.js?v=2"></script>
+    <script defer src="desktop.js?v=3"></script>
   </head>
   <body>
     <canvas id="wallpaper" aria-hidden="true"></canvas>
     <main id="desktop" aria-label="m190 OS desktop">
       <nav id="shortcuts" aria-label="Apps"></nav>
+      <button id="visitor" hidden aria-label="Investigate the pixel creature">
+        <canvas width="64" height="56" aria-hidden="true"></canvas>
+      </button>
+      <button id="visitorFolder" hidden></button>
       <div id="windows"></div>
     </main>
     <section id="menu" hidden aria-label="Start menu">

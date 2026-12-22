@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    roommate: () => ({ choices: '', order: '', round: 0, endings: 0 }),
     npc: () => ({ seed: 0, season: 0, moves: '', won: 0 }),
     sculpt: () => ({ study: 0, cleared: 0, studio: [[[0, 0]], [[4, 3]], [[8, 6]]], gears: [2, 2, 2] }),
     blink: () => ({ room: 0, cleared: 0, history: '', gold: 0 }),
@@ -522,6 +523,15 @@
           int(s.won, 7) &&
           typeof s.moves === 'string' &&
           /^[a-p]{0,21}$/.test(s.moves)
+        );
+      case 'roommate':
+        return (
+          typeof s.choices === 'string' &&
+          /^[012]{0,6}$/.test(s.choices) &&
+          typeof s.order === 'string' &&
+          (s.order === '' || (s.order.length === 4 && s.order.split('').sort().join('') === '0123')) &&
+          int(s.round, 23) &&
+          int(s.endings, 15)
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

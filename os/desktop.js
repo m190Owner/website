@@ -203,7 +203,13 @@ function position(win, x, y) {
   win.style.left = Math.max(0, Math.min(x, $('desktop').clientWidth - win.offsetWidth)) + 'px';
   win.style.top = Math.max(0, Math.min(y, $('desktop').clientHeight - win.offsetHeight)) + 'px';
 }
+const greetVisitor = window.Roommate?.desktop($('visitor'), $('visitorFolder'), () => {
+  const game = Arcade.get('roommate');
+  programs.roommate ??= [game.name, game.url, game.color, programs.arcade[3]];
+  launch('roommate');
+});
 function launch(id) {
+  greetVisitor?.(id);
   menu(false);
   if (running.has(id)) {
     activate(running.get(id));

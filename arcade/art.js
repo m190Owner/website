@@ -704,6 +704,23 @@ function cover(canvas, id, color) {
     );
     txt('!', 118, 24, 24, gold);
   }
+  if (id === 'roommate') {
+    r(30, 18, 180, 90, dark);
+    r(30, 18, 180, 13, '#464572');
+    for (let j = 0; j < 3; j++) dot(40 + j * 9, 24, 2, [pink, gold, lime][j]);
+    sprite(
+      ['xx     xx', 'xxx   xxx', 'xxxxxxxxx', 'xxooxooox', 'xx +x +xx', 'xxxxxxxxx', ' xx   xx '],
+      76,
+      34,
+      9,
+      lime,
+    );
+    for (const a of [40, 165]) {
+      r(a, 79, 33, 21, gold);
+      r(a, 74, 15, 6, gold);
+      r(a, 81, 33, 3, white);
+    }
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

@@ -22,6 +22,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 49–50 | Recursive Rooms and Pocket Universe. Twelve nested houses, shared switches and an orbit challenge with seven transitions. |
 | 51–52 | Time Sculptor and Do Not Look Away. Twelve timed drawings, independent clocks and twelve focus-driven lantern routes. |
 | 53 | You Are the NPC. Three seasons of village life with side quests, repairs and a seven-day fair. |
+| 54 | Something Lives in Your Desktop. Six logic folders, four personalities, optional virtual app memory and a visitor behind m190 OS windows. |
 
 ## First 35 concepts
 
@@ -54,7 +55,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 - [x] Recursive Rooms
 - [x] Time Sculptor
 - [x] Do Not Look Away
-- [ ] Something Lives in Your Desktop
+- [x] Something Lives in Your Desktop
 - [x] The Interview
 - [x] You Are the NPC
 - [x] The Forgotten Server

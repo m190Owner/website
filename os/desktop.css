@@ -93,6 +93,29 @@ button[aria-expanded='true'] {
   width: 48px;
   height: 48px;
 }
+#visitor, #visitorFolder {
+  position: absolute;
+  right: 14px;
+  filter: drop-shadow(0 3px 3px #18142c);
+}
+#visitor canvas {display: block; image-rendering: pixelated}
+#visitorFolder {
+  top: 12px;
+  padding: 8px;
+  text-shadow: 0 1px 3px #000;
+  font-weight: 600;
+}
+#visitorFolder::before {
+  display: block;
+  content: '';
+  background: #ffda8a;
+  border-radius: 3px 3px 0 0;
+  height: 8px;
+  margin: 0 auto 5px;
+  border-bottom: 31px solid #ffca6b;
+  width: 46px;
+  clip-path: polygon(0 0,42% 0,54% 16%,100% 16%,100% 100%,0 100%);
+}
 #shortcuts button:hover {
   background: #32365766;
   outline: 1px solid #ffffff40;

@@ -98,6 +98,29 @@ function cabinet(g, s = M.start[g.id]?.() || {}) {
   };
 }
 for (const g of A.games.filter((g) => g.pack)) test('start and render ' + g.name, () => cabinet(g));
+test('the visitor can finish every ending through the file controls with a reload after each swap', () => {
+  const R = require('../arcade/packs/roommate.js'),
+    s = M.start.roommate();
+  for (const choices of ['000000', '111111', '222222', '012012']) {
+    for (let n = 0; n < 6; n++) {
+      const f = R.design(s.round, n),
+        o = f.initial.slice(),
+        correct = R.all.find((a) => f.rules.every((rule) => R.fits(rule, a)));
+      for (let i = 0; i < 4; i++) {
+        if (o[i] === correct[i]) continue;
+        const j = o.indexOf(correct[i]),
+          click = cabinet(A.get('roommate'), s);
+        for (const slot of [i, j]) click(slot + 1 + ' · ' + f.filesHere[o[slot]]);
+        [o[i], o[j]] = [o[j], o[i]];
+        assert.equal(s.order, o.join(''));
+      }
+      cabinet(A.get('roommate'), s)(['Offer tea', 'Ask why', 'Chase it'][choices[n]]);
+    }
+    assert.equal(s.choices, choices);
+    cabinet(A.get('roommate'), s)('Another visit');
+  }
+  assert.equal(s.endings, 15);
+});
 test('the village fair awards a season, supports undo and starts the next week', () => {
   const s = { ...M.start.npc(), moves: 'aadeijfacbagjedabhlm' };
   const click = cabinet(A.get('npc'), s);

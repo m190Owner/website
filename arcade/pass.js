@@ -594,6 +594,17 @@
     '#97f4bb',
     'npc',
   ]);
+  rows.push([
+    'roommate',
+    'Something Lives in Your Desktop',
+    'Puzzle',
+    'A small visitor has rearranged six virtual folders. Read its clues and decide whether it should stay.',
+    'endings',
+    4,
+    'Roommates',
+    '#c3ee9c',
+    'roommate',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
