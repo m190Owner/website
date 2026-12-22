@@ -1221,6 +1221,17 @@
     '#6bdbff',
     'haul',
   ]);
+  rows.push([
+    'archery',
+    'Crescent Archery',
+    'Action',
+    'Time three arrows through swinging gates. Account for wind and falling shots, then hit a moving bullseye at three different draw strengths.',
+    'ranges',
+    12,
+    'Moon Archer',
+    '#ffe387',
+    'archery',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

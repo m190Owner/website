@@ -351,7 +351,7 @@
         [k + 1 + '/10', a.name],
         ['Hull', Math.max(0, a.hp) + '/10'],
         ['Ore', a.ore],
-        ['Turn', end ? a.turn : a.turn + 1 + '/' + a.limit],
+        ['Turn', (end ? a.turn : a.turn + 1) + '/' + a.limit],
       );
       jump.disabled = end || details;
       jump.textContent = buy === -1 ? 'Jump' : 'Jump + ' + mods[a.shop[buy]][0];

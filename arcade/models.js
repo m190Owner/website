@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    archery: () => ({
+      page: 0,
+      logs: Array.from({ length: 12 }, () => []),
+      aim: Array.from({ length: 12 }, () => [0, 25, 80]),
+      best: Array(12).fill(0),
+    }),
     haul: () => ({ page: 0, logs: Array.from({ length: 10 }, () => []), best: Array(10).fill(0) }),
     ember: () => ({ page: 0, best: Array(12).fill(0), logs: Array.from({ length: 12 }, () => []) }),
     toads: () => ({ page: 0, local: false, logs: Array(16).fill(''), best: Array(8).fill(0) }),
@@ -1610,6 +1616,32 @@
               l.length <= [9, 9, 9, 9, 8, 9, 9, 10, 10, 11][i] &&
               l.every((v) => int(v, 63) && [3, 5, 6, 9, 10, 12].includes(v % 16)),
           )
+        );
+      case 'archery':
+        return (
+          int(s.page, 11) &&
+          list(s.best, 12, 30) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 12 &&
+          Array.isArray(s.aim) &&
+          s.aim.length === 12 &&
+          s.logs.every((l, k) => {
+            const shot = (v) =>
+              list(v, 3, 310) &&
+              v[0] < [200, 200, 240, 190, 310, 270, 200, 230, 240, 193, 180, 311][k] &&
+              v[1] >= 5 &&
+              v[1] <= 60 &&
+              v[2] >= 60 &&
+              v[2] <= 100 &&
+              v[2] % 5 === 0;
+            return (
+              shot(s.aim[k]) &&
+              Array.isArray(l) &&
+              l.length <= 3 &&
+              l.every(shot) &&
+              new Set(l.map((x) => x[2])).size === l.length
+            );
+          })
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

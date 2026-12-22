@@ -3824,6 +3824,133 @@ test('haul pointer swaps, inspector locks, failure, undo and save limits', () =>
     assert.equal(M.valid('haul', s), false);
   }
 });
+test('archery clears twelve ranges with 36 distinct in-round draws, moving targets and restores', () => {
+  const G = require('../arcade/packs/archery.js'),
+    plans = [
+      [
+        [0, 36, 65],
+        [0, 29, 70],
+        [0, 24, 75],
+      ],
+      [
+        [0, 40, 75],
+        [0, 35, 80],
+        [0, 32, 85],
+      ],
+      [
+        [0, 38, 70],
+        [0, 23, 75],
+        [0, 16, 80],
+      ],
+      [
+        [0, 26, 80],
+        [0, 22, 85],
+        [0, 18, 90],
+      ],
+      [
+        [0, 33, 65],
+        [20, 32, 70],
+        [40, 31, 75],
+      ],
+      [
+        [0, 29, 70],
+        [0, 21, 75],
+        [0, 16, 80],
+      ],
+      [
+        [0, 40, 70],
+        [0, 31, 75],
+        [20, 25, 80],
+      ],
+      [
+        [0, 27, 75],
+        [0, 21, 80],
+        [0, 18, 85],
+      ],
+      [
+        [0, 28, 80],
+        [0, 20, 85],
+        [30, 53, 70],
+      ],
+      [
+        [0, 49, 60],
+        [0, 40, 65],
+        [0, 34, 70],
+      ],
+      [
+        [90, 38, 70],
+        [120, 21, 75],
+        [140, 21, 80],
+      ],
+      [
+        [40, 35, 70],
+        [50, 31, 75],
+        [60, 28, 80],
+      ],
+    ],
+    keys = {},
+    surfaces = [];
+  let s = M.start.archery(),
+    frames = [];
+  cabinet(A.get('archery'), s, keys, frames, surfaces);
+  for (const [k, shots] of plans.entries()) {
+    for (const [j, [t, angle, power]] of shots.entries()) {
+      const tap = surfaces.at(-1).onpointerdown;
+      tap([105 + (524 * t) / (G.events[k][3] - 1), 524]);
+      tap([131 + (61 * (power - 60)) / 5, 470]);
+      tap([62 + 210 * Math.cos((angle * Math.PI) / 180), 312 - 210 * Math.sin((angle * Math.PI) / 180)]);
+      assert.deepEqual(s.aim[k], [t, angle, power]);
+      keys.x();
+      keys.z();
+      keys[']']();
+      keys.x();
+      for (let n = 0; n < 54; n++) frames.at(-1)(0.08);
+      assert.equal(s.logs[k].length, j + 1);
+      assert.equal(G.total(k, s.logs[k]), 10 * (j + 1));
+      s = JSON.parse(JSON.stringify(s));
+      frames = [];
+      cabinet(A.get('archery'), s, keys, frames, surfaces);
+    }
+    assert.equal(s.best[k], 30);
+    keys[']']();
+  }
+});
+test('archery preview, undo and spent draw controls restore the original aim', () => {
+  let s = M.start.archery();
+  const keys = {},
+    frames = [],
+    surfaces = [];
+  const click = cabinet(A.get('archery'), s, keys, frames, surfaces);
+  keys.h();
+  keys.ArrowDown();
+  keys.ArrowRight();
+  keys.x();
+  for (let i = 0; i < 40; i++) frames[0](0.08);
+  surfaces[0].onpointerdown([375, 460]);
+  assert.notEqual(s.aim[0][2], 80);
+  click('Undo');
+  assert.deepEqual(s.aim[0], [10, 24, 80]);
+  for (const bad of [
+    [
+      [0, 30, 80],
+      [5, 10, 80],
+    ],
+    [[200, 30, 75]],
+    [[0, 25, 64]],
+    [[1, 4, 85]],
+    null,
+  ]) {
+    s.logs[0] = bad;
+    assert.equal(M.valid('archery', s), false);
+  }
+});
+test('archery gate and boundary misses stay reproducible across timing changes', () => {
+  const G = require('../arcade/packs/archery.js');
+  assert.equal(G.flight(4, 0, 25, 80).reason, 'gate');
+  assert.equal(G.flight(0, 0, 60, 100).reason, 'bounds');
+  assert.equal(G.flight(11, 40, 35, 70).points, 10);
+  assert.notEqual(G.flight(11, 0, 35, 70).points, 10);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

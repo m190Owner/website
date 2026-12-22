@@ -1936,6 +1936,24 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'archery') {
+    dot(140, 33, 27, gold);
+    dot(128, 25, 23, '#24254c');
+    for (let i = 0; i < 2; i++) {
+      line(40, 14 + 90 * i, 63, 60, gold, 5);
+      line(40, 14 + 90 * i, 19, 74, white);
+    }
+    line(19, 74, 91, 46, white, 4);
+    for (let i = 0; i < 9; i++) dot(98 + i * 12, 44 - i * 5 + i * i * 0.76, 2, blue);
+    for (let [w, col] of [
+      [38, white],
+      [27, pink],
+      [15, white],
+      [6, gold],
+    ])
+      r(202, 63 - w, 21, w * 2, col);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
