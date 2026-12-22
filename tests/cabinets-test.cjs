@@ -3661,6 +3661,84 @@ test('toads switch between local and CPU games, guard spent cards and undo a pen
     assert.equal(M.valid('toads', s), false);
   }
 });
+test('ember watch saves every valley at gold through taps and tool switches with restores', () => {
+  const G = require('../arcade/packs/ember.js'),
+    plans = [
+      [73],
+      [89, 59],
+      [45, 85, 19, 59],
+      [11, 98],
+      [73, 98, 35, 36],
+      [88, 84, 23, 13, 5, 112],
+      [81, 14, 5, 76],
+      [73, 66, 70],
+      [49, 65],
+      [85, 98, 67, 36, 112],
+      [70, 101, 69],
+      [79, 83, 57, 19, 52],
+    ],
+    keys = {},
+    surfaces = [];
+  let s = M.start.ember();
+  cabinet(A.get('ember'), s, keys, [], surfaces);
+  for (const [k, path] of plans.entries()) {
+    for (const [j, m] of path.entries()) {
+      if (m === 112) keys.t();
+      else {
+        keys[m < 56 ? 'f' : 'w']();
+        const i = m % 56;
+        surfaces.at(-1).onpointerdown([46 + 67 * (i % 8), 92 + 64 * (i >> 3)]);
+      }
+      keys.x();
+      assert.deepEqual(s.logs[k], path.slice(0, j + 1));
+      s = JSON.parse(JSON.stringify(s));
+      cabinet(A.get('ember'), s, keys, [], surfaces);
+    }
+    assert.equal(s.best[k], G.par[k] + 1);
+    assert.equal(G.grade(G.replay(k, path)), s.best[k]);
+    keys[']']();
+  }
+});
+test('ember watch forecasts do not wrap the map or ignite a second generation in the same turn', () => {
+  const G = require('../arcade/packs/ember.js'),
+    a = G.start(0);
+  assert.deepEqual(G.area(a, 56), [0, 8]);
+  assert.deepEqual([...G.spread(a).danger], [18, 26, 34]);
+  const b = G.play(a, 112);
+  assert.equal(b.map[25], 'x');
+  assert.equal(b.map[26], 'F');
+  assert.equal(b.map[27], '.');
+  assert.equal(G.play(a, 26).map[26], '#');
+  assert.equal(G.valid(a, 25), false);
+  const c = G.play(a, 82);
+  assert.equal(c.tank, 1);
+  assert.equal(G.done(c), true);
+  assert.equal(G.trees(c), 50);
+  assert.ok(!G.valid(c, 112));
+});
+test('ember watch cabin loss, undo, supply exhaustion and save limits', () => {
+  const s = M.start.ember(),
+    G = require('../arcade/packs/ember.js'),
+    keys = {};
+  let click = cabinet(A.get('ember'), s, keys);
+  for (let i = 0; i < 5; i++) {
+    keys.t();
+    keys.x();
+  }
+  assert.ok(G.replay(0, s.logs[0]).lost > 0);
+  keys.z();
+  assert.equal(G.done(G.replay(0, s.logs[0])), false);
+  click('Retry');
+  keys.x();
+  assert.equal(s.best[0], 51);
+  keys.z();
+  assert.equal(s.best[0], 51);
+  assert.equal(G.valid({ ...G.start(0), tank: 0 }, 73), false);
+  for (const bad of [[113], [1.5], [-1], null, Array(6).fill(112)]) {
+    s.logs[0] = bad;
+    assert.equal(M.valid('ember', s), false);
+  }
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

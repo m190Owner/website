@@ -1199,6 +1199,17 @@
     '#b6f481',
     'toads',
   ]);
+  rows.push([
+    'ember',
+    'Ember Watch',
+    'Strategy',
+    'Read the wind, cut firebreaks and drop water across a moving fire front. Protect the cabins in twelve forest valleys.',
+    'valleys',
+    12,
+    'Fire Warden',
+    '#ffae4b',
+    'ember',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

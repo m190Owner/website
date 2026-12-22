@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    ember: () => ({ page: 0, best: Array(12).fill(0), logs: Array.from({ length: 12 }, () => []) }),
     toads: () => ({ page: 0, local: false, logs: Array(16).fill(''), best: Array(8).fill(0) }),
     pip: () => ({ page: 0, logs: Array(14).fill(''), best: Array(14).fill(0) }),
     bowl: () => ({
@@ -1581,6 +1582,19 @@
                 for (let i = j - 2; i >= j - (j % 8); i -= 2) if (+v[i] % 4 === +m % 4) return false;
                 return true;
               }),
+          )
+        );
+      case 'ember':
+        return (
+          int(s.page, 11) &&
+          list(s.best, 12, 57) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 12 &&
+          s.logs.every(
+            (l, i) =>
+              Array.isArray(l) &&
+              l.length <= [5, 5, 5, 6, 6, 6, 6, 6, 7, 7, 7, 7][i] &&
+              l.every((m) => int(m, 112)),
           )
         );
       case 'sand':

@@ -1898,6 +1898,27 @@ function cover(canvas, id, color) {
     for (let i = 0; i < 6; i++) dot(146 + i * 13, 41 + 2 * (i - 2) ** 2, 3, gold);
     return;
   }
+  if (id === 'ember') {
+    for (let j = 0; j < 3; j++)
+      for (let i = 0; i < 6; i++) {
+        const x = i * 40 + 20,
+          y = j * 33 + 30;
+        r(x - 3, y, 6, 12, '#a86a49');
+        if (i + j === 3) {
+          dot(x, y - 4, 15, pink);
+          r(x - 9, y - 24, 6, 23, gold);
+          r(x + 3, y - 19, 7, 20, gold);
+          dot(x, y, 8, white);
+        } else if (i === 5 && j === 1) {
+          r(x - 14, y - 8, 28, 19, white);
+          r(x - 4, y - 1, 8, 12, dark);
+          for (let n = 0; n < 6; n++) r(x - 17 + 3 * n, y - 10 - 3 * n, 34 - 6 * n, 3, gold);
+        } else
+          for (let n = 0; n < 5; n++)
+            r(x - 14 + 3 * n, y - 5 - 5 * n, 28 - 6 * n, 6, n > 2 ? lime : '#4baf86');
+      }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
