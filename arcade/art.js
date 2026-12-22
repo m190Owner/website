@@ -1471,6 +1471,35 @@ function cover(canvas, id, color) {
     txt('COURT', 120, 114, 18, white);
     return;
   }
+  if (id === 'shunt') {
+    r(0, 0, 240, 120, '#324d75');
+    dot(179, 29, 19, gold);
+    for (let i = 0; i < 8; i++) dot(38 * i, 72, 30, '#203746');
+    for (let i = 0; i < 15; i++) r(16 * i, 96, 9, 16, '#734d48');
+    r(0, 100, 240, 5, white);
+    for (const [x, col] of [
+      [83, pink],
+      [158, blue],
+    ]) {
+      r(x, 53, 67, 35, col);
+      r(x + 6, 57, 55, 5, dark);
+      for (let j = 0; j < 4; j++) r(x + 9 + 15 * j, 67, 6, 17, dark);
+    }
+    r(5, 64, 73, 25, lime);
+    r(37, 43, 38, 37, lime);
+    r(46, 50, 20, 16, dark);
+    r(30, 39, 51, 7, white);
+    r(14, 48, 13, 19, dark);
+    dot(18, 36, 7, white);
+    dot(31, 24, 10, white);
+    dot(50, 13, 12, white);
+    for (let i = 0; i < 3; i++)
+      for (let j of [20, 60]) {
+        dot(i * 75 + j, 93, 10, dark);
+        dot(i * 75 + j, 93, 4, white);
+      }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

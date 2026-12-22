@@ -979,6 +979,17 @@
     '#ffce73',
     'rook',
   ]);
+  rows.push([
+    'shunt',
+    'Shunt Yard',
+    'Puzzle',
+    'Couple freight cars, change ends and assemble twelve trains against the railway timetable.',
+    'yards',
+    12,
+    'Yardmaster',
+    '#85dfce',
+    'shunt',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

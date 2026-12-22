@@ -2001,6 +2001,85 @@ test('the court role button edits the named witness and preserves the written ve
   restored('File verdict');
   assert.equal(s.closed[0], 0);
 });
+test('all twelve rail manifests can be assembled on schedule with taps, engine changes and a save after each move', () => {
+  const G = require('../arcade/packs/shunt.js'),
+    keys = {},
+    surfaces = [];
+  let s = M.start.shunt();
+  const boot = () => cabinet(A.get('shunt'), s, keys, [], surfaces);
+  boot();
+  for (let i = 0; i < 12; i++) {
+    const p = G.yard(i),
+      r = G.timetable(p);
+    assert.equal(r.par, [2, 5, 7, 8, 6, 7, 8, 8, 10, 10, 12, 14][i]);
+    let a = G.replay(p, '');
+    while (!a.won) {
+      const m = r.suggest(a.tracks, a.side);
+      const y = (j) => 114 + (j * 315) / (p.start.length - 1);
+      if (m.side !== a.side) keys.f();
+      const j = m.side ? a.tracks[m.from].length - m.n : m.n - 1;
+      surfaces.at(-1).onpointerdown([112 + j * 83, y(m.from)]);
+      surfaces.at(-1).onpointerdown([112, y(m.to)]);
+      assert.equal(s.logs[i].length, a.moves.length + 1);
+      assert.equal(s.logs[i].at(-1), m.code);
+      s = JSON.parse(JSON.stringify(s));
+      boot();
+      a = G.replay(p, s.logs[i]);
+      assert.equal(a.cost + r.left(a.tracks, a.side), r.par);
+    }
+    assert.equal(s.best[i], r.par);
+    keys.z();
+    keys.h();
+    keys.x();
+    assert.equal(G.replay(p, s.logs[i]).won, true);
+    keys.n();
+  }
+  assert.equal(s.best.filter(Boolean).length, 12);
+});
+test('shunting preserves order and car inventory and never moves a fixed car', () => {
+  const G = require('../arcade/packs/shunt.js');
+  for (let i = 0; i < 12; i++) {
+    const p = G.yard(i),
+      cars = (t) => t.join('').split('').sort().join('');
+    assert.equal(cars(p.start), cars(p.goal));
+    for (const m of G.choices(p, p.start)) {
+      assert.equal(cars(p.start), cars(m.next));
+      assert.ok(!m.cars.includes('X'));
+      assert.ok(m.next[m.to].length <= p.capacity[m.to]);
+      assert.equal(m.next[m.to], m.side ? p.start[m.to] + m.cars : m.cars + p.start[m.to]);
+      assert.ok(G.choices(p, m.next).some((v) => v.next.join('/') === p.start.join('/')));
+    }
+  }
+});
+test('shunt yard ignores full destinations and bad logs, confirms retries and preserves records', () => {
+  const keys = {},
+    s = M.start.shunt();
+  let click = cabinet(A.get('shunt'), s, keys);
+  keys[3]();
+  keys[1]();
+  assert.equal(s.logs[0], '');
+  keys.Escape();
+  keys[1]();
+  keys[2]();
+  keys.r();
+  assert.ok(s.logs[0]);
+  click('Confirm retry');
+  keys[1]();
+  keys[2]();
+  keys[3]();
+  keys[1]();
+  assert.equal(s.best[0], 2);
+  keys.r();
+  assert.equal(s.best[0], 2);
+  assert.equal(s.logs[0], '');
+  s.logs[0] = '!';
+  cabinet(A.get('shunt'), s);
+  assert.equal(s.logs[0], '');
+  for (const v of [' '.repeat(5), '?'.repeat(121), null]) {
+    s.logs[0] = v;
+    assert.equal(M.valid('shunt', s), false);
+  }
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

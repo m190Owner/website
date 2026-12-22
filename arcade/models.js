@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    shunt: () => ({ page: 0, logs: Array(12).fill(''), best: Array(12).fill(0) }),
     rook: () => ({
       page: 0,
       logs: Array(12).fill(''),
@@ -1183,6 +1184,19 @@
               /^[012]{5}[0-4]$/.test(v) &&
               Number(v[5]) < (i < 2 ? 3 : i < 6 ? 4 : 5) &&
               (i === 5 || i >= 8 || !v.slice(0, 5).includes('2')),
+          )
+        );
+      case 'shunt':
+        return (
+          int(s.page, 11) &&
+          list(s.best, 12, 240) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 12 &&
+          s.logs.every(
+            (v) =>
+              typeof v === 'string' &&
+              v.length <= 120 &&
+              [...v].every((c) => c.charCodeAt(0) >= 33 && c.charCodeAt(0) <= 128),
           )
         );
       case 'sand':
