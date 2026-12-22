@@ -5680,6 +5680,106 @@ test('dugout practice, coaching, undo and park selection preserve separate games
   s.logs[12] = [8];
   assert.equal(M.valid('dugout', s), false);
 });
+test('ripple earns gold across all lakes with taps, saves a pending flick and watches each record', () => {
+  const G = require('../arcade/packs/ripple.js'),
+    keys = {},
+    frames = [],
+    surfaces = [],
+    plans = [
+      [247, 0, 113, 304, 419, 610],
+      [268, 1, 178, 293, 485, 676],
+      [234, 0, 112, 227, 418, 533],
+      [319, 1, 179, 371, 562, 676, 791],
+      [360, 0, 113, 304, 419, 611, 802, 917],
+      [359, 1, 178, 292, 407, 598, 713, 905],
+      [410, 1, 179, 370, 485, 676, 790, 905, 1096],
+      [400, 0, 112, 227, 419, 611, 802, 916, 1031],
+      [436, 0, 113, 304, 419, 610, 724, 839, 1030, 1145],
+      [471, 1, 179, 370, 485, 677, 868, 982, 1097, 1288],
+      [527, 0, 113, 305, 496, 611, 803, 995, 1186, 1300, 1415],
+      [588, 1, 178, 293, 485, 676, 791, 982, 1097, 1289, 1480, 1595],
+    ];
+  let s = M.start.ripple();
+  const run = (n) => {
+    for (let j = 0; j < n; j++) frames.at(-1)(1 / 48);
+  };
+  const tap = (m) => surfaces.at(-1).onpointerdown([m === 1 ? 80 : 600, 420]);
+  for (const [k, [age, first, ...moves]] of plans.entries()) {
+    cabinet(A.get('ripple'), s, keys, frames, surfaces);
+    tap(first + 1);
+    let at = 0;
+    for (const m of moves) {
+      const next = Math.floor(m / 3);
+      run(next - at);
+      at = next;
+      tap(m % 3);
+      if (m === moves[0]) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('ripple'), s, keys, frames, surfaces);
+        assert.equal(G.replay(k, s.logs[k], at).armed, m % 3);
+        keys.x();
+      }
+    }
+    run(age - at);
+    assert.equal(s.age[k], age);
+    assert.equal(s.best[k], 3);
+    assert.deepEqual(s.records[k], [first, ...moves]);
+    assert.equal(G.rank(G.replay(k, s.logs[k], age)), 3);
+    const before = JSON.stringify(s);
+    keys.b();
+    run(age + 10);
+    keys.x();
+    assert.equal(JSON.stringify(s), before);
+    keys.n();
+  }
+});
+test('ripple spinning, early and late input, low bridges and tall reeds', () => {
+  const G = require('../arcade/packs/ripple.js'),
+    t = G.launch(0, 0);
+  assert.equal(G.flick(t, 2), false);
+  while (G.drop(t) > 16) G.step(t);
+  assert.ok(G.flick(t, 1));
+  assert.equal(G.flick(t, 2), false);
+  assert.equal(G.replay(0, [1], 800).reason, 'Sank');
+  assert.equal(G.replay(2, [0, 113], 800).reason, 'Bridge');
+  assert.equal(G.replay(1, [0, 112, 226, 340, 454], 800).reason, 'Reeds');
+});
+test('ripple practice waits, rewinds a decision and never overwrites a live throw', () => {
+  const G = require('../arcade/packs/ripple.js'),
+    s = M.start.ripple(),
+    keys = {},
+    frames = [];
+  cabinet(A.get('ripple'), s, keys, frames);
+  keys.d();
+  keys.m();
+  keys.a();
+  const run = () => {
+    for (let i = 0; i < 40; i++) frames[0](0.08);
+  };
+  run();
+  const a = s.age[12];
+  assert.equal(G.drop(G.replay(0, s.logs[12], a)), 16);
+  run();
+  assert.equal(s.age[12], a);
+  keys.d();
+  run();
+  assert.ok(s.age[12] > a);
+  keys.z();
+  assert.equal(s.age[12], a);
+  assert.deepEqual(s.logs[12], [0]);
+  for (const m of 'dada') {
+    keys[m]();
+    run();
+  }
+  assert.equal(s.best[12], 3);
+  keys.m();
+  run();
+  assert.equal(s.age[0], 0);
+  assert.deepEqual(s.logs[0], [1]);
+  assert.equal(s.best[0], 0);
+  s.logs[0].push(108);
+  assert.equal(M.valid('ripple', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

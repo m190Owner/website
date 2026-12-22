@@ -1474,6 +1474,17 @@
     '#8cf0ad',
     'dugout',
   ]);
+  rows.push([
+    'ripple',
+    'Ripple Run',
+    'Action',
+    'Skip a stone through sunset lakes. Flick over reeds, slip under bridges and fly through golden rings.',
+    'lakes',
+    12,
+    'Lake Hopper',
+    '#94eddb',
+    'ripple',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

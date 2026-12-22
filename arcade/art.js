@@ -2344,6 +2344,20 @@ function cover(canvas, id, color) {
     dot(181, 61, 7, gold);
     return;
   }
+  if (id === 'ripple') {
+    dot(178, 37, 25, gold);
+    for (let j = 0; j < 20; j++) r(j * 13, 70 - ((j * 17) % 35), 13, 50, '#394270');
+    r(0, 80, 240, 40, '#287898');
+    r(0, 80, 240, 3, blue);
+    for (let j = 0; j < 34; j++) r((j * 93) % 238, 87 + ((j * 7) % 31), 12, 2, blue);
+    for (let j = 0; j < 28; j++) dot(18 + 7 * j, 78 - Math.abs(Math.sin(j * 0.173)) * 47, 2, white);
+    dot(83, 31, 16, gold);
+    dot(83, 31, 12, '#7c6684');
+    dot(169, 50, 9, dark);
+    dot(169, 48, 7, white);
+    for (let j = 0; j < 6; j++) line(140, 80, 115 + j * 9, 54 + (j % 3) * 7, white);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

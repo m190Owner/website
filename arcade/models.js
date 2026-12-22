@@ -2,6 +2,14 @@
 (function (root) {
   const games = {};
   const start = {
+    ripple: () => ({
+      page: 0,
+      study: false,
+      age: Array(24).fill(0),
+      best: Array(24).fill(0),
+      logs: Array.from({ length: 24 }, () => []),
+      records: Array.from({ length: 24 }, () => []),
+    }),
     dugout: () => ({
       page: 0,
       free: false,
@@ -1996,6 +2004,28 @@
           Array.isArray(s.logs) &&
           s.logs.length === 13 &&
           s.logs.every((v) => Array.isArray(v) && v.length <= 11 && v.every((m) => int(m, 7)))
+        );
+      case 'ripple':
+        return (
+          int(s.page, 11) &&
+          typeof s.study === 'boolean' &&
+          list(s.age, 24, 800) &&
+          list(s.best, 24, 3) &&
+          [s.logs, s.records].every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length === 24 &&
+              a.every(
+                (v) =>
+                  Array.isArray(v) &&
+                  v.length <= 27 &&
+                  v.every((m, j) =>
+                    j === 0
+                      ? int(m, 1)
+                      : int(m, 2400) && m % 3 !== 0 && Math.floor(m / 3) > Math.floor(v[j - 1] / 3),
+                  ),
+              ),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
