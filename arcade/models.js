@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    fossil: () => ({
+      page: 0,
+      boards: Array(12).fill(''),
+      assist: Array(12).fill(0),
+      medals: Array(12).fill(0),
+    }),
     orbit: () => ({ loop: 1, notes: 0, base: 0, found: 0, log: '', context: [] }),
     hide: () => ({
       page: 0,
@@ -1263,6 +1269,19 @@
           typeof s.log === 'string' &&
           /^[A-O]{0,6}$/.test(s.log) &&
           list(s.context, s.log.length, 255)
+        );
+      case 'fossil':
+        return (
+          int(s.page, 11) &&
+          list(s.medals, 12, 2) &&
+          list(s.assist, 12, 1) &&
+          Array.isArray(s.boards) &&
+          s.boards.length === 12 &&
+          s.boards.every(
+            (v, i) =>
+              typeof v === 'string' &&
+              (!v || (v.length === (i < 2 ? 25 : i < 5 ? 49 : i < 11 ? 81 : 100) && /^[012]+$/.test(v))),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

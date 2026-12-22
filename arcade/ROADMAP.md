@@ -61,6 +61,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 90 | Three Beats. Eight fencing rivals with simultaneous moves, energy management, animated exchanges, hidden plans and separate local duels. |
 | 91 | Marshlight. Ten wildlife photography briefs with animated marsh scenes, timeline scrubbing, three lenses and a saved print album. |
 | 92 | Six Minutes to June. A turn-based time loop with five endings, eight journal entries, persistent discoveries and reversible decisions. |
+| 93 | Fossil Atlas. Twelve illustrated nonograms with drag tools, line deductions, mistake checks and solo exhibits. |
 
 ## First 35 concepts
 

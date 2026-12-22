@@ -1574,6 +1574,32 @@ function cover(canvas, id, color) {
     line(193, 54, 183, 49, gold, 3);
     return;
   }
+  if (id === 'fossil') {
+    for (let i = 0; i < 9; i++) line(0, i * 15, 240, i * 15 - 12, '#573d445e', 5);
+    sprite(
+      [
+        '  x###x  ',
+        ' x#   #x ',
+        'x# xxx #x',
+        '## x x ##',
+        '## xx# ##',
+        'x#    #xx',
+        ' x####xx ',
+        '  ###  # ',
+        '        x',
+      ],
+      69,
+      7,
+      12,
+      gold,
+    );
+    line(187, 85, 219, 23, dark, 9);
+    line(181, 75, 196, 82, pink, 17);
+    for (let i = 0; i < 6; i++) line(180 + i * 3, 78 + i, 164 + i * 5, 97 + i, gold, 4);
+    txt('2 3 2', 34, 45, 16, white);
+    txt('1 1', 34, 70, 16, white);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

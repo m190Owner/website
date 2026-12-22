@@ -1023,6 +1023,17 @@
     '#ffda81',
     'orbit',
   ]);
+  rows.push([
+    'fossil',
+    'Fossil Atlas',
+    'Puzzle',
+    'Read the strata, dig out twelve fossil silhouettes and mount your best solo finds.',
+    'exhibits',
+    12,
+    'Field Curator',
+    '#ffdf94',
+    'fossil',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

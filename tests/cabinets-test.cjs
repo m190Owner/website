@@ -2350,6 +2350,89 @@ test('orbital map and journal never spend time, retries require confirmation and
     assert.equal(M.valid('orbit', s), false);
   }
 });
+test('all twelve fossil beds solve by line deductions alone, including after a mid-dig reload', () => {
+  const F = require('../arcade/packs/fossil.js'),
+    keys = {},
+    surfaces = [];
+  let s = M.start.fossil();
+  const start = () => cabinet(A.get('fossil'), s, keys, [], surfaces);
+  start();
+  for (const [page, a] of F.sites.entries()) {
+    const { n, answer } = a;
+    assert.equal(n * n, answer.length);
+    const o = 15 + 27 * Math.max(3, ...a.lines.map((r) => r.runs.length));
+    const d = (547 - o) / n;
+    for (let t = 0; t < n * n && !s.medals[page]; t++) {
+      if (t === 6) {
+        s = JSON.parse(JSON.stringify(s));
+        start();
+      }
+      const h = F.analyze(a, [...s.boards[page]].map(Number));
+      assert.ok(h && !h.error, a.name);
+      assert.equal(h.v, answer[h.k]);
+      keys[h.v]();
+      const c = surfaces.at(-1);
+      c.onpointerdown([o + ((h.k % n) + 0.5) * d, o + (Math.floor(h.k / n) + 0.5) * d]);
+      c.onpointerup();
+    }
+    assert.equal(s.medals[page], 2, a.name);
+    keys.n();
+  }
+  assert.equal(s.page, 0);
+});
+test('one drag is one undo, stone and dig toggle independently and checks mark the attempt', () => {
+  const s = M.start.fossil(),
+    keys = {},
+    surfaces = [];
+  const click = cabinet(A.get('fossil'), s, keys, [], surfaces);
+  const c = surfaces[0];
+  c.onpointerdown([113, 112]);
+  c.onpointermove([521, 112]);
+  c.onpointerup();
+  assert.ok(s.boards[0].startsWith('11111'));
+  click('Undo');
+  assert.equal(+s.boards[0], 0);
+  click('Redo');
+  keys[2]();
+  keys.x();
+  assert.equal(s.boards[0][4], '2');
+  keys.h();
+  keys.z();
+  assert.equal(s.assist[0], 1);
+  keys.r();
+  assert.equal(s.assist[0], 0);
+  keys.z();
+  assert.equal(s.assist[0], 1);
+  keys.n();
+  keys.p();
+  assert.equal(s.boards[0].slice(0, 5), '11111');
+});
+test('assisted finds can be upgraded, and malformed fossil marks fail validation', () => {
+  const s = M.start.fossil(),
+    keys = {};
+  cabinet(A.get('fossil'), s, keys);
+  keys.h();
+  const F = require('../arcade/packs/fossil.js');
+  for (let i = 0; i < 25 && !s.medals[0]; i++) {
+    const h = F.analyze(F.sites[0], [...s.boards[0]].map(Number));
+    keys.h();
+    keys[h.v]();
+    keys.x();
+  }
+  assert.equal(s.medals[0], 1);
+  keys.r();
+  assert.equal(s.medals[0], 1);
+  for (let i = 0; i < 25; i++) {
+    if (F.sites[0].answer[i] === 1) keys.x();
+    keys.ArrowRight();
+    if (i % 5 === 4) keys.ArrowDown();
+  }
+  assert.equal(s.medals[0], 2);
+  s.boards[0] = '3'.repeat(25);
+  assert.ok(!M.valid('fossil', s));
+  s.boards[0] = '0'.repeat(49);
+  assert.ok(!M.valid('fossil', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();
