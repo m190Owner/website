@@ -3110,6 +3110,25 @@ function cover(canvas, id, color) {
     txt('B', 173, 30, 18, white);
     return;
   }
+  if (id === 'twins') {
+    for (let i = 0; i < 2; i++) {
+      const x = 3 + 120 * i;
+      r(x, 5, 114, 110, '#88cce6');
+      dot(x + 89, 25, 12, gold);
+      r(x, 81, 114, 34, '#5c946a');
+      r(x + 12, 51, 46, 43, '#fff5df');
+      for (let n = 0; n < 24; n++) r(x + 35 - n, 28 + n, n * 2, 2, '#c4494d');
+      r(x + 22, 70, 14, 24, dark);
+      r(x + 42, 63, 10, 10, i ? gold : dark);
+      r(x + 81, 67, 8, 33, '#713b45');
+      dot(x + 84, 61, 19, '#2b7467');
+      if (i) {
+        dot(x + 78, 51, 5, pink);
+        dot(x + 90, 67, 5, gold);
+      }
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

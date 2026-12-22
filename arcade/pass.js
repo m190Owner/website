@@ -1870,6 +1870,17 @@
     '#e6adf8',
     'parcel',
   ]);
+  rows.push([
+    'twins',
+    'Second Glance',
+    'Puzzle',
+    'Spot subtle changes in ten illustrated streets. Flip between views and collect a perfect album.',
+    'stars',
+    60,
+    'Keen Eye',
+    '#89dcf4',
+    'twins',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

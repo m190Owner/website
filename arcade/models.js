@@ -2,6 +2,18 @@
 (function (root) {
   const games = {};
   const start = {
+    twins: () => ({
+      page: 0,
+      edition: 0,
+      best: Array(30).fill(0),
+      rounds: Array.from({ length: 30 }, () => ({
+        found: 0,
+        missed: 0,
+        helped: 0,
+        errors: 0,
+        hints: 0,
+      })),
+    }),
     parcel: () => ({
       page: 0,
       edition: 0,
@@ -2803,6 +2815,24 @@
           Array.isArray(s.logs) &&
           s.logs.length === 48 &&
           s.logs.every((v) => Array.isArray(v) && v.length <= 6 && v.every((n) => int(n, 14) && n > 0))
+        );
+      case 'twins':
+        return (
+          int(s.page, 9) &&
+          int(s.edition, 2) &&
+          list(s.best, 30, 3) &&
+          Array.isArray(s.rounds) &&
+          s.rounds.length === 30 &&
+          s.rounds.every(
+            (v) =>
+              v &&
+              int(v.found, 262143) &&
+              int(v.missed, 262143) &&
+              !(v.found & v.missed) &&
+              int(v.helped, 262143) &&
+              int(v.errors, 18) &&
+              int(v.hints, 8),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

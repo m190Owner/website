@@ -9030,6 +9030,115 @@ test('parcel restores an offered local split and unfinished solo draft separatel
   click('Rematch');
   assert.equal(s.drafts[0], 3);
 });
+test('twins every changed detail draws differently and every street has three distinct comparisons', () => {
+  const G = require('../arcade/packs/twins.js');
+  function render(id, alt) {
+    const ops = [],
+      draw = (...args) => ops.push(args),
+      g = {
+        rect: draw,
+        line: draw,
+        dot: draw,
+        ctx: {
+          beginPath: noop,
+          moveTo: draw,
+          lineTo: draw,
+          fill: noop,
+          save: noop,
+          restore: noop,
+          translate: draw,
+        },
+      };
+    G.paint(g, id, 0, 0, alt, '#ef9', '#567');
+    return ops;
+  }
+  const seen = new Set();
+  for (const [i, f] of G.scenes.entries()) {
+    const masks = new Set();
+    for (let e = 0; e < 3; e++) {
+      const bits = G.differences(i, e);
+      assert.equal(G.count(bits), f.need);
+      masks.add(bits);
+      for (let j = 0; j < 3; j++) assert.ok(bits & (63 << (6 * j)));
+      f.tiles.forEach((id, n) => {
+        if (bits & (1 << n)) seen.add(id);
+      });
+    }
+    assert.equal(masks.size, 3);
+  }
+  assert.equal(seen.size, 24);
+  for (const id of seen) assert.notDeepEqual(render(id, true), render(id, false));
+});
+test('twins clean clears of all thirty pictures with alternating touch views and mid-scene restores', () => {
+  const G = require('../arcade/packs/twins.js'),
+    keys = {},
+    surfaces = [];
+  let s = M.start.twins();
+  function restore() {
+    s = JSON.parse(JSON.stringify(s));
+    return cabinet(A.get('twins'), s, keys, [], surfaces);
+  }
+  let click = restore();
+  for (let i = 0; i < 10; i++) {
+    for (let e = 0; e < 3; e++) {
+      const bits = G.differences(i, e),
+        k = 3 * i + e;
+      for (let n = 0; n < 18; n++) {
+        if (!(bits & (1 << n))) continue;
+        const x = 45 + (n % 6) * 90,
+          y = 45 + Math.floor(n / 6) * 90;
+        if (e === 2) {
+          keys.z();
+          if (x >= 270) keys.z();
+          if (n % 2) keys.v();
+          surfaces.at(-1).onpointerdown([(x % 270) * 2, (y * 560) / 270]);
+        } else {
+          if (n % 2) keys.v();
+          surfaces.at(-1).onpointerdown([x, n % 2 ? (y * 560) / 270 : y + 290]);
+        }
+        assert.ok(s.rounds[k].found & (1 << n));
+        click = restore();
+      }
+      assert.equal(s.best[k], 3);
+      click('Replay');
+      assert.equal(s.best[k], 3);
+      click('Set ' + 'ABC'[e] + ' ↻');
+    }
+    click('Next street');
+  }
+  assert.equal(
+    s.best.reduce((a, b) => a + b),
+    90,
+  );
+});
+test('twins keyboard, misses, hints and switching views do not duplicate penalties', () => {
+  const G = require('../arcade/packs/twins.js'),
+    s = M.start.twins(),
+    keys = {};
+  let click = cabinet(A.get('twins'), s, keys);
+  keys.f();
+  keys.f();
+  keys.f();
+  assert.equal(s.rounds[0].errors, 1);
+  keys.h();
+  keys.h();
+  keys.v();
+  keys.v();
+  keys.b();
+  click = cabinet(A.get('twins'), s, keys);
+  keys.h();
+  assert.equal(s.rounds[0].hints, 1);
+  keys.ArrowRight();
+  keys.f();
+  assert.equal(s.rounds[0].found, 2);
+  let r = s.rounds[0];
+  while (!G.grade(G.scenes[0], r)) r = G.mark(0, 0, r, G.clue(0, 0, r));
+  assert.equal(G.grade(G.scenes[0], r), 2);
+  assert.equal(G.grade(G.scenes[0], { ...r, hints: 2 }), 1);
+  assert.equal(G.mark(0, 0, r, 2), r);
+  s.rounds[0].missed = 2;
+  assert.ok(!M.valid('twins', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();
