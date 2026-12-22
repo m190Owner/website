@@ -891,6 +891,17 @@
     '#9deabc',
     'bramble',
   ]);
+  rows.push([
+    'skyhook',
+    'Skyhook Express',
+    'Action',
+    'Swing above the cloud forest, catch the next hook and deliver airmail. Race your best run across ten ravines.',
+    'routes',
+    10,
+    'Airmail ace',
+    '#ffcf80',
+    'skyhook',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    skyhook: () => ({
+      page: 0,
+      auto: true,
+      runs: Array.from({ length: 10 }, () => ({ wait: 0, times: [] })),
+      best: Array.from({ length: 10 }, () => []),
+    }),
     bramble: () => ({ page: 0, local: false, won: 0, logs: Array(16).fill('') }),
     press: () => ({
       page: 0,
@@ -1041,6 +1047,27 @@
           Array.isArray(s.logs) &&
           s.logs.length === 16 &&
           s.logs.every((v) => typeof v === 'string' && /^(?:[a-zA-W]{2}){0,47}$/.test(v))
+        );
+      case 'skyhook':
+        return (
+          int(s.page, 9) &&
+          typeof s.auto === 'boolean' &&
+          [s.runs, s.best].every(
+            (a, j) =>
+              Array.isArray(a) &&
+              a.length === 10 &&
+              a.every((r, i) => {
+                const n = [1, 2, 2, 3, 3, 4, 4, 5, 5, 6][i],
+                  times = j ? r : r?.times;
+                return (
+                  Array.isArray(times) &&
+                  times.length <= n &&
+                  (!j || !times.length || times.length === n) &&
+                  times.every((t) => int(t, 1440)) &&
+                  (j || int(r.wait, 1440))
+                );
+              }),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

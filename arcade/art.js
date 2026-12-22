@@ -1289,6 +1289,23 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'skyhook') {
+    dot(190, 32, 23, white);
+    for (let i = 0; i < 16; i++) r(i * 16, 90 + Math.sin(i * 5) * 14, 16, 50, '#35305b');
+    line(107, 0, 107, 19, dark, 5);
+    dot(107, 22, 11, gold);
+    dot(107, 22, 6, dark);
+    line(107, 22, 65, 78, white, 3);
+    dot(65, 78, 16, pink);
+    r(57, 73, 23, 9, white);
+    r(70, 74, 5, 6, dark);
+    r(37, 65, 15, 25, gold);
+    for (let j = 0; j < 11; j++) dot(90 + j * 10, 80 - 5 * j + j * j * 0.42, 2, lime);
+    r(148, 50, 25, 17, gold);
+    line(148, 50, 161, 60, dark);
+    line(161, 60, 173, 50, dark);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

@@ -1112,6 +1112,103 @@ test('Trees and gardeners block straight lines, planting back on the starting sq
     assert.equal(M.valid('bramble', s), false);
   }
 });
+test('Ten Skyhook Express deliveries reach gold with pointer releases, frame controls and saved replays', () => {
+  const G = require('../arcade/packs/skyhook.js'),
+    plans = [
+      [131],
+      [137, 81],
+      [136, 96],
+      [144, 78, 81],
+      [135, 90, 78],
+      [148, 77, 84, 84],
+      [127, 85, 82, 82],
+      [140, 94, 65, 95, 74],
+      [133, 68, 94, 86, 85],
+      [142, 82, 87, 73, 96, 86],
+    ];
+  let s = M.start.skyhook();
+  const keys = {},
+    frames = [],
+    surfaces = [];
+  let click = cabinet(A.get('skyhook'), s, keys, frames, surfaces);
+  for (const [i, plan] of plans.entries()) {
+    for (const [j, t] of plan.entries()) {
+      for (let k = 0; k < Math.floor(t / 10); k++) keys.ArrowUp();
+      for (let k = 0; k < t % 10; k++) keys.ArrowRight();
+      assert.equal(s.runs[i].wait, t);
+      if (j === 0) {
+        s = JSON.parse(JSON.stringify(s));
+        click = cabinet(A.get('skyhook'), s, keys, frames, surfaces);
+      }
+      surfaces.at(-1).onpointerdown([220, 170]);
+      for (let k = 0; k < 40; k++) frames.at(-1)(0.08);
+      assert.deepEqual(s.runs[i].times, plan.slice(0, j + 1));
+      assert.equal(s.runs[i].wait, 0);
+    }
+    assert.deepEqual(s.best[i], plan);
+    const a = G.rebuild(i, plan);
+    assert.equal(G.medal(a), 2);
+    assert.equal(G.count(a), plan.length);
+    const before = JSON.stringify(s);
+    click('Replay best');
+    for (let k = 0; k < 100; k++) frames.at(-1)(0.08);
+    click('Return');
+    assert.equal(JSON.stringify(s), before);
+    keys.n();
+  }
+});
+test('Skyhook Express predicts the full flight, enforces misses and bounds the swing timer', () => {
+  const G = require('../arcade/packs/skyhook.js');
+  for (let i = 0; i < 10; i++) {
+    const a = G.start(i);
+    for (let n = 0; n < 280; n++) {
+      G.step(a);
+      const [x, y, r] = a.hooks[0];
+      assert.ok(Math.abs(Math.hypot(a.x - x, a.y - y) - r) < 1e-7);
+      if (n % 11) continue;
+      const b = { ...a };
+      G.launch(b);
+      const prediction = G.arc(a);
+      while (b.mode === 'air') G.step(b);
+      assert.deepEqual(prediction.b, b);
+    }
+  }
+  const keys = {},
+    frames = [],
+    s = M.start.skyhook();
+  cabinet(A.get('skyhook'), s, keys, frames);
+  keys.x();
+  frames[0](0.05);
+  keys.x();
+  for (let j = 0; j < 40; j++) frames[0](0.08);
+  assert.equal(G.rebuild(0, s.runs[0].times).mode, 'out');
+  keys.z();
+  assert.equal(s.runs[0].times.length, 0);
+  keys.x();
+  for (let j = 0; j < 170; j++) frames[0](0.08);
+  keys.p();
+  frames[0](0.08);
+  assert.equal(s.runs[0].wait, 1440);
+});
+test('A reload in the air keeps the landing, drops impossible ghosts and rejects malformed traces', () => {
+  const s = M.start.skyhook(),
+    keys = {};
+  s.best[0] = [1];
+  cabinet(A.get('skyhook'), s, keys);
+  assert.deepEqual(s.best[0], []);
+  for (let j = 0; j < 13; j++) keys.ArrowUp();
+  keys.ArrowRight();
+  keys.x();
+  assert.deepEqual(s.best[0], []);
+  cabinet(A.get('skyhook'), s, keys);
+  assert.deepEqual(s.best[0], [131]);
+  keys.z();
+  assert.equal(s.runs[0].wait, 113);
+  for (const times of [[-1], [1, 1], [1441], null, [0.5]]) {
+    s.runs[0].times = times;
+    assert.equal(M.valid('skyhook', s), false);
+  }
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();
