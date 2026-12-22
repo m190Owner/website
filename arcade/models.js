@@ -2,6 +2,31 @@
 (function (root) {
   const games = {};
   const start = {
+    boil: () => ({
+      last: Date.now(),
+      tier: 0,
+      heat: 0,
+      rotor: 0,
+      coil: 0,
+      hits: 0,
+      streak: 0,
+      pumps: 0,
+      parts: 0,
+      slow: false,
+    }),
+    mural: () => ({
+      last: Date.now(),
+      tiles: Array(1000).fill(0),
+      origins: Array(1000).fill(0),
+      focus: 500,
+      anchor: 500500,
+      lens: 0,
+      scanners: 0,
+      dust: 0,
+      found: 0,
+      chain: 0,
+      fraction: 0,
+    }),
     charter: () => ({
       last: Date.now(),
       turn: 0,
@@ -331,6 +356,31 @@
           int(s.album, 63) &&
           int(s.taken, 7) &&
           list(s.receipt, 2, 1000)
+        );
+      case 'boil':
+        return (
+          int(s.tier, 8) &&
+          range(s.heat, [24, 115, 620, 4100, 30000, 240000, 2000000, 18000000, 160000000][s.tier]) &&
+          int(s.rotor, 5) &&
+          int(s.coil, 5) &&
+          int(s.pumps) &&
+          int(s.hits, s.pumps) &&
+          int(s.streak, 5) &&
+          int(s.parts) &&
+          typeof s.slow === 'boolean'
+        );
+      case 'mural':
+        return (
+          list(s.tiles, 1000, 1000000) &&
+          list(s.origins, 1000, 999999) &&
+          int(s.focus, 999) &&
+          int(s.anchor, 999999) &&
+          int(s.lens, 20) &&
+          int(s.scanners, 6) &&
+          int(s.dust, 2e9) &&
+          int(s.found, 1023) &&
+          int(s.chain) &&
+          range(s.fraction, 1)
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

@@ -549,6 +549,37 @@ function cover(canvas, id, color) {
     r(209, 33, 9, 20, dark);
     for (let i = 0; i < 6; i++) dot(212 - 14 * i, 24 - i * 3, 6 + i, '#ffffff65');
   }
+  if (id === 'boil') {
+    dot(184, 40, 30, gold);
+    r(0, 74, 240, 50, '#31588d');
+    for (let i = 0; i < 28; i++) r((i * 47) % 235, 79 + ((i * 23) % 41), 24, 3, blue);
+    dot(144, 60, 25, dark);
+    dot(144, 60, 17, '#db7f70');
+    line(95, 65, 58, 38, white, 12);
+    dot(110, 59, 32, white);
+    r(78, 56, 64, 29, white);
+    r(81, 32, 58, 6, dark);
+    r(105, 23, 12, 9, dark);
+    r(70, 84, 80, 10, dark);
+    for (let j = 0; j < 7; j++) {
+      dot(78 + j * 10, 89, 3, gold);
+      dot(55 + Math.sin(j) * 6, 30 - j * 6, 5, '#ffffff80');
+    }
+  }
+  if (id === 'mural') {
+    r(0, 0, 240, 120, '#45316e');
+    dot(168, 50, 38, gold);
+    r(0, 75, 240, 45, '#245075');
+    for (let j = 0; j < 5; j++) r(142 + j * 3, 78 + j * 9, 56 - 6 * j, 4, gold);
+    r(62, 29, 28, 66, white);
+    r(62, 46, 28, 13, pink);
+    r(62, 73, 28, 13, pink);
+    r(57, 18, 38, 16, dark);
+    r(65, 21, 22, 9, gold);
+    for (let i = 0; i < 90; i++) r(((i * 13) % 29) * 8, ((i * 7) % 15) * 8, 8, 8, dark);
+    for (let x = 0; x < 240; x += 8)
+      for (let y = 0; y < 120; y += 8) if (x + y < 69 || x - y > 153) r(x, y, 8, 8, dark);
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

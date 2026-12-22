@@ -476,6 +476,30 @@
       'rail',
     ],
   );
+  rows.push(
+    [
+      'boil',
+      'Boil the Ocean',
+      'Idle',
+      'Catch the gold pressure window and turn a kitchen kettle into a planetary furnace.',
+      'heat',
+      180274859,
+      'Cloud maker',
+      '#ffb875',
+      'boil',
+    ],
+    [
+      'mural',
+      'One Billion Pixels',
+      'Idle',
+      'Uncover a hidden seascape one pixel at a time. Locate ten clues and zoom all the way in.',
+      'pixels',
+      1000000000,
+      'Restorer',
+      '#c2a6ff',
+      'mural',
+    ],
+  );
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

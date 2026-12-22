@@ -17,6 +17,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 37–39 | One Shared Island, The Last Tree and Messages in Bottles. Daily planning, root networks and sailing routes with shared contributions. |
 | 40–41 | Internet Aquarium and The Infinite Tower. Four-trait breeding puzzles, a shared reef, wind-balanced floors and a public elevator. |
 | 42–43 | Civilization.exe and The Eternal Train. Six council legacies, five travel eras, offline play and route bonuses. |
+| 44–45 | Boil the Ocean and One Billion Pixels. Nine heat reservoirs, ten mural clues and exact per-pixel progress. |
 
 ## First 35 concepts
 
@@ -39,8 +40,8 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 - [x] Messages in Bottles
 - [x] The Eternal Train
 - [x] Grow a Mountain
-- [ ] Boil the Ocean
-- [ ] One Billion Pixels
+- [x] Boil the Ocean
+- [x] One Billion Pixels
 - [ ] The Longest Walk
 - [x] Build a Computer From Sand
 - [ ] Paint the Moon
