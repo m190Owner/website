@@ -153,6 +153,7 @@ The other games use `/arcade/play.html?game=ID`. The catalogue in `pass.js` defi
 | packs/geodes.js | geodes |
 | packs/vowels.js | vowels |
 | packs/claw.js | claw |
+| packs/pollen.js | pollen |
 
 Build a Computer From Sand uses a four-bit accumulator. The eight-hour offline allowance is capped at twice the current invention cost. Grow a Mountain stores a 121-column height map with a four-hour wind allowance.
 

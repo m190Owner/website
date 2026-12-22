@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    pollen: () => ({
+      page: 0,
+      logs: Array.from({ length: 18 }, () => []),
+      best: Array(18).fill(0),
+      help: Array(18).fill(0),
+    }),
     claw: () => ({
       page: 0,
       slow: false,
@@ -2555,6 +2561,21 @@
           Array.isArray(s.logs) &&
           s.logs.length === 10 &&
           s.logs.every((v) => Array.isArray(v) && v.length <= 6 && v.every((m) => int(m, 2399)))
+        );
+      case 'pollen':
+        return (
+          int(s.page, 17) &&
+          list(s.best, 18, 2) &&
+          list(s.help, 18, 99) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 18 &&
+          s.logs.every(
+            (v) =>
+              Array.isArray(v) &&
+              v.length <= 24 &&
+              v.every((m) => int(m, 48)) &&
+              new Set(v).size === v.length,
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

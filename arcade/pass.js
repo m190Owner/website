@@ -1738,6 +1738,17 @@
     '#ffbd85',
     'claw',
   ]);
+  rows.push([
+    'pollen',
+    'Honeycomb Trail',
+    'Puzzle',
+    'Visit every hex on a single flight through numbered blooms, gusts and underground shortcuts.',
+    'stars',
+    18,
+    'Honey Hunter',
+    '#ffc55e',
+    'pollen',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

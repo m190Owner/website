@@ -126,6 +126,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 155 | Turning Crystals. Sixteen gravity puzzles with fall previews, optimal scores, dead-end recovery hints and step-by-step best runs. |
 | 156 | Postcards Without Vowels. Twenty-four original messages with constrained vowel trays, swaps, clues, word checks and saved drafts. Backup checks cover 153–156 and Echo Music Box. |
 | 157 | Claw Parade. Ten timed crane shows with twin shelves, swing, momentum, center bonuses, a landing forecast and frame stepping. |
+| 158 | Honeycomb Trail. Eighteen uniquely solvable gardens, ordered flowers, wind, paired tunnels, drag tracing and trail recovery hints. |
 
 ## First 35 concepts
 

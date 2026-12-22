@@ -2824,6 +2824,33 @@ function cover(canvas, id, color) {
     dot(120, 46, 5, pink);
     return;
   }
+  if (id === 'pollen') {
+    r(0, 0, 240, 120, '#152a35');
+    for (let j = 0; j < 3; j++)
+      for (let i = 0; i < 5; i++) {
+        const x = 40 + 36 * i + (j % 2) * 18,
+          y = 27 + 32 * j;
+        for (let t = -18; t <= 18; t += 2) {
+          const w = Math.min(16, (19 - Math.abs(t)) * 1.8);
+          r(x - w, y + t, 2 * w, 2, '#2a6058');
+        }
+        if (j !== 1) {
+          for (let a = 0; a < 6; a++)
+            dot(x + 6 * Math.cos(a * 1.047), y + 6 * Math.sin(a * 1.047), 4, j === 0 ? pink : white);
+          dot(x, y, 4, gold);
+        }
+      }
+    line(58, 59, 167, 59, gold, 4);
+    for (let i = 0; i < 3; i++) dot(58 + 36 * i, 59, 5, white);
+    dot(158, 48, 9, blue);
+    dot(174, 48, 9, white);
+    dot(166, 59, 13, gold);
+    r(158, 49, 4, 21, dark);
+    r(168, 47, 4, 24, dark);
+    dot(178, 59, 7, dark);
+    dot(180, 57, 2, white);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

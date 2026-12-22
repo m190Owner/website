@@ -7793,6 +7793,118 @@ test('claw shelf taps resolve once, respect the six drop cap and keep separate s
   s.logs[0][0] = 2400;
   assert.ok(!M.valid('claw', s));
 });
+test('pollen gardens have one complete route each and hints recover every wrong turn', () => {
+  const G = require('../arcade/packs/pollen.js');
+  assert.equal(G.fields.length, 18);
+  for (const f of G.fields) {
+    let wins = 0,
+      wrong = 0;
+    const { pitch, pos } = G.layout(f);
+    for (const i of f.cells) {
+      const [x, y] = pos(i);
+      assert.ok(
+        x > pitch * 0.48 && 700 - x > pitch * 0.48 && y - 45 > pitch * 0.54 && 536 - y > pitch * 0.54,
+      );
+    }
+    function visit(t) {
+      assert.equal(t.length, new Set(t).size);
+      if (t.at(-1) === f.home) {
+        wins++;
+        assert.deepEqual(t, f.path);
+        return;
+      }
+      const clue = G.clue(f, t),
+        moves = G.options(f, t);
+      if (clue.back) {
+        wrong++;
+        let shorter = t;
+        while (shorter.at(-1) !== clue.next) {
+          assert.ok(shorter.length > 1);
+          shorter = G.rewind(f, shorter);
+        }
+        assert.deepEqual(shorter, f.path.slice(0, shorter.length));
+      } else assert.ok(moves.includes(clue.next));
+      for (const n of moves) {
+        const step = G.advance(f, t, n);
+        assert.deepEqual(G.rewind(f, step), t);
+        visit(step);
+      }
+    }
+    visit([f.start]);
+    assert.equal(wins, 1);
+    assert.ok(wrong > 0);
+  }
+});
+test('pollen gardens award gold through controls, resuming even on tunnel exits and forced turns', () => {
+  const G = require('../arcade/packs/pollen.js'),
+    keys = {};
+  let s = M.start.pollen();
+  for (const [i, f] of G.fields.entries()) {
+    s.page = i;
+    let t = [f.start];
+    while (t.length < f.path.length) {
+      s = JSON.parse(JSON.stringify(s));
+      cabinet(A.get('pollen'), s, keys);
+      const n = f.path[t.length],
+        dir = G.around(t.at(-1)).indexOf(n);
+      if (f.gusts.has(t.at(-1))) assert.deepEqual(G.options(f, t), [n]);
+      keys[G.keys[dir]]();
+      t = G.advance(f, t, n);
+      assert.deepEqual(G.restore(f, s.logs[i]), t);
+    }
+    assert.equal(s.best[i], 2);
+  }
+  assert.equal(
+    s.best.reduce((a, b) => a + b),
+    36,
+  );
+  s.logs[0].push(s.logs[0][0]);
+  assert.ok(!M.valid('pollen', s));
+});
+test('pollen drags reject early hive visits and out of order blooms, rewind and distinguish assisted finishes', () => {
+  const G = require('../arcade/packs/pollen.js'),
+    keys = {},
+    surfaces = [],
+    s = M.start.pollen(),
+    click = cabinet(A.get('pollen'), s, keys, [], surfaces),
+    c = surfaces[0],
+    f = G.fields[0],
+    { pos } = G.layout(f);
+  c.onpointerdown(pos(f.home));
+  assert.deepEqual(s.logs[0], []);
+  for (const n of [24, 18, 25, 24]) c.onpointermove(pos(n));
+  assert.deepEqual(s.logs[0], [24]);
+  c.onpointerup();
+  c.onpointermove(pos(25));
+  assert.equal(s.logs[0].length, 1);
+  keys.h();
+  c.onpointerdown(pos(25));
+  for (const n of f.path.slice(3)) c.onpointermove(pos(n));
+  assert.equal(s.best[0], 1);
+  click('Retry garden');
+  for (const key of 'wdwaaz') keys[key]();
+  assert.equal(s.best[0], 2);
+  keys.ArrowLeft();
+  assert.equal(s.page, 17);
+  keys.ArrowRight();
+  assert.equal(s.logs[0].length, 6);
+});
+test('pollen ends the drag at a tunnel so moving back over the entry cannot erase the jump', () => {
+  const G = require('../arcade/packs/pollen.js'),
+    s = M.start.pollen(),
+    surfaces = [];
+  s.page = 17;
+  const f = G.fields[s.page],
+    { pos } = G.layout(f);
+  const click = cabinet(A.get('pollen'), s, {}, [], surfaces),
+    c = surfaces[0];
+  c.onpointerdown(pos(f.start));
+  for (const n of f.path.slice(1, 9)) c.onpointermove(pos(n));
+  c.onpointermove(pos(f.start));
+  assert.deepEqual(G.restore(f, s.logs[17]), f.path.slice(0, 10));
+  click('Undo');
+  assert.deepEqual(G.restore(f, s.logs[17]), f.path.slice(0, 8));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();
