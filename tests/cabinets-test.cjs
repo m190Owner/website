@@ -5360,6 +5360,84 @@ test('pinball no sequence of three unattended launches can clear a table', () =>
     assert.ok(n < table[2], table[0] + ' ' + n);
   }
 });
+test('radiance every arrangement of every bench has a shortest path and all fourteen can be resumed', () => {
+  const G = require('../arcade/packs/radiance.js'),
+    keys = {};
+  let s = M.start.radiance();
+  for (const [k, l] of G.levels.entries()) {
+    const solutions = G.solutions(l);
+    assert.ok(solutions.length > 0);
+    for (let m = 0; m < 1 << l.tiles.length; m++) {
+      const hint = G.nearest(k, m);
+      assert.ok(solutions.includes(hint));
+      assert.equal(G.distance(m, hint), Math.min(...solutions.map((v) => G.distance(v, m))));
+    }
+    const par = G.distance(l.mask, G.nearest(k, l.mask));
+    assert.ok(par > 0);
+    cabinet(A.get('radiance'), s, keys);
+    for (let i = 0; i < par; i++) {
+      if (i === 1) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('radiance'), s, keys);
+      }
+      keys.h();
+      keys.x();
+    }
+    assert.equal(s.best[k], par);
+    assert.ok(G.replay(k, s.logs[k]).won);
+    keys.n();
+  }
+});
+test('radiance receives additive colors, rejects extra light and terminates on a splitter loop', () => {
+  const G = require('../arcade/packs/radiance.js');
+  const mix = {
+    sources: [
+      [0, 0, 1],
+      [2, 2, 2],
+      [8, 3, 4],
+    ],
+    tiles: [],
+    goals: [[1, 3]],
+    blocks: [],
+  };
+  assert.equal(G.trace(mix, 0).received[0], 7);
+  assert.ok(!G.trace(mix, 0).won);
+  mix.sources.pop();
+  assert.ok(G.trace(mix, 0).won);
+  const loop = {
+    sources: [[7, 0, 1]],
+    tiles: [
+      [8, 1],
+      [10, 0],
+      [24, 0],
+      [22, 0],
+    ],
+    goals: [[1, 1]],
+    blocks: [],
+  };
+  const t = G.trace(loop, 10);
+  assert.equal(t.hit.size, 4);
+  assert.ok(t.won);
+  assert.ok(t.segments.size < 20);
+});
+test('radiance taps, color tracing, undo, long edits and malformed saves', () => {
+  const keys = {},
+    surfaces = [],
+    s = M.start.radiance();
+  const click = cabinet(A.get('radiance'), s, keys, [], surfaces);
+  surfaces[0].onpointerdown([40, 74]);
+  assert.equal(s.best[0], 1);
+  click('Trace color');
+  keys.z();
+  assert.equal(s.best[0], 1);
+  keys.n();
+  for (let j = 0; j < 189; j++) keys[1]();
+  assert.equal(s.logs[1].length + s.extra[1], 189);
+  keys.r();
+  assert.equal(s.extra[1], 0);
+  s.logs[1] = [9];
+  assert.equal(M.valid('radiance', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

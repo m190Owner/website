@@ -1430,6 +1430,17 @@
     '#83dcff',
     'pinball',
   ]);
+  rows.push([
+    'radiance',
+    'Spectrum Lab',
+    'Puzzle',
+    'Turn mirrors and split colored beams to light fourteen optical benches. Trace one color at a time.',
+    'labs',
+    14,
+    'Light Weaver',
+    '#ff93ff',
+    'radiance',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

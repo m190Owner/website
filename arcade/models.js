@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    radiance: () => ({
+      page: 0,
+      logs: Array.from({ length: 14 }, () => []),
+      best: Array(14).fill(0),
+      extra: Array(14).fill(0),
+    }),
     pinball: () => ({
       page: 0,
       slow: false,
@@ -1929,6 +1935,15 @@
               a.length <= 4400 &&
               a.every((m) => int(m, 345610) && m % 16 >= 1 && m % 16 <= 10),
           )
+        );
+      case 'radiance':
+        return (
+          int(s.page, 13) &&
+          list(s.best, 14, 100179) &&
+          list(s.extra, 14, 99999) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 14 &&
+          s.logs.every((a) => Array.isArray(a) && a.length <= 180 && a.every((m) => int(m, 8)))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

@@ -2260,6 +2260,21 @@ function cover(canvas, id, color) {
     dot(146, 48, 10, white);
     return;
   }
+  if (id === 'radiance') {
+    for (let j = 0; j < 3; j++) {
+      const y = 25 + j * 35,
+        col = [pink, lime, blue][j];
+      r(12, y - 9, 18, 18, col);
+      line(30, y, 119, y, col, 5);
+      line(119, y, 119, 60, white, 4);
+      line(108, y - 11, 130, y + 11, white, 5);
+    }
+    line(120, 60, 205, 60, white, 6);
+    dot(205, 60, 21, white);
+    dot(205, 60, 15, dark);
+    dot(205, 60, 10, white);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
