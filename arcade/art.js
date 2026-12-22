@@ -369,6 +369,30 @@ function cover(canvas, id, color) {
     r(176, 83, 25, 14, dark);
     r(180, 86, 17, 8, lime);
   }
+  if (id === 'foundry') {
+    dot(171, 46, 32, gold);
+    for (let j = 0; j < 7; j++) {
+      r(32, 24 + j * 10, 124, 5, gold);
+      r(139, 50 + j * 5, 72, 2, '#d7776f');
+    }
+    r(48, 13, 90, 85, dark);
+    r(56, 21, 74, 68, '#325067');
+    txt('CPU', 92, 63, 26, lime);
+    for (let j = 0; j < 12; j++) r(0, 91 + j * 3, 96 + j * 14, 4, j % 2 ? '#ffbe73' : '#ffd486');
+  }
+  if (id === 'ridge') {
+    dot(166, 45, 32, gold);
+    for (let x = 0; x < 240; x += 3) {
+      const h = Math.floor(
+        Math.max(14, 93 - Math.abs(x - 93) * 0.8, 65 - Math.abs(x - 155) * 0.63) +
+          Math.sin(x * 0.125) * 3,
+      );
+      r(x, 120 - h, 3, h, '#534461');
+      r(x, 120 - h, 3, Math.min(h, 15), h > 70 ? white : h > 38 ? '#97758b' : '#85d2ad');
+    }
+    for (let i = 0; i < 7; i++)
+      for (let j = 0; j < 4; j++) r(12 + i * 13 - j * 2, 79 - i * 4 + j * 6, 3 + j * 4, 6, '#285557');
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

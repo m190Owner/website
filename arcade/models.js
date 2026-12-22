@@ -2,6 +2,33 @@
 (function (root) {
   const games = {};
   const start = {
+    foundry: () => ({
+      tier: 0,
+      stock: 0,
+      auto: 0,
+      depth: 0,
+      last: Date.now(),
+      wire: [0, 1, 0],
+      soldered: false,
+      code: [],
+      task: 0,
+      programs: 0,
+    }),
+    ridge: () => ({
+      x: 60,
+      width: 1,
+      dust: Array(121).fill(0),
+      rock: Array(121).fill(0),
+      trees: Array(121).fill(0),
+      season: 0,
+      flags: 0,
+      seed: 57,
+      grains: 0,
+      silt: 0,
+      wind: 0,
+      remainder: 0,
+      last: Date.now(),
+    }),
     melt: () => ({ cleared: 0, best: Array(5).fill(0) }),
     still: () => ({ cleared: 0, gold: 0 }),
     interview: () => ({ path: '', ends: 0 }),
@@ -95,6 +122,38 @@
         return int(s.cleared, 5) && list(s.best, 5, 10000);
       case 'still':
         return int(s.cleared, 5) && int(s.gold, (1 << s.cleared) - 1);
+      case 'foundry':
+        return (
+          int(s.tier, 9) &&
+          range(s.stock, 4400000) &&
+          int(s.auto, 4) &&
+          int(s.depth) &&
+          list(s.wire, 3, 3) &&
+          typeof s.soldered === 'boolean' &&
+          Array.isArray(s.code) &&
+          s.code.length <= 3 &&
+          s.code.every((v) => int(v, 4)) &&
+          int(s.task, 5) &&
+          int(s.programs, 63) &&
+          (!s.task || !!(s.programs & 1))
+        );
+      case 'ridge':
+        return (
+          int(s.x, 120) &&
+          int(s.width, 2) &&
+          int(s.season, 3) &&
+          int(s.flags, 63) &&
+          int(s.seed, 4294967295) &&
+          int(s.wind, 6) &&
+          range(s.remainder, 1) &&
+          int(s.grains) &&
+          int(s.silt) &&
+          list(s.dust, 121, 160) &&
+          list(s.rock, 121, 160) &&
+          list(s.trees, 121, 1) &&
+          s.rock.every((h, i) => h + s.dust[i] <= 160) &&
+          s.rock.reduce((n, h, i) => n + h + s.dust[i], s.silt) === s.grains
+        );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
       case 'tilt':

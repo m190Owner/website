@@ -11,6 +11,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 25–26 | Undo Universe and Resize Reality. Twelve echo replays and sixteen grid solutions. |
 | 27–28 | The Interview and The Forgotten Server. Seven branching endings and four stages of a radio mystery. |
 | 29–30 | The Website Is Melting and Please Remain Still. Five page rescues and five constellation photographs. |
+| 31–32 | Build a Computer From Sand and Grow a Mountain. A four-bit processor, six programs and a six-landmark landscape. |
 
 ## First 35 concepts
 
@@ -32,11 +33,11 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 - [ ] Civilization.exe
 - [ ] Messages in Bottles
 - [ ] The Eternal Train
-- [ ] Grow a Mountain
+- [x] Grow a Mountain
 - [ ] Boil the Ocean
 - [ ] One Billion Pixels
 - [ ] The Longest Walk
-- [ ] Build a Computer From Sand
+- [x] Build a Computer From Sand
 - [ ] Paint the Moon
 - [ ] The 100-Year Game
 - [ ] Pocket Universe

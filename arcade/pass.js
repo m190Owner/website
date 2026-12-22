@@ -321,6 +321,30 @@
       'still',
     ],
   );
+  rows.push(
+    [
+      'foundry',
+      'Build a Computer From Sand',
+      'Idle',
+      'Refine quartz, wire a half adder and program a tiny processor. Can your machine simulate a universe?',
+      'inventions',
+      9,
+      'World builder',
+      '#ffc685',
+      'foundry',
+    ],
+    [
+      'ridge',
+      'Grow a Mountain',
+      'Sim',
+      'Sculpt a peak grain by grain. Bring back the forest and carve a meadow under a glacier.',
+      'landmarks',
+      6,
+      'Above the clouds',
+      '#aaf2cb',
+      'ridge',
+    ],
+  );
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

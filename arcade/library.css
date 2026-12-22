@@ -1,6 +1,44 @@
 * {
   box-sizing: border-box;
 }
+.factory {
+  padding: 10px 14px;
+  text-align: center;
+  margin: auto;
+  max-width: 750px;
+}
+.factory-log {
+  margin: 0 auto 6px;
+  max-width: 62ch;
+  color: #eee5d8;
+}
+.factory .recipe-list {
+  padding: 9px 0;
+}
+.factory-bench {
+  padding: 12px 10px 3px;
+  background: #1c2038;
+  border: 1px solid #4d5375;
+  border-radius: 8px;
+  font: 14px/1.45 var(--mono);
+}
+.factory-display p {
+  margin: 4px auto 6px;
+  max-width: 60ch;
+  color: #c9ccdc;
+}
+.factory-display table {
+  margin: auto;
+  width: 100%;
+  max-width: 400px;
+}
+.factory-display td {
+  background: #13162a;
+}
+.factory-trace {
+  color: #94ffc0;
+  margin-top: 6px;
+}
 .story-paper,
 .radio-site {
   max-width: 680px;

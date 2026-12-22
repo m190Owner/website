@@ -26,6 +26,10 @@ The other games use `/arcade/play.html?game=ID`. The catalogue in `pass.js` defi
 | packs/archive.js | archive |
 | packs/melt.js | melt |
 | packs/still.js | still |
+| packs/foundry.js | foundry |
+| packs/ridge.js | ridge |
+
+Build a Computer From Sand uses a four-bit accumulator. The eight-hour offline allowance is capped at twice the current invention cost. Grow a Mountain stores a 121-column height map with a four-hour wind allowance.
 
 New games specify a pack filename without the extension in the last catalogue field. The play page loads that file on demand. Register a function under the matching game ID and export the rules for tests. Add an initial state and validation in `models.js` for games with persistent progress, plus artwork in `art.js`. Append catalogue entries to preserve the original numbering.
 
