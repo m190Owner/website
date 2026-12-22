@@ -9984,6 +9984,114 @@ test('parade shuffles always form distinct pairs and misses preserve already col
     }
   }
 });
+test('derby checks all 13500 car and track combinations and verifies every gold time', () => {
+  const D = require('../arcade/packs/derby.js'),
+    winners = new Set();
+  for (const [i, f] of D.races.entries()) {
+    assert.equal(f.heights.length, f.road.length + 1);
+    let best,
+      slow = 0;
+    for (let code = 0; code < 1125; code++) {
+      assert.equal(D.pack(D.tune(code)), code);
+      const r = D.race(f, code);
+      assert.ok(r.x >= 0 && r.x <= f.length && r.work >= 0 && r.work <= r.capacity && r.time >= 0);
+      if (D.better(r, best)) best = r;
+      if (D.grade(i, r) < 3) slow++;
+    }
+    assert.equal(D.grade(i, best), 3);
+    assert.equal(best.time, [741, 938, 872, 1289, 900, 989, 1417, 1070, 1530, 1517, 1502, 1605][i]);
+    assert.ok(slow > 900);
+    winners.add(best.code);
+  }
+  assert.ok(winners.size >= 10);
+});
+test('derby earns all twelve gold medals from the keyboard and reloads the builds and ghosts', () => {
+  const D = require('../arcade/packs/derby.js'),
+    keys = {},
+    frames = [];
+  let s = M.start.derby(),
+    click = cabinet(A.get('derby'), s, keys, frames);
+  for (const [k, code] of [16, 441, 511, 661, 142, 588, 886, 517, 566, 1011, 886, 541].entries()) {
+    for (const [part, value] of D.tune(code).entries())
+      for (let j = 0; j < 5 && D.tune(s.parts[k])[part] !== value; j++) keys[part + 1]();
+    assert.equal(s.parts[k], code);
+    click('Race');
+    for (let i = 0; i < 160; i++) frames[0](0.07);
+    assert.equal(s.best[k], code);
+    s = JSON.parse(JSON.stringify(s));
+    frames.length = 0;
+    click = cabinet(A.get('derby'), s, keys, frames);
+    click('Hide ghost');
+    keys[1]();
+    click('Best build');
+    assert.equal(s.parts[k], code);
+    click('Next track');
+  }
+});
+test('derby moving tyres, charge strips, shifts and single part suggestions agree with the simulation', () => {
+  const D = require('../arcade/packs/derby.js');
+  let charges = 0;
+  for (const [k, f] of D.races.entries()) {
+    const car = D.race(f, [16, 441, 511, 661, 142, 588, 886, 517, 566, 1011, 886, 541][k], true),
+      p = D.tune(car.code);
+    for (const [i, v] of car.frames.entries()) {
+      assert.ok(v.v >= 0 && v.work >= 0 && Number.isFinite(v.x));
+      assert.equal(v.gear, v.x < car.at ? p[0] : p[1]);
+      if (i > 0) {
+        const prev = car.frames[i - 1];
+        assert.ok(v.x >= prev.x);
+        if (v.work > prev.work) {
+          charges++;
+          assert.equal(v.tile, '+');
+          assert.ok(Math.floor(prev.x / 12) < Math.floor(v.x / 12));
+        }
+      }
+    }
+    const tip = D.pit(f, 12);
+    assert.ok(D.better(tip.best, D.race(f, 12)));
+    assert.deepEqual(
+      D.tune(tip.best.code).flatMap((n, i) => (D.tune(12)[i] === n ? [] : [i])),
+      [tip.part],
+    );
+  }
+  assert.ok(charges >= 6);
+  assert.equal(D.race(D.races[3], 12).ended, 'Stalled');
+});
+test('derby profile taps, pause, fast finish and slower attempts keep the winning ghost', () => {
+  const D = require('../arcade/packs/derby.js'),
+    s = M.start.derby(),
+    keys = {},
+    surfaces = [],
+    frames = [];
+  const click = cabinet(A.get('derby'), s, keys, frames, surfaces);
+  const tap = surfaces[0].onpointerdown;
+  tap([700, 332]);
+  assert.equal(D.tune(s.parts[0])[2], 4);
+  tap([58, 501]);
+  assert.equal(D.tune(s.parts[0])[0], 1);
+  tap([105, 330]);
+  assert.equal(s.parts[0], 11);
+  tap([570, 580]);
+  frames[0](0.08);
+  keys[1]();
+  assert.equal(s.parts[0], 11);
+  click('Pause');
+  for (let i = 0; i < 120; i++) frames[0](0.08);
+  assert.equal(s.best[0], -1);
+  click('Slow motion');
+  click('Resume');
+  click('Fast finish');
+  assert.equal(s.best[0], 11);
+  keys[1]();
+  keys.f();
+  click('Fast finish');
+  assert.equal(s.best[0], 11);
+  s.parts[0] = 1125;
+  assert.ok(!M.valid('derby', s));
+  s.parts[0] = 12;
+  s.best[0] = -2;
+  assert.ok(!M.valid('derby', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

@@ -3286,6 +3286,29 @@ function cover(canvas, id, color) {
     line(214, 113, 222, 107, gold, 3);
     return;
   }
+  if (id === 'derby') {
+    r(0, 0, 240, 120, '#534a85');
+    dot(184, 31, 22, gold);
+    for (let i = 0; i < 10; i++) r(i * 25, 42 + ((i * 17) % 32), 24, 90, '#3f3766');
+    r(0, 95, 240, 25, dark);
+    r(0, 93, 240, 5, white);
+    r(51, 59, 119, 25, gold);
+    r(75, 39, 58, 22, gold);
+    r(86, 44, 36, 16, dark);
+    r(104, 44, 5, 16, gold);
+    line(65, 59, 65, 35, dark, 6);
+    dot(65, 29, 10, white);
+    dot(65, 29, 5, dark);
+    for (const x of [77, 146]) {
+      dot(x, 82, 16, dark);
+      dot(x, 82, 8, white);
+      dot(x, 82, 4, pink);
+    }
+    r(161, 62, 12, 7, white);
+    r(15, 72, 28, 3, blue);
+    r(23, 57, 16, 3, lime);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

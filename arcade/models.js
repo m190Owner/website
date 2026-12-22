@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    derby: () => ({ page: 0, parts: Array(12).fill(12), best: Array(12).fill(-1) }),
     parade: () => ({
       page: 0,
       logs: Array.from({ length: 12 }, () => []),
@@ -2972,6 +2973,14 @@
                 (c) => int(c, 25) && (c >= 24 || c < [6, 8, 12, 12, 12, 16, 16, 16, 20, 20, 24, 24][i]),
               ),
           )
+        );
+      case 'derby':
+        return (
+          int(s.page, 11) &&
+          list(s.parts, 12, 1124) &&
+          Array.isArray(s.best) &&
+          s.best.length === 12 &&
+          s.best.every((c) => c === -1 || int(c, 1124))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

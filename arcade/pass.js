@@ -1958,6 +1958,17 @@
     '#c5a0ff',
     'parade',
   ]);
+  rows.push([
+    'derby',
+    'Windup Derby',
+    'Sim',
+    'Build a windup car. Tune two gears, a shift marker, tyres and a spring, then race your ghost across twelve tracks.',
+    'stars',
+    24,
+    'Pit Chief',
+    '#ffcc63',
+    'derby',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
