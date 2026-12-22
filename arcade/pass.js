@@ -1210,6 +1210,17 @@
     '#ffae4b',
     'ember',
   ]);
+  rows.push([
+    'haul',
+    'Freight of Stars',
+    'Strategy',
+    'Build a deck of ship modules to reach ten distant ports. Outrun a storm, buy shields or jump through a rift to skip the danger.',
+    'ports',
+    10,
+    'Star Freighter',
+    '#6bdbff',
+    'haul',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

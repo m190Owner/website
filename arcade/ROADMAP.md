@@ -78,6 +78,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 107 | Pip Pilgrim. Fourteen die navigation trails with compass previews, fragile glass, rotating floors and shortest path hints. |
 | 108 | Hitch a Hop. Two-frog racing on eight ponds with stack rides, shared jump cards, computer opponents and local matches. |
 | 109 | Ember Watch. Twelve wildfire scenarios with shifting wind, water drops, permanent firebreaks, cabin rescues and forest conservation targets. |
+| 110 | Freight of Stars. Ten deck-building voyages with sixteen modules, turn-by-turn shopping, shield and damage previews and a draw pile inspector. |
 
 ## First 35 concepts
 

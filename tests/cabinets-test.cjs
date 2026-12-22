@@ -3739,6 +3739,91 @@ test('ember watch cabin loss, undo, supply exhaustion and save limits', () => {
     assert.equal(M.valid('ember', s), false);
   }
 });
+test('haul delivers gold to all ten ports through real module selections and restores', () => {
+  const G = require('../arcade/packs/haul.js'),
+    paths = [
+      [5, 41, 57, 35, 9, 5],
+      [19, 57, 21, 25, 19, 5, 9, 9],
+      [35, 25, 54, 51, 3, 21, 5, 3],
+      [22, 3, 53, 53, 3, 42, 3, 9],
+      [54, 41, 3, 38, 41, 41, 5, 12],
+      [41, 9, 21, 25, 19, 5, 53, 9, 5],
+      [53, 3, 5, 60, 35, 53, 57, 19, 3],
+      [22, 3, 51, 19, 12, 6, 28, 5],
+      [21, 35, 5, 5, 60, 37, 9, 6, 9],
+      [22, 3, 3, 51, 25, 9, 10, 19, 5, 12],
+    ],
+    keys = {};
+  let s = M.start.haul();
+  cabinet(A.get('haul'), s, keys);
+  for (const [k, p] of paths.entries()) {
+    for (const [i, m] of p.entries()) {
+      const needed = [0, 1, 2, 3].filter((j) => m & (1 << j));
+      for (const j of [0, 1])
+        if (!needed.includes(j)) {
+          keys[j + 1]();
+          keys[needed.filter((v) => v > 1).shift() + 1]();
+          needed.splice(
+            needed.findIndex((v) => v > 1),
+            1,
+          );
+        }
+      if (m >= 16) keys[4 + Math.floor(m / 16)]();
+      keys.x();
+      assert.deepEqual(s.logs[k], p.slice(0, i + 1));
+      s = JSON.parse(JSON.stringify(s));
+      cabinet(A.get('haul'), s, keys);
+    }
+    assert.ok(s.best[k] >= G.goldGoals[k]);
+    assert.equal(G.result(G.replay(k, p)), s.best[k]);
+    keys.ArrowRight();
+  }
+});
+test('haul deck installs purchases first, recycles the discard and prevents overspending', () => {
+  const G = require('../arcade/packs/haul.js'),
+    a = G.start(0),
+    b = G.play(a, 19);
+  assert.equal(b.hand[0], a.shop[0]);
+  assert.equal(b.ore, 0);
+  assert.equal(b.deck.length, 1);
+  assert.equal(b.bin.length, 4);
+  const c = G.play(b, 3);
+  assert.equal(c.hand.length + c.deck.length + c.bin.length, 9);
+  assert.equal(c.bin.length, 0);
+  assert.equal(G.play(b, 19), b);
+  assert.deepEqual(G.replay(0, [19, 3]), c);
+  const v = { ...a, hand: [10, 9, 1, 2] };
+  assert.equal(G.forecast(v, 3).skip, 4);
+  assert.equal(G.forecast(v, 3).pos, 5);
+  assert.equal(G.forecast(v, 3).hit, 2);
+  assert.equal(G.forecast({ ...a, hand: [11, 1, 0, 0] }, 3).hit, 3);
+});
+test('haul pointer swaps, inspector locks, failure, undo and save limits', () => {
+  const s = M.start.haul(),
+    keys = {},
+    surfaces = [];
+  const click = cabinet(A.get('haul'), s, keys, [], surfaces);
+  const tap = surfaces[0].onpointerdown;
+  tap([96, 190]);
+  tap([440, 182]);
+  tap([125, 355]);
+  keys.d();
+  keys.x();
+  assert.deepEqual(s.logs[0], []);
+  keys.d();
+  keys.x();
+  assert.deepEqual(s.logs[0], [22]);
+  click('Undo');
+  assert.deepEqual(s.logs[0], []);
+  const G = require('../arcade/packs/haul.js');
+  const loss = G.replay(9, Array(11).fill(3));
+  assert.ok(G.over(loss));
+  assert.equal(G.result(loss), 0);
+  for (const bad of [[0], [7], [64], null, Array(10).fill(3)]) {
+    s.logs[0] = bad;
+    assert.equal(M.valid('haul', s), false);
+  }
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

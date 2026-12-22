@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    haul: () => ({ page: 0, logs: Array.from({ length: 10 }, () => []), best: Array(10).fill(0) }),
     ember: () => ({ page: 0, best: Array(12).fill(0), logs: Array.from({ length: 12 }, () => []) }),
     toads: () => ({ page: 0, local: false, logs: Array(16).fill(''), best: Array(8).fill(0) }),
     pip: () => ({ page: 0, logs: Array(14).fill(''), best: Array(14).fill(0) }),
@@ -1595,6 +1596,19 @@
               Array.isArray(l) &&
               l.length <= [5, 5, 5, 6, 6, 6, 6, 6, 7, 7, 7, 7][i] &&
               l.every((m) => int(m, 112)),
+          )
+        );
+      case 'haul':
+        return (
+          int(s.page, 9) &&
+          list(s.best, 10, 43) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 10 &&
+          s.logs.every(
+            (l, i) =>
+              Array.isArray(l) &&
+              l.length <= [9, 9, 9, 9, 8, 9, 9, 10, 10, 11][i] &&
+              l.every((v) => int(v, 63) && [3, 5, 6, 9, 10, 12].includes(v % 16)),
           )
         );
       case 'sand':
