@@ -2,6 +2,13 @@
 (function (root) {
   const games = {};
   const start = {
+    spark: () => ({
+      page: 0,
+      trace: false,
+      angles: Array(12).fill(0),
+      logs: Array.from({ length: 12 }, () => []),
+      records: Array.from({ length: 12 }, () => []),
+    }),
     fossil: () => ({
       page: 0,
       boards: Array(12).fill(''),
@@ -1281,6 +1288,25 @@
             (v, i) =>
               typeof v === 'string' &&
               (!v || (v.length === (i < 2 ? 25 : i < 5 ? 49 : i < 11 ? 81 : 100) && /^[012]+$/.test(v))),
+          )
+        );
+      case 'spark':
+        return (
+          int(s.page, 11) &&
+          typeof s.trace === 'boolean' &&
+          Array.isArray(s.angles) &&
+          s.angles.length === 12 &&
+          s.angles.every((v) => typeof v === 'number' && int(Math.abs(v), 65)) &&
+          [s.logs, s.records].every(
+            (rows) =>
+              Array.isArray(rows) &&
+              rows.length === 12 &&
+              rows.every(
+                (log, i) =>
+                  Array.isArray(log) &&
+                  log.length <= [4, 4, 4, 5, 4, 5, 5, 4, 4, 5, 6, 6][i] &&
+                  log.every((v) => typeof v === 'number' && int(Math.abs(v), 65)),
+              ),
           )
         );
       case 'sand':

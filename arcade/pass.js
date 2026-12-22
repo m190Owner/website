@@ -1034,6 +1034,17 @@
     '#ffdf94',
     'fossil',
   ]);
+  rows.push([
+    'spark',
+    'Chain Lightning',
+    'Action',
+    'Bank sparks off bumpers and cascade through linked pegs. Light every storm lantern before your last shot.',
+    'tables',
+    12,
+    'Storm Chaser',
+    '#69eaff',
+    'spark',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

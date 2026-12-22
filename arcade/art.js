@@ -1600,6 +1600,28 @@ function cover(canvas, id, color) {
     txt('1 1', 34, 70, 16, white);
     return;
   }
+  if (id === 'spark') {
+    r(10, 6, 220, 113, dark);
+    for (let j = 0; j < 4; j++)
+      for (let i = 0; i < 5; i++) {
+        const x = 31 + 42 * i + (j % 2) * 7,
+          y = 21 + j * 27,
+          t = (i + j) % 3;
+        dot(x, y, 9, t ? blue : gold);
+        dot(x, y, 6, t ? dark : gold);
+        dot(x - 2, y - 2, 2, white);
+      }
+    for (let [x, y, u, v] of [
+      [115, 8, 164, 48],
+      [164, 48, 74, 75],
+      [74, 75, 142, 117],
+    ]) {
+      line(x, y, u, v, blue, 7);
+      line(x, y, u, v, white, 3);
+    }
+    dot(74, 75, 11, white);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

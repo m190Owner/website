@@ -62,6 +62,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 91 | Marshlight. Ten wildlife photography briefs with animated marsh scenes, timeline scrubbing, three lenses and a saved print album. |
 | 92 | Six Minutes to June. A turn-based time loop with five endings, eight journal entries, persistent discoveries and reversible decisions. |
 | 93 | Fossil Atlas. Twelve illustrated nonograms with drag tools, line deductions, mistake checks and solo exhibits. |
+| 94 | Chain Lightning. Twelve physics tables with cascading links, multiball, variable aim previews, par targets and best-run replays. |
 
 ## First 35 concepts
 

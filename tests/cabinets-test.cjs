@@ -2433,6 +2433,103 @@ test('assisted finds can be upgraded, and malformed fossil marks fail validation
   s.boards[0] = '0'.repeat(49);
   assert.ok(!M.valid('fossil', s));
 });
+test('all lightning tables award gold through the launcher, save shots and replay independently', () => {
+  const G = require('../arcade/packs/spark.js'),
+    keys = {},
+    frames = [],
+    surfaces = [];
+  let s = M.start.spark();
+  const mount = () => cabinet(A.get('spark'), s, keys, frames, surfaces);
+  const play = (n) => {
+    for (let i = 0; i < n; i++) frames.at(-1)(0.08);
+  };
+  const routes = [
+    [-28],
+    [-23, -11],
+    [-53, -49],
+    [-61, 5, -33],
+    [-19, 55, -59],
+    [-41, 33, -37],
+    [-55, -41],
+    [-61, 63, -19],
+    [-25, 23, -37],
+    [-45, -29, -17, -61],
+    [-7, -23, 35, -65, 19],
+    [-25, 15, -15, 3],
+  ];
+  mount();
+  for (const [j, route] of routes.entries()) {
+    for (const angle of route) {
+      surfaces.at(-1).onpointerdown([320 + 130 * Math.tan((angle * Math.PI) / 180), 165]);
+      assert.equal(s.angles[j], angle);
+      keys.x();
+      keys.x();
+      play(90);
+      s = JSON.parse(JSON.stringify(s));
+      mount();
+    }
+    assert.deepEqual(s.records[j], route);
+    assert.ok(route.length <= G.par[j]);
+    assert.equal(G.replay(j, route).left, 0);
+    keys.r();
+    const before = structuredClone(s);
+    keys.b();
+    play(90 * route.length);
+    assert.deepEqual(s, before);
+    keys.n();
+  }
+  assert.equal(s.page, 0);
+});
+test('lightning has finite trajectories and functional splitters, links and drains at every table', () => {
+  const G = require('../arcade/packs/spark.js');
+  let split = false,
+    link = false,
+    drain = false;
+  for (let t = 0; t < 12; t++)
+    for (let a = -65; a <= 65; a++) {
+      const f = G.launch(G.start(t), a);
+      while (G.advance(f)) {
+        if (f.balls.length > 1) split = true;
+        assert.ok(f.balls.every((b) => Number.isFinite(b.x + b.y)));
+      }
+      assert.ok(f.age <= 840);
+      assert.equal(new Set(f.lit).size, f.lit.length);
+      link ||= f.events.some((e) => e.to);
+      drain ||= f.events.some((e) => e.from.kind === 'x');
+    }
+  assert.ok(split && link && drain);
+});
+test('a paused shot holds, missed shots can run out and bad angles or broken replays are rejected', () => {
+  const s = M.start.spark(),
+    keys = {},
+    frames = [];
+  const click = cabinet(A.get('spark'), s, keys, frames);
+  const wait = () => {
+    for (let i = 0; i < 92; i++) frames[0](0.08);
+  };
+  click('Fire');
+  keys.p();
+  wait();
+  assert.deepEqual(s.logs[0], []);
+  keys.p();
+  wait();
+  assert.deepEqual(s.logs[0], [0]);
+  for (let i = 0; i < 5; i++) {
+    keys.x();
+    wait();
+  }
+  assert.equal(s.logs[0].length, 4);
+  assert.deepEqual(s.records[0], []);
+  keys.r();
+  assert.deepEqual(s.logs[0], []);
+  s.records[0] = [0];
+  cabinet(A.get('spark'), s);
+  assert.deepEqual(s.records[0], []);
+  s.logs[0] = [-66];
+  assert.ok(!M.valid('spark', s));
+  s.logs[0] = [1, 2, 3, 4, 5];
+  assert.ok(!M.valid('spark', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();
