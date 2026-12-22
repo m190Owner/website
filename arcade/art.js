@@ -1500,6 +1500,34 @@ function cover(canvas, id, color) {
       }
     return;
   }
+  if (id === 'foil') {
+    r(0, 0, 240, 120, dark);
+    for (let i = 0; i < 8; i++) r(11 + i * 32, 8, 10, 89, '#303155');
+    r(0, 97, 240, 5, white);
+    for (const d of [1, -1]) {
+      const x = 120 - 76 * d,
+        col = d > 0 ? blue : pink;
+      line(x, 43, x - 6 * d, 70, col, 15);
+      dot(x, 29, 14, col);
+      r(x + (d > 0 ? 0 : -14), 23, 14, 10, dark);
+      line(x, 47, x + 30 * d, 58, col, 8);
+      line(x + 30 * d, 58, 120 + 24 * d, d === 1 ? 37 : 45, white, 3);
+      dot(x + 30 * d, 58, 5, gold);
+      for (let i of [-1, 1]) line(x - 6 * d, 68, x + i * 24, 95, col, 9);
+    }
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      line(
+        119 + 10 * Math.cos(a),
+        45 + 10 * Math.sin(a),
+        119 + 20 * Math.cos(a),
+        45 + 20 * Math.sin(a),
+        gold,
+        3,
+      );
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

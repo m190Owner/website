@@ -2080,6 +2080,112 @@ test('shunt yard ignores full destinations and bad logs, confirms retries and pr
     assert.equal(M.valid('shunt', s), false);
   }
 });
+test('Three Beats supports eight unscouted shutouts, saves drafts and replays every point', () => {
+  const G = require('../arcade/packs/foil.js'),
+    keys = {},
+    frames = [];
+  const lines = [
+    '442330',
+    '033022140032',
+    '054442012040',
+    '024052020053',
+    '040031304213',
+    '303241014423',
+    '045024104252',
+    '044033300241',
+  ];
+  let s = M.start.foil();
+  const boot = () => cabinet(A.get('foil'), s, keys, frames);
+  boot();
+  for (let i = 0; i < 8; i++) {
+    const route = lines[i];
+    for (let j = 0; j < route.length; j += 6) {
+      const rival = G.opponent(i, G.replay(i, s.logs[i]));
+      assert.equal(rival, route.slice(j + 3, j + 6));
+      for (const code of route.slice(j, j + 3)) {
+        keys[Number(code) + 1]();
+        s = JSON.parse(JSON.stringify(s));
+        boot();
+      }
+      keys.x();
+      assert.equal(s.logs[i], route.slice(0, j + 6));
+      if (j % 2 || i % 2) keys.x();
+      else for (let n = 0; n < 36; n++) frames.at(-1)(0.08);
+    }
+    assert.equal(s.medals[i], 3);
+    const copy = JSON.stringify(s);
+    keys.v();
+    keys.x();
+    assert.equal(JSON.stringify(s), copy);
+    keys.r();
+    assert.equal(s.medals[i], 3);
+    keys.n();
+  }
+});
+test('fencing uses simultaneous footwork, correct attack ranges, energy and clash priorities', () => {
+  const G = require('../arcade/packs/foil.js'),
+    s = G.start(0);
+  assert.equal(G.beat(s, '3', '4').winner, 1);
+  assert.equal(G.beat(s, '3', '3').winner, -1);
+  assert.equal(G.beat(s, '5', '4').winner, -1);
+  const close = G.beat(s, '0', '3').s;
+  assert.equal(G.beat(close, '2', '3').winner, 0);
+  assert.equal(G.beat(close, '5', '4').winner, 0);
+  assert.equal(G.beat(close, '0', '0').s.x[1] - G.beat(close, '0', '0').s.x[0], 2);
+  assert.equal(G.beat(G.beat(close, '0', '4').s, '3', '4').winner, -1);
+  assert.equal(G.room(4, '333'), -1);
+  assert.equal(G.room(0, '112'), 1);
+  assert.equal(G.exchange(s, '333', '000'), null);
+  assert.equal(G.outcome({ ...s, round: 9 }), 2);
+});
+test('local fencing seals the opening plan until both commit, resumes behind the handoff and awards no solo medal', () => {
+  const keys = {};
+  let s = M.start.foil();
+  let click = cabinet(A.get('foil'), s, keys);
+  keys[1]();
+  keys.l();
+  keys[5]();
+  keys[5]();
+  keys[3]();
+  click('Seal plan');
+  assert.equal(s.ready[0], 1);
+  keys[4]();
+  assert.equal(s.drafts[8], '442');
+  click('Ready, Rose');
+  keys[4]();
+  s = JSON.parse(JSON.stringify(s));
+  click = cabinet(A.get('foil'), s, keys);
+  keys.z();
+  assert.equal(s.drafts[8], '4423');
+  click('Ready, Rose');
+  keys[4]();
+  keys[1]();
+  keys.x();
+  keys.x();
+  assert.equal(s.logs[8], '442330');
+  assert.equal(s.medals[0], 0);
+  keys.l();
+  assert.equal(s.drafts[0], '0');
+  for (const bad of ['0004', '04593', null]) {
+    s.drafts[0] = bad;
+    assert.equal(M.valid('foil', s), false);
+  }
+});
+test('scouting caps medals for the entire bout and rematch restores the gold opportunity', () => {
+  const keys = {},
+    s = M.start.foil();
+  s.page = 2;
+  const click = cabinet(A.get('foil'), s, keys);
+  click('Scout');
+  for (const seq of ['054', '012']) {
+    for (const v of seq) keys[+v + 1]();
+    keys.x();
+    keys.x();
+  }
+  assert.equal(s.medals[2], 1);
+  keys.r();
+  assert.equal(s.scouted[2], 0);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

@@ -58,6 +58,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 87 | Powder Dash. Ten slalom races with carving, speed boosts, pine penalties, separate practice runs and saved ghosts. |
 | 88 | Rook Court. Twelve witness mysteries with evolving testimony, alternating truth tellers, a searchable theory space and saved verdicts. |
 | 89 | Shunt Yard. Twelve rail puzzles with coupled freight, fixed cars, end changes and a dispatcher that finds the shortest remaining route. |
+| 90 | Three Beats. Eight fencing rivals with simultaneous moves, energy management, animated exchanges, hidden plans and separate local duels. |
 
 ## First 35 concepts
 

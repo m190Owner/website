@@ -2,6 +2,15 @@
 (function (root) {
   const games = {};
   const start = {
+    foil: () => ({
+      page: 0,
+      local: false,
+      medals: Array(8).fill(0),
+      ready: Array(8).fill(0),
+      scouted: Array(8).fill(0),
+      logs: Array(16).fill(''),
+      drafts: Array(16).fill(''),
+    }),
     shunt: () => ({ page: 0, logs: Array(12).fill(''), best: Array(12).fill(0) }),
     rook: () => ({
       page: 0,
@@ -1197,6 +1206,24 @@
               typeof v === 'string' &&
               v.length <= 120 &&
               [...v].every((c) => c.charCodeAt(0) >= 33 && c.charCodeAt(0) <= 128),
+          )
+        );
+      case 'foil':
+        return (
+          int(s.page, 7) &&
+          typeof s.local === 'boolean' &&
+          list(s.medals, 8, 3) &&
+          list(s.ready, 8, 1) &&
+          list(s.scouted, 8, 1) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 16 &&
+          s.logs.every((v) => typeof v === 'string' && /^(?:[0-5]{6}){0,9}$/.test(v)) &&
+          Array.isArray(s.drafts) &&
+          s.drafts.length === 16 &&
+          s.drafts.every(
+            (v, i) =>
+              typeof v === 'string' &&
+              (i >= 8 && s.ready[i - 8] ? /^[0-5]{3,6}$/ : /^[0-5]{0,3}$/).test(v),
           )
         );
       case 'sand':

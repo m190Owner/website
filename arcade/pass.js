@@ -990,6 +990,17 @@
     '#85dfce',
     'shunt',
   ]);
+  rows.push([
+    'foil',
+    'Three Beats',
+    'Strategy',
+    'Read the gap and secretly plan three fencing moves. Outwit eight rivals or challenge a friend on one device.',
+    'rivals',
+    8,
+    'Blade master',
+    '#75d8ff',
+    'foil',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
