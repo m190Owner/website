@@ -1496,6 +1496,17 @@
     '#ffcf56',
     'pigments',
   ]);
+  rows.push([
+    'balcony',
+    'Balcony Blooms',
+    'Sim',
+    'Chase the sun on ten rooftops. Rearrange potted plants to shade your ferns and coax berries into bloom.',
+    'gardens',
+    10,
+    'Roof Gardener',
+    '#b2ee96',
+    'balcony',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

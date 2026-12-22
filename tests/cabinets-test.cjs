@@ -5878,6 +5878,75 @@ test('pigments pencil marks persist and clues recover from a locally legal dead 
   keys.z();
   assert.equal(s.done[0], 1);
 });
+test('balcony ten perfect seasons from pot taps, neighbor swaps and mid-season saves', () => {
+  const G = require('../arcade/packs/balcony.js'),
+    keys = {},
+    frames = [],
+    surfaces = [];
+  let s = M.start.balcony();
+  cabinet(A.get('balcony'), s, keys, frames, surfaces);
+  const best = [28, 30, 28, 26, 38, 40, 40, 44, 44, 38];
+  for (let k = 0; k < 10; k++) {
+    const v = G.start(k),
+      p = G.solve(v),
+      n = v.size.length;
+    assert.equal(p.score, best[k]);
+    assert.ok(p.score >= G.targets[k]);
+    for (const [i, m] of p.path.entries()) {
+      const d = 740 / n;
+      surfaces.at(-1).onpointerdown([10 + d * (m < n ? m + 0.5 : m - n + 1), m < n ? 290 : 246]);
+      assert.equal(s.logs[k].length, i);
+      keys.x();
+      assert.equal(s.logs[k].at(-1), m);
+      if (i === 2) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('balcony'), s, keys, frames, surfaces);
+      }
+    }
+    assert.ok(G.replay(k, s.logs[k]).done);
+    assert.equal(G.value(G.replay(k, s.logs[k])), p.score);
+    keys.n();
+  }
+  assert.deepEqual(s.best, best);
+});
+test('balcony shade reaches one pot per height, reverses with the sun and rain wets every pot', () => {
+  const G = require('../arcade/packs/balcony.js'),
+    t = { ...G.start(0), size: [3, 1, 1], wet: [0, 0, 0], sun: 'LRB' };
+  assert.deepEqual(G.light(t), [true, false, false]);
+  assert.deepEqual(G.light({ ...t, day: 1 }), [true, true, true]);
+  const rain = G.tend({ ...t, day: 2 }, 4);
+  assert.deepEqual(rain.lit, [false, false, false]);
+  assert.deepEqual(rain.grew, [false, true, true]);
+  assert.equal(rain.types, 'BFL');
+  const v = G.tend(t, 0);
+  assert.equal(v.wet[0], 1);
+  assert.equal(v.blooms[0], 1);
+  assert.equal(G.value(v) - G.value(t), 2);
+  assert.deepEqual(t.wet, [0, 0, 0]);
+});
+test('balcony advice handles a detour, undo and restart while keeping the best score', () => {
+  const G = require('../arcade/packs/balcony.js'),
+    keys = {},
+    s = M.start.balcony();
+  s.page = 8;
+  const click = cabinet(A.get('balcony'), s, keys);
+  keys[4]();
+  keys.x();
+  keys.ArrowLeft();
+  keys.x();
+  keys.z();
+  const p = G.solve(G.replay(8, s.logs[8]));
+  for (const m of p.path) {
+    keys.h();
+    keys.x();
+  }
+  assert.equal(s.best[8], p.score);
+  click('Play again');
+  assert.equal(s.best[8], p.score);
+  assert.equal(s.logs[8].length, 0);
+  s.logs[1] = [5];
+  assert.equal(M.valid('balcony', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

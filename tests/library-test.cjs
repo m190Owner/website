@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 135);
+  assert.equal(A.games.length, 136);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -553,6 +553,42 @@ test('Arcade Pass restores pinball, light mixes, caravan trades, needlework and 
   const G = require('../arcade/packs/stitch.js');
   assert.equal(G.replay(G.pattern(0), read('stitch').logs[0]).at, 16);
   assert.equal(require('../arcade/packs/shoves.js').replay(0, read('shoves').logs[8]).turn, 2);
+});
+test('Arcade Pass restores a lineup, pending flick, dye notes, garden swap and older embroidery', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['dugout', 'ripple', 'pigments', 'balcony', 'stitch'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  saves.dugout.logs[0] = [0, 0, 0];
+  saves.ripple.logs[0] = [0, 113];
+  saves.ripple.age[0] = 37;
+  saves.pigments.tiles[0][0] = 40;
+  saves.pigments.history[0] = [0, 8];
+  saves.pigments.pencil = true;
+  saves.balcony.logs[0] = [3];
+  saves.stitch.logs[0] = [18, 16];
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, 0, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  assert.deepEqual(JSON.parse(dest.getItem(A.key)).installed, pass.installed);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  const D = require('../arcade/packs/dugout.js');
+  assert.equal(D.replay(D.deck(0), read('dugout').logs[0]).bases, 1);
+  assert.equal(
+    require('../arcade/packs/ripple.js').replay(0, read('ripple').logs[0], read('ripple').age[0]).armed,
+    2,
+  );
+  const P = require('../arcade/packs/pigments.js');
+  assert.equal(P.restore(P.atlas(0), read('pigments').tiles[0]).notes[0], 5);
+  assert.equal(require('../arcade/packs/balcony.js').replay(0, read('balcony').logs[0]).types, 'LBF');
+  const G = require('../arcade/packs/stitch.js');
+  assert.equal(G.replay(G.pattern(0), read('stitch').logs[0]).at, 16);
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),

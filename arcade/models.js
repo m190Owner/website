@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    balcony: () => ({ page: 0, logs: Array.from({ length: 10 }, () => []), best: Array(10).fill(0) }),
     pigments: () => ({
       page: 0,
       pencil: false,
@@ -2052,6 +2053,19 @@
                 (m) =>
                   int(m, 2047) && m >> 7 < [5, 5, 6, 7, 8, 8, 9, 10, 11, 12, 12, 13, 14, 15, 15, 16][k],
               ),
+          )
+        );
+      case 'balcony':
+        return (
+          int(s.page, 9) &&
+          list(s.best, 10, 80) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 10 &&
+          s.logs.every(
+            (v, k) =>
+              Array.isArray(v) &&
+              v.length <= [5, 6, 6, 6, 7, 7, 7, 8, 8, 8][k] &&
+              v.every((m) => int(m, k < 4 ? 4 : 6)),
           )
         );
       case 'sand':

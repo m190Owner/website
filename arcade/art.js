@@ -2375,6 +2375,30 @@ function cover(canvas, id, color) {
     dot(148, 91, 9, pink);
     return;
   }
+  if (id === 'balcony') {
+    dot(188, 32, 22, gold);
+    for (let j = 0; j < 15; j++) {
+      r(16 * j, 52 + ((j * 11) % 31), 15, 70, '#474067');
+      for (let i = 0; i < 4; i++) r(16 * j + 3, 58 + ((j * 11) % 31) + i * 9, 5, 5, gold);
+    }
+    r(0, 103, 240, 17, dark);
+    for (let j = 0; j < 3; j++) {
+      const x = 60 + j * 59,
+        y = [36, 20, 51][j];
+      line(x, 90, x, y, lime, 5);
+      for (let k = 0; k < 4; k++) {
+        const a = x + (k % 2 ? 13 : -13),
+          b = y + 6 + k * 6;
+        line(x, b + 9, a, b, '#277561', 7);
+        dot(a, b, 7, lime);
+      }
+      dot(x, y, 10, [pink, blue, white][j]);
+      dot(x, y, 4, gold);
+      r(x - 17, 79, 34, 24, '#b05647');
+      r(x - 21, 75, 42, 8, '#ff9975');
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

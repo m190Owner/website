@@ -104,6 +104,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 133 | Dugout Dice. Twelve ballparks with chained pitches, focus swings, sacrifice bunts, fielders, coaching, undo and shuffled practice. |
 | 134 | Ripple Run. Twelve stone-skipping lakes with timed flicks, wind, obstacles, ring routes, rewind, best-run playback and pause-at-bounce practice. |
 | 135 | Border & Brush. Sixteen unique map solutions, area budgets, fixed colors, pencil notes, border warnings, undo and clues. |
+| 136 | Balcony Blooms. Ten rooftop seasons with moving shadows, rainy days, pot swaps, growth forecasts and optimal advice. Backup checks cover 133–136 alongside Needlework. |
 
 ## First 35 concepts
 
