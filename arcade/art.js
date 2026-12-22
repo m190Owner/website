@@ -2200,6 +2200,21 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'angler') {
+    r(0, 0, 240, 120, '#254970');
+    for (let j = 0; j < 18; j++) dot((219 * j) % 240, (j * 37) % 120, 3, '#8bf0e148');
+    for (let h = -28; h <= 28; h++) {
+      let w = 55 * Math.sqrt(1 - (h * h) / 800);
+      r(119 - w, 62 + h, w * 2, 2, h > 14 ? white : color);
+      line(41, 62 + h, 75, 62 + h * 0.2, color, 3);
+    }
+    for (let i = 0; i < 3; i++) line(97 + i * 16, 40, 90 + i * 16, 66, '#206888', 6);
+    dot(151, 55, 10, white);
+    dot(154, 55, 6, dark);
+    line(181, 70, 213, 8, white);
+    dot(207, 20, 9, pink);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

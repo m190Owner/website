@@ -5039,6 +5039,73 @@ test('alibi wrong filings cost an attempt, undo and reopen retain the record', (
   s.logs[0].push(11);
   assert.ok(!M.valid('alibi', s));
 });
+test('angler all ten fish can be landed in timed and step modes, restoring between moves', () => {
+  const G = require('../arcade/packs/angler.js'),
+    keys = {},
+    frames = [];
+  let s = M.start.angler();
+  for (const timed of [false, true]) {
+    if (timed) keys.m();
+    for (let k = 0; k < 10; k++) {
+      const plan = G.route(G.start(k));
+      assert.ok(plan);
+      const i = k + 10 * Number(timed);
+      cabinet(A.get('angler'), s, keys, frames);
+      keys.h();
+      for (const [j, m] of plan.entries()) {
+        if (j === 2) {
+          s = JSON.parse(JSON.stringify(s));
+          cabinet(A.get('angler'), s, keys, frames);
+        }
+        keys['asd'[m >> 2]]();
+        keys[(m % 4) + 1]();
+        if (timed) {
+          if (!j || j === 2) keys.x();
+          for (let f = 0; f < 30 && s.logs[i].length === j; f++) frames.at(-1)(0.08);
+        } else keys.x();
+        assert.equal(s.logs[i][j], m);
+      }
+      assert.equal(s.best[i], plan.length);
+      assert.equal(G.replay(k, s.logs[i]).status, 'Landed');
+      keys.n();
+    }
+  }
+  assert.ok(s.best.every(Boolean));
+});
+test('angler drag, grip, tension limits and escape resolve before a record', () => {
+  const G = require('../arcade/packs/angler.js'),
+    t = G.start(0);
+  assert.equal(G.step(t, 4).status, 'Slack line');
+  assert.equal(G.step({ ...t, tension: 10, distance: 1 }, 7).status, 'Line snapped');
+  assert.equal(G.step({ ...t, stamina: 2 }, 7), null);
+  assert.equal(G.step({ ...t, beat: 15 }, 6).status, 'Escaped');
+  assert.equal(G.step(t, 2).distance, G.step(t, 6).distance + 1);
+  assert.equal(G.step(t, 2).tension, G.step(t, 6).tension + 1);
+});
+test('angler touch choices and undo resume separately from the timed clock', () => {
+  const keys = {},
+    surfaces = [],
+    frames = [],
+    s = M.start.angler(),
+    click = cabinet(A.get('angler'), s, keys, frames, surfaces);
+  const tap = (x, y) => surfaces[0].onpointerdown([x, y]);
+  tap(110, 200);
+  tap(641, 390);
+  tap(320, 488);
+  assert.deepEqual(s.logs[0], [3]);
+  keys.m();
+  click('Start');
+  frames[0](0.06);
+  click('Pause');
+  for (let i = 0; i < 40; i++) frames[0](0.08);
+  assert.deepEqual(s.logs[10], []);
+  keys.m();
+  assert.deepEqual(s.logs[0], [3]);
+  keys.z();
+  assert.deepEqual(s.logs[0], []);
+  s.logs[0].push(12);
+  assert.ok(!M.valid('angler', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

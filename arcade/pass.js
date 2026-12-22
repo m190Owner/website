@@ -1386,6 +1386,17 @@
     '#ffcc67',
     'alibi',
   ]);
+  rows.push([
+    'angler',
+    'Silverline',
+    'Action',
+    'Follow the fish, watch your tension and land ten catches in timed or turn-based play.',
+    'catches',
+    10,
+    'Reel Master',
+    '#71f9c4',
+    'angler',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

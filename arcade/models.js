@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    angler: () => ({
+      page: 0,
+      timed: false,
+      logs: Array.from({ length: 20 }, () => []),
+      best: Array(20).fill(0),
+    }),
     alibi: () => ({
       page: 0,
       logs: Array.from({ length: 12 }, () => []),
@@ -1850,6 +1856,15 @@
           Array.isArray(s.logs) &&
           s.logs.length === 12 &&
           s.logs.every((a) => Array.isArray(a) && a.length <= 240 && a.every((m) => int(m, 10)))
+        );
+      case 'angler':
+        return (
+          int(s.page, 9) &&
+          typeof s.timed === 'boolean' &&
+          list(s.best, 20, 52) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 20 &&
+          s.logs.every((a) => Array.isArray(a) && a.length <= 52 && a.every((m) => int(m, 11)))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
