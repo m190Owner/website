@@ -1235,6 +1235,30 @@ function cover(canvas, id, color) {
     dot(18, 4, 27, lime);
     return;
   }
+  if (id === 'press') {
+    r(39, 7, 164, 106, dark);
+    r(44, 12, 154, 96, white);
+    for (let j = 0; j < 9; j++)
+      for (let i = 0; i < 14; i++) {
+        let v = 0;
+        for (const [x, y, b] of [
+          [4, 3, 1],
+          [9, 3, 2],
+          [6, 5, 4],
+        ])
+          if ((i - x) ** 2 + (j - y) ** 2 <= 11) v += b;
+        if (v)
+          r(
+            50 + i * 10,
+            16 + j * 10,
+            10,
+            10,
+            [white, blue, pink, '#8762c9', gold, lime, '#ef8048', dark][v],
+          );
+      }
+    for (let i = 0; i < 3; i++) r(13, 18 + 31 * i, 18, 24, [blue, pink, gold][i]);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

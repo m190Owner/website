@@ -2,6 +2,16 @@
 (function (root) {
   const games = {};
   const start = {
+    press: () => ({
+      page: 0,
+      slot: 0,
+      mirror: false,
+      mode: 0,
+      best: Array(12).fill(0),
+      paths: Array(12).fill(''),
+      canvases: Array(3).fill('0'.repeat(64)),
+      practice: ['', '', ''],
+    }),
     regatta: () => ({ page: 0, paths: Array(10).fill(''), best: Array(10).fill('') }),
     moth: () => ({
       page: 0,
@@ -1002,6 +1012,24 @@
               Array.isArray(a) &&
               a.length === 10 &&
               a.every((log) => typeof log === 'string' && /^[0-8]{0,99}$/.test(log)),
+          )
+        );
+      case 'press':
+        return (
+          int(s.page, 11) &&
+          int(s.slot, 2) &&
+          typeof s.mirror === 'boolean' &&
+          int(s.mode, 2) &&
+          list(s.best, 12, 180) &&
+          Array.isArray(s.canvases) &&
+          s.canvases.length === 3 &&
+          s.canvases.every((v) => typeof v === 'string' && /^[0-7]{64}$/.test(v)) &&
+          (s.mode !== 2 || /[1-7]/.test(s.canvases[s.slot])) &&
+          [s.paths, s.practice].every(
+            (a, j) =>
+              Array.isArray(a) &&
+              a.length === (j ? 3 : 12) &&
+              a.every((v) => typeof v === 'string' && /^[a-r]{0,180}$/.test(v)),
           )
         );
       case 'sand':

@@ -917,6 +917,101 @@ test('Regatta rejects incomplete ghost records, never sails without a heading an
     assert.equal(M.valid('regatta', s), false);
   }
 });
+test('Print Run aligns all twelve posters with rotations, ink isolation, swipes and reloads', () => {
+  const P = require('../arcade/packs/press.js'),
+    keys = {},
+    surfaces = [];
+  let s = M.start.press();
+  cabinet(A.get('press'), s, keys, [], surfaces);
+  for (const [i, entry] of P.posters.entries()) {
+    const p = P.design(i),
+      moves = P.solution(p, p.initial);
+    assert.ok(moves.length > 0, entry[0]);
+    for (const [j, c] of [...moves].entries()) {
+      const v = P.alphabet.indexOf(c),
+        op = v % 6;
+      if (j === 1) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('press'), s, keys, [], surfaces);
+      }
+      keys[1 + Math.floor(v / 6)]();
+      keys.i();
+      if (op >= 4) keys[op === 4 ? 'e' : 'q']();
+      else {
+        const pad = surfaces.at(-1);
+        pad.onpointerdown([512, 145]);
+        pad.onpointerup([512 + [0, 40, 0, -40][op], 145 + [-40, 0, 40, 0][op]]);
+      }
+      assert.equal(s.paths[i], moves.slice(0, j + 1));
+    }
+    assert.equal(s.best[i], moves.length);
+    assert.deepEqual(P.print(p.plates, P.replay(p, moves).poses), { grid: p.target, spill: 0 });
+    keys.z();
+    assert.equal(s.best[i], moves.length);
+    keys.n();
+  }
+});
+test('Studio mirrors, blends and restores custom art without awarding commission medals', () => {
+  const keys = {},
+    pads = [];
+  let s = M.start.press(),
+    click = cabinet(A.get('press'), s, keys, [], pads);
+  click('Studio');
+  click('Mirror');
+  const tap = () => pads.at(-1).onpointerdown([205, 65]);
+  tap();
+  click('Rose');
+  tap();
+  click('Yellow');
+  tap();
+  assert.equal(s.canvases[0].slice(0, 8), '70000007');
+  click('Clear');
+  click('Clear');
+  assert.equal(s.canvases[0], '0'.repeat(64));
+  click('Undo');
+  assert.equal(s.canvases[0].slice(0, 8), '70000007');
+  click('Try puzzle');
+  assert.equal(s.mode, 2);
+  keys.e();
+  s = JSON.parse(JSON.stringify(s));
+  click = cabinet(A.get('press'), s, keys, [], pads);
+  assert.equal(s.practice[0], 'e');
+  click('Studio');
+  click('Canvas 2 ›');
+  tap();
+  assert.equal(s.canvases[1].slice(0, 8), '10000001');
+  click('Canvas 3 ›');
+  click('Canvas 1 ›');
+  click('Try puzzle');
+  assert.equal(s.practice[0], 'e');
+  keys.z();
+  assert.equal(s.practice[0], '');
+  assert.ok(s.best.every((x) => !x));
+});
+test('Ink masks mix by channel and invalid print data cannot load', () => {
+  const P = require('../arcade/packs/press.js'),
+    s = M.start.press();
+  const cells = [[[0, 0]], [[0, 0]], [[0, 0]]],
+    poses = [
+      [0, 0, 0],
+      [0, 0, 0],
+      [0, 0, 0],
+    ];
+  for (let mask = 0; mask < 8; mask++) assert.equal(P.print(cells, poses, mask).grid[0], mask);
+  assert.equal(P.shift([7, 0, 0], 1), null);
+  let rotated = cells[0];
+  for (let j = 0; j < 4; j++) rotated = P.project(rotated, [0, 0, 1]);
+  assert.deepEqual(rotated, cells[0]);
+  s.mode = 2;
+  assert.equal(M.valid('press', s), false);
+  s.canvases[0] = '7'.repeat(64);
+  assert.ok(M.valid('press', s));
+  s.practice[0] = 'r'.repeat(181);
+  assert.equal(M.valid('press', s), false);
+  s.practice[0] = '';
+  s.canvases[1] = '9'.repeat(64);
+  assert.equal(M.valid('press', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

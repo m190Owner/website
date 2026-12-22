@@ -47,6 +47,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 76 | Midnight Griddle. Ten real-time diner shifts with three pans, five recipes, saved runs and half-speed practice. |
 | 77 | The Moth Dictionary. Twelve original field notes with unique translations, ink stains, comparison tools and a persistent journal. |
 | 78 | Tack & Tide. Ten sailing races with wind forecasts, drifting currents, route previews, a navigator and saved ghosts. |
+| 79 | Print Run. Twelve layered ink puzzles, shortest alignments, swipe controls and a three-canvas studio for custom challenges. |
 
 ## First 35 concepts
 

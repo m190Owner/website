@@ -869,6 +869,17 @@
     '#89d8ff',
     'regatta',
   ]);
+  rows.push([
+    'press',
+    'Print Run',
+    'Puzzle',
+    'Slide and rotate three ink plates to recreate twelve posters. Draw your own design and turn it into a puzzle.',
+    'posters',
+    12,
+    'Master printer',
+    '#f79ebe',
+    'press',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
