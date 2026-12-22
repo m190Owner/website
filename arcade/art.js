@@ -2096,6 +2096,22 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'soar') {
+    r(0, 0, 240, 120, '#605697');
+    dot(151, 38, 24, gold);
+    for (let i = 0; i < 240; i += 4) {
+      r(i, 81 + 18 * Math.cos(i / 21), 4, 65, '#47396a');
+      r(i, 102 + 12 * Math.sin(i / 13), 4, 65, dark);
+    }
+    for (let y of [0, 84]) r(191, y, 6, 36, gold);
+    for (let y of [36, 84]) dot(194, y, 7, white);
+    line(35, 42, 46, 60, gold, 9);
+    line(45, 60, 134, 51, white, 10);
+    line(90, 56, 55, 87, gold, 10);
+    line(87, 56, 60, 31, white, 7);
+    dot(110, 48, 9, blue);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

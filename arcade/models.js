@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    soar: () => ({ page: 0, ghost: true, logs: Array(10).fill(''), records: Array(10).fill('') }),
     chime: () => ({ page: 0, logs: Array.from({ length: 12 }, () => []), best: Array(12).fill(0) }),
     bluff: () => ({
       page: 0,
@@ -1754,6 +1755,17 @@
           Array.isArray(s.logs) &&
           s.logs.length === 12 &&
           s.logs.every((v) => Array.isArray(v) && v.length <= 36 && v.every((m) => int(m, 7)))
+        );
+      case 'soar':
+        return (
+          int(s.page, 9) &&
+          typeof s.ghost === 'boolean' &&
+          [s.logs, s.records].every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length === 10 &&
+              a.every((v) => typeof v === 'string' && /^[0-3]{0,300}$/.test(v)),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 119);
+  assert.equal(A.games.length, 120);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -426,6 +426,39 @@ test('Arcade Pass restores climbing, juggling, spliced film, seeds and an older 
   assert.equal(R.cut(0, R.arrange(0, read('reel').orders[0])).state, 4);
   assert.equal(require('../arcade/packs/sowing.js').replay(0, read('sowing').logs[8]).stores[0], 6);
   assert.equal(require('../arcade/packs/inn.js').replay(0, read('inn').logs[0]), '746302815');
+});
+test('Arcade Pass restores a bridge, dice hand, half-full hourglass, sailplane and seed match', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['span', 'bluff', 'chime', 'soar', 'sowing'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  saves.span.logs[0] = [2, 7, 12];
+  saves.bluff.logs[0] = [3, 5, 0];
+  saves.chime.logs[1] = [3];
+  saves.soar.logs[0] = '0111';
+  saves.soar.records[0] = '0'.repeat(48);
+  saves.sowing.logs[0] = '5';
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, 0, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  assert.deepEqual(JSON.parse(dest.getItem(A.key)).installed, pass.installed);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  assert.equal(require('../arcade/packs/span.js').replay(0, read('span').logs[0]).pass, true);
+  assert.equal(
+    require('../arcade/packs/bluff.js').replay(0, read('bluff').seeds[0], read('bluff').logs[0]).result
+      .loser,
+    1,
+  );
+  const G = require('../arcade/packs/chime.js');
+  assert.deepEqual(G.replay(G.levels[1], read('chime').logs[1]).upper, [0, 2]);
+  assert.equal(require('../arcade/packs/soar.js').replay(0, read('soar').records[0]).status, 'Home');
+  assert.equal(require('../arcade/packs/sowing.js').replay(0, read('sowing').logs[0]).stores[0], 6);
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),

@@ -4542,6 +4542,81 @@ test('chime touch preview cancels, overshooting blocks moves and undo recovers',
   s.logs[0] = [8];
   assert.ok(!M.valid('chime', s));
 });
+test('soar ten gold flights survive reloads and keep a personal ghost across restarts', () => {
+  const G = require('../arcade/packs/soar.js'),
+    routes = [
+      '111111110000000000000000111111111111',
+      '00000000000033333333000000000000000000001111111111110000111',
+      '111111111111000033330000000011110000000000000000111111111111',
+      '11110000333333333333000000001111111111111111000033333333333300001111111111111111',
+      '000000000000111111111111000033333333000000000000000000001111000000000000111111111111',
+      '1111000033333333333300001111111100003333000011111111111111111111000000003333000011111111111',
+      '11111111111111110000333333333333000011111111000000001111111100003333000011111111111111110000',
+      '0000000000003333000000001111111111113333333333333333111111111111111111111111000033333333000000001111111111111111',
+      '111111111111111100003333333333330000111111111111000011111111111100003333333311111111111111111111111111110',
+      '000000003333000000000000111111111111333333333333111111111111111111113333333333331111111111111111111111111111333333330000111111110000',
+    ];
+  let s = M.start.soar();
+  for (const [k, plan] of routes.entries()) {
+    const keys = {};
+    cabinet(A.get('soar'), s, keys);
+    for (const [i, m] of [...plan].entries()) {
+      if (i === 10) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('soar'), s, keys);
+      }
+      keys[Number(m) + 1]();
+      keys.x();
+    }
+    assert.equal(s.records[k], plan);
+    assert.ok(plan.length <= G.limits[k]);
+    assert.equal(G.replay(k, plan).gate, G.hills[k][4].length);
+    keys.r();
+    assert.equal(s.logs[k], '');
+    assert.equal(s.records[k], plan);
+    keys.n();
+  }
+});
+test('soar misses a gate, rewinds, completes on cruise and rejects corrupted inputs', () => {
+  const G = require('../arcade/packs/soar.js'),
+    s = M.start.soar(),
+    keys = {},
+    surfaces = [];
+  const click = cabinet(A.get('soar'), s, keys, [], surfaces);
+  surfaces[0].onpointerdown([260, 487]);
+  for (let j = 0; j < 30; j++) keys.x();
+  assert.equal(G.replay(0, s.logs[0]).status, 'Below gate');
+  assert.equal(s.records[0], '');
+  keys.z();
+  assert.equal(s.logs[0].length, 11);
+  click('Restart leg');
+  for (let j = 0; j < 50; j++) keys.x();
+  assert.equal(s.records[0], '0'.repeat(48));
+  click('Hide ghost');
+  assert.equal(s.ghost, false);
+  s.logs[0] = '4';
+  assert.ok(!M.valid('soar', s));
+});
+test('soar live controls pause without drift, circles catch lift and cloud limits apply', () => {
+  const G = require('../arcade/packs/soar.js'),
+    s = M.start.soar(),
+    keys = {},
+    frames = [],
+    surfaces = [];
+  cabinet(A.get('soar'), s, keys, frames, surfaces);
+  surfaces[0].onpointerdown([240, 315]);
+  for (let i = 0; i < 120; i++) frames[0](0.075);
+  keys.f();
+  const prior = s.logs[0];
+  assert.ok(prior.length >= 17);
+  frames[0](0.08);
+  assert.equal(s.logs[0], prior);
+  const start = { ...G.launch(1), x: 265 };
+  assert.ok(G.tick(1, start, 3).y > start.y);
+  assert.equal(G.tick(1, { ...start, y: 399 }, 3).status, 'In the clouds');
+  assert.equal(G.replay(1, '3'.repeat(300)).status, 'In the clouds');
+  assert.equal(G.replay(4, '3'.repeat(300)).status, 'Landed short');
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

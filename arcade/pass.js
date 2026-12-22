@@ -1320,6 +1320,17 @@
     '#7fecee',
     'chime',
   ]);
+  rows.push([
+    'soar',
+    'Thermal Run',
+    'Action',
+    'Race a sailplane through mountain gates. Climb in rising air, dive for speed and race your ghost.',
+    'legs',
+    10,
+    'Cloud Surfer',
+    '#95ffbb',
+    'soar',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
