@@ -34,6 +34,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 63 | The Mushroom Market. Eight six-day foraging campaigns with weather, tools and changing market orders. |
 | 64 | Velocity Rally. Twelve momentum courses with sand, ice, saved ghosts and shortest-route medals. |
 | 65 | Sounding Line. Twelve reef charts, unlabelled sonar echoes, a navigation aid and fresh practice fleets. |
+| 66 | Starling Post. Ten real-time flock routes with three formations, moving gates, recoveries and two flight speeds plus single-gate play. |
 
 ## First 35 concepts
 

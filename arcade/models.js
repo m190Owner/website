@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    starling: () => ({ page: 0, pace: 0, best: Array(10).fill(0), gold: 0 }),
     rescue: () => ({
       page: 0,
       medals: Array(12).fill(0),
@@ -755,6 +756,17 @@
               typeof r.help === 'boolean' &&
               (!r.won || s.medals[i] > 0),
           )
+        );
+      case 'starling':
+        return (
+          int(s.page, 9) &&
+          int(s.pace, 2) &&
+          int(s.gold, 1023) &&
+          list(s.best, 10, 30) &&
+          s.best.every((n, i) => {
+            const t = [11, 26, 21, 24, 25, 17, 25, 24, 27, 30][i];
+            return (!n || n >= Math.ceil(0.72 * t)) && n <= t && (!(s.gold & (1 << i)) || n === t);
+          })
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

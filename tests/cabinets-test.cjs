@@ -104,6 +104,83 @@ function cabinet(g, s = M.start[g.id]?.() || {}, bindings = {}, frames = [], sur
   };
 }
 for (const g of A.games.filter((g) => g.pack)) test('start and render ' + g.name, () => cabinet(g));
+test('all ten starling routes reach golden wings at full speed, slow speed and gate by gate', () => {
+  const F = require('../arcade/packs/starling.js');
+  for (const pace of [0, 1, 2]) {
+    let s = M.start.starling();
+    s.pace = pace;
+    for (let page = 0; page < 10; page++) {
+      const keys = {},
+        frames = [],
+        surfaces = [];
+      const click = cabinet(A.get('starling'), s, keys, frames, surfaces);
+      const t = F.flight(page);
+      if (pace !== 2) click('Fly');
+      let elapsed = 0;
+      function advanceTo(distance) {
+        while (elapsed * t.speed < distance) {
+          frames[0](0.05);
+          elapsed += (pace === 1 ? 0.65 : 1) * 0.05;
+        }
+      }
+      for (const [i, g] of t.gates.entries()) {
+        if (pace !== 2) advanceTo(g.x - 348);
+        if (i === 1 && pace !== 2) {
+          keys.p();
+          for (let n = 0; n < 20; n++) frames[0](0.05);
+          keys.p();
+        }
+        surfaces[0].onpointerdown([50, g.y]);
+        keys[g.type === 'f' ? 2 : g.type === 's' ? 3 : 1]();
+        if (pace === 2) keys.p();
+      }
+      if (pace !== 2) advanceTo(t.gates.at(-1).x);
+      assert.equal(s.best[page], t.total, t.name + ' pace ' + pace);
+      assert.equal(s.gold, (2 << page) - 1, t.name);
+      if (page !== 9) click('Route ›');
+      s = JSON.parse(JSON.stringify(s));
+    }
+  }
+});
+test('starling recalls protect two wipes, then scatter, and a bell returns resting birds', () => {
+  const F = require('../arcade/packs/starling.js');
+  let a = F.flight(0);
+  a.status = 'flying';
+  a.lane = 5;
+  for (let i = 0; i < 1500; i++) F.move(a);
+  assert.equal(a.status, 'scattered');
+  assert.equal(a.saves, 0);
+  assert.equal(a.letters, 0);
+  a = F.flight(0);
+  a.status = 'flying';
+  a.scroll = a.gates[2].x - 200;
+  a.passed = 2;
+  a.gates[0].passed = a.gates[1].passed = true;
+  a.flock[3].rest = 130;
+  a.lane = 2;
+  a.y = F.lane(2);
+  for (let i = 0; i < 26; i++) F.move(a);
+  assert.equal(a.letters, 1);
+  assert.equal(F.survivors(a), 7);
+});
+test('starling rejects forged medals, retains a best after a failed run and allows retry', () => {
+  const s = M.start.starling(),
+    keys = {};
+  s.gold = 1;
+  assert.equal(M.valid('starling', s), false);
+  s.best[0] = 11;
+  const click = cabinet(A.get('starling'), s, keys);
+  click('Pace · 100%');
+  click('Pace · 65%');
+  keys.ArrowDown();
+  keys.ArrowDown();
+  keys.p();
+  keys.p();
+  keys.p();
+  click('Fly again');
+  assert.equal(s.gold, 1);
+  assert.equal(s.best[0], 11);
+});
 test('every rescue chart has a unique fleet and reaches gold after reloading mid-search', () => {
   const R = require('../arcade/packs/rescue.js');
   const goals = [10, 17, 5, 48, 14, 98, 73, 7, 13, 7, 131, 37];

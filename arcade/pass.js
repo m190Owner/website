@@ -726,6 +726,17 @@
     '#73e1de',
     'rescue',
   ]);
+  rows.push([
+    'starling',
+    'Starling Post',
+    'Action',
+    'Steer seven birds through moving gates. Spread out to catch letters and split around the posts.',
+    'routes',
+    10,
+    'Golden wings',
+    '#ffc378',
+    'starling',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

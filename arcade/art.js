@@ -953,6 +953,34 @@ function cover(canvas, id, color) {
     for (let i = 0; i < 3; i++) r(124 + i * 9, 86 + i * 6, 65 - i * 15, 2, blue);
     return;
   }
+  if (id === 'starling') {
+    r(0, 0, 240, 120, '#e38b72');
+    dot(169, 50, 40, '#ffc384');
+    dot(169, 50, 32, white);
+    for (let i = 0; i < 240; i += 6) {
+      const y = 93 + Math.sin(i / 33) * 14;
+      r(i, y, 6, 50, '#81476a');
+      r(i, y + 13, 6, 50, '#432e58');
+    }
+    for (let i = 0; i < 7; i++) {
+      const x = 106 - Math.abs(i - 3) * 23,
+        y = 55 + (i - 3) * 13;
+      line(x, y, x - 17, y - 9, dark, 5);
+      line(x, y, x + 8, y - 8, dark, 4);
+      dot(x, y, 6, dark);
+      dot(x + 6, y - 3, 4, dark);
+      r(x + 8, y - 3, 4, 2, gold);
+      r(x - 3, y + 3, 7, 3, blue);
+    }
+    for (let i = 0; i < 3; i++) {
+      const y = 13 + 36 * i;
+      r(148, y, 38, 25, dark);
+      r(151, y + 3, 32, 19, white);
+      line(151, y + 3, 167, y + 14, pink, 3);
+      line(183, y + 3, 167, y + 14, pink, 3);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
