@@ -1823,6 +1823,25 @@ function cover(canvas, id, color) {
     for (let i = 0; i < 5; i++) for (let k = 0; k < 3; k++) dot(20 + i * 50, 10 + k * 50, 5, white);
     return;
   }
+  if (id === 'mint') {
+    line(120, 20, 120, 94, gold, 7);
+    r(90, 92, 60, 8, gold);
+    line(42, 37, 198, 17, gold, 4);
+    dot(120, 27, 8, white);
+    for (const [x, y, col] of [
+      [42, 37, blue],
+      [198, 17, pink],
+    ]) {
+      for (let sign of [-1, 1]) line(x, y, x + sign * 34, y + 48, col, 3);
+      r(x - 35, y + 46, 70, 6, col);
+      for (let i = -1; i <= 1; i++) {
+        dot(x + i * 19, y + 37, 10, gold);
+        dot(x + i * 19, y + 37, 6, dark);
+      }
+      txt('?', x, y + 41, 11, white);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

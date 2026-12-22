@@ -3343,6 +3343,80 @@ test('local parcel games, replays and solo undo preserve the other board', () =>
   s.logs[8] = [0, 0];
   assert.ok(!M.valid('fence', s));
 });
+test('mint balance proves every forgery within budget through coin controls', () => {
+  const G = require('../arcade/packs/mint.js');
+  let runs = 0;
+  for (const [k, [, n, , limit]] of G.cases.entries())
+    for (const [i, p] of G.suspects(k).entries()) {
+      const s = M.start.mint(),
+        keys = {};
+      s.page = k;
+      s.seeds[k] = i;
+      cabinet(A.get('mint'), s, keys);
+      while (!s.medals[k]) {
+        assert.ok(s.logs[k].length < limit);
+        const a = G.solve(k, i, s.logs[k]).a,
+          w = G.plan(a, n);
+        for (let j = 0; j < n; j++) for (let m = 0; m < +w[j]; m++) keys['abcdefghijkl'[j]]();
+        assert.equal(s.pans[k], w);
+        keys.x();
+      }
+      assert.deepEqual(G.solve(k, i, s.logs[k]).a, [p]);
+      assert.equal(s.medals[k], 2);
+      runs++;
+    }
+  assert.equal(runs, 226);
+});
+test('mint restores both trays and recovers from a wasted weighing without spoiling the answer', () => {
+  let s = M.start.mint();
+  const keys = {},
+    surfaces = [];
+  let click = cabinet(A.get('mint'), s, keys, [], surfaces);
+  surfaces[0].onpointerdown([167, 176]);
+  keys.x();
+  assert.equal(s.logs[0].length, 0);
+  keys.b();
+  keys.b();
+  keys.x();
+  keys.a();
+  keys.b();
+  keys.b();
+  s = JSON.parse(JSON.stringify(s));
+  click = cabinet(A.get('mint'), s, keys);
+  assert.equal(s.pans[0], '1200');
+  keys.x();
+  assert.deepEqual(s.logs[0], ['1200', '1200']);
+  assert.equal(s.medals[0], 0);
+  keys.z();
+  click('Suggest split');
+  keys.x();
+  assert.equal(s.medals[0], 1);
+  click('Fresh case');
+  assert.notEqual(s.seeds[0], 3);
+  assert.equal(s.hints[0], 0);
+  assert.deepEqual(s.logs[0], []);
+  assert.equal(s.medals[0], 1);
+  for (const w of ['2200', '120', '1234', '0000', null]) {
+    s.logs[0] = [w];
+    assert.equal(M.valid('mint', s), false);
+  }
+});
+test('mint opposite forgeries can cancel on the same pan or reinforce across pans', () => {
+  const G = require('../arcade/packs/mint.js');
+  assert.equal(G.tilt('1122', [1, -2]), 1);
+  assert.equal(G.tilt('1122', [1, -3]), 2);
+  assert.equal(G.tilt('1122', [3, -1]), 0);
+  const s = M.start.mint(),
+    keys = {};
+  cabinet(A.get('mint'), s, keys);
+  keys.a();
+  keys.ArrowLeft();
+  keys['?']();
+  keys.x();
+  keys.ArrowRight();
+  assert.equal(s.pans[0], '1000');
+  assert.equal(s.logs[9].length, 1);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

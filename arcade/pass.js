@@ -1155,6 +1155,17 @@
     '#83e9fc',
     'fence',
   ]);
+  rows.push([
+    'mint',
+    'The Crooked Mint',
+    'Puzzle',
+    'Find forged coins with a brass balance. Weigh rival theories and expose pairs that cancel each other out.',
+    'cases',
+    10,
+    'Royal Assayer',
+    '#ffcf70',
+    'mint',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

@@ -73,6 +73,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 102 | Letter Ferry. Twenty two-ended word bridges, 249 hand-clued words, direct letter entry, detour detection and shuffled pairs. |
 | 103 | Ridge Rescue. Ten timed helicopter evacuations with a swinging winch, gusts, obstacles, pickup assists and recorded rescue flights. |
 | 104 | Fence Fair. Eight weighted parcel boards, three computer rivals, endgame analysis, same-device play and move-by-move replays. |
+| 105 | The Crooked Mint. Ten deduction cases with single, paired and opposing forgeries, a balance ledger and a split advisor. |
 
 ## First 35 concepts
 

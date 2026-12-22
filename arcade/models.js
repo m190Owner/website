@@ -2,6 +2,14 @@
 (function (root) {
   const games = {};
   const start = {
+    mint: () => ({
+      page: 0,
+      seeds: [3, 0, 6, 9, 4, 18, 7, 12, 34, 64],
+      logs: Array.from({ length: 10 }, () => []),
+      hints: Array(10).fill(0),
+      medals: Array(10).fill(0),
+      pans: [4, 6, 9, 5, 8, 12, 6, 8, 7, 9].map((n) => '0'.repeat(n)),
+    }),
     fence: () => ({
       page: 0,
       local: false,
@@ -1489,6 +1497,31 @@
               new Set(a).size === a.length &&
               a.every((v) => int(v, [16, 23, 23, 30, 30, 39, 39, 39][i % 8])),
           )
+        );
+      case 'mint':
+        return (
+          int(s.page, 9) &&
+          list(s.medals, 10, 2) &&
+          list(s.hints, 10, 1) &&
+          list(s.seeds, 10, 71) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 10 &&
+          Array.isArray(s.pans) &&
+          s.pans.length === 10 &&
+          s.logs.every((a, i) => {
+            const validPan = (w) =>
+              typeof w === 'string' &&
+              w.length === [4, 6, 9, 5, 8, 12, 6, 8, 7, 9][i] &&
+              /^[012]+$/.test(w);
+            return (
+              validPan(s.pans[i]) &&
+              Array.isArray(a) &&
+              a.length <= [2, 2, 2, 3, 3, 3, 3, 4, 4, 5][i] &&
+              a.every(
+                (w) => validPan(w) && w.includes('1') && w.split('1').length === w.split('2').length,
+              )
+            );
+          })
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
