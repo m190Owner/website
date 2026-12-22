@@ -31,9 +31,8 @@ function element(tag, parent, textContent = '') {
   if (parent) parent.append(result);
   return result;
 }
-function cabinet(g, s = M.start[g.id]?.() || {}, bindings = {}) {
-  const frames = [],
-    keys = element('div'),
+function cabinet(g, s = M.start[g.id]?.() || {}, bindings = {}, frames = []) {
+  const keys = element('div'),
     stage = element('div');
   const ctx = {
     beginPath: noop,
@@ -105,6 +104,40 @@ function cabinet(g, s = M.start[g.id]?.() || {}, bindings = {}) {
   };
 }
 for (const g of A.games.filter((g) => g.pack)) test('start and render ' + g.name, () => cabinet(g));
+test('all twelve pearl routes work via aim, cast, lift and saved site selection', () => {
+  let s = M.start.diver();
+  const routes = [
+    [1.17, 210],
+    [3.965, 246],
+    [0.78, 246],
+    [1.755, 186],
+    [4.29, 240],
+    [0.585, 228],
+    [0.715, 240],
+    [3.25, 192],
+    [2.47, 180],
+    [0.26, 240],
+    [6.24, 228],
+    [1.04, 246],
+  ];
+  for (const [i, [angle, delay]] of routes.entries()) {
+    const keys = {},
+      frames = [];
+    const click = cabinet(A.get('diver'), s, keys, frames);
+    // The cabinet already ran 0.4 seconds of the 1.2 rad/s swing.
+    const steps = Math.round((angle - 1.73) / 0.025);
+    for (let n = 0; n < Math.abs(steps); n++) keys[steps > 0 ? 'ArrowRight' : 'ArrowLeft']();
+    click('Cast off');
+    for (let n = 0; n < delay; n += 6) frames[0](0.05);
+    click('Lift now');
+    for (let n = 0; n < 60; n++) frames[0](0.05);
+    assert.equal(s.stamps[i], 2, 'pearl ' + (i + 1));
+    if (i !== 11) click('Continue');
+    s = JSON.parse(JSON.stringify(s));
+    assert.ok(M.valid('diver', s));
+  }
+  assert.deepEqual(s.stamps, Array(12).fill(2));
+});
 test('a private tower accepts old saves, keeps all four design options and renders a full rotation', () => {
   const T = require('../arcade/packs/tower.js'),
     s = M.start.tower(),

@@ -737,6 +737,34 @@ function cover(canvas, id, color) {
     r(100, 83, 40, 12, white);
     sprite([' xxxxx ', ' xxoxx ', '  xxx  ', '   x   ', '  xxx  '], 103, 53, 5, gold);
   }
+  if (id === 'diver') {
+    r(0, 0, w, h, '#116782');
+    for (let i = 0; i < 30; i++) {
+      r(i * 8, 0, 8, 17 + Math.sin(i * 0.52) * 5, '#fca483');
+      dot(4 + ((i * 53) % 230), 24 + ((i * 29) % 92), (i % 3) + 1, '#80ddd5');
+    }
+    r(68, 6, 89, 9, dark);
+    r(79, 15, 66, 7, dark);
+    r(98, 0, 30, 7, white);
+    line(115, 18, 84, 65, white, 2);
+    line(84, 63, 66, 84, gold, 5);
+    line(84, 63, 87, 86, gold, 5);
+    dot(84, 61, 16, dark);
+    dot(84, 61, 13, '#ff864e');
+    r(74, 54, 19, 11, dark);
+    r(76, 56, 9, 6, white);
+    for (const [x, y] of [
+      [149, 81],
+      [201, 49],
+    ]) {
+      dot(x, y + 8, 5, gold);
+      dot(x, y - 4, 11, gold);
+      r(x - 11, y - 4, 22, 12, gold);
+      r(x - 15, y + 5, 30, 4, gold);
+      r(x - 7, y - 8, 4, 8, white);
+    }
+    for (let i = 0; i < 24; i++) r(i * 10, 105 + 6 * Math.sin(i), 10, 22, dark);
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    diver: () => ({ site: 0, stamps: Array(12).fill(0) }),
     museum: () => ({ pieces: Array(12).fill(0), work: 0, drafts: Array(12).fill(0) }),
     roommate: () => ({ choices: '', order: '', round: 0, endings: 0 }),
     npc: () => ({ seed: 0, season: 0, moves: '', won: 0 }),
@@ -540,6 +541,13 @@
         );
       case 'museum':
         return list(s.pieces, 12, 134217727) && int(s.work, 11) && list(s.drafts, 12, 134217727);
+      case 'diver':
+        return (
+          list(s.stamps, 12, 2) &&
+          int(s.site, 11) &&
+          s.stamps.slice(0, s.site).every(Boolean) &&
+          s.stamps.every((x, i) => !x || !i || s.stamps[i - 1])
+        );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
       case 'tilt':

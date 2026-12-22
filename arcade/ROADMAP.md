@@ -24,6 +24,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 53 | You Are the NPC. Three seasons of village life with side quests, repairs and a seven-day fair. |
 | 54 | Something Lives in Your Desktop. Six logic folders, four personalities, optional virtual app memory and a visitor behind m190 OS windows. |
 | 55 | The Museum of You. A 3D arcade history, twelve sculpture restorations and hidden rooms. |
+| 56 | Bell Diver. Twelve current charts with tested pearl routes, tide prediction and replayable casts. |
 
 ## First 35 concepts
 

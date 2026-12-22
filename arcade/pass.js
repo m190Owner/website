@@ -616,6 +616,17 @@
     '#87ebdc',
     'museum',
   ]);
+  rows.push([
+    'diver',
+    'Bell Diver',
+    'Action',
+    'Swing from a research boat, ring submerged bells and ride twisting currents back to the surface.',
+    'dive sites',
+    12,
+    'Lost choir',
+    '#73f2dc',
+    'diver',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
