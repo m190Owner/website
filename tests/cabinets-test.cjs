@@ -9607,6 +9607,137 @@ test('loopline rejects impossible marks, disjoint circuits and blocked stations,
   s.best[11] = 4;
   assert.ok(!M.valid('loopline', s));
 });
+test('sugar clears every tray at par through aim, swap, shoot, load and best replay controls', () => {
+  const G = require('../arcade/packs/sugar.js'),
+    plans = [
+      [72],
+      [184, 178],
+      [192, 170, 66],
+      [155, 207, 151],
+      [192, 72, 38, 184],
+      [181, 207, 155, 26],
+      [45, 151, 76, 184],
+      [181, 65, 38, 60, 63],
+      [60, 60, 60, 56, 60, 185, 64, 189],
+      [147, 182, 46, 40, 39, 182, 151, 135, 60, 184],
+      [26, 95, 222, 146, 215, 140, 74, 155, 195, 151],
+      [45, 86, 166, 26, 19, 60, 71, 198, 56, 147, 183, 60, 60, 60, 181, 181],
+    ],
+    keys = {},
+    frames = [],
+    surfaces = [];
+  let s = M.start.sugar();
+  const load = () => {
+    frames.length = 0;
+    s = JSON.parse(JSON.stringify(s));
+    return cabinet(A.get('sugar'), s, keys, frames, surfaces);
+  };
+  const tick = (n) => {
+    for (let i = 0; i < n; i++) frames[0](0.075);
+  };
+  let click = load(),
+    banks = 0;
+  for (const [k, t] of G.trays.entries()) {
+    const plan = plans[k];
+    let r = G.start(t);
+    assert.deepEqual(G.floating(r.board), []);
+    assert.equal(s.page, k);
+    for (const code of plan) {
+      click = load();
+      const a = (code % 121) - 60;
+      for (let i = 0; i < Math.abs(a); i++) keys[a < 0 ? 'ArrowLeft' : 'ArrowRight']();
+      if (code >= 121) keys.x();
+      keys.f();
+      keys.f();
+      tick(20);
+      r = G.fire(r, code);
+      assert.equal(s.logs[k].at(-1), code);
+      assert.deepEqual(G.replay(t, s.logs[k]), r);
+      assert.deepEqual(G.floating(r.board), []);
+      if (r.path.length > 2) banks++;
+    }
+    assert.equal(G.stars(t, r), 3, t.name);
+    assert.equal(t.par, plan.length);
+    assert.deepEqual(s.best[k], plan);
+    click('Undo');
+    const previous = JSON.stringify(s);
+    click('Best replay');
+    tick(22 * plan.length);
+    click('Stop replay');
+    assert.equal(JSON.stringify(s), previous);
+    click('Next');
+  }
+  assert.ok(banks >= 10);
+});
+test('sugar drag and queue touch, shot cancellation, suspended drops and scouting', () => {
+  const G = require('../arcade/packs/sugar.js'),
+    s = M.start.sugar(),
+    keys = {},
+    frames = [],
+    surfaces = [];
+  const click = cabinet(A.get('sugar'), s, keys, frames, surfaces),
+    c = surfaces[0];
+  const tick = () => {
+    for (let i = 0; i < 22; i++) frames[0](0.075);
+  };
+  c.onpointerdown([32, 644]);
+  c.onpointerdown([413, 625]);
+  click('Undo');
+  tick();
+  assert.equal(s.logs[0].length, 0);
+  c.onpointerdown([250, 100]);
+  c.onpointermove([335, 157]);
+  c.onpointerup();
+  c.onpointerdown([413, 625]);
+  tick();
+  assert.deepEqual(s.best[0], [72]);
+  const r = G.replay(G.trays[0], s.best[0]);
+  assert.equal(r.fallen, 3);
+  assert.equal(r.burst.length, 6);
+  keys.n();
+  click('Scout');
+  click('Shoot');
+  tick();
+  click('Scout');
+  click('Shoot');
+  tick();
+  assert.equal(s.best[1].length, 2);
+});
+test('sugar all 121 angles respect the rails, valid sockets and swap supply', () => {
+  const G = require('../arcade/packs/sugar.js');
+  for (const t of G.trays) {
+    const r = G.start(t);
+    for (let i = 0; i < 121; i++) {
+      const a = G.fire(r, i),
+        b = G.fire(r, i + 121);
+      assert.equal(a.color, r.queue[0]);
+      assert.equal(b.color, r.queue[1]);
+      assert.equal(b.queue[0], r.queue[0]);
+      assert.deepEqual(a.path, b.path);
+      assert.ok(a.path.every(([x, y]) => x >= 49.999 && x <= 450.001 && y >= 61.999 && y <= 557));
+      if (a.at !== -1) {
+        assert.equal(t.board[a.at], 0);
+        assert.ok(G.spots[a.at].x <= 450);
+      }
+      assert.deepEqual(G.floating(a.board), []);
+    }
+    assert.equal(G.fire({ ...r, queue: [1] }, 121), null);
+    assert.equal(G.fire(r, 242), null);
+  }
+});
+test('sugar handles an empty queue, a blocked shot and invalid records', () => {
+  const G = require('../arcade/packs/sugar.js'),
+    s = M.start.sugar();
+  const r = G.start(G.trays[0]);
+  assert.equal(G.fire({ ...r, queue: [1] }, 60).status, 'Empty');
+  assert.equal(G.fire({ ...r, board: Array(90).fill(1) }, 60).status, 'Full');
+  s.logs[0] = [1, 2, 3, 121];
+  assert.equal(M.valid('sugar', s), false);
+  s.logs[0][3] = 120;
+  assert.ok(M.valid('sugar', s));
+  s.best[11] = [242];
+  assert.equal(M.valid('sugar', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

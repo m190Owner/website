@@ -1925,6 +1925,17 @@
     '#ffb45c',
     'loopline',
   ]);
+  rows.push([
+    'sugar',
+    'Sugar Switch',
+    'Action',
+    'Bank sweets off the rails, swap flavors and send entire clusters tumbling in one shot.',
+    'stars',
+    24,
+    'Sugar Rush',
+    '#ff83aa',
+    'sugar',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

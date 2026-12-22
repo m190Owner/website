@@ -2,6 +2,11 @@
 (function (root) {
   const games = {};
   const start = {
+    sugar: () => ({
+      page: 0,
+      logs: Array.from({ length: 12 }, () => []),
+      best: Array.from({ length: 12 }, () => []),
+    }),
     loopline: () => ({
       page: 0,
       logs: Array.from({ length: 12 }, () => []),
@@ -2904,6 +2909,23 @@
           s.logs.length === 12 &&
           s.logs.every(
             (v, i) => Array.isArray(v) && v.length <= 300 && v.every((n) => int(n, i < 4 ? 71 : 119)),
+          )
+        );
+      case 'sugar':
+        return (
+          int(s.page, 11) &&
+          [s.logs, s.best].every(
+            (arr) =>
+              Array.isArray(arr) &&
+              arr.length === 12 &&
+              arr.every(
+                (a, i) =>
+                  Array.isArray(a) &&
+                  a.length <= [4, 8, 12, 12, 11, 14, 16, 12, 12, 16, 17, 24][i] &&
+                  a.every((c, j) =>
+                    int(c, j + 1 === [4, 8, 12, 12, 11, 14, 16, 12, 12, 16, 17, 24][i] ? 120 : 241),
+                  ),
+              ),
           )
         );
       case 'sand':

@@ -143,6 +143,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 172 | Pocket Theatre. Twelve marionette plays, shared strings, mirror marks, shortest-path hints and performances you can replay. Backup checks cover 169–172 and Dewdrop Drift. |
 | 173 | Cloudbank. Five linked weather tanks, twelve weather phases, protected stock, a growing valley, sixteen projects and up to twelve hours of offline production. |
 | 174 | Loopline. Twelve tram puzzles with independently checked unique solutions, reversible track and exclusion marks, station diagnostics, route coaching and per-district saves. |
+| 175 | Sugar Switch. Twelve candy trays, wall rebounds, hanging clusters, a two-shot scout, reversible shots and best-line replays. |
 
 ## First 35 concepts
 

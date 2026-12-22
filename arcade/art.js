@@ -3222,6 +3222,22 @@ function cover(canvas, id, color) {
     for (let i = 0; i < 3; i++) r(52 + i * 13, 12, 9, 13, dark);
     return;
   }
+  if (id === 'sugar') {
+    r(0, 0, 240, 120, '#332446');
+    for (let i = 0; i < 12; i++) r(i * 20, 0, 20, 6, i % 2 ? pink : white);
+    for (let row = 0; row < 4; row++)
+      for (let j = 0; j < 10 - row; j++) {
+        if (row > 1 && j > 1 && j < 6) continue;
+        const x = 12 + j * 24 + row * 12,
+          y = 18 + row * 20;
+        dot(x, y, 11, [pink, blue, gold, lime][(row + Math.floor(j / 3)) % 4]);
+        dot(x - 4, y - 4, 3, white);
+      }
+    for (let i = 0; i < 6; i++) dot(125 + i * 7, 91 - i * 7, 2, white);
+    dot(110, 106, 13, pink);
+    dot(106, 101, 3, white);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
