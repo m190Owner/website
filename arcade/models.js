@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    beaver: () => ({
+      page: 0,
+      logs: Array(10).fill(''),
+      finished: Array(10).fill(0),
+      best: Array(10).fill(0),
+    }),
     skyhook: () => ({
       page: 0,
       auto: true,
@@ -1068,6 +1074,15 @@
                 );
               }),
           )
+        );
+      case 'beaver':
+        return (
+          int(s.page, 9) &&
+          list(s.finished, 10, 1) &&
+          list(s.best, 10, 120) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 10 &&
+          s.logs.every((v) => typeof v === 'string' && /^[0-z]{0,120}$/.test(v))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

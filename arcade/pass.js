@@ -902,6 +902,17 @@
     '#ffcf80',
     'skyhook',
   ]);
+  rows.push([
+    'beaver',
+    'The Beaver Bureau',
+    'Strategy',
+    'Place dams and divert the spring flood. Fill every pond, keep the lodges dry and save ten river valleys.',
+    'valleys',
+    10,
+    'River engineer',
+    '#89ead6',
+    'beaver',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

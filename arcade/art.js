@@ -1306,6 +1306,34 @@ function cover(canvas, id, color) {
     line(161, 60, 173, 50, dark);
     return;
   }
+  if (id === 'beaver') {
+    r(0, 0, 240, 120, '#235166');
+    for (let i = 0; i < 32; i++)
+      r((i * 73) % 240, (i * 39) % 120, 7 + (i % 12), 2, i % 3 ? blue : white);
+    for (let x of [0, 214]) for (let i = 0; i < 5; i++) dot(x + i * 5, (i * 37) % 120, 17, '#45815e');
+    const fur = '#ae5e36',
+      snout = '#edb375';
+    for (let x of [93, 147]) {
+      dot(x, 31, 12, fur);
+      dot(x, 31, 7, dark);
+    }
+    dot(120, 54, 38, fur);
+    for (let x of [102, 138]) {
+      dot(x, 45, 6, dark);
+      r(x - 3, 41, 3, 4, white);
+      dot((x + 120) / 2, 63, 13, snout);
+    }
+    dot(120, 55, 8, dark);
+    r(111, 69, 8, 16, white);
+    r(121, 69, 8, 16, white);
+    for (let i = 0; i < 3; i++) {
+      line(36, 82 + 13 * i, 200, 98 + 8 * i, '#753e30', 14);
+      line(36, 78 + i * 13, 200, 94 + 8 * i, snout, 3);
+      dot(36, 82 + 13 * i, 7, gold);
+    }
+    for (let x of [88, 149]) dot(x, 87, 9, fur);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

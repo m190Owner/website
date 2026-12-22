@@ -50,6 +50,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 79 | Print Run. Twelve layered ink puzzles, shortest alignments, swipe controls and a three-canvas studio for custom challenges. |
 | 80 | Bramble Crown. Eight orchard duels against three computer rivals, tactical planting previews and local two-player saves. |
 | 81 | Skyhook Express. Ten pendulum crossings with mail pickups, optional catch pauses, fine timing and best-run replays. |
+| 82 | The Beaver Bureau. Ten river valleys with live water forecasts, split channels, dam planning and animated flood releases. |
 
 ## First 35 concepts
 

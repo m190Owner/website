@@ -1209,6 +1209,105 @@ test('A reload in the air keeps the landing, drops impossible ghosts and rejects
     assert.equal(M.valid('skyhook', s), false);
   }
 });
+test('beaver forecasts conserve all water and send odd fork remainders left', () => {
+  const G = require('../arcade/packs/beaver.js'),
+    sum = (row) => row.reduce((a, b) => a + b, 0);
+  assert.deepEqual(
+    G.flow({ source: [0, 0, 5, 0, 0], gates: [0, 0, 3, 0, 0] }, [0, 0, 0, 0, 0]).out,
+    [0, 3, 0, 2, 0],
+  );
+  for (let i = 0; i < 10; i++) {
+    const p = G.valley(i),
+      empty = p.gates.map(() => 0),
+      solution = G.solve(p, empty);
+    assert.ok(G.report(p, solution).won);
+    for (const board of [empty, solution, empty.map((_, j) => (j < p.budget ? 1 : 0))]) {
+      const r = G.report(p, board);
+      r.loss.forEach((n, y) =>
+        assert.equal(sum(r.rows[y]), n + sum(r.rows[y + 1]) + sum(r.held.slice(y * 5, y * 5 + 5))),
+      );
+    }
+  }
+});
+test('beaver builders can earn gold on all ten maps after reloading every dam and undo a release', () => {
+  const G = require('../arcade/packs/beaver.js'),
+    keys = {},
+    surfaces = [],
+    frames = [];
+  let s = M.start.beaver();
+  let click = cabinet(A.get('beaver'), s, keys, frames, surfaces);
+  for (let i = 0; i < 10; i++) {
+    const p = G.valley(i),
+      b = G.solve(
+        p,
+        p.gates.map(() => 0),
+      );
+    for (const [j, d] of b.entries())
+      if (d) {
+        keys[d]();
+        surfaces
+          .at(-1)
+          .onpointerdown([90 + (j % 5) * 112, 91 + (Math.floor(j / 5) * 354) / (p.gates.length / 5)]);
+        s = JSON.parse(JSON.stringify(s));
+        click = cabinet(A.get('beaver'), s, keys, frames, surfaces);
+      }
+    assert.equal(s.best[i], 0);
+    keys.f();
+    if (i % 2) keys.f();
+    else for (let t = 0; t < 42; t++) frames.at(-1)(0.08);
+    assert.equal(s.best[i], p.budget);
+    assert.equal(s.finished[i], 1);
+    keys.z();
+    assert.equal(s.finished[i], 0);
+    keys.h();
+    keys.x();
+    keys.f();
+    keys.f();
+    assert.equal(s.finished[i], 1);
+    keys.n();
+  }
+  click('Rebuild');
+  assert.equal(s.finished[9], 0);
+  assert.equal(s.best.filter(Boolean).length, 10);
+});
+test('beaver inspection, dam limits, impossible plans, wrong turns and bad saves', () => {
+  const G = require('../arcade/packs/beaver.js'),
+    keys = {},
+    s = M.start.beaver(),
+    click = cabinet(A.get('beaver'), s, keys);
+  keys.i();
+  keys.x();
+  assert.equal(s.logs[0], '');
+  keys[2]();
+  keys.x();
+  keys.ArrowLeft();
+  keys.x();
+  assert.equal(s.logs[0].length, 1);
+  assert.equal(G.solve(G.valley(0), G.replay(G.valley(0), s.logs[0]).board), null);
+  keys.f();
+  keys.n();
+  keys.z();
+  keys.f();
+  assert.equal(s.page, 0);
+  assert.equal(s.best[0], 0);
+  keys.h();
+  keys.x();
+  keys.h();
+  keys.x();
+  keys.f();
+  keys.f();
+  assert.equal(s.best[0], 3);
+  click('Rebuild');
+  keys.x();
+  click('Clear');
+  assert.ok(s.logs[0]);
+  click('Confirm clear');
+  assert.equal(s.logs[0], '');
+  for (const bad of ['x'.repeat(121), '!', null]) {
+    s.logs[0] = bad;
+    assert.equal(M.valid('beaver', s), false);
+  }
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();
