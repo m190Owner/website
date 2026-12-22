@@ -7691,6 +7691,108 @@ test('vowels pointer input, swapping, assists and replay respect stock and clean
   s.history[0] = ['BROKEN'];
   assert.ok(!M.valid('vowels', s));
 });
+test('claw shows can all be packed at full marks with frozen aiming and a reload during every drop', () => {
+  const G = require('../arcade/packs/claw.js'),
+    keys = {},
+    surfaces = [],
+    frames = [];
+  let s = M.start.claw(),
+    click;
+  function mount() {
+    frames.length = 0;
+    click = cabinet(A.get('claw'), s, keys, frames, surfaces);
+  }
+  mount();
+  for (let k = 0; k < 10; k++) {
+    if (k) click('Next show');
+    let tick = k ? 0 : 24;
+    for (const ch of G.shows[k][6]) {
+      const id = +ch,
+        lane = id >> 2;
+      keys.p();
+      if (s.logs[k].length) tick = (tick + 24) % G.cycle;
+      let i = 0;
+      while (!G.shot(k, id, tick, lane).center) {
+        keys.ArrowRight();
+        tick = (tick + 2) % G.cycle;
+        assert.ok(++i < 600);
+      }
+      keys[lane + 1]();
+      keys[lane + 1]();
+      assert.equal(s.logs[k].at(-1), tick + G.cycle * lane);
+      tick = (tick + G.travel(lane) + 56) % G.cycle;
+      s = JSON.parse(JSON.stringify(s));
+      mount();
+    }
+    assert.equal(s.best[k], 160);
+    keys[1]();
+    assert.equal(s.logs[k].length, 4);
+    click('Retry show');
+    assert.equal(s.logs[k].length, 0);
+    assert.equal(s.best[k], 160);
+  }
+});
+test('claw timing offers multiple catch windows, centered hits and an accurate lead forecast for each prize', () => {
+  const G = require('../arcade/packs/claw.js');
+  for (const [k, show] of G.shows.entries()) {
+    assert.equal(new Set(show[6]).size, 4);
+    for (const ch of show[6]) {
+      const id = +ch,
+        lane = id >> 2;
+      let run = 0,
+        longest = 0,
+        starts = 0,
+        centers = 0;
+      for (let t = 0; t < G.cycle; t++) {
+        const a = G.shot(k, id, t, lane);
+        assert.ok(Math.abs(a.gap - (a.end - G.prize(k, id, t + G.travel(lane)))) < 1e-6);
+        assert.equal(a.hit, Math.abs(a.gap) <= show[5]);
+        assert.ok(!G.shot(k, id, t, 1 - lane).hit);
+        if (a.center) centers++;
+        if (a.hit) {
+          if (!run) starts++;
+          longest = Math.max(longest, ++run);
+        } else run = 0;
+      }
+      assert.ok(starts >= 4 && longest >= 12 && centers >= 12);
+    }
+  }
+});
+test('claw shelf taps resolve once, respect the six drop cap and keep separate show saves', () => {
+  const G = require('../arcade/packs/claw.js'),
+    keys = {},
+    surfaces = [],
+    frames = [],
+    s = M.start.claw(),
+    click = cabinet(A.get('claw'), s, keys, frames, surfaces),
+    tap = (y) => surfaces[0].onpointerdown([347, y]);
+  keys.s();
+  keys.f();
+  keys.p();
+  assert.ok(s.spot && s.slow);
+  tap(35);
+  assert.equal(s.logs[0].length, 0);
+  for (let i = 0; i < 6; i++) {
+    tap(360);
+    tap(211);
+    for (let j = 0; j < 26; j++) frames[0](0.08);
+    assert.equal(s.logs[0].length, i + 1);
+  }
+  tap(220);
+  assert.equal(s.logs[0].length, 6);
+  assert.equal(s.best[0], 0);
+  assert.ok(G.read(0, s.logs[0]).last.wrong);
+  click('Previous');
+  tap(210);
+  click('Next show');
+  assert.equal(s.logs[9].length, 1);
+  assert.equal(s.logs[0].length, 6);
+  click('Retry show');
+  tap(225);
+  assert.ok(G.read(0, s.logs[0]).last.gap < 0);
+  s.logs[0][0] = 2400;
+  assert.ok(!M.valid('claw', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

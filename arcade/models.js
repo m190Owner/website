@@ -2,6 +2,13 @@
 (function (root) {
   const games = {};
   const start = {
+    claw: () => ({
+      page: 0,
+      slow: false,
+      spot: false,
+      logs: Array.from({ length: 10 }, () => []),
+      best: Array(10).fill(0),
+    }),
     vowels: () => ({
       page: 0,
       drafts: [6, 7, 8, 8, 9, 8, 9, 8, 12, 9, 12, 10, 10, 12, 11, 10, 11, 9, 10, 11, 11, 12, 13, 11].map(
@@ -2538,6 +2545,16 @@
                   /^[AEIOU-]+$/.test(t),
               ),
           )
+        );
+      case 'claw':
+        return (
+          int(s.page, 9) &&
+          typeof s.slow === 'boolean' &&
+          typeof s.spot === 'boolean' &&
+          list(s.best, 10, 160) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 10 &&
+          s.logs.every((v) => Array.isArray(v) && v.length <= 6 && v.every((m) => int(m, 2399)))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

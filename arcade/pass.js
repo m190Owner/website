@@ -1727,6 +1727,17 @@
     '#ffcf78',
     'vowels',
   ]);
+  rows.push([
+    'claw',
+    'Claw Parade',
+    'Action',
+    'Lead a swinging claw over two moving shelves to pack four plush toys in six drops.',
+    'points',
+    480,
+    'Plush Collector',
+    '#ffbd85',
+    'claw',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

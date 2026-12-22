@@ -2801,6 +2801,29 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'claw') {
+    r(8, 10, 224, 100, '#3f315e');
+    r(12, 14, 216, 92, '#201d42');
+    for (let i = 0; i < 15; i++) dot(22 + 14 * i, 21, 2, i % 2 ? gold : pink);
+    r(14, 97, 212, 6, pink);
+    r(14, 28, 212, 4, '#867ab6');
+    r(104, 26, 32, 10, gold);
+    r(118, 34, 4, 13, white);
+    for (const [i, col] of [blue, lime, pink, gold, white].entries()) {
+      const x = 40 + i * 40,
+        y = i === 2 ? 67 : 82;
+      for (const d of [-1, 1]) dot(x + d * 11, y - 11, 6, col);
+      dot(x, y, 15, col);
+      for (const d of [-1, 1]) dot(x + d * 6, y - 1, 2, dark);
+      dot(x, y + 4, 2, dark);
+    }
+    for (const d of [-1, 1]) {
+      line(120, 46, 120 + d * 22, 58, white, 4);
+      line(120 + d * 22, 58, 120 + d * 17, 74, white, 4);
+    }
+    dot(120, 46, 5, pink);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
