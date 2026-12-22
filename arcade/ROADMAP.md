@@ -43,6 +43,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 72 | Magnet League. Ten rinks with magnetic deflection, moving gates, bank bonuses, a shot trace and local matches. |
 | 73 | The Velvet Job. Ten gallery heists with patrol forecasts, timed blackouts, optional crowns and route advice. |
 | 74 | Clockwork Koi. Twelve articulated fish puzzles with turn previews, shortest-route hints and gold scores. |
+| 75 | Skyline Auction. Twenty-four seven-round deals across eight cities with rival bids, city bonuses and a score ledger. |
 
 ## First 35 concepts
 

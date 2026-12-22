@@ -83,7 +83,7 @@ function cabinet(g, s = M.start[g.id]?.() || {}, bindings = {}, frames = [], sur
       dot: noop,
       bg: noop,
       line: noop,
-      text: noop,
+      text: (value) => assert.doesNotMatch(String(value), /\b(?:undefined|NaN)\b/, g.name + ' display'),
     }),
   };
   require('../arcade/packs/' + g.pack + '.js')[g.id](u);
@@ -540,6 +540,115 @@ test('Clockwork Koi handles a blocked preview, hint, undo, rewind and malformed 
     s.paths[4] = bad;
     assert.equal(M.valid('koi', s), false);
   }
+});
+test('Skyline Auction wins all 24 deals with finite scores, spent cards and resumable bidding', () => {
+  const B = require('../arcade/packs/bids.js'),
+    keys = {},
+    surfaces = [];
+  const plans = [
+    '940ad8c',
+    'bc06938',
+    '948c03d',
+    '08956b3',
+    '10c9436',
+    '05268a4',
+    'a694715',
+    '59ab016',
+    'a0b152d',
+    '024c386',
+    '21c03db',
+    '179cabd',
+    'ab01cd9',
+    '01256b3',
+    '8237c46',
+    '3487c62',
+    'c02683b',
+    '0859a4d',
+    '7382cb6',
+    '7b859a6',
+    '2a748cd',
+    '7a41596',
+    '30c6124',
+    '09d14ac',
+  ];
+  let s = M.start.bids();
+  cabinet(A.get('bids'), s, keys, [], surfaces);
+  for (const [i, plan] of plans.entries()) {
+    const city = Math.floor(i / 3),
+      deal = i % 3;
+    assert.equal(s.page, city);
+    assert.equal(s.deal, deal);
+    let r = B.opening(city, deal);
+    for (const [j, c] of [...plan].entries()) {
+      const n = parseInt(c, 16),
+        k = +(n >= 7),
+        v = n % 7,
+        proj = B.projection(r),
+        forecast = B.rival(r);
+      assert.ok(forecast.bid >= forecast.min && forecast.bid <= forecast.max);
+      surfaces.at(-1).onpointerdown([80 + k * 340, 303]);
+      keys[v]();
+      keys.x();
+      assert.equal(s.logs[i], plan.slice(0, j + 1));
+      const before = r;
+      r = B.play(r, k, v);
+      assert.equal(B.result(r) - B.result(before), proj[0][r.last.ours] - proj[1][1 - r.last.ours]);
+      assert.equal(B.play(r, k, v), null);
+      assert.ok(!r.other.includes(forecast.bid));
+      if (j === 3) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('bids'), s, keys, [], surfaces);
+        keys.s();
+        keys.s();
+      }
+    }
+    assert.equal(B.result(r), s.best[i]);
+    assert.ok(s.best[i] > 0);
+    assert.equal(r.hand.length, 0);
+    keys.x();
+    assert.equal(s.logs[i], plan);
+    keys.d();
+    if (deal === 2) keys.ArrowRight();
+  }
+});
+test('Auction tie priority alternates and split picks spend cards without a contest', () => {
+  const B = require('../arcade/packs/bids.js'),
+    s = B.opening(0),
+    r = B.rival(s),
+    one = B.play(s, r.pick, r.bid);
+  assert.equal(one.last.ours, r.pick);
+  assert.equal(one.tie, false);
+  const two = B.rival(one),
+    t = B.play(one, two.pick, two.bid);
+  assert.equal(t.last.ours, 1 - two.pick);
+  assert.equal(t.tie, true);
+  const split = B.play(s, 1 - r.pick, 0);
+  assert.equal(split.last.split, true);
+  assert.equal(split.last.ours, 1 - r.pick);
+  assert.equal(split.hand.length, 6);
+  const keys = {},
+    v = M.start.bids();
+  cabinet(A.get('bids'), v, keys);
+  keys.x();
+  assert.equal(v.logs[0], '');
+  keys.b();
+  keys[2]();
+  keys.x();
+  keys.z();
+  assert.equal(v.logs[0], '');
+  for (const log of ['07', '11', 'f', '12345678', 25]) {
+    v.logs[0] = log;
+    assert.equal(M.valid('bids', v), false);
+  }
+});
+test('All eight skyline bonuses count only the correct neighbours, sets and record heights', () => {
+  const B = require('../arcade/packs/bids.js');
+  const r = [0, 5, 0, 11, 3, 4, 9];
+  assert.deepEqual(B.tally(0, r).detail, [15, 12, 6, 6]);
+  assert.deepEqual(
+    B.districts.map((_, i) => B.tally(i, r).detail[3]),
+    [6, 8, 6, 10, 4, 10, 12, 10],
+  );
 });
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');

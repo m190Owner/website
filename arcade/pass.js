@@ -825,6 +825,17 @@
     '#79ead2',
     'koi',
   ]);
+  rows.push([
+    'bids',
+    'Skyline Auction',
+    'Strategy',
+    'Bid against three rival builders. Spend seven cards to shape a skyline, earn city bonuses and win the contract.',
+    'deals',
+    24,
+    'City planner',
+    '#8fc4ff',
+    'bids',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

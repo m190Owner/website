@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    bids: () => ({ page: 0, deal: 0, logs: Array(24).fill(''), best: Array(24).fill(0) }),
     koi: () => ({ page: 0, paths: Array(12).fill(''), best: Array(12).fill(0) }),
     velvet: () => ({
       page: 0,
@@ -923,6 +924,20 @@
           Array.isArray(s.paths) &&
           s.paths.length === 12 &&
           s.paths.every((log) => typeof log === 'string' && /^[a-t]{0,150}$/.test(log))
+        );
+      case 'bids':
+        return (
+          int(s.page, 7) &&
+          int(s.deal, 2) &&
+          list(s.best, 24, 100) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 24 &&
+          s.logs.every(
+            (log) =>
+              typeof log === 'string' &&
+              /^[0-9a-d]{0,7}$/.test(log) &&
+              new Set([...log].map((c) => parseInt(c, 16) % 7)).size === log.length,
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
