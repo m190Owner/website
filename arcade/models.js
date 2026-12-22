@@ -2,6 +2,14 @@
 (function (root) {
   const games = {};
   const start = {
+    loom: () => ({
+      page: 0,
+      records: Array(12).fill(0),
+      logs: Array(12).fill(''),
+      gold: 0,
+      help: 0,
+      plain: false,
+    }),
     beats: () => ({
       page: 0,
       records: Array(12).fill(0),
@@ -683,6 +691,22 @@
           Array.isArray(s.song) &&
           s.song.length === 4 &&
           s.song.every((v) => typeof v === 'string' && /^[01]{16}$/.test(v))
+        );
+      case 'loom':
+        return (
+          int(s.page, 11) &&
+          list(s.records, 12, 200) &&
+          s.records.every((x, i) => !x || !i || s.records[i - 1]) &&
+          s.page <= s.records.filter(Boolean).length &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 12 &&
+          s.logs.every(
+            (log) =>
+              typeof log === 'string' && log.length % 2 === 0 && /^[A-FHJK-PRT-Y]{0,400}$/.test(log),
+          ) &&
+          int(s.gold, (1 << s.records.filter(Boolean).length) - 1) &&
+          int(s.help, 4095) &&
+          typeof s.plain === 'boolean'
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

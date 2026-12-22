@@ -31,7 +31,7 @@ function element(tag, parent, textContent = '') {
   if (parent) parent.append(result);
   return result;
 }
-function cabinet(g, s = M.start[g.id]?.() || {}, bindings = {}, frames = []) {
+function cabinet(g, s = M.start[g.id]?.() || {}, bindings = {}, frames = [], surfaces = []) {
   const keys = element('div'),
     stage = element('div');
   const ctx = {
@@ -76,7 +76,7 @@ function cabinet(g, s = M.start[g.id]?.() || {}, bindings = {}, frames = []) {
       return b;
     },
     canvas: () => ({
-      c: element('canvas', stage),
+      c: (surfaces[surfaces.length] = element('canvas', stage)),
       ctx,
       point: (e) => e,
       rect: noop,
@@ -104,6 +104,71 @@ function cabinet(g, s = M.start[g.id]?.() || {}, bindings = {}, frames = []) {
   };
 }
 for (const g of A.games.filter((g) => g.pack)) test('start and render ' + g.name, () => cabinet(g));
+test('every Word Loom board fits all six clues and reaches the swap lower bound by pointer', () => {
+  const { boards, cells, groups, replay, clue } = require('../arcade/packs/loom.js');
+  let s = M.start.loom();
+  const seen = new Set();
+  for (const [i, b] of boards.entries()) {
+    const frames = [],
+      surfaces = [];
+    const click = cabinet(A.get('loom'), s, {}, frames, surfaces);
+    assert.equal(cells.filter((k) => b.start[k] !== b.solution[k]).length, 2 * b.par);
+    assert.equal([...b.start].sort().join(''), [...b.solution].sort().join(''));
+    for (const [j, g] of groups.entries()) {
+      assert.equal(g.map((k) => b.solution[k]).join(''), b.words[j]);
+      assert.ok(b.clues[j].length > 5);
+      seen.add(b.words[j]);
+    }
+    for (let n = 0; n < b.par; n++) {
+      const before = replay(b, s.logs[i]);
+      const a = cells.find((k) => before[k] !== b.solution[k]);
+      const other = clue(b, before, a);
+      for (const k of [a, other]) surfaces[0].onclick([100 + (k % 5) * 78, 55 + Math.floor(k / 5) * 76]);
+      frames[0](0.05);
+      assert.equal(s.logs[i].length, 2 * n + 2);
+    }
+    assert.equal(s.records[i], b.par);
+    assert.equal(s.gold, (2 << i) - 1);
+    if (i < 11) click('Next quilt ›');
+    s = JSON.parse(JSON.stringify(s));
+    assert.ok(M.valid('loom', s));
+  }
+  assert.equal(seen.size, 72);
+});
+test('loom shows one gold underline per spare copy and accepts no swaps into blank cells', () => {
+  const { boards, tone, replay } = require('../arcade/packs/loom.js');
+  const b = boards[0],
+    row = 'UUGXX' + b.start.slice(5);
+  assert.equal(tone(b, row, 0, 0), 'off');
+  assert.equal(tone(b, row, 1, 0), 'fixed');
+  assert.equal(tone(b, row, 2, 0), 'near');
+  const s = M.start.loom();
+  s.logs[0] = 'AG';
+  assert.equal(replay(b, s.logs[0]), null);
+  assert.ok(!M.valid('loom', s));
+  s.logs[0] = 'A';
+  assert.ok(!M.valid('loom', s));
+});
+test('keyboard hints fix misplaced tiles, preserve prior records and disqualify only that attempt', () => {
+  const s = M.start.loom(),
+    keys = {};
+  const click = cabinet(A.get('loom'), s, keys);
+  keys.x();
+  keys.ArrowRight();
+  keys.x();
+  assert.equal(s.logs[0], 'AB');
+  keys.z();
+  assert.equal(s.logs[0], '');
+  keys.h();
+  keys.x();
+  keys.h();
+  keys.x();
+  assert.equal(s.records[0], 2);
+  assert.equal(s.gold, 0);
+  click('Remix');
+  assert.equal(s.records[0], 2);
+  assert.equal(s.help, 0);
+});
 test('all twelve drum charts have attainable pars, including reverse tape and saved progress', () => {
   const { tracks, hint, matches } = require('../arcade/packs/beats.js');
   let s = M.start.beats();

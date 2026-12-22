@@ -860,6 +860,21 @@ function cover(canvas, id, color) {
       dot(j, 105, 4, white);
     }
   }
+  if (id === 'loom') {
+    r(0, 0, w, h, '#17233c');
+    for (let i = 0; i < 5; i++)
+      for (let j = 0; j < 5; j++) {
+        if (i % 2 && j % 2) continue;
+        const x = 62 + i * 24,
+          y = 2 + j * 24;
+        r(x, y, 22, 21, (i + j) % 2 ? white : '#94e9bd');
+        txt(['GUEST', 'R A R', 'ANGLE', 'N L E', 'DRESS'][j][i], x + 11, y + 16, 16, dark);
+      }
+    for (let i = 0; i < 5; i++) {
+      line(18, 14 + i * 22, 49, 14 + i * 22, pink, 3);
+      line(193, 14 + i * 22, 224, 14 + i * 22, gold, 3);
+    }
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

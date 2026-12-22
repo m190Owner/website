@@ -682,6 +682,17 @@
     '#ff87c7',
     'beats',
   ]);
+  rows.push([
+    'loom',
+    'Word Loom',
+    'Puzzle',
+    'Trade letter tiles to stitch six crossing words into a single quilt. Solve 72 clues and aim for a perfect weave.',
+    'quilts',
+    12,
+    'Wordsmith',
+    '#afa0fe',
+    'loom',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
