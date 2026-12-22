@@ -266,6 +266,92 @@ test('every valve arrangement can recover by turning each dial from top to botto
     assert.ok(a.valves.every((n) => !n));
   }
 });
+test('Magnet League awards gold on all ten rinks using pointer aim, keys and both playback speeds', () => {
+  const R = require('../arcade/packs/rink.js');
+  let s = M.start.rink();
+  const keys = {},
+    frames = [],
+    surfaces = [];
+  cabinet(A.get('rink'), s, keys, frames, surfaces);
+  for (const [i, [a, p, d]] of R.solutions.entries()) {
+    let theta = (a * Math.PI) / 180;
+    surfaces.at(-1).onpointerdown([84 + 60 * Math.cos(theta), 210 + 60 * Math.sin(theta)]);
+    for (let j = 0; j < Math.abs(p - 6); j++) keys[p > 6 ? 'ArrowRight' : 'ArrowLeft']();
+    for (let j = 0; j < d; j++) keys.d();
+    assert.deepEqual(s.aim[i], [a, p, d]);
+    keys.h();
+    keys.t();
+    keys.x();
+    if (i % 2) keys.f();
+    else for (let j = 0; j < 90; j++) frames.at(-1)(0.08);
+    assert.equal(s.gold, (2 << i) - 1);
+    assert.equal(s.won, s.gold);
+    assert.equal(s.best[i], R.simulate(i, a, p, d).score);
+    s = JSON.parse(JSON.stringify(s));
+    cabinet(A.get('rink'), s, keys, frames, surfaces);
+    if (i < 9) keys.n();
+  }
+});
+test('Magnet League local rounds wrap, reject copied shots and resume without changing solo medals', () => {
+  const R = require('../arcade/packs/rink.js'),
+    keys = {};
+  let s = M.start.rink();
+  s.page = 9;
+  let click = cabinet(A.get('rink'), s, keys);
+  click('Local match');
+  const totals = [0, 0];
+  for (let j = 0; j < 6; j++) {
+    if (j % 2) {
+      keys.x();
+      keys.f();
+      assert.equal(s.match.shots.length, j);
+      keys.ArrowUp();
+    }
+    keys.x();
+    keys.f();
+    keys.f();
+    assert.equal(s.match.shots.length, j + 1);
+    assert.deepEqual(s.match.aim, [0, 6, 0]);
+    totals[j % 2] += R.simulate((9 + Math.floor(j / 2)) % 10, j % 2 ? -2 : 0, 6, 0).score;
+    assert.deepEqual(R.standings(s.match), totals);
+    if (!j) {
+      click('New match');
+      assert.equal(s.match.shots.length, 1);
+      click('Next shot');
+    }
+    s = JSON.parse(JSON.stringify(s));
+    click = cabinet(A.get('rink'), s, keys);
+  }
+  keys.x();
+  keys.f();
+  assert.equal(s.match.shots.length, 6);
+  assert.equal(s.won, 0);
+  assert.equal(s.gold, 0);
+  click('Solo');
+  keys.b();
+  click('Local match');
+  assert.equal(s.match.home, 9);
+  click('New match');
+  assert.equal(s.match.home, 8);
+  assert.deepEqual(s.match.shots, []);
+});
+test('Magnet League gate markers use the same clock as the puck and reject invalid saves', () => {
+  const R = require('../arcade/packs/rink.js');
+  for (const [i, shot] of R.solutions.entries()) {
+    const f = R.simulate(i, ...shot);
+    for (const [x, y] of f.path) assert.ok(x >= 36 && x <= 700 && y >= 48 && y <= 372);
+    for (const [j, h] of f.crossings.entries())
+      assert.ok(Math.abs(h.y - h.delta - R.gateY(R.arenas[i][1][j], h.n / 120 + shot[2] / 4)) < 1e-8);
+  }
+  const s = M.start.rink();
+  for (const shot of [[1, 6, 1], [70, 6, 0], [0, 11, 2], [0, 0, 0], [0, 2, 8], null]) {
+    s.match.shots = [shot];
+    assert.equal(M.valid('rink', s), false);
+  }
+  s.match.shots = [];
+  s.gold = 1;
+  assert.equal(M.valid('rink', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

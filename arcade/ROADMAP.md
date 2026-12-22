@@ -40,6 +40,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 69 | Lobby Rush. Ten hotel schedules with luggage limits, shortest-time gold routes, undo and dispatch advice. |
 | 70 | Crater Courier. Ten lunar deliveries with trajectory previews, fuel medals, wind, rewind and flight recordings. |
 | 71 | The Rainkeeper’s Attic. Five illustrated rooms, a clue journal, three mechanical puzzles and four reversible endings. |
+| 72 | Magnet League. Ten rinks with magnetic deflection, moving gates, bank bonuses, a shot trace and local matches. |
 
 ## First 35 concepts
 

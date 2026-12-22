@@ -2,6 +2,15 @@
 (function (root) {
   const games = {};
   const start = {
+    rink: () => ({
+      page: 0,
+      local: false,
+      won: 0,
+      gold: 0,
+      best: Array(10).fill(0),
+      aim: Array.from({ length: 10 }, () => [0, 6, 0]),
+      match: { home: 0, shots: [], aim: [0, 6, 0] },
+    }),
     attic: () => ({
       story: {
         room: 0,
@@ -863,6 +872,32 @@
           int(s.story.outlet, 2) &&
           (s.story.end === -1 ||
             (int(s.story.end, 3) && s.story.room === 4 && !!(s.endings & (1 << s.story.end))))
+        );
+      case 'rink':
+        return (
+          int(s.page, 9) &&
+          typeof s.local === 'boolean' &&
+          int(s.won, 1023) &&
+          int(s.gold, 1023) &&
+          !(s.gold & ~s.won) &&
+          list(s.best, 10, 62) &&
+          Array.isArray(s.aim) &&
+          s.aim.length === 10 &&
+          !!s.match &&
+          int(s.match.home, 9) &&
+          Array.isArray(s.match.shots) &&
+          s.match.shots.length <= 6 &&
+          [...s.aim, ...s.match.shots, s.match.aim].every(
+            (v) =>
+              Array.isArray(v) &&
+              v.length === 3 &&
+              Number.isInteger(v[0]) &&
+              Math.abs(v[0]) <= 68 &&
+              v[0] % 2 === 0 &&
+              int(v[1], 10) &&
+              v[1] > 0 &&
+              int(v[2], 7),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

@@ -1083,6 +1083,28 @@ function cover(canvas, id, color) {
     r(121, 77, 13, 32, gold);
     return;
   }
+  if (id === 'rink') {
+    r(0, 0, 240, 120, '#193751');
+    r(0, 6, 240, 4, blue);
+    r(0, 110, 240, 4, blue);
+    r(228, 35, 6, 50, lime);
+    for (let j = 0; j < 3; j++) {
+      dot(107, 82, 32 - j * 11, j === 2 ? gold : '#33627c');
+      if (j < 2) dot(107, 82, 30 - j * 11, '#193751');
+    }
+    txt('+', 107, 86, 15, dark);
+    for (const [x, y] of [
+      [63, 36],
+      [184, 60],
+    ]) {
+      dot(x, y - 21, 6, lime);
+      dot(x, y + 21, 6, lime);
+    }
+    for (let j = 0; j < 18; j++) dot(19 + j * 11, Math.abs(101 - j * 10) * 0.7 + 14, 2, white);
+    dot(49, 65, 11, white);
+    dot(49, 65, 6, dark);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

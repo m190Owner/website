@@ -792,6 +792,17 @@
     '#98e5cd',
     'attic',
   ]);
+  rows.push([
+    'rink',
+    'Magnet League',
+    'Action',
+    'Bank a puck through moving gates, bend its path around magnets and challenge a friend.',
+    'rinks',
+    10,
+    'Rail master',
+    '#6ee1ed',
+    'rink',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
