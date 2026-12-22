@@ -1397,6 +1397,17 @@
     '#71f9c4',
     'angler',
   ]);
+  rows.push([
+    'marquee',
+    'Marquee Maker',
+    'Puzzle',
+    'Wire stage lights with logic gates. Reuse your circuits to match eighteen patterns in six gates or fewer.',
+    'shows',
+    18,
+    'Light Engineer',
+    '#ffd66c',
+    'marquee',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

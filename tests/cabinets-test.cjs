@@ -5106,6 +5106,73 @@ test('angler touch choices and undo resume separately from the timed clock', () 
   s.logs[0].push(12);
   assert.ok(!M.valid('angler', s));
 });
+test('marquee all eighteen shows hit par through gate and input controls after reloading', () => {
+  const G = require('../arcade/packs/marquee.js'),
+    keys = {};
+  let s = M.start.marquee();
+  for (const [j, [, target, allowed, par]] of G.shows.entries()) {
+    const path = G.solve(j);
+    assert.equal(path.length, par);
+    cabinet(A.get('marquee'), s, keys);
+    for (const [i, m] of path.entries()) {
+      if (i === 1) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('marquee'), s, keys);
+      }
+      const [g, a, b] = G.unpack(m);
+      keys[allowed.indexOf(g) + 1]();
+      keys['abcdefgh'[a]]();
+      if (g) keys['abcdefgh'[b]]();
+      keys.x();
+    }
+    assert.equal(s.best[j], par);
+    assert.equal(G.build(s.logs[j]).at(-1), target);
+    keys.n();
+  }
+});
+test('marquee one bit truth tables extend to eight lights and wire addresses obey availability', () => {
+  const G = require('../arcade/packs/marquee.js');
+  assert.deepEqual(
+    [0, 1, 2, 3, 4].map((g) => G.combine(g, 240, 170)),
+    [15, 160, 250, 90, 95],
+  );
+  const s = M.start.marquee();
+  s.logs[0] = [G.pack(4, 2, 3)];
+  assert.ok(!M.valid('marquee', s));
+  s.logs[0] = [G.pack(3, 1, 2), G.pack(4, 2, 3)];
+  assert.ok(M.valid('marquee', s));
+  s.logs[0].push(320);
+  assert.ok(!M.valid('marquee', s));
+});
+test('marquee pointer input, duplicate rejection, chase and shortest hints work together', () => {
+  const keys = {},
+    s = M.start.marquee(),
+    frames = [],
+    surfaces = [];
+  s.page = 1;
+  const click = cabinet(A.get('marquee'), s, keys, frames, surfaces);
+  const tap = (x, y) => surfaces[0].onpointerdown([x, y]);
+  tap(100, 490);
+  tap(70, 73);
+  tap(70, 73);
+  tap(350, 439);
+  assert.deepEqual(s.logs[1], []);
+  tap(70, 73);
+  tap(70, 151);
+  tap(350, 439);
+  assert.equal(s.best[1], 1);
+  click('Light chase');
+  frames[0](0.08);
+  assert.equal(s.playing, true);
+  keys.z();
+  keys.p();
+  keys.p();
+  for (let j = 0; j < 5; j++) {
+    keys.y();
+    keys.x();
+  }
+  assert.equal(s.best[17], 5);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

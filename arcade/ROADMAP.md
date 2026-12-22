@@ -95,6 +95,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 124 | Parallax Atlas. Twelve spatial star maps with three-axis rotation, drag controls, a second projection, matching aids and perfect alignment awards. Backup verification covers 121–124 alongside Thermal Run. |
 | 125 | The Alibi Club. Twelve uniquely solvable mysteries with paired testimonies, honesty links, contradiction feedback and case records. |
 | 126 | Silverline. Ten catch-and-release waters with surge forecasts, line and grip management, turn-based coaching, timed play and separate saves. |
+| 127 | Marquee Maker. Eighteen circuit challenges with reusable outputs, five gate types, eight-channel previews, shortest circuit search and a chase display. |
 
 ## First 35 concepts
 

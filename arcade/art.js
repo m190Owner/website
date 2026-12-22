@@ -2215,6 +2215,18 @@ function cover(canvas, id, color) {
     dot(207, 20, 9, pink);
     return;
   }
+  if (id === 'marquee') {
+    for (let j = 0; j < 3; j++)
+      for (let i = 0; i < 8; i++) {
+        const x = 22 + i * 28,
+          y = 28 + j * 31,
+          on = ([240, 170, 90][j] >> i) & 1,
+          col = [gold, pink, blue][j];
+        dot(x, y, 12, on ? col : '#3d466d');
+        dot(x - 2, y - 3, 5, on ? white : '#56618c');
+      }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
