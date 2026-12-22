@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    ferries: () => ({
+      page: 0,
+      local: false,
+      logs: Array.from({ length: 20 }, () => []),
+      wins: Array(10).fill(0),
+    }),
     railflip: () => ({
       page: 0,
       practice: false,
@@ -3027,6 +3033,21 @@
                   a.length <= [306, 370, 396, 418, 405, 435, 431, 452, 480, 499, 514, 562][i % 12] &&
                   a.every((c) => int(c, 2)),
               ),
+          )
+        );
+      case 'ferries':
+        return (
+          int(s.page, 9) &&
+          typeof s.local === 'boolean' &&
+          list(s.wins, 10, 1) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 20 &&
+          s.logs.every(
+            (a, i) =>
+              Array.isArray(a) &&
+              a.length <= 36 &&
+              new Set(a).size === a.length &&
+              a.every((c) => int(c, i % 10 < 3 ? 15 : i % 10 < 7 ? 24 : 35)),
           )
         );
       case 'sand':

@@ -1991,6 +1991,17 @@
     '#72efd5',
     'railflip',
   ]);
+  rows.push([
+    'ferries',
+    'Ferry Flags',
+    'Strategy',
+    'Connect opposite shores before Coral crosses the bay. Claim both ends of a ferry to jump across the board.',
+    'charts',
+    10,
+    'Harbor Pilot',
+    '#79dfff',
+    'ferries',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

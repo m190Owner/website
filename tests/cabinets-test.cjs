@@ -10439,6 +10439,137 @@ test('railflip touch collisions, checkpoint recovery, invalid saves and no doubl
   s.best[0] = Array(307).fill(0);
   assert.ok(!M.valid('railflip', s));
 });
+test('ferries ten charts can be won from solo controls with restores, review, undo and rematches', () => {
+  const G = require('../arcade/packs/ferries.js'),
+    saves = [
+      [5, 10, 4, 2, 6, 13, 3],
+      [10, 6, 11, 4, 9, 0, 8],
+      [8, 2, 9, 10, 13, 14, 7],
+      [6, 13, 18, 3, 5, 22, 14],
+      [13, 16, 1, 3, 12, 5, 11, 8, 23, 14, 24, 21, 17, 10, 15],
+      [11, 13, 19, 5, 10],
+      [3, 22, 15, 2, 21, 4, 8, 14, 9],
+      [2, 25, 10, 8, 3, 27, 1, 32, 9, 22, 6, 5, 11],
+      [6, 13, 22, 17, 23],
+      [21, 9, 34, 26, 1, 15, 12, 3, 17, 22, 16],
+    ],
+    surfaces = [],
+    keys = {};
+  let s = M.start.ferries();
+  const load = () => {
+    s = JSON.parse(JSON.stringify(s));
+    return cabinet(A.get('ferries'), s, keys, [], surfaces);
+  };
+  let click = load();
+  for (const [i, f] of G.charts.entries()) {
+    const seq = saves[i],
+      pitch = Math.min(112, Math.floor(517 / f.n));
+    for (let j = 0; j < seq.length; j += 2) {
+      const tile = seq[j],
+        row = Math.floor(tile / f.n);
+      if (j === 2) click = load();
+      surfaces
+        .at(-1)
+        .onpointerdown([
+          330 + ((tile % f.n) - (f.n - 1) / 2 + ((row % 2) * 0.5 - 0.25)) * pitch,
+          296 + (row - (f.n - 1) / 2) * pitch * 0.866,
+        ]);
+      click('Claim');
+      assert.deepEqual(s.logs[i], seq.slice(0, j + 2));
+    }
+    const r = G.replay(f, s.logs[i]);
+    assert.equal(r.winner, 1);
+    assert.equal(s.wins[i], 1);
+    click('Review');
+    click('Move ▶');
+    keys.c();
+    assert.deepEqual(s.logs[i], seq);
+    click('Return');
+    click('Undo');
+    assert.equal(s.logs[i].length, seq.length - 1);
+    click('Claim');
+    assert.equal(s.wins[i], 1);
+    click('Rematch');
+    assert.equal(s.logs[i].length, 0);
+    click('Next chart');
+  }
+  assert.equal(
+    s.wins.reduce((a, b) => a + b),
+    10,
+  );
+});
+test('ferries paths agree with independent flood fills on thousands of partial boards', () => {
+  const G = require('../arcade/packs/ferries.js');
+  let seed = 215;
+  for (const f of G.charts) {
+    for (const i of f.tiles) for (const j of f.links[i]) assert.ok(f.links[j].includes(i));
+    for (let q = 0; q < 260; q++) {
+      const b = f.tiles.map(() => {
+        seed = (seed * 16807) % 2147483647;
+        return q % 2 ? 1 + (seed % 2) : seed % 3;
+      });
+      let won = false;
+      for (const side of [1, 2]) {
+        const seen = new Set(f.ends[side - 1].filter((i) => b[i] === side));
+        for (const i of seen) for (const j of f.links[i]) if (b[j] === side) seen.add(j);
+        const path = G.path(f, b, side),
+          connected = [...seen].some((i) => f.far[side - 1][i]);
+        assert.equal(path.need === 0, connected);
+        won ||= connected;
+        if (path.need < 99) {
+          assert.equal(path.route.filter((i) => !b[i]).length, path.need);
+          assert.ok(
+            path.route.every(
+              (v, i) => b[v] !== 3 - side && (!i || f.links[path.route[i - 1]].includes(v)),
+            ),
+          );
+        }
+      }
+      if (q % 2) assert.ok(won);
+    }
+  }
+});
+test('ferries rivals take winning flags and the coach blocks a lone crossing', () => {
+  const G = require('../arcade/packs/ferries.js'),
+    f = G.charts[0],
+    r = G.replay(f, [0, 3, 4, 7, 14, 11]);
+  assert.deepEqual(
+    f.tiles.filter((i) => G.play(f, { ...r, turn: 2 }, i)?.winner === 2),
+    [15],
+  );
+  assert.equal(G.choose(f, r, 2), 15);
+  for (let depth = 0; depth < 3; depth++) assert.equal(G.rival(f, { ...r, turn: 2, ply: 5 }, depth), 15);
+  const link = G.charts[5],
+    jump = G.replay(link, [11, 13, 19, 5, 10]);
+  assert.deepEqual(G.path(link, jump.board, 1).route, [10, 11, 19]);
+  assert.equal(G.play(link, jump, 12), null);
+});
+test('ferries separate local keyboard rounds, turn history and malformed saves', () => {
+  const s = M.start.ferries(),
+    keys = {},
+    click = cabinet(A.get('ferries'), s, keys);
+  keys.h();
+  keys.c();
+  const original = s.logs[0].slice();
+  click('Two players');
+  click('Blue path');
+  click('Coral path');
+  click('Hide path');
+  keys.c();
+  keys.ArrowDown();
+  keys.c();
+  assert.deepEqual(s.logs[10], [0, 5]);
+  click('Undo');
+  assert.deepEqual(s.logs[10], [0]);
+  click('Solo');
+  assert.deepEqual(s.logs[0], original);
+  click('Undo');
+  assert.deepEqual(s.logs[0], []);
+  s.logs[10].push(0);
+  assert.ok(!M.valid('ferries', s));
+  s.logs[10][1] = 16;
+  assert.ok(!M.valid('ferries', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

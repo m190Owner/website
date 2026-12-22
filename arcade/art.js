@@ -3350,6 +3350,24 @@ function cover(canvas, id, color) {
     line(25, 73, 39, 73, white, 3);
     return;
   }
+  if (id === 'ferries') {
+    r(0, 0, 240, 120, '#12293d');
+    for (let i = 0; i < 5; i++)
+      for (let j = 0; j < 4; j++) {
+        let x = 47 + i * 33 + (j % 2) * 16,
+          y = 16 + j * 29,
+          v = j === 1 && i !== 2 ? blue : i === 2 && j !== 1 ? pink : '#3b6076';
+        dot(x, y, 15, dark);
+        dot(x, y, 13, v);
+        if (v === pink) line(x, y - 6, x, y + 6, dark, 4);
+        if (v === blue) line(x - 6, y, x + 6, y, dark, 4);
+      }
+    line(97, 46, 162, 46, gold, 3);
+    txt('A', 97, 40, 13, white);
+    txt('A', 162, 40, 13, white);
+    for (let x of [17, 222]) r(x, 13, 5, 94, blue);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
