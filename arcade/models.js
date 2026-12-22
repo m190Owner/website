@@ -2,6 +2,20 @@
 (function (root) {
   const games = {};
   const start = {
+    attic: () => ({
+      story: {
+        room: 0,
+        bag: 0,
+        journal: 0,
+        flags: 0,
+        dials: [0, 0, 0],
+        song: '',
+        valves: [2, 3, 1, 2],
+        outlet: 0,
+        end: -1,
+      },
+      endings: 0,
+    }),
     crater: () => ({ page: 0, length: 1, best: Array(10).fill(0), logs: Array(10).fill('') }),
     lift: () => ({ page: 0, logs: Array(10).fill(''), best: Array(10).fill(0), gold: 0, help: 0 }),
     court: () => ({ page: 0, rival: 0, logs: Array(24).fill(''), wins: Array(6).fill(0) }),
@@ -833,6 +847,22 @@
           Array.isArray(s.logs) &&
           s.logs.length === 10 &&
           s.logs.every((l) => typeof l === 'string' && /^[0-5]{0,120}$/.test(l))
+        );
+      case 'attic':
+        return (
+          int(s.endings, 15) &&
+          !!s.story &&
+          int(s.story.room, 4) &&
+          int(s.story.bag, 127) &&
+          int(s.story.journal, 255) &&
+          int(s.story.flags, 63) &&
+          list(s.story.dials, 3, 9) &&
+          list(s.story.valves, 4, 3) &&
+          typeof s.story.song === 'string' &&
+          (/^[012]{0,5}$/.test(s.story.song) || s.story.song === '201002') &&
+          int(s.story.outlet, 2) &&
+          (s.story.end === -1 ||
+            (int(s.story.end, 3) && s.story.room === 4 && !!(s.endings & (1 << s.story.end))))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

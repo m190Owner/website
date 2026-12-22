@@ -186,6 +186,86 @@ test('courier engine applies only the available fuel and winds still accelerate 
   s.logs[0] = '6';
   assert.equal(M.valid('crater', s), false);
 });
+test('rainkeeper controls reach four endings with all items, clues and a reload during each puzzle', () => {
+  let s = M.start.attic();
+  const keys = {},
+    surfaces = [];
+  let click;
+  function restore() {
+    s = JSON.parse(JSON.stringify(s));
+    click = cabinet(A.get('attic'), s, keys, [], surfaces);
+  }
+  function play(sequence) {
+    for (const k of sequence) keys[{ '>': 'ArrowRight', '<': 'ArrowLeft', '!': 'Escape' }[k] || k]();
+  }
+  restore();
+  surfaces[0].onpointerdown([122, 249]);
+  play('23>123>13111111');
+  restore();
+  play('32222334>231312');
+  restore();
+  play('1113>1321');
+  assert.equal(s.story.room, 4);
+  assert.equal(s.story.journal, 255);
+  assert.equal(s.story.bag, 63);
+  for (let i = 0; i < 2; i++) surfaces.at(-1).onpointerdown([85, 88]);
+  restore();
+  play('122244');
+  assert.deepEqual(s.story.valves, [0, 0, 0, 0]);
+  for (const [i, ending] of ['414', '424', '434', '<3>3434'].entries()) {
+    play(ending);
+    assert.equal(s.story.end, i);
+    restore();
+    assert.equal(s.endings, (2 << i) - 1);
+    click('Journal');
+    click('Close journal');
+    click('Rewind');
+    assert.equal(s.story.end, -1);
+  }
+  assert.equal(s.story.bag, 127);
+  click('New story');
+  click('Confirm new story');
+  assert.equal(s.endings, 15);
+  assert.deepEqual(s.story, M.start.attic().story);
+});
+test('rainkeeper locks, wrong tunes, inaccessible tools and jammed pipes cannot skip puzzles', () => {
+  const K = require('../arcade/packs/attic.js');
+  let a = K.initial();
+  const play = (str) => {
+    for (const k of str.split(' ')) a = K.action(a, k).a;
+  };
+  play('r4 0b r1 1a r2 2a');
+  assert.equal(a.room, 1);
+  assert.equal(a.bag, 0);
+  play('r0 0a 0b r1 1a r2 check r3');
+  assert.equal(a.room, 2);
+  play('d0 d0 d0 d0 d0 d0 d1 d1 d1 d1 d2 d2 check r3 3b m0 m0 m0 m0 m0 m0 r4');
+  assert.equal(a.room, 3);
+  assert.equal(a.song, '');
+  play('m2 m0 m1 m0 m0 m2 r4 4a 4a o1 release');
+  assert.equal(a.room, 4);
+  assert.equal(a.end, -1);
+  assert.equal(a.flags & 16, 0);
+  play('o0 release');
+  assert.equal(a.end, 0);
+  const s = M.start.attic();
+  s.story.song = '222222';
+  assert.equal(M.valid('attic', s), false);
+});
+test('every valve arrangement can recover by turning each dial from top to bottom', () => {
+  const K = require('../arcade/packs/attic.js');
+  for (let j = 0; j < 256; j++) {
+    let a = {
+      ...K.initial(),
+      room: 4,
+      bag: 32,
+      journal: 64,
+      valves: [0, 1, 2, 3].map((i) => (j >> (i * 2)) & 3),
+    };
+    for (let i = 0; i < 4; i++) for (let n = 0; n < 3 && a.valves[i]; n++) a = K.action(a, 'v' + i).a;
+    assert.ok(a.valves.every((n) => !n));
+  }
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

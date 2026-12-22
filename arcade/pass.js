@@ -781,6 +781,17 @@
     '#ffc478',
     'crater',
   ]);
+  rows.push([
+    'attic',
+    'The Rainkeeper’s Attic',
+    'Puzzle',
+    'Search a weather house, repair an old rain machine and decide where the first drops fall.',
+    'endings',
+    4,
+    'Rainkeeper',
+    '#98e5cd',
+    'attic',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

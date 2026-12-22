@@ -39,6 +39,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 68 | Lantern Court. Six mirror boards, three computer rivals, local matches, score previews and replay controls. |
 | 69 | Lobby Rush. Ten hotel schedules with luggage limits, shortest-time gold routes, undo and dispatch advice. |
 | 70 | Crater Courier. Ten lunar deliveries with trajectory previews, fuel medals, wind, rewind and flight recordings. |
+| 71 | The Rainkeeper’s Attic. Five illustrated rooms, a clue journal, three mechanical puzzles and four reversible endings. |
 
 ## First 35 concepts
 
