@@ -1606,6 +1606,17 @@
     '#70f4ef',
     'portals',
   ]);
+  rows.push([
+    'shoals',
+    'Lighthouse Charts',
+    'Puzzle',
+    'Paint islands to the sizes on their towers. Keep a single connected sea without a square of deep water.',
+    'charts',
+    16,
+    'Island Cartographer',
+    '#75edc9',
+    'shoals',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

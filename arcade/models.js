@@ -2,6 +2,13 @@
 (function (root) {
   const games = {};
   const start = {
+    shoals: () => ({
+      page: 0,
+      tool: 2,
+      logs: Array.from({ length: 16 }, () => []),
+      won: Array(16).fill(0),
+      help: Array(16).fill(0),
+    }),
     portals: () => ({
       page: 0,
       local: false,
@@ -2294,6 +2301,23 @@
               int(t.side, 1) &&
               Number.isFinite(t.target) &&
               Math.abs(t.target) <= 1000,
+          )
+        );
+      case 'shoals':
+        return (
+          int(s.page, 15) &&
+          int(s.tool, 2) &&
+          list(s.won, 16, 1) &&
+          list(s.help, 16, 999) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 16 &&
+          s.logs.every(
+            (a, k) =>
+              Array.isArray(a) &&
+              a.length <= 350 &&
+              a.every((m) =>
+                int(m, [16, 16, 16, 20, 20, 20, 25, 25, 30, 30, 36, 36, 42, 42, 49, 49][k] * 3 - 1),
+              ),
           )
         );
       case 'sand':

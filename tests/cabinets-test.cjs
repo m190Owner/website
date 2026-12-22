@@ -6727,6 +6727,85 @@ test('portals separates two paddles, records a win, pauses on reload and keeps s
   s.matches[8].timer[0] = Infinity;
   assert.ok(!M.valid('portals', s));
 });
+test('shoals maps all have one solution and clues lead to it tile by tile', () => {
+  const G = require('../arcade/packs/shoals.js');
+  assert.equal(G.charts.length, 16);
+  const ids = new Set();
+  for (const b of G.charts) {
+    const sol = G.solutions(b);
+    assert.equal(sol.length, 1);
+    ids.add(sol[0].join(''));
+    const a = G.base(b);
+    for (let step = 0; step < b.n - b.roots.length; step++) {
+      const [i, v, why] = G.suggest(b, a, sol[0]);
+      assert.equal(a[i], 0);
+      assert.equal(sol[0][i], v);
+      assert.ok(why.length > 20);
+      a[i] = v;
+    }
+    assert.ok(G.check(b, a).won);
+    const j = b.cells.find((i) => !b.clues[i]);
+    a[j] = 3 - a[j];
+    assert.ok(!G.check(b, a).won);
+    assert.equal(G.solutions(b, a).length, 0);
+    assert.deepEqual(G.suggest(b, a, sol[0]).slice(0, 2), [j, 0]);
+  }
+  assert.equal(ids.size, 16);
+});
+test('shoals catches crowded lights, stranded sea and solid squares before the last tile', () => {
+  const G = require('../arcade/packs/shoals.js'),
+    b = G.charts[0];
+  const state = (indices, v) => {
+    const a = G.base(b);
+    indices.forEach((i) => (a[i] = v));
+    return G.check(b, a);
+  };
+  assert.match(state([4, 8], 1).message, /Separate/);
+  assert.match(state([2, 3, 6, 7], 2).message, /2 × 2/);
+  const a = G.base(b);
+  a[1] = a[4] = 1;
+  a[0] = a[15] = 2;
+  assert.ok(G.check(b, a).bad.has(15));
+  assert.match(state([4], 1).message, /too much/);
+});
+test('shoals supports dragging, undo, saved marks and full chart completion via clues', () => {
+  const G = require('../arcade/packs/shoals.js'),
+    keys = {},
+    surfaces = [];
+  let s = M.start.shoals();
+  const open = () => cabinet(A.get('shoals'), s, keys, [], surfaces);
+  let click = open();
+  const c = surfaces[0];
+  c.onpointerdown([150, 135]);
+  c.onpointermove([260, 135]);
+  c.onpointerup();
+  assert.deepEqual(s.logs[0], [2, 5]);
+  click('Undo');
+  assert.deepEqual(s.logs[0], [2]);
+  s = JSON.parse(JSON.stringify(s));
+  click = open();
+  click('Land');
+  keys.ArrowRight();
+  keys.Enter();
+  assert.deepEqual(s.logs[0], [2, 1]);
+  click('Clue');
+  click('Apply clue');
+  assert.equal(s.logs[0].at(-1), 0);
+  for (const [k, b] of G.charts.entries()) {
+    const blank = G.check(b, G.replay(b, s.logs[k])).blank;
+    for (let i = 0; i < blank; i++) {
+      keys.h();
+      keys.c();
+    }
+    assert.equal(s.won[k], 1);
+    keys.n();
+  }
+  assert.equal(s.page, 0);
+  click('Clear chart');
+  assert.equal(s.won[0], 1);
+  s.logs[0] = [48];
+  assert.ok(!M.valid('shoals', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

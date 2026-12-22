@@ -2564,6 +2564,34 @@ function cover(canvas, id, color) {
     dot(205, 78, 7, white);
     return;
   }
+  if (id === 'shoals') {
+    r(0, 0, 240, 120, '#155985');
+    for (let i = 0; i < 10; i++)
+      for (let j = 0; j < 5; j++) {
+        const x = 24 * i,
+          y = 24 * j;
+        if (['1100011110', '0101000000', '0001001101', '1100000101', '0001100001'][j][i] === '1') {
+          r(x, y, 24, 24, gold);
+          dot(x + 7, y + 14, 3, '#b07042');
+        } else
+          for (let k = 0; k < 3; k++)
+            line(x + 4 + 5 * k, y + 11 + (k % 2) * 4, x + 9 + 5 * k, y + 15 - (k % 2) * 4, blue, 2);
+      }
+    for (const [x, y, n] of [
+      [36, 32, 3],
+      [156, 12, 4],
+      [84, 60, 2],
+      [180, 84, 3],
+      [228, 84, 3],
+      [36, 84, 2],
+      [108, 108, 2],
+    ]) {
+      r(x - 9, y - 8, 18, 19, white);
+      r(x - 7, y - 12, 14, 5, pink);
+      txt(String(n), x, y + 2, 14, dark);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
