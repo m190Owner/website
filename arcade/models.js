@@ -2,6 +2,8 @@
 (function (root) {
   const games = {};
   const start = {
+    melt: () => ({ cleared: 0, best: Array(5).fill(0) }),
+    still: () => ({ cleared: 0, gold: 0 }),
     interview: () => ({ path: '', ends: 0 }),
     archive: () => ({ fixed: 0, mistakes: 0, entry: '', offset: 0, invert: false }),
     undo: () => ({ cleared: 0, room: 0, best: Array(12).fill(0) }),
@@ -89,6 +91,10 @@
           typeof s.entry === 'string' &&
           [/^[LEAFKOPR]{0,4}$/, /^[0-3]{0,4}$/, /^$/, /^[012]{0,3}$/, /^$/][s.fixed].test(s.entry)
         );
+      case 'melt':
+        return int(s.cleared, 5) && list(s.best, 5, 10000);
+      case 'still':
+        return int(s.cleared, 5) && int(s.gold, (1 << s.cleared) - 1);
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
       case 'tilt':

@@ -297,6 +297,30 @@
       'archive',
     ],
   );
+  rows.push(
+    [
+      'melt',
+      'The Website Is Melting',
+      'Action',
+      'Catch a runaway menu, rescue a photo and freeze the page before it crashes.',
+      'pages',
+      5,
+      'Hotfix',
+      '#ff9373',
+      'melt',
+    ],
+    [
+      'still',
+      'Please Remain Still',
+      'Action',
+      'Keep the camera steady. Ignore distractions and time the shutter to collect five constellations.',
+      'skies',
+      5,
+      'Stargazer',
+      '#a1d7ff',
+      'still',
+    ],
+  );
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

@@ -10,6 +10,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 21–24 | Sand Engine, Gravity Is Optional, Black Hole Janitor, Liquid Desktop. Eight recipes, 24 solved rooms, five contracts and six perfect routes. |
 | 25–26 | Undo Universe and Resize Reality. Twelve echo replays and sixteen grid solutions. |
 | 27–28 | The Interview and The Forgotten Server. Seven branching endings and four stages of a radio mystery. |
+| 29–30 | The Website Is Melting and Please Remain Still. Five page rescues and five constellation photographs. |
 
 ## First 35 concepts
 
@@ -19,7 +20,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 - [x] Liquid Desktop
 - [x] Undo Universe
 - [x] Resize Reality
-- [ ] The Website Is Melting
+- [x] The Website Is Melting
 - [ ] Tab Wars
 - [ ] The Website Remembers
 - [ ] Window Walker
@@ -46,7 +47,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 - [x] The Interview
 - [ ] You Are the NPC
 - [x] The Forgotten Server
-- [ ] Please Remain Still
+- [x] Please Remain Still
 - [ ] The Museum of You
 
 The longer-term target is 1,000 games. Keep new records and save formats compatible with earlier releases.

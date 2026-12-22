@@ -336,6 +336,39 @@ function cover(canvas, id, color) {
     }
     line(46, 21, 111, 1, white);
   }
+  if (id === 'melt') {
+    r(39, 14, 158, 75, dark);
+    r(44, 19, 148, 11, white);
+    for (let i = 0; i < 3; i++) {
+      dot(51 + i * 10, 24, 3, [pink, gold, lime][i]);
+      r(46, 38 + 15 * i, 66 - i * 9, 9, '#805778');
+    }
+    r(124, 38, 64, 29, blue);
+    r(114, 78, 82, 21, pink);
+    for (let i = 0; i < 5; i++) r(118 + i * 16, 96, 7, 5 + i * 3, pink);
+    txt('MENU', 154, 94, 15, dark);
+  }
+  if (id === 'still') {
+    dot(120, 60, 49, white);
+    dot(120, 60, 46, dark);
+    dot(120, 60, 37, '#334471');
+    dot(120, 60, 33, '#1d224c');
+    const points = [
+      [43, 26],
+      [88, 67],
+      [120, 41],
+      [145, 74],
+      [175, 30],
+      [211, 44],
+    ];
+    points.forEach(([x, y], i) => {
+      if (i) line(...points[i - 1], x, y, blue);
+      dot(x, y, 4, white);
+      line(x, y - 8, x, y + 8, white);
+    });
+    r(176, 83, 25, 14, dark);
+    r(180, 86, 17, 8, lime);
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
