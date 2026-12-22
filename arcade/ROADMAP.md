@@ -115,6 +115,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 144 | Sushi Carousel. Ten conveyor belt shifts with chained service bonuses, a reserve tray, optimal advice and separate timed runs. Backup checks include games 141–144 and Halfpipe Nights. |
 | 145 | Portal Hockey. Eight arenas with moving portal pairs, lunge and spin shots, predicted paths, saved rallies and same-device matches. |
 | 146 | Lighthouse Charts. Sixteen uniquely solvable island maps, draggable brushes, tower counts, live conflict checks and step-by-step deductions. |
+| 147 | The Late Edition. Twelve fictional news assignments, seventy-two sources, competing headlines, reporting budgets and three-star editor reviews. |
 
 ## First 35 concepts
 

@@ -6806,6 +6806,95 @@ test('shoals supports dragging, undo, saved marks and full chart completion via 
   s.logs[0] = [48];
   assert.ok(!M.valid('shoals', s));
 });
+test('pressroom has independent routes and accepts exactly one headline per assignment', () => {
+  const G = require('../arcade/packs/pressroom.js'),
+    seen = new Set();
+  for (let k = 0; k < 12; k++) {
+    const l = G.lead(k),
+      ok = G.routes(l);
+    assert.ok(ok.length >= 3);
+    for (const item of l.items) {
+      assert.ok(item[3].length > 38);
+      seen.add(item[3]);
+    }
+    for (const pair of ok) {
+      assert.ok(G.expense(l, pair) <= l.budget);
+      assert.notEqual(l.items[pair[0]][1], l.items[pair[1]][1]);
+      for (let h = 0; h < 3; h++) assert.equal(!G.review(l, pair, pair, h), h === l.truth);
+      assert.ok(G.review(l, [], pair, l.truth));
+      assert.ok(G.review(l, pair, [pair[0], pair[0]], l.truth));
+    }
+  }
+  assert.equal(seen.size, 72);
+});
+test('pressroom lets a reporter resume all twelve gold drafts and pin the correct notes', () => {
+  const G = require('../arcade/packs/pressroom.js'),
+    keys = {};
+  let s = M.start.pressroom();
+  const open = () => cabinet(A.get('pressroom'), s, keys);
+  open();
+  for (const [k, route] of [
+    '26c',
+    '14a',
+    '12b',
+    '25c',
+    '13a',
+    '14b',
+    '15c',
+    '24a',
+    '13b',
+    '14a',
+    '34c',
+    '45b',
+  ].entries()) {
+    keys[route[0]]();
+    keys.q();
+    s = JSON.parse(JSON.stringify(s));
+    open();
+    keys[route[1]]();
+    keys.q();
+    keys[route[2]]();
+    keys.x();
+    assert.equal(s.best[k], 3);
+    assert.ok(s.files[k].done);
+    keys.z();
+    assert.equal(G.rating(G.lead(k), s.files[k]), 3);
+    keys.n();
+  }
+  assert.equal(s.page, 0);
+  assert.ok(s.best.every((v) => v === 3));
+});
+test('pressroom blocks overspending, discards background and handles editor corrections', () => {
+  const s = M.start.pressroom(),
+    keys = {},
+    click = cabinet(A.get('pressroom'), s, keys);
+  const t = s.files[0];
+  keys[1]();
+  keys.q();
+  keys[3]();
+  keys.q();
+  keys.c();
+  keys.x();
+  assert.equal(t.corrections, 1);
+  assert.ok(!t.done);
+  keys[6]();
+  keys.q();
+  keys[2]();
+  assert.deepEqual(t.notes, [0, 2, 5]);
+  assert.deepEqual(t.pair, [2, 5]);
+  keys.z();
+  assert.deepEqual(t.pair, [2]);
+  keys[2]();
+  keys.q();
+  keys.x();
+  assert.equal(s.best[0], 1);
+  click('Replay story');
+  assert.equal(s.best[0], 1);
+  s.files[0].pair = [1];
+  assert.ok(!M.valid('pressroom', s));
+  s.files[0].notes = [1, 1];
+  assert.ok(!M.valid('pressroom', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

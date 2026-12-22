@@ -2,6 +2,17 @@
 (function (root) {
   const games = {};
   const start = {
+    pressroom: () => ({
+      page: 0,
+      best: Array(12).fill(0),
+      files: Array.from({ length: 12 }, () => ({
+        notes: [],
+        pair: [],
+        head: 0,
+        corrections: 0,
+        done: false,
+      })),
+    }),
     shoals: () => ({
       page: 0,
       tool: 2,
@@ -2318,6 +2329,28 @@
               a.every((m) =>
                 int(m, [16, 16, 16, 20, 20, 20, 25, 25, 30, 30, 36, 36, 42, 42, 49, 49][k] * 3 - 1),
               ),
+          )
+        );
+      case 'pressroom':
+        return (
+          int(s.page, 11) &&
+          list(s.best, 12, 3) &&
+          Array.isArray(s.files) &&
+          s.files.length === 12 &&
+          s.files.every(
+            (t) =>
+              t &&
+              int(t.head, 2) &&
+              int(t.corrections, 99) &&
+              typeof t.done === 'boolean' &&
+              Array.isArray(t.notes) &&
+              t.notes.length <= 6 &&
+              t.notes.every((i) => int(i, 5)) &&
+              new Set(t.notes).size === t.notes.length &&
+              Array.isArray(t.pair) &&
+              t.pair.length <= 2 &&
+              new Set(t.pair).size === t.pair.length &&
+              t.pair.every((i) => t.notes.includes(i)),
           )
         );
       case 'sand':

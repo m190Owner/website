@@ -2592,6 +2592,22 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'pressroom') {
+    r(0, 0, 240, 120, '#472832');
+    r(39, 14, 174, 106, '#221c32');
+    r(30, 6, 175, 112, '#fff1d4');
+    txt('LATE EDITION', 117, 30, 21, '#a1322b');
+    r(40, 37, 155, 3, dark);
+    r(40, 46, 61, 43, '#345871');
+    dot(71, 66, 14, white);
+    dot(77, 61, 13, '#345871');
+    for (let j = 0; j < 6; j++) r(109, 46 + j * 8, j % 3 === 2 ? 63 : 86, 4, dark);
+    for (let j = 0; j < 3; j++) r(40, 95 + j * 6, 142 - j * 8, 2, dark);
+    line(164, 99, 218, 41, gold, 9);
+    line(218, 41, 224, 35, pink, 9);
+    dot(163, 100, 4, dark);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

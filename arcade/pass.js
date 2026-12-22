@@ -1617,6 +1617,17 @@
     '#75edc9',
     'shoals',
   ]);
+  rows.push([
+    'pressroom',
+    'The Late Edition',
+    'Strategy',
+    'Chase leads on a deadline, weigh conflicting claims and defend your headline with two independent sources.',
+    'stories',
+    12,
+    'Editor in Chief',
+    '#efc278',
+    'pressroom',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
