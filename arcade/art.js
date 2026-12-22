@@ -1685,6 +1685,25 @@ function cover(canvas, id, color) {
     );
     return;
   }
+  if (id === 'halo') {
+    dot(120, 60, 51, dark);
+    dot(120, 60, 34, '#377ca9');
+    for (let i = 0; i < 5; i++) dot(120 + Math.sin(i * 1.4) * 19, 60 + Math.cos(i * 1.4) * 19, 10, lime);
+    for (let a = 0; a < 1.35; a += 0.03) dot(120 + 47 * Math.sin(a), 60 - 47 * Math.cos(a), 4, blue);
+    dot(42, 75, 13, gold);
+    for (let i = 0; i < 8; i++)
+      line(
+        42 + 16 * Math.cos(i * 0.785),
+        75 + 16 * Math.sin(i * 0.785),
+        42 + 22 * Math.cos(i * 0.785),
+        75 + 22 * Math.sin(i * 0.785),
+        gold,
+        3,
+      );
+    for (let i = -13; i < 14; i++)
+      r(191 + Math.abs(i), 29 + i, 26 - 2 * Math.abs(i), 1, i < 0 ? white : blue);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

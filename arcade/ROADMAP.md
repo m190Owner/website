@@ -66,6 +66,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 95 | Fair Weather. Twelve exact-bid card deals with two computer opponents, moving trump, trick history, card counting and shuffled free play. |
 | 96 | Signal Found. Twelve intercepted calls, harmonic sliders, optional audio comparison, on-screen wave analysis and illustrated transmissions. |
 | 97 | Punchcard Patrol. Twelve robot yards with a shared looping program, per-beat debugger, editable cards and shortest program challenges. |
+| 98 | Solstice Guard. Ten orbital defense storms, curved ice, charged flares, independent practice saves, record replays and a bonus survival run. |
 
 ## First 35 concepts
 

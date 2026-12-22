@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    halo: () => ({ page: 0, slow: false, runs: Array(22).fill(''), records: Array(22).fill('') }),
     patrol: () => ({ page: 0, fast: false, cards: Array(12).fill(''), best: Array(12).fill('') }),
     radio: () => ({
       page: 0,
@@ -1370,6 +1371,22 @@
                   typeof c === 'string' &&
                   /^[FLRP]*$/.test(c) &&
                   c.length <= [3, 5, 3, 5, 6, 6, 7, 7, 8, 8, 8, 9][i],
+              ),
+          )
+        );
+      case 'halo':
+        return (
+          int(s.page, 10) &&
+          typeof s.slow === 'boolean' &&
+          [s.runs, s.records].every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length === 22 &&
+              a.every(
+                (log, i) =>
+                  typeof log === 'string' &&
+                  log.length <= [388, 418, 430, 392, 425, 410, 416, 440, 441, 512, 1928][i % 11] &&
+                  /^[0-9a-v]*$/.test(log),
               ),
           )
         );

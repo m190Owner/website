@@ -1078,6 +1078,17 @@
     '#96f7b1',
     'patrol',
   ]);
+  rows.push([
+    'halo',
+    'Solstice Guard',
+    'Action',
+    'Shield a tiny planet from ice while letting sunshine through. Read curved approaches, time a flare and survive the century storm.',
+    'orbits',
+    10,
+    'Sunkeeper',
+    '#84e9ff',
+    'halo',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

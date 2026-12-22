@@ -2782,6 +2782,94 @@ test('robot turn plates, simultaneous pulses, slot replacement and bad punchcard
   s.cards[0] = 'Z';
   assert.ok(!M.valid('patrol', s));
 });
+test('every orbit and the century storm allow a flawless run by touch, even after a midstorm reload', () => {
+  const G = require('../arcade/packs/halo.js'),
+    keys = {},
+    frames = [],
+    surfaces = [];
+  let s = M.start.halo();
+  const mount = () => cabinet(A.get('halo'), s, keys, frames, surfaces);
+  mount();
+  for (let j = 0; j <= 10; j++) {
+    const wave = G.chart(j);
+    let aim = 0;
+    keys.x();
+    for (let t = 0; t < wave.end; t++) {
+      if (t === 122) {
+        s = structuredClone(s);
+        mount();
+        keys.x();
+      }
+      const u = wave.units.find((x) => x.when > t);
+      if (!u.warm) aim = u.slot;
+      else if (Math.abs(G.gap(u.slot, aim)) <= 1) aim = (u.slot + 2) % 16;
+      const a = (aim * Math.PI) / 8;
+      surfaces.at(-1).onpointerdown([310 + 155 * Math.sin(a), 265 - 155 * Math.cos(a)]);
+      frames.at(-1)(1 / 30);
+    }
+    assert.equal(s.records[j].length, wave.end, wave.name);
+    const v = G.replay(j, s.records[j]);
+    assert.equal(v.health, 3);
+    assert.equal(v.events.length, wave.units.length);
+    keys.n();
+  }
+  keys.r();
+  keys.x();
+  frames.at(-1)(0.08);
+  keys.p();
+  const snapshot = structuredClone(s);
+  keys.b();
+  for (let i = 0; i < 190; i++) frames.at(-1)(0.08);
+  assert.deepEqual(s, snapshot);
+});
+test('the shield lets gold through, blocks blue and spends exactly one full flare', () => {
+  const G = require('../arcade/packs/halo.js');
+  const v = G.start(1);
+  const sun = v.wave.units.find((u) => u.warm);
+  v.time = sun.when - 1;
+  v.angle = sun.slot;
+  G.frame(v, v.angle, false);
+  assert.equal(v.health, 2);
+  const ice = v.wave.units[3];
+  v.time = ice.when - 1;
+  v.energy = 5;
+  v.angle = (ice.slot + 8) % 16;
+  G.frame(v, v.angle, true);
+  assert.equal(v.health, 2);
+  assert.equal(v.energy, 1);
+  assert.equal(v.flare, 12);
+  G.frame(v, v.angle, true);
+  assert.equal(v.flare, 11);
+  assert.equal(G.gap(0, 15), 1);
+});
+test('orbital pause, practice and defeat preserve the normal save and discard broken films', () => {
+  const s = M.start.halo(),
+    keys = {},
+    frames = [];
+  s.records[1] = '001';
+  cabinet(A.get('halo'), s, keys, frames);
+  assert.equal(s.records[1], '');
+  const tick = () => frames[0](1 / 30);
+  keys.x();
+  tick();
+  tick();
+  keys.p();
+  tick();
+  assert.equal(s.runs[0].length, 2);
+  keys.v();
+  keys.x();
+  tick();
+  tick();
+  assert.equal(s.runs[11].length, 1);
+  keys.v();
+  assert.equal(s.runs[0].length, 2);
+  keys.x();
+  for (let i = 0; i < 400; i++) tick();
+  assert.equal(s.records[0], '');
+  assert.equal(s.runs[0].length, 164);
+  s.runs[0] = 'w';
+  assert.ok(!M.valid('halo', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();
