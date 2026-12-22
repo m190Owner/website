@@ -1774,6 +1774,20 @@ function cover(canvas, id, color) {
     txt('A', 212, 79, 25, gold);
     return;
   }
+  if (id === 'rungs') {
+    r(0, 79, 240, 41, '#29647d');
+    for (let k = 0; k < 26; k++) r((k * 49) % 240, 82 + ((k * 11) % 35), 14, 2, blue);
+    for (let i = 0; i < 4; i++) {
+      const x = 26 + i * 50,
+        y = 39 - 19 * Math.sin(i);
+      r(x, y + 32, 6, 50, dark);
+      r(x, y, 39, 43, dark);
+      r(x + 2, y + 2, 35, 39, i === 2 ? gold : white);
+      txt('BOAT'[i], x + 20, y + 31, 26, dark);
+    }
+    line(0, 85, 240, 85, dark, 6);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

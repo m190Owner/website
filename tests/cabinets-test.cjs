@@ -3117,6 +3117,71 @@ test('controller advice changes the proposed order only, touch holds resolve con
   s.logs[0] = 'd';
   assert.ok(!M.valid('scope', s));
 });
+test('all 20 word bridges meet par by alternating banks and restoring after every clue', () => {
+  const R = require('../arcade/packs/rungs.js'),
+    keys = {};
+  let s = M.start.rungs();
+  const mount = () => cabinet(A.get('rungs'), s, keys);
+  mount();
+  for (const [j, pair] of R.chapters.entries()) {
+    const trail = R.path(...pair);
+    for (let t = 0; t < trail.length - 2; t++) {
+      const state = R.bridge(pair, s.logs[j]),
+        side = t % 2;
+      if (side) keys.x();
+      const list = R.graph[state.endpoints[side]].filter((w) => !state.used.includes(w));
+      const goal = side ? state.route.at(-2) : state.route[1];
+      const choice = list.indexOf(goal);
+      assert.ok(choice >= 0 && choice < 10);
+      keys.h();
+      keys[(choice + 1) % 10]();
+      s = structuredClone(s);
+      mount();
+    }
+    assert.equal(s.best[j], trail.length - 2);
+    assert.ok(R.bridge(pair, s.logs[j]).done);
+    keys.n();
+  }
+});
+test('letter tile entry, dead ends and undo keep the original two banks intact', () => {
+  const R = require('../arcade/packs/rungs.js'),
+    keys = {},
+    surfaces = [],
+    s = M.start.rungs();
+  cabinet(A.get('rungs'), s, keys, [], surfaces);
+  const tap = (x, y) => surfaces.at(-1).onpointerdown([x, y]);
+  tap(102, 78);
+  tap(614, 230);
+  assert.equal(s.best[0], 1);
+  keys.r();
+  for (const word of ['DOVE', 'DOTE', 'NOTE', 'VOTE']) {
+    const v = R.bridge(R.chapters[0], s.logs[0]);
+    const choices = R.graph[v.endpoints[0]].filter((w) => !v.used.includes(w));
+    keys[(choices.indexOf(word) + 1) % 10]();
+  }
+  assert.equal(R.bridge(R.chapters[0], s.logs[0]).route, null);
+  keys.h();
+  keys.u();
+  assert.ok(R.bridge(R.chapters[0], s.logs[0]).route);
+  keys.t();
+  keys.t();
+  keys.v();
+  assert.ok(s.show);
+  s.logs[0] = [2, 251];
+  assert.ok(!M.valid('rungs', s));
+});
+test('the entire 249-word book is connected with distinct hints and bounded, playable shuffle routes', () => {
+  const R = require('../arcade/packs/rungs.js');
+  assert.equal(R.words.length, 249);
+  assert.equal(new Set(Object.values(R.clues)).size, 249);
+  for (const [i, w] of R.words.entries()) {
+    assert.match(w, /^[A-Z]{4}$/);
+    assert.ok(R.graph[w].length <= 10);
+    assert.ok(R.path('COLD', w));
+    const p = R.path(...R.scramble(i));
+    assert.ok(p.length >= 5 && p.length <= 13);
+  }
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

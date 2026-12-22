@@ -2,6 +2,13 @@
 (function (root) {
   const games = {};
   const start = {
+    rungs: () => ({
+      page: 0,
+      seed: 62451,
+      show: false,
+      logs: Array.from({ length: 21 }, () => []),
+      best: Array(20).fill(0),
+    }),
     scope: () => ({ page: 0, logs: Array(12).fill(''), best: Array(12).fill('') }),
     hundred: () => ({ page: 0, map: false, logs: Array(10).fill(''), best: Array(10).fill(0) }),
     reef: () => ({
@@ -1424,6 +1431,22 @@
               Array.isArray(a) &&
               a.length === 12 &&
               a.every((t) => typeof t === 'string' && /^[0-9abc]{0,90}$/.test(t)),
+          )
+        );
+      case 'rungs':
+        return (
+          int(s.page, 20) &&
+          int(s.seed, 4294967295) &&
+          typeof s.show === 'boolean' &&
+          list(s.best, 20, 247) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 21 &&
+          s.logs.every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length <= 247 &&
+              a.every((v) => int(v, 497)) &&
+              new Set(a.map((n) => n % 249)).size === a.length,
           )
         );
       case 'sand':

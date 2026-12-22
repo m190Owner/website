@@ -1122,6 +1122,17 @@
     '#86ecff',
     'scope',
   ]);
+  rows.push([
+    'rungs',
+    'Letter Ferry',
+    'Puzzle',
+    'Link two words by changing one letter per step. Solve clues from either bank and meet in the middle.',
+    'bridges',
+    20,
+    'Wordsmith',
+    '#ffcf7f',
+    'rungs',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
