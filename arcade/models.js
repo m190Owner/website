@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    patrol: () => ({ page: 0, fast: false, cards: Array(12).fill(''), best: Array(12).fill('') }),
     radio: () => ({
       page: 0,
       medals: Array(12).fill(0),
@@ -1354,6 +1355,22 @@
               Array.isArray(row) &&
               row.length === [1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5][i] &&
               row.every((v) => typeof v === 'number' && int(Math.abs(v), 3)),
+          )
+        );
+      case 'patrol':
+        return (
+          int(s.page, 11) &&
+          typeof s.fast === 'boolean' &&
+          [s.best, s.cards].every(
+            (cards) =>
+              Array.isArray(cards) &&
+              cards.length === 12 &&
+              cards.every(
+                (c, i) =>
+                  typeof c === 'string' &&
+                  /^[FLRP]*$/.test(c) &&
+                  c.length <= [3, 5, 3, 5, 6, 6, 7, 7, 8, 8, 8, 9][i],
+              ),
           )
         );
       case 'sand':

@@ -2718,6 +2718,70 @@ test('radio cancels a pending preview on band change and plays both waves at the
     else delete global.AudioContext;
   }
 });
+test('all robot yards meet par through the card editor and retain a working program after clearing', () => {
+  const G = require('../arcade/packs/patrol.js'),
+    keys = {},
+    frames = [];
+  let s = M.start.patrol();
+  const mount = () => cabinet(A.get('patrol'), s, keys, frames);
+  mount();
+  keys.v();
+  for (const [j, b] of G.boards.entries()) {
+    assert.equal(b.tiles.length, 35);
+    for (const op of b.solution.toLowerCase()) keys[op]();
+    s = structuredClone(s);
+    mount();
+    keys.s();
+    keys.z();
+    keys.x();
+    for (let i = 0; i < 124; i++) frames.at(-1)(0.08);
+    assert.equal(s.best[j], b.solution);
+    keys.c();
+    assert.equal(s.cards[j], '');
+    keys.g();
+    assert.equal(s.cards[j], b.solution);
+    keys.n();
+  }
+});
+test('robot par is minimal and every shorter card halts without triggering all the lights', () => {
+  const G = require('../arcade/packs/patrol.js');
+  for (const b of G.boards) {
+    function search(code) {
+      if (code.length >= b.solution.length) return;
+      if (code.includes('F') && code.includes('P'))
+        assert.notEqual(G.run(b, code).reason, 'won', b.name + code);
+      for (const c of 'FLRP') search(code + c);
+    }
+    search('');
+    assert.equal(G.run(b, b.solution).reason, 'won');
+  }
+});
+test('robot turn plates, simultaneous pulses, slot replacement and bad punchcards', () => {
+  const G = require('../arcade/packs/patrol.js'),
+    s = M.start.patrol(),
+    keys = {},
+    surfaces = [];
+  const click = cabinet(A.get('patrol'), s, keys, [], surfaces);
+  keys.r();
+  keys.p();
+  surfaces[0].onpointerdown([245, 28]);
+  click('F · Walk');
+  assert.equal(s.cards[0], 'FP');
+  keys.s();
+  keys.s();
+  click('Back');
+  keys.s();
+  assert.equal(s.best[0], '');
+  for (let i = 0; i < 8; i++) keys.s();
+  assert.equal(s.best[0], 'FP');
+  assert.equal(G.run(G.boards[0], 'F').reason, 'loop');
+  assert.equal(G.run(G.boards[2], 'F').frames[6].bots[0].d, 2);
+  assert.equal(G.run(G.boards[6], 'P').frames[1].lit.toString(2).split('1').length - 1, 2);
+  s.cards[0] = 'FRPP';
+  assert.ok(!M.valid('patrol', s));
+  s.cards[0] = 'Z';
+  assert.ok(!M.valid('patrol', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

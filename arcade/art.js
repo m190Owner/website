@@ -1665,6 +1665,26 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'patrol') {
+    r(8, 11, 224, 99, dark);
+    for (let i = 0; i < 5; i++) {
+      r(17 + 43 * i, 18, 34, 31, i === 1 ? gold : blue);
+      txt('FLPFR'[i], 34 + i * 43, 41, 21, dark);
+    }
+    for (let i = 0; i < 3; i++) {
+      const x = 44 + 75 * i;
+      dot(x, 80, 19, i === 2 ? gold : lime);
+      dot(x, 80, 15, dark);
+    }
+    sprite(
+      ['   x   ', 'xxxxxxx', 'xooooox', 'xo#o#ox', 'xooooox', 'xxxxxxx', ' x   x '],
+      102,
+      57,
+      5,
+      blue,
+    );
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

@@ -1067,6 +1067,17 @@
     '#5af0c9',
     'radio',
   ]);
+  rows.push([
+    'patrol',
+    'Punchcard Patrol',
+    'Puzzle',
+    'Program up to three robots with one repeating card. Step through tricky turns and switch on every lamp.',
+    'yards',
+    12,
+    'Loop Engineer',
+    '#96f7b1',
+    'patrol',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
