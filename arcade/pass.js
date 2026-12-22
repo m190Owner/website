@@ -345,6 +345,30 @@
       'ridge',
     ],
   );
+  rows.push(
+    [
+      'tabs',
+      'Tab Wars',
+      'Strategy',
+      'Push armies across three fronts. Challenge the computer or play a friend in a second tab.',
+      'battle points',
+      7,
+      'Tab commander',
+      '#7cf1c4',
+      'tabs',
+    ],
+    [
+      'loading',
+      'The Loading Screen',
+      'Puzzle',
+      'Unpack a night train. Solve ten strange interruptions and rescue the passengers hidden in the interface.',
+      'repairs',
+      10,
+      'All aboard',
+      '#ffc99c',
+      'loading',
+    ],
+  );
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

@@ -97,6 +97,18 @@ function cabinet(g, s = M.start[g.id]?.() || {}) {
   };
 }
 for (const g of A.games.filter((g) => g.pack)) test('start and render ' + g.name, () => cabinet(g));
+test('each interrupted journey resumes at the right repair and all passengers can board', () => {
+  const g = A.get('loading');
+  for (let cleared = 0; cleared < 9; cleared++) cabinet(g, { cleared, found: 0, jammed: true });
+  const s = { cleared: 9, found: 0, jammed: true };
+  const click = cabinet(g, s);
+  click('Stop');
+  click('Inspect moon');
+  click('Inspect %');
+  assert.deepEqual(s, { cleared: 10, found: 7, jammed: false });
+  click('New journey');
+  assert.deepEqual(s, M.start.loading());
+});
 test('players can wire, solder, compile, and run a program through the game controls', () => {
   const s = { ...M.start.foundry(), tier: 3, stock: 1600 };
   const click = cabinet(A.get('foundry'), s);

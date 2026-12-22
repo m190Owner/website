@@ -393,6 +393,36 @@ function cover(canvas, id, color) {
     for (let i = 0; i < 7; i++)
       for (let j = 0; j < 4; j++) r(12 + i * 13 - j * 2, 79 - i * 4 + j * 6, 3 + j * 4, 6, '#285557');
   }
+  if (id === 'tabs') {
+    for (let i = 0; i < 2; i++) {
+      const x = 19 + 105 * i,
+        col = i ? pink : '#7df2bc';
+      r(x, 21, 98, 79, dark);
+      r(x, 21, 51, 12, col);
+      r(x, 33, 98, 5, col);
+      for (let j = 0; j < 3; j++) {
+        const y = 49 + j * 17;
+        r(x + 10, y, 78, 10, '#383254');
+        for (let k = 0; k < 3 - j + i; k++) r(x + 11 + k * 13, y + 1, 9, 8, col);
+      }
+    }
+    dot(120, 65, 20, gold);
+    txt('VS', 120, 71, 18, dark);
+  }
+  if (id === 'loading') {
+    dot(178, 32, 24, white);
+    r(15, 84, 210, 8, dark);
+    for (let i = 0; i < 3; i++) {
+      const x = 23 + i * 61;
+      r(x, 45, 58, 34, '#ec6664');
+      r(x, 41, 58, 5, '#ffd782');
+      for (let j = 0; j < 3; j++) r(x + 6 + j * 17, 51, 12, 16, white);
+      dot(x + 10, 80, 6, dark);
+      dot(x + 48, 80, 6, dark);
+    }
+    r(21, 99, 194, 6, dark);
+    r(21, 99, 138, 6, lime);
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

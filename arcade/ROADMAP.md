@@ -12,6 +12,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 27–28 | The Interview and The Forgotten Server. Seven branching endings and four stages of a radio mystery. |
 | 29–30 | The Website Is Melting and Please Remain Still. Five page rescues and five constellation photographs. |
 | 31–32 | Build a Computer From Sand and Grow a Mountain. A four-bit processor, six programs and a six-landmark landscape. |
+| 33–34 | Tab Wars and The Loading Screen. Solo and local two-tab battles, ten repairs and three hidden passengers. |
 
 ## First 35 concepts
 
@@ -22,10 +23,10 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 - [x] Undo Universe
 - [x] Resize Reality
 - [x] The Website Is Melting
-- [ ] Tab Wars
+- [x] Tab Wars
 - [ ] The Website Remembers
 - [ ] Window Walker
-- [ ] The Loading Screen
+- [x] The Loading Screen
 - [ ] One Shared Island
 - [ ] The Last Tree
 - [ ] Internet Aquarium

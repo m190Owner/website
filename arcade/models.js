@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    loading: () => ({ cleared: 0, found: 0, jammed: false }),
     foundry: () => ({
       tier: 0,
       stock: 0,
@@ -153,6 +154,13 @@
           list(s.trees, 121, 1) &&
           s.rock.every((h, i) => h + s.dust[i] <= 160) &&
           s.rock.reduce((n, h, i) => n + h + s.dust[i], s.silt) === s.grains
+        );
+      case 'loading':
+        return (
+          int(s.cleared, 10) &&
+          int(s.found, 7) &&
+          typeof s.jammed === 'boolean' &&
+          (s.cleared !== 10 || (s.found === 7 && !s.jammed))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
