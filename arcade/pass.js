@@ -1650,6 +1650,17 @@
     '#96ffd2',
     'sheepdog',
   ]);
+  rows.push([
+    'midnight',
+    'Midnight Maintenance',
+    'Strategy',
+    'Restore the first 150 arcade cabinets before opening time. Pair matching repairs, cool the cart and manage spare parts.',
+    'cabinets',
+    150,
+    'Keeper of the Arcade',
+    '#ffdb75',
+    'midnight',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

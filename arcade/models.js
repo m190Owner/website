@@ -2,6 +2,13 @@
 (function (root) {
   const games = {};
   const start = {
+    midnight: () => ({
+      page: 0,
+      wild: false,
+      seed: 150,
+      logs: Array.from({ length: 11 }, () => []),
+      best: Array(11).fill(0),
+    }),
     sheepdog: () => ({ page: 0, logs: Array.from({ length: 14 }, () => []), best: Array(14).fill(0) }),
     marbles: () => ({
       page: 0,
@@ -2385,6 +2392,17 @@
           Array.isArray(s.logs) &&
           s.logs.length === 14 &&
           s.logs.every((a) => Array.isArray(a) && a.length <= 250 && a.every((i) => int(i, 5)))
+        );
+      case 'midnight':
+        return (
+          int(s.page, 9) &&
+          int(s.seed, 99999) &&
+          s.seed > 0 &&
+          typeof s.wild === 'boolean' &&
+          list(s.best, 11, 32) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 11 &&
+          s.logs.every((a) => Array.isArray(a) && a.length <= 32 && a.every((i) => int(i, 6)))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

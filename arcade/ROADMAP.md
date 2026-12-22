@@ -118,6 +118,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 147 | The Late Edition. Twelve fictional news assignments, seventy-two sources, competing headlines, reporting budgets and three-star editor reviews. |
 | 148 | Marble Workshop. Twelve adjustable tracks, rolling speed and crosswinds, precision catch scores, drag controls, one-rail hints and saved replays. Backup checks cover 145–148 and Sushi Carousel. |
 | 149 | Sheepdog School. Fourteen pastures, simultaneous flock motion, chain following, bark and bell previews, shortest route hints and field records. |
+| 150 | Midnight Maintenance. Repair the first 150 arcade cabinets across ten banks with paired repairs, spare parts, heat limits, optimal schedules and shuffled overtime. |
 
 ## First 35 concepts
 

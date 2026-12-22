@@ -2663,6 +2663,25 @@ function cover(canvas, id, color) {
     r(30, 81, 26, 6, pink);
     return;
   }
+  if (id === 'midnight') {
+    r(0, 0, 240, 120, '#1d1936');
+    r(0, 96, 240, 24, '#382444');
+    for (let i = 0; i < 5; i++) {
+      const x = 9 + 45 * i,
+        col = [lime, blue, gold, pink, '#bf9bf7'][i];
+      r(x, 28, 36, 74, col);
+      r(x + 3, 31, 30, 67, dark);
+      r(x + 5, 36, 26, 20, '#333455');
+      r(x + 5, 61, 26, 4, col);
+      dot(x + 10, 60, 3, pink);
+      dot(x + 25, 60, 2, white);
+      r(x + 15, 78, 6, 11, col);
+      txt(String(i === 2 ? '★' : i + 1), x + 18, 52, 15, col);
+    }
+    r(70, 2, 100, 24, '#382444');
+    txt('150', 120, 22, 24, gold);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

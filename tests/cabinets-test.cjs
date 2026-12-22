@@ -7064,6 +7064,91 @@ test('sheepdog previews are free, taps can finish a field, and corrupt input can
   s.logs[0] = [6];
   assert.ok(!M.valid('sheepdog', s));
 });
+test('midnight reaches every one of the 150 cabinets at par with restored campaign shifts', () => {
+  const G = require('../arcade/packs/midnight.js'),
+    keys = {},
+    frames = [],
+    ids = new Set();
+  let s = M.start.midnight();
+  const open = () => {
+    frames.length = 0;
+    return cabinet(A.get('midnight'), s, keys, frames);
+  };
+  let click = open();
+  for (const [k, seed] of G.seeds.entries()) {
+    const l = G.deal(seed),
+      p = G.resolve(l);
+    assert.equal(p.length, G.pars[k]);
+    assert.deepEqual(l.flat().sort(), [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4]);
+    for (let j = 0; j < 15; j++) ids.add(A.games[15 * k + j].id);
+    for (const [j, m] of p.entries()) {
+      if (j === 4) {
+        s = JSON.parse(JSON.stringify(s));
+        click = open();
+      }
+      keys['abc123s'[m]]();
+      keys.x();
+      frames[0](0.08);
+      assert.equal(s.logs[k][j], m);
+    }
+    assert.equal(s.best[k], p.length);
+    assert.equal(G.count(G.replay(l, s.logs[k])), 15);
+    click('Undo');
+    assert.equal(s.best[k], p.length);
+    click('Advice');
+    keys.x();
+    keys.n();
+  }
+  assert.equal(ids.size, 150);
+  assert.ok(ids.has('midnight'));
+  assert.equal(s.page, 0);
+});
+test('midnight pairs share materials and obey power, heat and restock limits', () => {
+  const G = require('../arcade/packs/midnight.js'),
+    l = [[2], [2], [0]],
+    t = G.first();
+  assert.deepEqual(G.act(l, t, 3), { at: [1, 1, 0], power: 2, parts: 1, heat: 6, turn: 1 });
+  assert.match(G.why(l, t, 4), /matching/);
+  for (const [changes, re] of [
+    [{ power: 3 }, /power/],
+    [{ parts: 1 }, /parts/],
+    [{ heat: 4 }, /hot/],
+  ]) {
+    const v = { ...t, ...changes };
+    assert.equal(G.act(l, v, 3), undefined);
+    assert.match(G.why(l, v, 3), re);
+  }
+  const charged = G.act(l, G.act(l, t, 6), 6);
+  assert.equal(G.act(l, charged, 6), undefined);
+  assert.equal(G.act(l, { ...t, heat: 8 }, 2).heat, 5);
+  assert.equal(G.act(l, { ...t, turn: 32 }, 2), undefined);
+});
+test('midnight keeps separate overtime progress, rejects illegal actions and supports fresh deals', () => {
+  const G = require('../arcade/packs/midnight.js'),
+    keys = {},
+    s = M.start.midnight();
+  s.logs[0] = [3, 4];
+  const click = cabinet(A.get('midnight'), s, keys);
+  assert.deepEqual(s.logs[0], []);
+  keys.h();
+  keys.x();
+  assert.deepEqual(s.logs[0], [5]);
+  click('Overtime');
+  const p = G.resolve(G.deal(150));
+  for (const m of p) {
+    keys['abc123s'[m]]();
+    keys.x();
+  }
+  assert.equal(s.best[10], p.length);
+  assert.equal(s.best[0], 0);
+  click('Shuffle');
+  assert.equal(s.seed, 151);
+  assert.deepEqual(s.logs[10], []);
+  click('Campaign');
+  assert.deepEqual(s.logs[0], [5]);
+  s.logs[1] = Array(33).fill(0);
+  assert.ok(!M.valid('midnight', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();
