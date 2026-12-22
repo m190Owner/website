@@ -86,6 +86,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 115 | After the Splice. Twelve continuity puzzles with prop tracking, timeline swaps, one coherent edit per film and a screening of each restored reel. |
 | 116 | Seed & Shell. Eight seed-sowing matches, computer rivals, same-device play, protected rows and chain capture previews. |
 | 117 | Span Works. Ten bridge budgets, moving truss loads, reinforcement, failure diagnostics, hints and per-site records. |
+| 118 | Feather Bluff. Eight dice rivals with distinct bidding habits, challenge reveals, wild dice, replayable deals and an optional probability guide. |
 
 ## First 35 concepts
 

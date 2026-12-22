@@ -2,6 +2,13 @@
 (function (root) {
   const games = {};
   const start = {
+    bluff: () => ({
+      page: 0,
+      coach: false,
+      seeds: [87932, 7291831, 728333, 113897, 513018, 747933, 615449, 729781],
+      logs: Array.from({ length: 8 }, () => []),
+      best: Array(8).fill(0),
+    }),
     span: () => ({ page: 0, logs: Array.from({ length: 10 }, () => []), best: Array(10).fill(0) }),
     sowing: () => ({ page: 0, local: false, best: Array(8).fill(0), logs: Array(16).fill('') }),
     reel: () => ({
@@ -1722,6 +1729,22 @@
           Array.isArray(s.logs) &&
           s.logs.length === 10 &&
           s.logs.every((v) => Array.isArray(v) && v.length <= 240 && v.every((m) => int(m, 45)))
+        );
+      case 'bluff':
+        return (
+          int(s.page, 7) &&
+          typeof s.coach === 'boolean' &&
+          list(s.best, 8, 5) &&
+          list(s.seeds, 8, 2147483646) &&
+          s.seeds.every(Boolean) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 8 &&
+          s.logs.every(
+            (v) =>
+              Array.isArray(v) &&
+              v.length <= 300 &&
+              v.every((m) => int(m + 2, 62) && typeof m === 'number'),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

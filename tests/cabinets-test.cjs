@@ -4397,6 +4397,87 @@ test('span keyboard cycles reinforced braces, undoes, clears and rejects excess 
   s.logs[0].push(46);
   assert.ok(!M.valid('span', s));
 });
+test('bluff rivals can all be beaten with real bids and mid-hand restores', () => {
+  const G = require('../arcade/packs/bluff.js'),
+    plans = [
+      [[3, 5, 0, -2, 2, -1, -2, 5, 0, -2, 5, 0], 1],
+      [[1, -2, 12, 0, -2, 3, -2, 3, -2, -1, -2, 4], 1],
+      [[1, 5, 8, 0, -2, 2, -1, -2, 2, 0, -2, 2, 0, -2, 6], 2],
+      [[2, 12, 18, -2, 2, 8, 14, -2, 4, 10, 0, -2, 2, 14, 0, -2, 5, 10, 0, -2, 0, -2, 6], 1],
+      [[1, 13, -2, 6, 12, -2, 5, -1, -2, 4, -2, 6], 3],
+      [
+        [
+          1, 15, -2, 1, 15, 27, 0, -2, 3, 9, 15, -2, 10, 16, 0, -2, 1, 11, 17, -2, 5, 0, -2, 3, 10, -2,
+          5, 0,
+        ],
+        2,
+      ],
+      [[1, 11, 23, 0, -2, 1, 3, 21, -2, 13, -2, 5, 9, -2, 4, 10, -2, 1, 4, 12, -2, 2], 3],
+      [[1, 15, 0, -2, 1, 11, 17, 0, -2, 1, 11, 17, -2, 2, 4, 10, 16, -2, 3, 10, -2, 8, -2, 3, 0], 3],
+    ];
+  let s = M.start.bluff();
+  for (const [k, [moves, wins]] of plans.entries()) {
+    const keys = {};
+    cabinet(A.get('bluff'), s, keys);
+    for (const [i, m] of moves.entries()) {
+      if (i === 1) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('bluff'), s, keys);
+      }
+      if (m <= 0) keys[['x', 'e', 'h'][-m]]();
+      else {
+        const last = G.replay(k, s.seeds[k], s.logs[k]).bids.at(-1)?.bid || 0;
+        for (let b = last + 1; b < m; b++) keys.ArrowRight();
+        keys.b();
+      }
+      assert.deepEqual(s.logs[k], moves.slice(0, i + 1));
+    }
+    assert.equal(s.best[k], wins);
+    keys.n();
+  }
+  assert.equal(s.page, 0);
+});
+test('bluff wilds count once, blind odds match enumeration and failed exact calls cost two dice', () => {
+  const G = require('../arcade/packs/bluff.js');
+  assert.equal(G.odds([1, 1, 3], 0, 7, 1).exact, 1);
+  assert.equal(G.odds([1, 1, 3], 0, 15, 1).exact, 1);
+  const p = G.odds([2], 2, 8, 6);
+  assert.ok(Math.abs(p.atLeast - 5 / 9) < 1e-9 && Math.abs(p.exact - 4 / 9) < 1e-9);
+  const t = G.replay(0, 87932, []);
+  assert.ok(!G.play(t, 0) && !G.play(t, 37));
+  G.play(t, 1);
+  assert.ok(!G.play(t, t.bids.at(-1).bid));
+  t.dice = [
+    [6, 6, 6],
+    [6, 6, 6],
+  ];
+  G.play(t, -1);
+  assert.deepEqual(t.left, [1, 3]);
+  assert.ok(!G.play(t, 5));
+  assert.ok(G.play(t, -2));
+  assert.equal(t.dice[0].length, 1);
+});
+test('bluff face picker, coach, repeat and shuffled hands keep their saves separate', () => {
+  const s = M.start.bluff(),
+    keys = {},
+    surfaces = [],
+    click = cabinet(A.get('bluff'), s, keys, [], surfaces);
+  surfaces[0].onpointerdown([270, 410]);
+  click('Bid 1 × 3');
+  click('Show odds');
+  keys.n();
+  keys.b();
+  keys.p();
+  assert.ok(s.coach);
+  assert.deepEqual(s.logs[0], [3]);
+  click('Replay deal');
+  assert.equal(s.seeds[0], 87932);
+  keys.b();
+  click('New deal');
+  assert.deepEqual(s.logs.slice(0, 2), [[], [1]]);
+  s.seeds[0] = 0;
+  assert.ok(!M.valid('bluff', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

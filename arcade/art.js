@@ -2062,6 +2062,25 @@ function cover(canvas, id, color) {
     for (let x of [108, 137]) dot(x, 73, 6, dark);
     return;
   }
+  if (id === 'bluff') {
+    r(0, 73, 240, 47, '#144248');
+    for (let x of [-14, 0, 14]) line(63, 39, 63 + x, 10, lime, 5);
+    dot(63, 56, 34, lime);
+    dot(74, 46, 14, white);
+    dot(79, 46, 7, dark);
+    for (let j = 0; j < 7; j++) r(87, 56 + j * 3, 37 - 5 * j, 3, gold);
+    for (let i = 0; i < 2; i++) {
+      let x = 142 + 50 * i,
+        y = 39 + 21 * i;
+      r(x - 19, y - 19, 40, 40, i ? gold : white);
+      for (let j of [-10, 10]) {
+        dot(x + j, y + j, 4, dark);
+        if (i) dot(x - j, y + j, 4, dark);
+      }
+      dot(x, y, 4, dark);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

@@ -1298,6 +1298,17 @@
     '#89ead6',
     'span',
   ]);
+  rows.push([
+    'bluff',
+    'Feather Bluff',
+    'Strategy',
+    'Read eight birds at a dice table. Catch a lie, raise the stakes or call the exact count.',
+    'rivals',
+    8,
+    'Sharp Beak',
+    '#ffc959',
+    'bluff',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
