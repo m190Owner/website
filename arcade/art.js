@@ -3042,6 +3042,30 @@ function cover(canvas, id, color) {
     dot(93, 32, 3, gold);
     return;
   }
+  if (id === 'wick') {
+    for (const [x, y, col] of [
+      [42, 40, gold],
+      [177, 37, pink],
+      [112, 50, blue],
+    ]) {
+      for (let i = 0; i < 16; i++) {
+        const t = (i * Math.PI) / 8,
+          dx = Math.cos(t),
+          dy = Math.sin(t),
+          k = i % 2 ? 24 : 32;
+        line(x + dx * 10, y + dy * 10, x + dx * k, y + dy * k, col, 3);
+        dot(x + dx * (k + 6), y + dy * (k + 6), 2, white);
+      }
+    }
+    for (let i = 0; i < 14; i++) {
+      const h = ((i * 25) % 21) + 12;
+      r(i * 18, 120 - h, 19, h, dark);
+      r(i * 18 + 8, 126 - h, 4, 4, gold);
+    }
+    line(112, 63, 112, 120, white, 3);
+    dot(112, 60, 4, pink);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

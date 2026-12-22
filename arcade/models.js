@@ -2,6 +2,11 @@
 (function (root) {
   const games = {};
   const start = {
+    wick: () => ({
+      page: 0,
+      cleared: 0,
+      pins: [1, 1, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4].map((n) => Array(n).fill(0)),
+    }),
     nightfair: () => ({ log: [], seen: 0, paths: Array.from({ length: 9 }, () => []) }),
     sluice: () => ({
       page: 0,
@@ -2749,6 +2754,18 @@
               v.every((n) => int(n, 26)) &&
               !!(s.seen & (1 << i)) === !!v.length &&
               (!v.length || v.at(-1) === 18 + i),
+          )
+        );
+      case 'wick':
+        return (
+          int(s.page, 11) &&
+          int(s.cleared, 4095) &&
+          Array.isArray(s.pins) &&
+          s.pins.length === 12 &&
+          s.pins.every(
+            (p, i) =>
+              list(p, [1, 1, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4][i], 9) &&
+              p.every((n, j) => !n || p.indexOf(n) === j),
           )
         );
       case 'sand':

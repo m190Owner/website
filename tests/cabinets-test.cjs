@@ -8719,6 +8719,106 @@ test('nightfair browsing costs nothing, invalid exchanges and damaged histories 
   keys.t();
   assert.deepEqual(s.log, [3]);
 });
+test('wick validates twelve unique shows against independent beat-by-beat propagation', () => {
+  const G = require('../arcade/packs/wick.js');
+  for (const f of G.shows) {
+    const winners = [];
+    for (const pins of G.plans(f)) {
+      const pulses = f.times.map((beat, i) => [pins[i], beat]),
+        actual = new Map();
+      for (let t = 0; t < 60; t++) {
+        for (const [q, when] of pulses) {
+          if (when !== t || actual.has(q)) continue;
+          actual.set(q, t);
+          for (const [a, b, w] of f.edges) if (a === q || b === q) pulses.push([q === a ? b : a, t + w]);
+        }
+      }
+      assert.equal(actual.size, f.nodes.length);
+      const hits = f.targets.map((q) => actual.get(q));
+      assert.deepEqual(G.results(f, pins), hits);
+      if (hits.join() === f.goal.join()) winners.push(pins);
+    }
+    assert.equal(winners.length, 1, f.name);
+    assert.deepEqual(
+      G.solve(
+        f,
+        f.times.map(() => 0),
+      ),
+      winners[0],
+    );
+    for (const p of G.plans(f)) assert.ok(G.help(f, p).length > 8);
+  }
+});
+test('wick place, reload, pause and play every perfect show with the actual controls', () => {
+  const G = require('../arcade/packs/wick.js'),
+    keys = {},
+    frames = [];
+  let s = M.start.wick();
+  function restore() {
+    s = JSON.parse(JSON.stringify(s));
+    frames.length = 0;
+    return cabinet(A.get('wick'), s, keys, frames);
+  }
+  let click = restore();
+  for (const [i, f] of G.shows.entries()) {
+    const path = G.solve(f, s.pins[i]);
+    click('Hint');
+    click('Forecast');
+    for (const q of path) {
+      keys[q]();
+      click = restore();
+    }
+    assert.deepEqual(s.pins[i], path);
+    keys.f();
+    frames[0](0.08);
+    keys.f();
+    for (let k = 0; k < 100; k++) frames[0](0.08);
+    assert.equal(s.cleared, (1 << i) - 1);
+    keys.ArrowRight();
+    keys.f();
+    for (let k = 0; k < 100; k++) frames[0](0.08);
+    assert.equal(s.cleared, (2 << i) - 1);
+    click('Replay');
+    click('Finish');
+    click('Clear rig');
+    assert.ok(s.pins[i].every((x) => !x));
+    keys.u();
+    assert.deepEqual(s.pins[i], path);
+    click('Next show');
+  }
+  assert.equal(s.page, 0);
+  assert.equal(s.cleared, 4095);
+});
+test('wick wrong beats, duplicate matches, touch selection and reversible swaps', () => {
+  const keys = {},
+    surfaces = [],
+    s = M.start.wick();
+  const click = cabinet(A.get('wick'), s, keys, [], surfaces),
+    tap = (x, y) => surfaces[0].onpointerdown([x, y]);
+  tap(330, 92);
+  click('Finish');
+  assert.equal(s.cleared, 0);
+  click('Hint');
+  keys.u();
+  assert.deepEqual(s.pins[0], [0]);
+  click('Next show');
+  click('Next show');
+  tap(330, 440);
+  tap(545, 266);
+  assert.deepEqual(s.pins[2], [8, 6]);
+  tap(250, 547);
+  tap(545, 266);
+  assert.deepEqual(s.pins[2], [6, 8]);
+  keys.u();
+  click('Finish');
+  assert.equal(s.cleared, 4);
+  s.pins[2] = [1, 1];
+  assert.equal(M.valid('wick', s), false);
+  s.pins[2] = [2, 5];
+  cabinet(A.get('wick'), s);
+  assert.deepEqual(s.pins[2], [0, 0]);
+  assert.equal(s.cleared, 4);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

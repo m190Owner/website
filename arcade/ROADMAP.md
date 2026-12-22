@@ -135,6 +135,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 164 | Batlight. Ten sonar flights with moth chains, limited pulses, hidden hazards, saved routes and separate scouting. Backup checks cover 161–164 and Fox by Moonlight. |
 | 165 | Canal Keeper. Twelve lockkeeping puzzles with paired launches, water transfers, a side dock, broken valves, lowest-cost hints and replayable records. |
 | 166 | The Borrowed Hour. Six traders, eighteen exchanges, nine endings, a route album, hints and a hidden final stall. |
+| 167 | Fuse Festival. Twelve branching rigs with timed matches, step-by-step shows, arrival forecasts, clues and perfect timing records. |
 
 ## First 35 concepts
 
