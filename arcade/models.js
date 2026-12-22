@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    skates: () => ({
+      page: 0,
+      speed: 1,
+      logs: Array.from({ length: 30 }, () => []),
+      best: Array.from({ length: 20 }, () => []),
+    }),
     roots: () => ({
       page: 0,
       local: false,
@@ -3174,6 +3180,17 @@
           Array.isArray(s.logs) &&
           s.logs.length === 20 &&
           s.logs.every((row) => Array.isArray(row) && row.length <= 20 && row.every((n) => int(n, 11)))
+        );
+      case 'skates':
+        return (
+          int(s.page, 9) &&
+          int(s.speed, 2) &&
+          [s.logs, s.best].every(
+            (a, i) =>
+              Array.isArray(a) &&
+              a.length === (i ? 20 : 30) &&
+              a.every((row) => Array.isArray(row) && row.length <= 120 && row.every((n) => int(n, 7))),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

@@ -158,6 +158,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 187 | Afterglow. Sixteen memory sketches with a moving pen, distance-based grading, error overlays, replayable strokes and separate trace practice. |
 | 188 | Perfect Poise. Fourteen uniquely balanced mobiles with swinging arms, swap previews, torque breakdowns, shortest solutions and move review. Backup transfers cover 185–188 and Star Tethers. |
 | 189 | Root Rivals. Ten gardens with solo opponents, move previews, spring bonuses, match review and local two-player duels. |
+| 190 | Shadow Skates. Ten rinks with delayed shadows, charge pickups, timed runs, best replays and separate turn-by-turn practice. |
 
 ## First 35 concepts
 

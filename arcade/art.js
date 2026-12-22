@@ -3575,6 +3575,33 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'skates') {
+    r(0, 0, 240, 120, '#202348');
+    for (let i = 0; i < 9; i++) r(i * 30, 0, 2, 120, '#343869');
+    for (let i = 0; i < 5; i++) r(0, i * 30, 240, 2, '#343869');
+    for (let i = 0; i < 4; i++) {
+      r(i * 30 + 2, 2, 28, 26, '#734da5');
+      r(212 - i * 30, 92, 28, 26, '#734da5');
+    }
+    for (const [x, y, col] of [
+      [36, 75, pink],
+      [95, 75, pink],
+      [154, 45, '#69fff3'],
+    ]) {
+      r(x - 31, y, 14, 3, col);
+      r(x - 28, y - 7, 10, 3, col);
+      dot(x, y - 3, 16, col);
+      r(x - 12, y - 9, 25, 12, dark);
+      r(x - 3, y - 6, 4, 6, white);
+      r(x + 6, y - 6, 4, 6, white);
+      r(x - 12, y + 10, 28, 5, col);
+      dot(x - 8, y + 18, 4, col);
+      dot(x + 12, y + 18, 4, col);
+    }
+    dot(211, 45, 15, gold);
+    txt('1', 211, 52, 21, dark);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

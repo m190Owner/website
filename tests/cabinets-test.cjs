@@ -11580,6 +11580,144 @@ test('roots every move stays inside the bed and consumes new soil, invalid logs 
   s.logs[0] = Array(21).fill(1);
   assert.equal(M.valid('roots', s), false);
 });
+function rinkClock(t) {
+  let pending;
+  window.setTimeout = (fn, ms) => (pending = { fn, ms });
+  window.clearTimeout = () => {
+    pending = null;
+  };
+  t.after(() => {
+    delete window.setTimeout;
+    delete window.clearTimeout;
+  });
+  return (seconds) => {
+    if (!pending) return;
+    assert.equal(pending.ms, seconds * 1000);
+    const { fn } = pending;
+    pending = null;
+    fn();
+  };
+}
+test('skates all ten gold lines work at both speeds and survive a paused reload', (t) => {
+  const beat = rinkClock(t);
+  const G = require('../arcade/packs/skates.js'),
+    routes = [
+      '00000000111122222222',
+      '000110033222211221100000000003322330',
+      '0002622222233300000000001112222222222',
+      '003330000002111111223332333221111112000000000333',
+      '03331011111233300003315000033312112221131732000011013303',
+      '001000011223322333000000111111222222333000000300',
+      '0332000300332222122322221111110000000000',
+      '003001300332213112211112233300300001111202204733300330021101111377',
+      '232222330011110011003332233300111100113733003322112212212211223300403001000011',
+      '0300033001112203000313300261522222233220415211112003300003010110023303',
+    ];
+  let s = M.start.skates(),
+    k = {},
+    frames = [];
+  cabinet(A.get('skates'), s, k, frames);
+  for (let pace = 1; pace <= 2; pace++) {
+    const dt = pace === 1 ? 0.48 : 0.26;
+    for (const [i, path] of routes.entries()) {
+      const slot = pace * 10 + i;
+      const f = G.fields[i];
+      assert.equal(f.cells.length, 77);
+      assert.equal(path.length, G.par[i]);
+      for (const [j, c] of [...path].entries()) {
+        if (j === 9) {
+          s = JSON.parse(JSON.stringify(s));
+          cabinet(A.get('skates'), s, k, frames);
+          window.clearTimeout();
+          frames.at(-1)(dt);
+          assert.equal(s.logs[slot].length, j);
+        }
+        if (+c >= 4) k.x();
+        k['dsaw'[+c % 4]]();
+        beat(dt);
+        assert.equal(s.logs[slot][j], +c);
+      }
+      assert.equal(G.replay(f, s.logs[slot]).end, 'win');
+      assert.deepEqual(s.best[slot - 10], s.logs[slot]);
+      k.r();
+      assert.equal(s.logs[slot].length, 0);
+      k.b();
+      for (let t = 0; t < path.length + 2; t++) beat(0.29);
+      assert.equal(s.logs[slot].length, 0);
+      assert.equal(s.best[slot - 10].length, path.length);
+      k.n();
+    }
+    k.t();
+  }
+  assert.equal(s.best.filter((a) => a.length).length, 20);
+});
+test('skates collecting a later gate first never opens the exit, crossing a shadow costs a charge', () => {
+  const G = require('../arcade/packs/skates.js'),
+    f = G.fields[0];
+  assert.equal(G.replay(f, [1, 1, 1, 1]).hits, 0);
+  assert.equal(G.replay(f, [0, 0, 0, 2, 2, 2]).end, 'tag');
+  const rink = G.fields[2];
+  const crossing = G.replay(rink, [0, 0, 0, 2, 2]);
+  assert.equal(crossing.end, 'tag');
+  const clear = G.replay(rink, [0, 0, 0, 2, 6]);
+  assert.equal(clear.end, '');
+  assert.equal(clear.charge, 0);
+  const swap = { ...f, delays: [3] };
+  assert.equal(G.replay(swap, [0, 0, 2, 2]).end, 'tag');
+  const bonus = G.fields[4];
+  assert.equal(G.replay(bonus, [0, 0, 2, 4]).charge, 0);
+});
+test('skates walls still advance the shadows, borders never wrap and skating ends at 120 beats', () => {
+  const G = require('../arcade/packs/skates.js'),
+    f = G.fields[0];
+  assert.equal(G.dest(f, 10, 0), 10);
+  assert.equal(G.dest(f, 11, 2), 11);
+  assert.equal(G.replay(f, Array(10).fill(2)).end, 'tag');
+  const log = Array.from({ length: 121 }, (_, i) => [0, 1, 2, 3][Math.floor((i % 28) / 7)]);
+  assert.equal(G.replay({ ...f, delays: [] }, log).end, 'time');
+  assert.equal(G.replay({ ...f, delays: [] }, log).trail.length, 121);
+  const s = M.start.skates();
+  s.logs[0] = log;
+  assert.equal(M.valid('skates', s), false);
+  s.logs[0] = [8];
+  assert.equal(M.valid('skates', s), false);
+});
+test('skates swipe, pause and queued turns coexist with separate untimed practice saves', (t) => {
+  const s = M.start.skates(),
+    k = {},
+    frames = [],
+    surfaces = [];
+  cabinet(A.get('skates'), s, k, frames, surfaces);
+  const c = surfaces[0],
+    frame = rinkClock(t);
+  c.onpointerdown([120, 130]);
+  c.onpointerup([200, 130]);
+  frame(0.48);
+  k.s();
+  k.a();
+  k.w();
+  frame(0.48);
+  frame(0.48);
+  assert.deepEqual(s.logs[10], [0, 1, 2]);
+  k.p();
+  frame(0.48);
+  assert.equal(s.logs[10].length, 3);
+  k.t();
+  k.t();
+  assert.equal(s.speed, 0);
+  k.w();
+  k.u();
+  assert.deepEqual(s.logs[0], []);
+  for (const d of 'ddddddddssssaaaaaaaa') k[d]();
+  assert.equal(s.logs[0].length, 20);
+  assert.ok(s.best.every((a) => !a.length));
+  k.t();
+  frame(0.48);
+  assert.equal(s.logs[10].length, 3);
+  k.p();
+  frame(0.48);
+  assert.equal(s.logs[10].length, 4);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

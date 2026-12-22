@@ -2090,6 +2090,17 @@
     '#92ffc6',
     'roots',
   ]);
+  rows.push([
+    'skates',
+    'Shadow Skates',
+    'Action',
+    'Race through ten neon rinks while your shadows copy every turn. Phase through your past on the beat.',
+    'rinks',
+    10,
+    'Midnight Skater',
+    '#69fff3',
+    'skates',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
