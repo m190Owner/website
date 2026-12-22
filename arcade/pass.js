@@ -1782,6 +1782,17 @@
     '#f9a7b4',
     'nacre',
   ]);
+  rows.push([
+    'squall',
+    'Letter Squall',
+    'Action',
+    'Type falling words to guard the lighthouse. Chase clean chains, catch ice and repair the light through ten storms.',
+    'points',
+    4000,
+    'Storm Writer',
+    '#85ddff',
+    'squall',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

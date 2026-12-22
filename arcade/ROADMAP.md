@@ -130,6 +130,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 159 | Fair Slice. Twelve pastry orders with freehand cuts, exact area scoring, fruit clearance, adjustable precision, angle tips and best-cut overlays. |
 | 160 | Fox by Moonlight. Twelve hidden-movement searches with terrain clues, ranger pairs, guaranteed capture plans and a reconstructed fox trail. Backup checks cover 157–160 and Postcards Without Vowels. |
 | 161 | Pearl Nursery. Twelve layered pearls, sixteen jewelry orders, neighboring color bonuses, tide boosts, a gallery, rack and pump upgrades and automatic harvests for up to one day away. |
+| 162 | Letter Squall. Ten typing storms with overlapping words, freeze and repair bonuses, an on-screen keyboard, shuffled runs and independent untimed drills. |
 
 ## First 35 concepts
 

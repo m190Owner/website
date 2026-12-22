@@ -2,6 +2,22 @@
 (function (root) {
   const games = {};
   const start = {
+    squall: () => ({
+      page: 0,
+      practice: false,
+      best: Array(20).fill(0),
+      rounds: Array.from({ length: 20 }, () => ({
+        seed: 0,
+        clock: 0,
+        ice: 0,
+        miss: 0,
+        chain: 0,
+        points: 0,
+        errors: 0,
+        mask: 0,
+        typed: '',
+      })),
+    }),
     nacre: () => ({
       last: Date.now(),
       page: 0,
@@ -2643,6 +2659,28 @@
           s.growth.every((v, i) => v < (s.crop[i] < 3 ? 96000 : s.crop[i] < 6 ? 480000 : 2400000)) &&
           list(s.box, 12, 999999) &&
           list(s.done, 16, 1)
+        );
+      case 'squall':
+        return (
+          int(s.page, 9) &&
+          typeof s.practice === 'boolean' &&
+          list(s.best, 20, 1200) &&
+          Array.isArray(s.rounds) &&
+          s.rounds.length === 20 &&
+          s.rounds.every(
+            (r) =>
+              r &&
+              int(r.seed, 999999) &&
+              int(r.clock, 5690) &&
+              int(r.ice, 200) &&
+              int(r.miss, 3) &&
+              int(r.chain, 12) &&
+              int(r.points, 1200) &&
+              int(r.errors, 9999) &&
+              int(r.mask, 4095) &&
+              typeof r.typed === 'string' &&
+              /^[a-z]{0,7}$/.test(r.typed),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

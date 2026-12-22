@@ -8199,6 +8199,135 @@ test('nacre tap selection, tide cycle and selling spares fund the first pump', (
   keys.g();
   assert.equal(s.crop[2], 8);
 });
+test('squall completes every timed front with a mid-word reload, exact clean scores and separate drills', () => {
+  const G = require('../arcade/packs/squall.js'),
+    keys = {},
+    frames = [];
+  let s = M.start.squall(),
+    click;
+  const mount = () => {
+    frames.length = 0;
+    click = cabinet(A.get('squall'), s, keys, frames);
+  };
+  for (const [k, f] of G.fronts.entries()) {
+    s.page = k;
+    mount();
+    click('Start');
+    let saved = false;
+    for (let i = 0; i < 250 && G.status(s.rounds[k]) === 'flying'; i++) {
+      const r = s.rounds[k],
+        n = G.airborne(f, r)[0];
+      if (n !== undefined) keys[f.words[n][r.typed.length]]();
+      if (!saved && r.typed.length === 2) {
+        saved = true;
+        s = JSON.parse(JSON.stringify(s));
+        mount();
+        assert.deepEqual(s.rounds[k], r);
+        click('Resume');
+      }
+      for (let j = 0; j < 5; j++) frames[0](0.08);
+    }
+    assert.equal(G.status(s.rounds[k]), 'won');
+    assert.equal(s.rounds[k].miss, 0);
+    const total = f.words.reduce((sum, w, i) => sum + w.length * 10 + Math.min(i + 1, 5) * 5, 0);
+    assert.equal(s.best[k], total);
+    click('Practice');
+    for (const word of f.words) for (const ch of word) keys[ch.toUpperCase()]();
+    assert.equal(s.best[k + 10], total);
+    click('Live storms');
+    click('Retry');
+    assert.equal(s.best[k], total);
+    assert.equal(s.rounds[k].clock, 0);
+  }
+});
+test('squall matching allows simultaneous prefixes, backtracking, chain breaks, a freeze and a repair', () => {
+  const G = require('../arcade/packs/squall.js'),
+    f = G.front(1, 0),
+    r = G.fresh();
+  const write = (word) => {
+    for (const ch of word) G.type(f, r, ch);
+  };
+  G.tick(f, r, f.gap);
+  write('win');
+  assert.equal(G.type(f, r, 'z'), 'wrong');
+  assert.equal(r.typed, 'win');
+  G.type(f, r, 'Backspace');
+  write('ng');
+  assert.equal(r.mask, 2);
+  assert.equal(r.chain, 1);
+  write('z');
+  assert.equal(r.chain, 0);
+  G.tick(f, r, f.gap);
+  write('wave');
+  assert.equal(r.ice, 200);
+  const clock = r.clock;
+  G.tick(f, r, 200);
+  assert.equal(r.clock, clock);
+  G.tick(f, r, 3 * f.gap);
+  assert.equal(r.miss, 1);
+  write('sail');
+  assert.equal(r.miss, 0);
+  G.tick(f, r, 6000);
+  assert.equal(G.status(r), 'lost');
+  const copy = structuredClone(r);
+  write('wind');
+  G.tick(f, r, 30);
+  assert.deepEqual(r, copy);
+});
+test('squall touch keyboard, pause, shuffles and retries maintain the right active front', () => {
+  const G = require('../arcade/packs/squall.js'),
+    s = M.start.squall(),
+    keys = {},
+    surfaces = [],
+    frames = [],
+    click = cabinet(A.get('squall'), s, keys, frames, surfaces);
+  for (const pos of [
+    [430, 600],
+    [80, 535],
+    [395, 470],
+  ])
+    surfaces[0].onpointerdown(pos);
+  assert.equal(s.rounds[0].points, 35);
+  keys.Escape();
+  const t = s.rounds[0].clock;
+  frames[0](0.08);
+  assert.equal(s.rounds[0].clock, t);
+  click('Shuffle');
+  const seed = s.rounds[0].seed,
+    f = G.front(0, seed);
+  assert.ok(seed);
+  assert.deepEqual(f.words.slice().sort(), G.fronts[0].words.slice().sort());
+  keys[f.words[0][0]]();
+  click('Retry');
+  assert.equal(s.rounds[0].seed, seed);
+  click('Original');
+  assert.deepEqual(s.rounds[0], G.fresh());
+  s.rounds[0].typed = 'ABC';
+  assert.equal(M.valid('squall', s), false);
+});
+test('squall hidden keys expand the field without losing a prefix or blocking the next wave', () => {
+  const s = M.start.squall(),
+    keys = {},
+    surfaces = [],
+    frames = [];
+  const click = cabinet(A.get('squall'), s, keys, frames, surfaces);
+  keys.b();
+  click('Hide keys');
+  assert.equal(surfaces[0].height, 436);
+  assert.equal(s.rounds[0].typed, 'b');
+  keys.a();
+  keys.y();
+  keys.Escape();
+  const time = s.rounds[0].clock;
+  frames[0](0.08);
+  assert.equal(s.rounds[0].clock, time);
+  click('Show keys');
+  assert.equal(surfaces[0].height, 636);
+  click('Resume');
+  for (let i = 0; i < 13; i++) frames[0](0.08);
+  keys.f();
+  assert.equal(s.rounds[0].typed, 'f');
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

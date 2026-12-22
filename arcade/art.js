@@ -2936,6 +2936,29 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'squall') {
+    r(0, 0, 240, 120, '#1c3050');
+    dot(189, 24, 19, white);
+    dot(181, 20, 18, '#1c3050');
+    for (let i = 0; i < 35; i++)
+      line((i * 71) % 240, (i * 13) % 98, ((i * 71) % 240) - 3, ((i * 13) % 98) + 6, '#7089b4', 1);
+    for (let j = 0; j < 5; j++) r(114 - j, 56 + j * 10, 14 + 2 * j, 10, j % 2 ? pink : white);
+    r(110, 54, 22, 4, dark);
+    r(114, 43, 14, 11, gold);
+    r(110, 39, 22, 4, pink);
+    for (const [str, x, y, col] of [
+      ['BAY', 52, 27, white],
+      ['ICE', 180, 71, blue],
+      ['RAY', 75, 86, pink],
+    ]) {
+      r(x - 24, y - 16, 48, 22, col);
+      r(x - 22, y - 14, 44, 18, dark);
+      txt(str, x, y, 15, col);
+    }
+    r(0, 105, 240, 15, '#337197');
+    r(0, 102, 240, 3, pink);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
