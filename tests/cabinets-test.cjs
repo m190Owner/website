@@ -6,7 +6,7 @@ const A = (global.Arcade = require('../arcade/pass.js'));
 const M = (global.Cabinets = require('../arcade/models.js'));
 M.coast = require('../arcade/coast.js');
 const noop = () => {};
-global.document = { addEventListener: noop, hidden: false };
+global.document = { addEventListener: noop, hidden: false, getElementById: noop };
 global.window = { addEventListener: noop };
 function element(tag, parent, textContent = '') {
   const result = {
@@ -31,12 +31,17 @@ function element(tag, parent, textContent = '') {
   if (parent) parent.append(result);
   return result;
 }
-function cabinet(g, s = M.start[g.id]?.() || {}) {
+function cabinet(g, s = M.start[g.id]?.() || {}, bindings = {}) {
   const frames = [],
     keys = element('div'),
     stage = element('div');
   const ctx = {
     beginPath: noop,
+    closePath: noop,
+    moveTo: noop,
+    lineTo: noop,
+    fill: noop,
+    drawImage: noop,
     ellipse: noop,
     stroke: noop,
     arc: noop,
@@ -57,7 +62,7 @@ function cabinet(g, s = M.start[g.id]?.() || {}) {
     stage,
     el: element,
     guide: (message) => (u.guideText = message),
-    hotkeys: noop,
+    hotkeys: (map) => Object.assign(bindings, map),
     say: (msg) => (u.message = msg),
     loop: (f) => frames.push(f),
     fmt: String,
@@ -95,9 +100,54 @@ function cabinet(g, s = M.start[g.id]?.() || {}) {
     );
     assert.ok(b && !b.disabled, label);
     b.click();
+    if (g.id === 'museum') for (const frame of frames) frame(0.05, 3500);
   };
 }
 for (const g of A.games.filter((g) => g.pack)) test('start and render ' + g.name, () => cabinet(g));
+test('walk through the museum, restore all pieces with player controls and preserve drafts', () => {
+  const s = M.start.museum(),
+    bindings = {},
+    g = A.get('museum');
+  const click = cabinet(g, s, bindings),
+    D = require('../arcade/packs/museum.js');
+  click('Workshop');
+  bindings[2]();
+  click('Return');
+  click('Room ›');
+  click('Next display');
+  click('Restore');
+  bindings[9]();
+  click('Return');
+  assert.deepEqual(s.drafts.slice(0, 2), [2, 256]);
+  click('‹ Room');
+  click('Room ›');
+  click('Restore');
+  for (let i = 0; i < 12; i++) {
+    if (s.drafts[i]) click('Clear');
+    click('Hint');
+    for (let step = 0; step < 27 && s.drafts[i] !== D.originals[i]; step++) {
+      const bit = 31 - Math.clz32(D.originals[i] ^ s.drafts[i]);
+      click('Hint');
+      bindings[(bit % 9) + 1]();
+    }
+    assert.equal(s.pieces[i], D.originals[i]);
+    click('Next piece ›');
+  }
+  click('Return');
+  click('‹ Room');
+  click('Rotate');
+  for (let i = 0; i < 3; i++) {
+    click('Next display');
+    click('Inspect');
+    click('Rotate');
+    click('Return');
+  }
+  click('Timeline');
+  click('Return');
+  click('‹ Room');
+  click('Inspect');
+  click('Return');
+});
 test('the visitor can finish every ending through the file controls with a reload after each swap', () => {
   const R = require('../arcade/packs/roommate.js'),
     s = M.start.roommate();

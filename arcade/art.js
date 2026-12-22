@@ -721,6 +721,22 @@ function cover(canvas, id, color) {
       r(a, 81, 33, 3, white);
     }
   }
+  if (id === 'museum') {
+    r(0, 95, 240, 25, dark);
+    for (let i = 0; i < 4; i++) r(22 + i * 6, 112 - i * 5, 196 - i * 12, 4, white);
+    for (let x of [44, 75, 150, 181]) {
+      r(x, 48, 14, 47, white);
+      r(x + 8, 48, 5, 47, '#8a82ae');
+      r(x - 3, 46, 20, 6, gold);
+      r(x - 3, 90, 20, 5, gold);
+    }
+    for (let i = 0; i < 15; i++) {
+      r(27 + i * 6, 43 - i * 2, 186 - i * 12, 3, white);
+      if (i < 11) r(50 + i * 6, 40 - i * 2, 140 - i * 12, 3, dark);
+    }
+    r(100, 83, 40, 12, white);
+    sprite([' xxxxx ', ' xxoxx ', '  xxx  ', '   x   ', '  xxx  '], 103, 53, 5, gold);
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
@@ -766,3 +782,5 @@ function cover(canvas, id, color) {
       r(76 + (i % 2) * 46, 16 + Math.floor(i / 2) * 46, 41, 41, [pink, blue, gold, lime][i]);
   for (let y = 0; y < h; y += 3) r(0, y, w, 1, '#0a0f2312');
 }
+// Expose the artwork when loaded on demand by the museum.
+if (typeof window !== 'undefined') window.cover = cover;

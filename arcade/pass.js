@@ -605,6 +605,17 @@
     '#c3ee9c',
     'roommate',
   ]);
+  rows.push([
+    'museum',
+    'The Museum of You',
+    'Puzzle',
+    'Walk through your arcade history in 3D. Rebuild lost sculptures from three views and uncover hidden galleries.',
+    'sculptures',
+    12,
+    'Curator',
+    '#87ebdc',
+    'museum',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
@@ -659,7 +670,17 @@
   const xp = (p) =>
     p.days * 75 +
     games.reduce((n, g) => n + (record(p, g.id).played ? 10 : 0) + Math.floor(percent(p, g) / 5) * 5, 0);
-  function advance(p, id, best, actions = 0, won = false, ms = 0, today = day(), started = false) {
+  function advance(
+    p,
+    id,
+    best,
+    actions = 0,
+    won = false,
+    ms = 0,
+    today = day(),
+    started = false,
+    now = Date.now(),
+  ) {
     const g = get(id),
       r = record(p, id),
       task = daily(today);
@@ -670,6 +691,8 @@
     }
     r.ms += ms;
     r.best = Math.max(r.best, Math.floor(best));
+    if (!r.played && (started || actions > 0 || best > 0)) r.first = now;
+    if (!r.won && (won || (id !== 'chess' && best >= g.target))) r.medal = now;
     r.played ||= started || actions > 0 || best > 0;
     r.won ||= won || (id !== 'chess' && best >= g.target);
     p.records[id] = r;
@@ -679,6 +702,32 @@
     }
   }
   const uint = (n) => Number.isSafeInteger(n) && n >= 0;
+  const stamp = (n) => uint(n) && n <= 8640000000000000;
+  const boardOK = (b) =>
+    typeof b === 'string' &&
+    /^[.kqrbnpKQRBNP]{64}$/.test(b) &&
+    b.split('k').length === 2 &&
+    b.split('K').length === 2;
+  // Artifacts live on the pass so restarting a game does not empty the collection.
+  function preserve(p, id, item) {
+    const r = p.records[id];
+    if (!r) return;
+    if (id === 'chess' && r.won && boardOK(item)) {
+      const boards = (r.boards ??= []);
+      if (!boards.includes(item)) {
+        boards.unshift(item);
+        boards.length = Math.min(24, boards.length);
+      }
+    }
+    if (
+      id === 'dunes' &&
+      r.best === 1 &&
+      Array.isArray(item) &&
+      item.length === 2 &&
+      item.every((n) => uint(n) && n < 200)
+    )
+      r.grain ??= item.slice();
+  }
   function valid(p) {
     return (
       p?.version === 1 &&
@@ -695,6 +744,18 @@
           get(id) &&
           uint(r?.ms) &&
           uint(r.best) &&
+          (r.first === undefined || stamp(r.first)) &&
+          (r.medal === undefined || stamp(r.medal)) &&
+          (r.grain === undefined ||
+            (id === 'dunes' &&
+              Array.isArray(r.grain) &&
+              r.grain.length === 2 &&
+              r.grain.every((n) => uint(n) && n < 200))) &&
+          (r.boards === undefined ||
+            (id === 'chess' &&
+              Array.isArray(r.boards) &&
+              r.boards.length <= 24 &&
+              r.boards.every(boardOK))) &&
           typeof r.won === 'boolean' &&
           typeof r.played === 'boolean',
       )
@@ -739,7 +800,7 @@
         visible = e.isIntersecting && !document.hidden;
         last = performance.now();
       }).observe(window.frameElement);
-    function log(best = 0, actions = 0, won = false, clock = false, started = false) {
+    function log(best = 0, actions = 0, won = false, clock = false, started = false, artifact) {
       if (!started && !clock && !actions && best === lastScore && !won) return;
       if (!clock && !started) lastScore = best;
       const p = read(),
@@ -756,6 +817,7 @@
         day(),
         started,
       );
+      if (artifact) preserve(p, id, artifact);
       last = now;
       write(p);
       const msg =
@@ -792,6 +854,7 @@
     });
     window.addEventListener('pagehide', tick);
     window.addEventListener('pageshow', () => (last = performance.now()));
+    log.exhibit = (score, actions, won, item) => log(score, actions, won, false, false, item);
     log.start = () => log(0, 0, false, false, true);
     return log;
   }
@@ -810,6 +873,7 @@
     percent,
     xp,
     advance,
+    preserve,
     valid,
     read,
     write,

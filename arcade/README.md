@@ -50,6 +50,7 @@ The other games use `/arcade/play.html?game=ID`. The catalogue in `pass.js` defi
 | packs/blink.js | blink |
 | packs/npc.js | npc |
 | packs/roommate.js | roommate |
+| packs/museum.js | museum |
 
 Build a Computer From Sand uses a four-bit accumulator. The eight-hour offline allowance is capped at twice the current invention cost. Grow a Mountain stores a 121-column height map with a four-hour wind allowance.
 
@@ -66,6 +67,8 @@ Time Sculptor saves completed studies, the three free drawing paths and their in
 You Are the NPC replays the current week from a season, a schedule number and up to 21 decisions. Season victories survive undo and new weeks. Keep the schedule and action ordering stable for saved runs.
 
 Something Lives in Your Desktop can also launch from the pixel visitor or its virtual folder in m190 OS. Puzzle progress transfers through Arcade Pass. Optional app counts stay on this device under `m190.roommate.favorites.v1`, start disabled, and can be erased in the game. The visitor only sees m190 OS launch categories.
+
+The Museum of You reads the local Arcade Pass and the Server Tycoon save. The pass dates new first plays and badge wins, stores the coordinates of the first grain collected in a new Byte Dunes run and keeps up to 24 distinct winning Pocket Gambit positions. Previously played games remain undated. Earlier grains without coordinates appear as replicas. Opening a saved checkmate in Pocket Gambit adds its board. The workshop keeps a separate draft and restored sculpture for each puzzle. One badge opens the trophy vault and three reveal Starlight.
 
 New games specify a pack filename without the extension in the last catalogue field. The play page loads that file on demand. Register a function under the matching game ID and export the rules for tests. Add an initial state and validation in `models.js` for games with persistent progress, plus artwork in `art.js`. Append catalogue entries to preserve the original numbering.
 

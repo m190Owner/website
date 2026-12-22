@@ -173,7 +173,8 @@
     G.harvest(s);
     const height = s.columns[aim],
       count = G.dig(s, aim, view.fly);
-    if (count) report(s.total, count);
+    if (count && s.total === 1) report.exhibit(1, count, false, [aim, height]);
+    else if (count) report(s.total, count);
     if (count) view.fly(aim, height, '+' + count);
     if (old !== G.dune(s)) {
       notify('Dune ' + G.dune(s) + '  ·  ' + view.area(G.dune(s))[0]);

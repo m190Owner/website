@@ -23,6 +23,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 51–52 | Time Sculptor and Do Not Look Away. Twelve timed drawings, independent clocks and twelve focus-driven lantern routes. |
 | 53 | You Are the NPC. Three seasons of village life with side quests, repairs and a seven-day fair. |
 | 54 | Something Lives in Your Desktop. Six logic folders, four personalities, optional virtual app memory and a visitor behind m190 OS windows. |
+| 55 | The Museum of You. A 3D arcade history, twelve sculpture restorations and hidden rooms. |
 
 ## First 35 concepts
 
@@ -60,6 +61,6 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 - [x] You Are the NPC
 - [x] The Forgotten Server
 - [x] Please Remain Still
-- [ ] The Museum of You
+- [x] The Museum of You
 
 The longer-term target is 1,000 games. Keep new records and save formats compatible with earlier releases.
