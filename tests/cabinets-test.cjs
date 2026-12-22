@@ -104,6 +104,89 @@ function cabinet(g, s = M.start[g.id]?.() || {}, bindings = {}, frames = [], sur
   };
 }
 for (const g of A.games.filter((g) => g.pack)) test('start and render ' + g.name, () => cabinet(g));
+test('rally gold times are shortest legal runs through every gate in order', () => {
+  const { courses, move, gold, digits, replay } = require('../arcade/packs/rally.js');
+  for (const [i, t] of courses.entries()) {
+    const n = gold[i].length;
+    assert.equal(replay(t, gold[i]).at(-1).gate, t.gates.length);
+    const seen = new Set(),
+      q = [[t.start, 0]];
+    for (const [a, len] of q) {
+      if (len >= n - 1) break;
+      for (const k of digits) {
+        const b = move(t, a, k);
+        if (!b) continue;
+        assert.notEqual(b.gate, t.gates.length, t.name);
+        const id = (((b.gate * 11 + b.vy + 5) * 11 + b.vx + 5) * 11 + b.y) * 19 + b.x;
+        if (!seen.has(id)) {
+          q.push([b, len + 1]);
+          seen.add(id);
+        }
+      }
+    }
+  }
+});
+test('rally ghost runs earn gold through steering keys and by tapping each tile', () => {
+  const { courses, gold, replay } = require('../arcade/packs/rally.js');
+  let s = M.start.rally();
+  const keys = {},
+    frames = [],
+    surfaces = [];
+  let click = cabinet(A.get('rally'), s, keys, frames, surfaces);
+  click('Ghost off');
+  for (const [i, t] of courses.entries()) {
+    const path = replay(t, gold[i]);
+    for (const k of gold[i]) {
+      keys[k]();
+      frames.at(-1)(0.05);
+    }
+    assert.equal(s.best[i], gold[i]);
+    s = JSON.parse(JSON.stringify(s));
+    click = cabinet(A.get('rally'), s, keys, frames, surfaces);
+    click('Retry');
+    assert.equal(s.best[i], gold[i]);
+    for (const b of path.slice(1)) {
+      surfaces.at(-1).onpointerdown([b.x * 40 + 20, b.y * 40 + 68]);
+      assert.deepEqual(replay(t, s.logs[i]).at(-1), b, t.name);
+    }
+    assert.equal(s.logs[i].length, gold[i].length);
+    if (i < 11) click('Course ›');
+  }
+  assert.deepEqual(s.best, gold);
+  click('Ghost · Gold');
+  assert.equal(s.ghost, 2);
+  click('Undo');
+  const partial = s.logs[11];
+  click('‹ Course');
+  click('Course ›');
+  assert.equal(s.logs[11], partial);
+  assert.deepEqual(s.best, gold);
+});
+test('rally checks the whole segment, stops in sand, locks steering on ice and permits braking', () => {
+  const { courses, move, locate, segment } = require('../arcade/packs/rally.js');
+  const t = courses[0],
+    a = { ...t.start, vx: 3 };
+  assert.deepEqual(segment(0, 0, 3, 1), [
+    [1, 0],
+    [2, 1],
+    [3, 1],
+  ]);
+  const trial = { ...t, road: [...t.road] };
+  trial.road[locate(3, 8)] = 0;
+  assert.equal(move(trial, a, '6'), null);
+  trial.road[locate(3, 8)] = 2;
+  assert.deepEqual(move(trial, a, '6'), { ...a, x: 3, vx: 0 });
+  trial.road[locate(1, 8)] = 3;
+  assert.equal(move(trial, a, '6'), null);
+  assert.equal(move(trial, a, '5').x, 3);
+  assert.equal(move(t, move(t, t.start, '9'), '1').vx, 0);
+  assert.equal(move(t, move(t, t.start, '9'), '1').vy, 0);
+  const s = M.start.rally();
+  for (const bad of ['0', '99a', 0, '5'.repeat(121)]) {
+    s.logs[0] = bad;
+    assert.equal(M.valid('rally', s), false);
+  }
+});
 test('eight market campaigns are winnable using only basket value and weather', () => {
   const G = require('../arcade/packs/grove.js');
   let s = M.start.grove();

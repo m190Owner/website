@@ -704,6 +704,17 @@
     '#9ce6a3',
     'grove',
   ]);
+  rows.push([
+    'rally',
+    'Velocity Rally',
+    'Strategy',
+    'Plan a racing line through hairpins, ice and gravel. Chase gold or race your own ghost.',
+    'courses',
+    12,
+    'Pace setter',
+    '#ffad79',
+    'rally',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

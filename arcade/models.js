@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    rally: () => ({ page: 0, ghost: 0, logs: Array(12).fill(''), best: Array(12).fill('') }),
     grove: () => ({ page: 0, won: 0, logs: Array(8).fill(''), best: Array(8).fill(0) }),
     loom: () => ({
       page: 0,
@@ -719,6 +720,17 @@
           s.logs.length === 8 &&
           s.logs.every((v) => typeof v === 'string' && /^[0-9ab]{0,140}$/.test(v)) &&
           list(s.best, 8, 999)
+        );
+      case 'rally':
+        return (
+          int(s.page, 11) &&
+          int(s.ghost, 2) &&
+          [s.logs, s.best].every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length === 12 &&
+              a.every((r) => typeof r === 'string' && /^[1-9]{0,120}$/.test(r)),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

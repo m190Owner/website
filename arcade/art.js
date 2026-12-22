@@ -893,6 +893,43 @@ function cover(canvas, id, color) {
       for (let i of [-5, 0, 5]) dot(x + i * k, y - (i === 0 ? 8 : 3) * k, 2 * k, white);
     }
   }
+  if (id === 'rally') {
+    r(0, 0, 240, 120, '#28574b');
+    for (let i = 0; i < 14; i++) {
+      dot((i * 73) % 240, (i * 21) % 120, 10, '#19384a');
+      dot((i * 73) % 240, ((i * 21) % 120) - 4, 9, '#448c5f');
+    }
+    for (const [col, width] of [
+      [white, 78],
+      ['#404862', 69],
+    ]) {
+      line(-8, 104, 137, 26, col, width);
+      line(137, 26, 256, 70, col, width);
+      dot(137, 26, width / 2, col);
+    }
+    for (let i = 0; i < 12; i++) dot(i * 20, Math.abs(i * 20 - 137) * 0.48 + 24, 2, white);
+    for (let i = 0; i < 6; i++)
+      for (let j = 0; j < 5; j++) r(179 + i * 8, 34 + j * 8, 8, 8, (i + j) % 2 ? dark : white);
+    for (let i = 0; i < 4; i++) line(7 + i * 9, 85 + i * 6, 63 + i * 7, 63 + i * 6, gold, 3);
+    sprite(
+      [
+        '  ooo    ooo ',
+        ' xxxxxxxxxxx ',
+        ' xxooooooooxx',
+        ' xxooxxxooxx#',
+        ' ############',
+        ' xxooxxxooxx#',
+        ' xxooooooooxx',
+        ' xxxxxxxxxxx ',
+        '  ooo    ooo ',
+      ],
+      62,
+      43,
+      5,
+      '#ff573c',
+    );
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

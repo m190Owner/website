@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 63);
+  assert.equal(A.games.length, 64);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -142,7 +142,7 @@ test('save transfer covers legacy games, new games and pass but leaves other key
   assert.equal(Backups.collect(to), raw);
   assert.equal(to.getItem('personal'), 'def');
 });
-test('an established pass and five in-progress games survive export and restore together', () => {
+test('an established pass and seven in-progress games survive export and restore together', () => {
   const from = storage(),
     to = storage(),
     pass = A.fresh();
@@ -150,11 +150,14 @@ test('an established pass and five in-progress games survive export and restore 
   A.preserve(pass, 'dunes', [31, 18]);
   A.advance(pass, 'museum', 12, 1);
   const data = {};
-  for (const id of ['brass', 'ice', 'beats', 'lantern', 'loom']) {
+  for (const id of ['brass', 'ice', 'beats', 'lantern', 'loom', 'grove', 'rally']) {
     pass.installed.push(id);
     A.advance(pass, id, 1, 1);
     data[id] = M.start[id]();
   }
+  data.rally.logs[0] = '939';
+  data.rally.best[0] = '93999';
+  data.grove.logs[0] = '2888';
   data.brass.records[0] = 3;
   data.brass.level = 1;
   data.brass.moves = '53';
