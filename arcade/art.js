@@ -2415,6 +2415,24 @@ function cover(canvas, id, color) {
     r(24, 94, 193, 5, gold);
     return;
   }
+  if (id === 'escapement') {
+    r(26, 9, 188, 102, '#402839');
+    r(31, 14, 178, 92, dark);
+    for (const j of [-1, 1]) line(76, 60 + 30 * j, 165, 60 - 22 * j, gold, 5);
+    for (const [x, size] of [
+      [76, 33],
+      [165, 24],
+    ]) {
+      dot(x, 60, size + 4, dark);
+      dot(x, 60, size, gold);
+      dot(x, 60, size - 4, '#834e45');
+      for (let j = 0; j < 8; j++)
+        line(x, 60, x + Math.cos(j * 0.785) * size, 60 + Math.sin(j * 0.785) * size, gold, 3);
+      dot(x, 60, 9, dark);
+      dot(x, 60, 5, white);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

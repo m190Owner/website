@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    escapement: () => ({
+      page: 0,
+      still: false,
+      logs: Array.from({ length: 14 }, () => []),
+      best: Array(14).fill(0),
+    }),
     quay: () => ({
       page: 0,
       park: 0,
@@ -2087,6 +2093,20 @@
           Array.isArray(s.logs) &&
           s.logs.length === 13 &&
           s.logs.every((a) => Array.isArray(a) && a.length <= 27 && a.every((v) => int(v, 10)))
+        );
+      case 'escapement':
+        return (
+          int(s.page, 13) &&
+          typeof s.still === 'boolean' &&
+          list(s.best, 14, 150) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 14 &&
+          s.logs.every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length <= 150 &&
+              a.every((v) => int(v, 83) && (v >= 80 || (v % 10 <= 7 && v % 10 > Math.floor(v / 10)))),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

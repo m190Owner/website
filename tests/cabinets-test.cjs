@@ -6022,6 +6022,84 @@ test('quay reversals reset the alternating bonus and ranks wrap in either direct
   s.logs[0] = [11];
   assert.equal(M.valid('quay', s), false);
 });
+test('escapement repairs every clock in the fewest moves with wheel taps and belt crossings', () => {
+  const G = require('../arcade/packs/escapement.js'),
+    keys = {},
+    frames = [],
+    surfaces = [];
+  const par = [1, 2, 2, 3, 3, 4, 3, 4, 5, 5, 4, 5, 5, 6];
+  let s = M.start.escapement();
+  cabinet(A.get('escapement'), s, keys, frames, surfaces);
+  for (const [k, l] of G.levels.entries()) {
+    const p = G.solve(l);
+    assert.equal(p.length, par[k]);
+    const tap = (x, i) =>
+      surfaces.at(-1).onpointerdown([x, 62 + (462 / l.goals.length) * (Math.floor(i / 2) + 0.5)]);
+    const wheel = (i) => tap([102, 346][(i % 2) ^ (Math.floor(i / 2) % 2)], i);
+    for (const [i, m] of p.entries()) {
+      if (m >= 80) tap(224, 2 * (m - 80));
+      else {
+        wheel(Math.floor(m / 10));
+        wheel(m % 10);
+      }
+      frames.at(-1)(0.08);
+      if (i === 0) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('escapement'), s, keys, frames, surfaces);
+      }
+    }
+    assert.deepEqual(s.logs[k], p);
+    assert.ok(G.calc(l, G.replay(l, p)).won);
+    keys.n();
+  }
+  assert.deepEqual(s.best, par);
+});
+test('escapement handles fractions, shaft coupling, locked belts and repeated undo', () => {
+  const G = require('../arcade/packs/escapement.js'),
+    l = G.levels[12];
+  assert.deepEqual(G.calc(l, l.b).rates, [3, 0.75, 0.5, 0.1875]);
+  assert.deepEqual(G.replay(l, [81, 3, 6]), l.b);
+  const toggled = G.change(l.b, 80);
+  assert.deepEqual(G.calc(l, toggled).rates, [-3, -0.75, -0.5, -0.1875]);
+  const s = M.start.escapement(),
+    keys = {};
+  s.page = 12;
+  cabinet(A.get('escapement'), s, keys);
+  keys.d();
+  keys.g();
+  keys[2]();
+  assert.deepEqual(s.logs[12], []);
+  keys.a();
+  keys.b();
+  keys[1]();
+  keys.z();
+  keys.z();
+  assert.equal(s.logs[12].length, 0);
+  s.logs[0].push(78);
+  assert.equal(M.valid('escapement', s), false);
+});
+test('escapement current-position advice, motion preference and reset preserve the medal', () => {
+  const G = require('../arcade/packs/escapement.js'),
+    s = M.start.escapement(),
+    keys = {};
+  const click = cabinet(A.get('escapement'), s, keys);
+  keys.m();
+  keys.b();
+  keys.d();
+  keys.q();
+  const l = G.levels[0];
+  for (const m of G.solve(l, G.replay(l, s.logs[0]))) {
+    keys['abcdefgh'[Math.floor(m / 10)]]();
+    keys['abcdefgh'[m % 10]]();
+  }
+  assert.ok(s.best[0] > 1);
+  click('Reset clock');
+  keys.a();
+  keys.c();
+  assert.equal(s.best[0], 1);
+  keys.n();
+  assert.equal(s.still, true);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

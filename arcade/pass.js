@@ -1518,6 +1518,17 @@
     '#7eedce',
     'quay',
   ]);
+  rows.push([
+    'escapement',
+    'The Clocksmith',
+    'Puzzle',
+    'Swap brass pulleys and cross their belts to set fourteen clocks spinning at just the right speed.',
+    'clocks',
+    14,
+    'Master Mechanic',
+    '#ffd26e',
+    'escapement',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

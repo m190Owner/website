@@ -106,6 +106,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 135 | Border & Brush. Sixteen unique map solutions, area budgets, fixed colors, pencil notes, border warnings, undo and clues. |
 | 136 | Balcony Blooms. Ten rooftop seasons with moving shadows, rainy days, pot swaps, growth forecasts and optimal advice. Backup checks cover 133–136 alongside Needlework. |
 | 137 | Quayside Solitaire. Twelve cargo deals with two counting docks, tide reversals, alternating bonuses, optimal hints and solvable practice hands. |
+| 138 | The Clocksmith. Fourteen animated pulley trains with fractional rates, crossed belts, locked parts, optional motion and shortest repairs. |
 
 ## First 35 concepts
 
