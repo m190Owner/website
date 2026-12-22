@@ -56,8 +56,89 @@
     if (s.history.length > 32) s.history.shift();
     return false;
   }
+  // Neighbours align and stay near one another, but give approaching fish space.
+  function swim(flock, donors, t, dt, food) {
+    const bodies = donors.map((f, i) =>
+      flock[i]?.f === f
+        ? flock[i]
+        : { f, x: 90 + ((i * 183) % 580), y: 60 + ((i * 79) % 132), vx: i % 2 ? 44 : -44, vy: 0 },
+    );
+    return bodies.map((b, i) => {
+      let ax = 0,
+        ay = 0,
+        near = 0,
+        sx = 0,
+        sy = 0;
+      for (const other of bodies) {
+        if (b === other) continue;
+        const dx = other.x - b.x,
+          dy = other.y - b.y,
+          d = Math.hypot(dx, dy);
+        if (d > 180) continue;
+        near++;
+        ax += dx * 0.38 + (other.vx - b.vx) * 0.78;
+        ay += dy * 0.21 + (other.vy - b.vy) * 0.52;
+        if (d < 72) {
+          const repel = ((72 - d) * 3) / Math.max(1, d);
+          sx -= repel * dx;
+          sy -= repel * dy;
+        }
+      }
+      const a = t * 0.37 + i * 0.29,
+        target = food.length
+          ? food[i % food.length]
+          : [380 + 266 * Math.sin(a), 125 + 61 * Math.sin(a * 1.7 + i)];
+      const vx =
+        b.vx +
+        dt * (sx + ax / (near || 1) + (target[0] - b.x) * (food.length ? 0.82 : 0.26) - b.vx * 0.52);
+      const vy = b.vy + dt * (sy + ay / (near || 1) + (target[1] - b.y) * 1.15 - b.vy * 0.98);
+      const clamp = (v, m) => Math.max(-m, Math.min(m, v));
+      const x = b.x + dt * clamp(vx, 87),
+        y = b.y + dt * clamp(vy, 46);
+      return {
+        f: b.f,
+        x: Math.max(54, Math.min(706, x)),
+        y: Math.max(52, Math.min(199, y)),
+        vx: clamp(x < 54 ? 38 : x > 706 ? -38 : vx, 87),
+        vy: clamp(y < 52 ? 25 : y > 199 ? -25 : vy, 46),
+      };
+    });
+  }
+  const grottoes = [
+    {
+      name: 'Glass cave',
+      color: '#65ddff',
+      fish: 0x26bb,
+      notes: [1, 3, 2],
+      clue: 'One pulse, then three, then two.',
+    },
+    {
+      name: 'Ember cave',
+      color: '#ff9f7c',
+      fish: 0x7f68,
+      notes: [2, 1, 3, 1],
+      clue: 'Twice, once, three times, once.',
+    },
+    {
+      name: 'Crown cave',
+      color: '#ffce51',
+      fish: 0xfcee,
+      notes: [3, 1, 2, 3, 2],
+      clue: 'High, low, middle, high, middle.',
+    },
+  ];
+  const festival = 0x91f2;
+  function echo(g, path, n) {
+    const seq = grottoes[g].notes;
+    if (seq[path] !== n) return -1;
+    return path + 1;
+  }
+  function tide(world, age) {
+    return { food: age < (world?.meal || 0) ? world.food : 0, bloom: age < (world?.bloom || 0) };
+  }
   function aquarium(u) {
     const { canvas, s, button, metrics, say, score, loop, guide, hotkeys } = u;
+    s.caves ??= 0;
     if (!s.born) {
       s.start = s.fish = Math.floor(Math.random() * 65536);
       s.born = true;
@@ -72,21 +153,33 @@
       world = null,
       positions = [],
       night = false,
+      override = null,
+      flock = [],
+      cave = -1,
+      notes = 0,
+      showing = false,
+      began = 0,
+      food = 0,
+      bloom = false,
+      lastSync = 0,
+      refreshAt = 0,
       seconds = 0,
       posting = false,
       aim = order(s.start, s.done),
       par = routes(s.start).get(aim).length;
     const next = (dir) => {
+      if (cave >= 0) return;
       k = (k + donors.length + dir) % donors.length;
       update();
     };
-    button('‹ Donor', () => next(-1));
-    button('Donor ›', () => next(1));
+    const previous = button('‹ Donor', () => next(-1));
+    const following = button('Donor ›', () => next(1));
     function resetGoal() {
       aim = order(s.start, s.done);
       par = routes(s.start).get(aim).length;
     }
     function breed(i) {
+      if (cave >= 0) return;
       const d = donors[k],
         j = (i + 1) % 4;
       if (gene(s.fish, i) === gene(d, i)) return say('Those traits match. Pick a different donor.');
@@ -116,7 +209,7 @@
       update();
       say('Back to the first parent.');
     });
-    button('Hint', () => {
+    const hint = button('Hint', () => {
       const path = routes(s.fish).get(aim);
       if (!path?.length) return say('Rewind to try this request again.');
       const [d, i] = path[0];
@@ -125,8 +218,88 @@
       say('Try ' + traits[i] + ' from ' + name(d) + '. The next trait also advances one step.');
     });
     const lights = button('Night dive', () => {
-      night = !night;
-      lights.textContent = night ? 'Day dive' : 'Night dive';
+      override = override === null ? true : override ? false : null;
+      night = override ?? automaticNight();
+      update();
+    });
+    function automaticNight() {
+      return Date.now() % 240000 >= 150000;
+    }
+    function syncDonors() {
+      const old = donors[k];
+      donors = reefs.concat(world?.school || []);
+      grottoes.forEach((g, i) => {
+        if (s.caves & (1 << i)) donors.push(g.fish);
+      });
+      if (bloom) donors.push(festival);
+      k = Math.max(0, donors.indexOf(old));
+    }
+    const chimes = [1, 2, 3].map((i) =>
+      button(['Low · 1', 'Middle · 2', 'High · 3'][i - 1], () => ring(i)),
+    );
+    function listen() {
+      notes = 0;
+      began = performance.now();
+      showing = false;
+      say('Watch the glow, then repeat the pattern. Replay as often as you like.');
+      update();
+    }
+    const replay = button('Replay glow', listen);
+    const reveal = button('Show sequence', () => {
+      showing = true;
+      say(grottoes[cave].clue);
+      update();
+    });
+    const enter = button('Find caves', () => {
+      if (cave >= 0) {
+        cave = -1;
+        notes = 0;
+        say('Back at the reef.');
+        update();
+        return;
+      }
+      if (!night) return say('Look for the cave lights at night. You can switch the lighting now.');
+      cave = grottoes.findIndex((g, i) => !(s.caves & (1 << i)));
+      if (cave < 0) cave = 0;
+      listen();
+    });
+    function ring(n) {
+      if (cave < 0) return;
+      const g = grottoes[cave];
+      notes = echo(cave, notes, n);
+      if (notes < 0) {
+        notes = 0;
+        say('The echo faded. Try again or replay the glow.');
+        return;
+      }
+      if (notes === g.notes.length) {
+        s.caves |= 1 << cave;
+        syncDonors();
+        k = donors.lastIndexOf(g.fish);
+        say(
+          (cave === 2 ? 'Legendary ' : 'Rare ') +
+            name(g.fish) +
+            ' joined the school. Its traits are available for breeding.',
+        );
+        cave = -1;
+        notes = 0;
+        score(s.done);
+        update();
+      }
+    }
+    const feed = button('Feed reef', async () => {
+      if (posting || !coast.available()) return;
+      const value = [0, 1, 2].find((i) => !(food & (1 << i)));
+      if (value === undefined) return;
+      posting = true;
+      if (await coast.request({ feed: true, value }))
+        say(
+          bloom
+            ? 'The legendary Sun Lantern has arrived!'
+            : 'Feeder ' + (value + 1) + ' filled. Light all three within 10 minutes.',
+        );
+      posting = false;
+      update();
     });
     const share = button('Release twin', async () => {
       if (posting || !coast.available()) return;
@@ -138,12 +311,15 @@
       update();
     });
     const coast = root.Cabinets.coast(u, (a) => {
-      const old = donors[k],
-        before = world;
+      const before = world;
       world = a.world;
       seconds = a.seconds;
-      donors = reefs.concat(world?.school || []);
-      if (world !== before) k = Math.max(0, donors.indexOf(old));
+
+      if (world !== before) {
+        lastSync = Date.now();
+        ({ food, bloom } = tide(world, 0));
+        syncDonors();
+      }
       update();
     });
     function update() {
@@ -151,12 +327,25 @@
         ['Request', s.done + 1],
         ['Crosses', s.history.length + ' / ' + par],
         ['Perfect', s.perfect],
-        ['Visitors', world ? world.school.length : '—'],
+        ['School', donors.length],
       );
       buttons.forEach((b, i) => {
         b.disabled = gene(s.fish, i) === gene(donors[k], i);
         b.textContent = traits[i] + ' · ' + words[i][gene(donors[k], i)];
       });
+      for (const b of chimes) b.hidden = cave < 0;
+      replay.hidden = cave < 0;
+      reveal.hidden = cave < 0 || showing;
+      enter.textContent =
+        cave >= 0 ? 'Surface' : 'Find caves · ' + [1, 2, 4].filter((m) => s.caves & m).length + '/3';
+      lights.textContent = override === null ? 'Night dive' : override ? 'Day dive' : 'Auto light';
+      lights.disabled = cave >= 0;
+      feed.disabled = posting || !coast.available() || bloom;
+      feed.textContent = bloom
+        ? 'Sun Lantern visiting'
+        : 'Feed reef · ' + [1, 2, 4].filter((m) => food & m).length + '/3';
+      for (const b of [...buttons, undo, retry, feed, share, lights, previous, following, hint])
+        b.hidden = cave >= 0;
       undo.disabled = retry.disabled = !s.history.length;
       share.disabled = posting || !coast.available();
       share.textContent = seconds ? 'Release in ' + seconds + 's' : 'Release twin';
@@ -164,14 +353,24 @@
     hotkeys({
       ArrowLeft: () => next(-1),
       ArrowRight: () => next(1),
-      1: () => breed(0),
-      2: () => breed(1),
-      3: () => breed(2),
+      1: () => (cave >= 0 ? ring(1) : breed(0)),
+      2: () => (cave >= 0 ? ring(2) : breed(1)),
+      3: () => (cave >= 0 ? ring(3) : breed(2)),
       4: () => breed(3),
-      z: () => undo.click(),
+      z: () => {
+        if (cave < 0) undo.click();
+      },
     });
     c.onpointerdown = (e) => {
       const [x, y] = point(e);
+      if (cave >= 0) {
+        if (y > 100 && y < 312) ring(Math.min(3, 1 + Math.floor((x * 3) / 760)));
+        return;
+      }
+      if (night && y > 160 && y < 230 && x < 130) {
+        enter.click();
+        return;
+      }
       if (y > 233) return;
       const targets = positions
         .map(([a, b], i) => [Math.hypot(a - x, b - y), i])
@@ -182,7 +381,7 @@
       }
     };
     guide(
-      'Match the request on the right. Tap a swimming donor or use ← →, then choose a trait (1–4). It replaces yours and advances the next trait one step, wrapping from crest to color. The dots show the four steps. Undo with Z or rewind for a perfect route. The four resident fish can solve every match. Release a twin to share your fish with everyone. This replaces your previous twin and has a two-minute rest.',
+      'Match the request on the right. Tap a swimming donor or use ← →, then choose a trait (1–4). It replaces yours and advances the next trait one step, wrapping from crest to color. The dots show the four steps. Undo with Z or rewind for a perfect route. The four resident fish can solve every match. Release a twin to share your fish with everyone. Sharing replaces your previous twin. Fill three community feeders in 10 minutes to attract the legendary Sun Lantern for five minutes. Feeding and sharing use the same two-minute rest. The reef checks for visitors every 20 seconds. At night, explore three caves and repeat the visible chime patterns to unlock rare donors. Automatic lighting cycles every four minutes.',
     );
     function fish(f, x, y, z, dir, t) {
       const col = gene(f, 0),
@@ -223,12 +422,47 @@
         if (mark === 3) pix(a - 1, -1, 1, 2, pale);
       }
       if (mark === 2) for (let a = -5; a < 2; a += 3) pix(a, a % 2 ? -2 : 0, 2, 2, pale);
+      // Seven inherited glints and the forked tail identify a fish across generations.
+      for (let i = 0; i < 7; i++)
+        if (f & (1 << (9 + i))) pix(-w + 1 + i * 1.45, -2 + (i % 2), 1, 1, pale);
       pix(-4, 1, 4, 2, shade);
       pix(-4, 3, 2, 1, shade);
       pix(w - 6, -3, 4, 4, pale);
       pix(w - 5, -2, 2, 2, '#12152c');
     }
-    function draw(t) {
+    function draw(t, dt) {
+      if (cave >= 0) {
+        const g = grottoes[cave];
+        rect(0, 0, 760, 460, '#100f29');
+        for (let i = 0; i < 24; i++) {
+          const x = i * 33;
+          rect(x, 0, 32, 18 + ((i * 73) % 67), '#302457');
+          rect(x, 340 + ((i * 31) % 55), 33, 125, '#232851');
+        }
+        text(g.name, 380, 48, 29, g.color);
+        text('Repeat the glow from left to right', 380, 92, 22);
+        const beat = Math.floor((t - began / 1000 - 0.35) * 1.4);
+        for (let i = 1; i <= 3; i++) {
+          const x = ((i - 0.5) * 760) / 3,
+            lit = g.notes[beat] === i;
+          dot(x, 215, 77, lit ? g.color : '#413b66');
+          dot(x, 215, 59, '#161939');
+          for (let j = 0; j < i; j++) dot(x + (j - (i - 1) / 2) * 26, 215, 9, g.color);
+          text(['LOW', 'MIDDLE', 'HIGH'][i - 1], x, 318, 21, g.color);
+        }
+        g.notes.forEach((n, j) => {
+          const x = 380 + (j - (g.notes.length - 1) / 2) * 74;
+          dot(x, 391, 27, j < notes ? '#9affbb' : j === beat ? g.color : '#423b5b');
+          text(
+            showing || j < notes || j === beat ? n : '?',
+            x,
+            391,
+            25,
+            j < notes || j === beat ? '#101329' : '#fff',
+          );
+        });
+        return;
+      }
       const gradient = ctx.createLinearGradient(0, 0, 0, 275);
       gradient.addColorStop(0, night ? '#18224c' : '#117e91');
       gradient.addColorStop(1, '#101733');
@@ -246,20 +480,54 @@
         for (let j = 0; j < 3 + (i % 8); j++)
           dot(x + Math.sin(j * 0.63 + i + t) * 5, 262 - j * 6, 6, i % 4 === 0 ? '#ce7288' : '#226679');
       }
-      positions = donors.map((f, i) => {
-        const a = t * (0.17 + 0.025 * (i % 5)) + i * 2.4 + 0.9;
-        const x = 380 + 310 * Math.sin(a),
-          y = 59 + ((i * 53) % 153) + Math.sin(a * 3 + i) * 12;
-        if (i !== k) fish(f, x, y, i < 4 ? 2.75 : 1.8, Math.cos(a) > 0 ? 1 : -1, t);
+      const feeds = [];
+      const left = Math.ceil((bloom ? world.bloom : world?.meal || 0) - (Date.now() - lastSync) / 1000);
+      if (left > 0)
+        text(
+          (bloom ? 'SUN LANTERN' : 'FEEDING') +
+            '  ' +
+            Math.floor(left / 60) +
+            ':' +
+            String(left % 60).padStart(2, '0'),
+          743,
+          18,
+          16,
+          '#ffdf97',
+          'right',
+        );
+      for (let i = 0; i < 3; i++)
+        if (food & (1 << i) || bloom) {
+          const x = 170 + 210 * i;
+          feeds.push([x, 120]);
+          for (let j = 0; j < 7; j++)
+            dot(x + Math.sin(j * 3 + t) * 19, 16 + ((t * 37 + j * 17) % 127), 4, '#ffdd8c');
+        }
+      flock = swim(flock, donors, t, dt, feeds);
+      positions = flock.map(({ x, y, vx }, i) => {
+        if (i !== k) fish(donors[i], x, y, i < 4 ? 2.75 : 1.8, vx >= 0 ? 1 : -1, t);
         return [x, y];
       });
+      if (night) {
+        for (let i = 0; i < 3; i++) dot(44 + i * 34, 210, 9, grottoes[i].color);
+        text('CAVES', 78, 181, 16, '#fff');
+      }
       const [x, y] = positions[k];
       dot(x, y, 47, '#fff6a537');
       dot(x, y - 43, 6, '#fff5ae');
-      fish(donors[k], x, y, 3, 1, t);
+      fish(donors[k], x, y, 3, flock[k].vx >= 0 ? 1 : -1, t);
       rect(0, 232, 760, 30, '#0b1429cc');
       text(
-        (k < 4 ? 'RESIDENT ' : 'VISITOR ') + (k < 4 ? k + 1 : k - 3) + '  /  ' + name(donors[k]),
+        (k < 4
+          ? 'RESIDENT'
+          : k < 4 + (world?.school.length || 0)
+            ? 'VISITOR'
+            : donors[k] === festival
+              ? 'SUN LANTERN'
+              : donors[k] === grottoes[2].fish
+                ? 'LEGENDARY'
+                : 'RARE') +
+          '  /  ' +
+          name(donors[k]),
         380,
         247,
         20,
@@ -285,12 +553,27 @@
     }
     say('Choose a donor and match the four traits. Green means a match.');
     score(s.done);
+    syncDonors();
     coast.start();
     loop((dt, t) => {
       coast.tick();
-      draw(t / 1000);
+      const now = Date.now();
+      if (!refreshAt) refreshAt = now + 20000;
+      if (now >= refreshAt && !posting) {
+        refreshAt = now + 20000;
+        coast.request();
+      }
+      night = override ?? automaticNight();
+      const state = tide(world, (now - lastSync) / 1000);
+      if (state.bloom !== bloom || state.food !== food) {
+        ({ food, bloom } = state);
+        syncDonors();
+        update();
+      }
+      draw(t / 1000, dt);
     });
   }
-  if (typeof module !== 'undefined') module.exports = { aquarium, cross, order, hatch, routes, reefs };
+  if (typeof module !== 'undefined')
+    module.exports = { aquarium, cross, order, hatch, routes, reefs, swim, echo, grottoes, tide };
   else root.Cabinets.games.aquarium = aquarium;
 })(globalThis);

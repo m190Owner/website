@@ -84,7 +84,7 @@ Serve `coast.php` with PHP 8+ and give PHP write access to `arcade/data/`. Prese
 
 One Shared Island resets the edit allowance at midnight UTC. The Last Tree accepts a resource every 15 seconds. Messages in Bottles accepts a preset note and seal every two minutes and keeps the latest 64. No freeform messages are shared.
 
-Internet Aquarium keeps the latest fish from up to 24 browsers. The Infinite Tower stores permanent public floors as six hex digits each and returns up to 24 at a time. Each game allows one public contribution per two minutes. The homepage requests only the height without sending cookies. Imported data and personal restarts never modify a shared world.
+Internet Aquarium keeps the latest fish from up to 24 browsers and polls every 20 seconds while visible. The four-minute lighting cycle can be overridden to visit three caves. Discovered donors stay local. A feeding uses the same two-minute rest as releasing a fish. Fill all three feeders in ten minutes to attract a Sun Lantern for five minutes. Older saves have no cave discoveries. The Infinite Tower stores permanent public floors as six hex digits each and returns up to 24 at a time. Each game allows one public contribution per two minutes. The homepage requests only the height without sending cookies. Imported data and personal restarts never modify a shared world.
 
 ## Local preview
 

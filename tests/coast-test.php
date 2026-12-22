@@ -53,6 +53,20 @@ for ($i = 1; $i <= 32; $i++) {
     $school = update($tank, 'aquarium', 'v' . $i, 122, ['value' => $i])['world']['school'];
 }
 ensure($school === range(32, 9), 'Latest 24 fish, no visitor keys');
+$feed = fn(int $i) => ['feed' => true, 'value' => $i];
+refuses(fn() => update($tank, 'aquarium', 'new', 125, $feed(3)));
+$firstMeal = update($tank, 'aquarium', 'new', 125, $feed(2))['world'];
+ensure($firstMeal['meal'] === 600 && $firstMeal['food'] === 4, 'Feeding window starts on first contribution');
+refuses(fn() => update($tank, 'aquarium', 'new', 130, $feed(1)));
+ensure(update($tank, 'aquarium', 'guest', 725, null)['world']['food'] === 0, 'Old food expires');
+foreach ([0, 1, 2] as $i => $slot) {
+    $result = update($tank, 'aquarium', 'helper' . $i, 800 + $i, $feed($slot))['world'];
+    ensure($result['school'] === $school, 'Feeding never evicts fish');
+    if (!$i) refuses(fn() => update($tank, 'aquarium', 'helper1', 800, $feed(0)));
+    ensure($result['bloom'] === ($i === 2 ? 300 : 0), 'All three feeders required');
+}
+refuses(fn() => update($tank, 'aquarium', 'guest', 803, $feed(2)));
+ensure(update($tank, 'aquarium', 'guest', 1103, null)['world']['bloom'] === 0, 'Bonus fish leaves after five minutes');
 echo "PASS shared aquarium capacity, privacy and twin replacement\n";
 
 $tower = store('tower');

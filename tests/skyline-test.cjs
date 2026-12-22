@@ -35,6 +35,39 @@ test('fish retain their individual signature, advance the adjacent trait and sav
   }
   assert.ok(!M.valid('aquarium', { ...s, history: [-1] }));
 });
+test('feeding attracts a school, neighbors keep their distance and all positions stay in the reef', () => {
+  const tank = Array.from({ length: 32 }, (_, i) => i);
+  let flock = [];
+  for (let n = 0; n < 550; n++) flock = A.swim(flock, tank, n * 0.04, 0.04, [[600, 110]]);
+  const x = flock.reduce((sum, b) => sum + b.x, 0) / flock.length;
+  assert.ok(x > 450);
+  assert.ok(flock.every((b) => b.x >= 54 && b.x <= 706 && b.y >= 52 && b.y <= 199));
+  const [a, b] = A.swim(
+    [
+      { f: 1, x: 300, y: 100, vx: 0, vy: 0 },
+      { f: 2, x: 303, y: 100, vx: 0, vy: 0 },
+    ],
+    [1, 2],
+    0,
+    0.06,
+    [],
+  );
+  assert.ok(a.vx < 0 && b.vx > 0);
+});
+test('the event clock and echo chambers work without a connected world', () => {
+  assert.deepEqual(A.tide(null, 1), { food: 0, bloom: false });
+  assert.deepEqual(A.tide({ meal: 29, food: 3, bloom: 0 }, 28), { food: 3, bloom: false });
+  assert.deepEqual(A.tide({ meal: 29, food: 3, bloom: 0 }, 29), { food: 0, bloom: false });
+  assert.equal(A.tide({ bloom: 40 }, 39).bloom, true);
+  assert.equal(A.tide({ bloom: 40 }, 40).bloom, false);
+  for (const [i, g] of A.grottoes.entries()) {
+    assert.equal(A.echo(i, 0, (g.notes[0] % 3) + 1), -1);
+    assert.equal(
+      g.notes.reduce((j, n) => A.echo(i, j, n), 0),
+      g.notes.length,
+    );
+  }
+});
 test('500 tower designs balance within limits, respect reserved bays and round-trip through public format', () => {
   const designs = new Set();
   for (let n = 0; n < 500; n++) {

@@ -93,7 +93,7 @@
       taken: 0,
       receipt: [0, 0],
     }),
-    aquarium: () => ({ fish: 0, start: 0, done: 0, perfect: 0, history: [], born: false }),
+    aquarium: () => ({ caves: 0, fish: 0, start: 0, done: 0, perfect: 0, history: [], born: false }),
     tower: () => ({ style: 0, mine: 0, built: 0, order: [], local: [] }),
     island: () => ({ changes: 0, best: 0 }),
     tree: () => ({ seeds: 0, solved: 0, given: 0 }),
@@ -203,7 +203,9 @@
       !Object.hasOwn(start, id) ||
       !s ||
       typeof s !== 'object' ||
-      Object.keys(s).sort().join() !== Object.keys(start[id]()).sort().join()
+      Object.keys(id === 'aquarium' ? { caves: 0, ...s } : s)
+        .sort()
+        .join() !== Object.keys(start[id]()).sort().join()
     )
       return false;
     if ('last' in s && (!Number.isSafeInteger(s.last) || s.last < 0)) return false;
@@ -312,6 +314,7 @@
         );
       case 'aquarium':
         return (
+          (s.caves === undefined || int(s.caves, 7)) &&
           int(s.fish, 65535) &&
           int(s.start, 65535) &&
           int(s.done) &&

@@ -17,7 +17,10 @@
     if (['island', 'tree', 'bottles', 'aquarium', 'tower'].includes(g.id))
       await import('./coast.js?v=2');
     if (g.id === 'museum') await import('./art.js?v=18');
-    if (g.pack) await import('./packs/' + g.pack + '.js?v=2');
+    if (g.pack) {
+      const version = g.id === 'aquarium' ? 3 : 2;
+      await import('./packs/' + g.pack + '.js?v=' + version);
+    }
     if (!Object.hasOwn(M.games, g.id)) throw new Error('Missing game');
   } catch {
     $('name').textContent = g.name;

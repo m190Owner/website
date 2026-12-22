@@ -100,10 +100,29 @@ function cabinet(g, s = M.start[g.id]?.() || {}, bindings = {}) {
     );
     assert.ok(b && !b.disabled, label);
     b.click();
-    if (g.id === 'museum') for (const frame of frames) frame(0.05, 3500);
+    if (g.id === 'museum' || g.id === 'aquarium') for (const frame of frames) frame(0.05, 3500);
   };
 }
 for (const g of A.games.filter((g) => g.pack)) test('start and render ' + g.name, () => cabinet(g));
+test('old aquarium saves can discover all three caves and retain their breeding history', () => {
+  const s = { ...M.start.aquarium(), born: true, fish: 21, start: 42, history: [42] };
+  delete s.caves;
+  assert.ok(M.valid('aquarium', s));
+  const keys = {},
+    click = cabinet(A.get('aquarium'), s, keys);
+  click('Night dive');
+  for (const [i, pattern] of ['132', '2131', '31232'].entries()) {
+    click('Find caves · ' + i + '/3');
+    click('Replay glow');
+    click('Show sequence');
+    for (const n of pattern) keys[n]();
+    assert.equal(s.caves, (1 << (i + 1)) - 1);
+    assert.deepEqual(s.history, [42]);
+    assert.equal(s.fish, 21);
+  }
+  cabinet(A.get('aquarium'), JSON.parse(JSON.stringify(s)));
+  assert.ok(!M.valid('aquarium', { ...s, caves: 8 }));
+});
 test('walk through the museum, restore all pieces with player controls and preserve drafts', () => {
   const s = M.start.museum(),
     bindings = {},

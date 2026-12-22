@@ -77,6 +77,24 @@ function edit(array &$w, string $game, array $body, int $now, string $visitor): 
             $w['messages'] = array_slice($w['messages'], 0, 64);
             break;
         case 'aquarium':
+            // A feeding uses the same cooldown as sharing a fish. Preserve the
+            // existing school and accept worlds written before feeding existed.
+            if (($body['feed'] ?? false) === true) {
+                if ($v < 0 || $v > 2) throw new \InvalidArgumentException('Unknown feeder.');
+                if (($w['bloomEnd'] ?? 0) > $now) throw new \DomainException('The Sun Lantern is already visiting. Refresh the reef.');
+                if (($w['mealEnd'] ?? 0) <= $now) {
+                    $w['mealEnd'] = $now + 600;
+                    $w['food'] = 0;
+                }
+                if ($w['food'] & (1 << $v)) throw new \DomainException('That feeder is full. Refresh the reef and try again.');
+                $w['food'] |= 1 << $v;
+                if ($w['food'] === 7) {
+                    $w['bloomEnd'] = $now + 300;
+                    $w['mealEnd'] = 0;
+                    $w['food'] = 0;
+                }
+                break;
+            }
             if ($v < 0 || $v > 65535) throw new \InvalidArgumentException('Unknown fish.');
             unset($w['school'][$visitor]);
             $w['school'] = [$visitor => $v] + array_slice($w['school'], 0, 23, true);
@@ -111,6 +129,10 @@ function update(array &$store, string $game, string $visitor, int $now, ?array $
     $world = $store['world'];
     if ($game === 'aquarium') {
         $world['school'] = array_values($world['school']);
+        $world['meal'] = max(0, ($world['mealEnd'] ?? 0) - $now);
+        $world['food'] = $world['meal'] ? $world['food'] : 0;
+        $world['bloom'] = max(0, ($world['bloomEnd'] ?? 0) - $now);
+        unset($world['mealEnd'], $world['bloomEnd']);
     }
     if ($game === 'tower') {
         $height = $world['height'];
