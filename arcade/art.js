@@ -3309,6 +3309,26 @@ function cover(canvas, id, color) {
     r(23, 57, 16, 3, lime);
     return;
   }
+  if (id === 'bento') {
+    r(0, 0, 240, 120, '#362a40');
+    r(33, 8, 174, 104, '#d66e50');
+    r(38, 13, 164, 94, '#663239');
+    const layout = ['001112', '003322', '443552'];
+    for (let y = 0; y < 3; y++)
+      for (let x = 0; x < 6; x++) {
+        const a = 42 + x * 26,
+          b = 17 + y * 30,
+          v = Number(layout[y][x]);
+        r(a, b, 24, 27, [white, lime, gold, pink, blue, '#ffa666'][v]);
+        if (v === 0) {
+          dot(a + 12, b + 13, 8, white);
+          r(a + 8, b + 16, 9, 9, dark);
+        } else if (v === 1) dot(a + 12, b + 13, 6, '#468459');
+        else line(a + 5, b + 18, a + 17, b + 8, white, 3);
+      }
+    for (let j = 0; j < 2; j++) line(10 + j * 10, 12, 17 + j * 10, 108, gold, 4);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

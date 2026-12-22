@@ -147,6 +147,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 176 | Faultline Freight. Twelve collapsing mines, four-slot holds, cargo bonuses, lift and evacuation payouts, optimal route surveys and a separate wild mine. Backup checks cover 173–176 and Pocket Theatre. |
 | 177 | Night Parade. Twelve shifting memory boards, mirrored and revolving cards, three-second peeks, new deals, a mask album and mid-pair saves. |
 | 178 | Windup Derby. Twelve rolling tracks, 1,125 drivetrain setups, tyre slip, charge strips, spring weight, single-part comparisons and saved best-run ghosts. |
+| 179 | Bento Studio. Twelve uniquely solvable orders, twelve shaped ingredients, flips and rotations, sauce wells, blocking-piece advice and persistent trays. |
 
 ## First 35 concepts
 

@@ -10092,6 +10092,106 @@ test('derby profile taps, pause, fast finish and slower attempts keep the winnin
   s.best[0] = -2;
   assert.ok(!M.valid('derby', s));
 });
+test('bento all twelve trays have a single exact cover including stamps and sauce cups', () => {
+  const B = require('../arcade/packs/bento.js');
+  const seen = new Set();
+  for (const f of B.boxes) {
+    const answers = B.solutions(f);
+    assert.equal(answers.length, 1, f.name);
+    const sol = answers[0];
+    assert.deepEqual(
+      sol
+        .flatMap((o) => o.cells)
+        .concat(f.holes)
+        .sort((a, b) => a - b),
+      Array.from({ length: f.n }, (_, i) => i),
+    );
+    for (const [p, c] of f.stamps) assert.ok(sol[p].cells.includes(c));
+    for (const [i, set] of f.possible.entries()) {
+      seen.add(f.ids[i]);
+      assert.equal(set.length, new Set(set.map((o) => o.mask)).size);
+      for (const o of set) {
+        assert.ok(o.cells.every((c) => c >= 0 && c < f.n && !f.holes.includes(c)));
+        for (const [p, c] of f.stamps) assert.equal(o.cells.includes(c), p === i);
+      }
+    }
+  }
+  assert.equal(seen.size, 12);
+});
+test('bento packs every box via rotate, flip and arrow keys with mid-tray restores', () => {
+  const B = require('../arcade/packs/bento.js'),
+    keys = {};
+  let s = M.start.bento();
+  const load = () => {
+    s = JSON.parse(JSON.stringify(s));
+    return cabinet(A.get('bento'), s, keys);
+  };
+  let click = load();
+  for (const [k, f] of B.boxes.entries()) {
+    const solution = B.solutions(f)[0];
+    for (const { p, r, at } of solution) {
+      if (p === 2) click = load();
+      keys[p + 1]();
+      if (r >= 4) keys.f();
+      for (let i = 0; i < r % 4; i++) keys.r();
+      for (let i = 0; i < at % f.w; i++) keys.ArrowRight();
+      for (let i = 0; i < Math.floor(at / f.w); i++) keys.ArrowDown();
+      keys[' ']();
+      assert.equal(s.logs[k].length, p + 1);
+    }
+    assert.equal(s.best[k], 3);
+    assert.deepEqual(s.logs[k], solution.map(B.encode));
+    click('Undo');
+    assert.equal(s.logs[k].length, solution.length - 1);
+    click('Retry');
+    assert.equal(s.best[k], 3);
+    click('Next');
+  }
+});
+test('bento highlights dead ends, avoids repeat hint charges and never traps a tray', () => {
+  const B = require('../arcade/packs/bento.js'),
+    s = M.start.bento(),
+    keys = {},
+    surfaces = [];
+  const click = cabinet(A.get('bento'), s, keys, [], surfaces);
+  const tap = surfaces[0].onpointerdown;
+  tap([260, 155]);
+  assert.deepEqual(s.logs[0], [1]);
+  assert.equal(B.solutions(B.boxes[0], B.replay(B.boxes[0], s.logs[0]).board).length, 0);
+  keys.h();
+  assert.deepEqual(s.logs[0], [1, 31]);
+  for (const [k, f] of B.boxes.entries()) {
+    const count = s.hints[k];
+    for (const _ of f.ids) {
+      click('Hint');
+      click('Hint');
+      click('Place');
+    }
+    assert.equal(s.best[k], 1);
+    assert.equal(s.hints[k], count + f.ids.length);
+    click('Next');
+  }
+});
+test('bento pointer removal and repeated edits preserve the last undo across compaction', () => {
+  const B = require('../arcade/packs/bento.js'),
+    s = M.start.bento(),
+    surfaces = [];
+  const click = cabinet(A.get('bento'), s, {}, [], surfaces);
+  const tap = surfaces[0].onpointerdown;
+  for (let i = 0; i < 161; i++) {
+    tap([360, 155]);
+    tap([360, 155]);
+  }
+  assert.ok(s.logs[0].length <= 150);
+  click('Undo');
+  assert.equal(B.replay(B.boxes[0], s.logs[0]).board[0].at, 2);
+  assert.ok(M.valid('bento', s));
+  s.logs[0].push(12);
+  assert.ok(!M.valid('bento', s));
+  s.logs[0].pop();
+  s.hints[1] = 100;
+  assert.ok(!M.valid('bento', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

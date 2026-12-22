@@ -1969,6 +1969,17 @@
     '#ffcc63',
     'derby',
   ]);
+  rows.push([
+    'bento',
+    'Bento Studio',
+    'Puzzle',
+    'Pack a perfect lunch. Rotate and flip each portion around the sauce cups and cover its numbered stamps.',
+    'stars',
+    24,
+    'Lunch Artist',
+    '#ffad7e',
+    'bento',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

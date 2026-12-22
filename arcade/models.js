@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    bento: () => ({
+      page: 0,
+      logs: Array.from({ length: 12 }, () => []),
+      hints: Array(12).fill(0),
+      best: Array(12).fill(0),
+    }),
     derby: () => ({ page: 0, parts: Array(12).fill(12), best: Array(12).fill(-1) }),
     parade: () => ({
       page: 0,
@@ -2981,6 +2987,25 @@
           Array.isArray(s.best) &&
           s.best.length === 12 &&
           s.best.every((c) => c === -1 || int(c, 1124))
+        );
+      case 'bento':
+        return (
+          int(s.page, 11) &&
+          list(s.hints, 12, 99) &&
+          list(s.best, 12, 3) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 12 &&
+          s.logs.every(
+            (a, i) =>
+              Array.isArray(a) &&
+              a.length <= 150 &&
+              a.every(
+                (n) =>
+                  int(n, 1791) &&
+                  Math.floor(n / 256) < [4, 5, 4, 5, 5, 5, 6, 6, 5, 7, 7, 7][i] &&
+                  (n % 256 === 31 || n % 32 < [12, 16, 16, 20, 20, 20, 25, 25, 25, 30, 30, 30][i]),
+              ),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
