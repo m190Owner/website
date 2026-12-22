@@ -43,6 +43,35 @@ ensure(count($state['world']['messages']) === 64 && $state['world']['messages'][
 refuses(fn() => update($bottles, 'bottles', 'one', 79 * 120 + 119, ['value' => 0, 'seal' => 0]));
 echo "PASS preset messages only, mailbox order, rate and size limits\n";
 
+$tank = store('aquarium');
+refuses(fn() => update($tank, 'aquarium', 'a', 0, ['value' => 65536]));
+update($tank, 'aquarium', 'a', 1, ['value' => 109]);
+refuses(fn() => update($tank, 'aquarium', 'a', 120, ['value' => 220]));
+$school = update($tank, 'aquarium', 'a', 121, ['value' => 0])['world']['school'];
+ensure($school === [0], 'One fish per browser including a zero genome');
+for ($i = 1; $i <= 32; $i++) {
+    $school = update($tank, 'aquarium', 'v' . $i, 122, ['value' => $i])['world']['school'];
+}
+ensure($school === range(32, 9), 'Latest 24 fish, no visitor keys');
+echo "PASS shared aquarium capacity, privacy and twin replacement\n";
+
+$tower = store('tower');
+refuses(fn() => update($tower, 'tower', 'a', 1, ['value' => 0]));
+refuses(fn() => update($tower, 'tower', 'a', 1, ['value' => 1 << 24]));
+$floors = [];
+for ($i = 0; $i < 71; $i++) {
+    $code = ($i % 8) << 21;
+    for ($b = 0; $b < 7; $b++) $code |= (($b + intdiv($i, 8)) % 8) << (3 * $b);
+    $floors[] = $code;
+    $roof = update($tower, 'tower', 'a', 120 * $i, ['value' => $code])['world'];
+    ensure(end($roof['floors']) === $code && $roof['height'] === $i + 1, 'Latest floor visible');
+}
+foreach (range(1, 71) as $floor) {
+    $view = update($tower, 'tower', 'b', 9999, null, $floor)['world'];
+    ensure(count($view['floors']) === 24 && $view['floors'][$floor - $view['first']] === $floors[$floor - 1], 'Floor lookup');
+}
+echo "PASS public floor validation, elevator windows and ordering\n";
+
 $dir = sys_get_temp_dir() . '/coast-' . bin2hex(random_bytes(8));
 mkdir($dir, 0700);
 try {

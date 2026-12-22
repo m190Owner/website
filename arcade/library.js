@@ -7,7 +7,7 @@
   const pages = { pages: 0, recordPages: 0 };
   const ordered = [...A.games.filter((g) => g.pack).reverse(), ...A.games.filter((g) => !g.pack)];
   $('count').textContent =
-    (A.games.length - 2).toLocaleString('en-US') + ' games. Two secrets. One more go.';
+    A.games.length.toLocaleString('en-US') + ' games including two secrets. One more go.';
   function slice(list, id, draw) {
     const size = 24,
       last = Math.max(0, Math.ceil(list.length / size) - 1);

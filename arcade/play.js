@@ -14,7 +14,8 @@
     return;
   }
   try {
-    if (['island', 'tree', 'bottles'].includes(g.id)) await import('./coast.js?v=1');
+    if (['island', 'tree', 'bottles', 'aquarium', 'tower'].includes(g.id))
+      await import('./coast.js?v=2');
     if (g.pack) await import('./packs/' + g.pack + '.js?v=2');
     if (!Object.hasOwn(M.games, g.id)) throw new Error('Missing game');
   } catch {

@@ -428,6 +428,30 @@
       'bottles',
     ],
   );
+  rows.push(
+    [
+      'aquarium',
+      'Internet Aquarium',
+      'Sim',
+      'Breed four traits into a requested fish, then release its twin into a shared reef.',
+      'matches',
+      12,
+      'Reef keeper',
+      '#7af1da',
+      'aquarium',
+    ],
+    [
+      'tower',
+      'The Infinite Tower',
+      'Strategy',
+      'Balance seven rooms against the wind and build a permanent floor above other players.',
+      'floors',
+      8,
+      'Master builder',
+      '#ffc27e',
+      'tower',
+    ],
+  );
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

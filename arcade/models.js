@@ -2,6 +2,8 @@
 (function (root) {
   const games = {};
   const start = {
+    aquarium: () => ({ fish: 0, start: 0, done: 0, perfect: 0, history: [], born: false }),
+    tower: () => ({ style: 0, mine: 0, built: 0, order: [], local: [] }),
     island: () => ({ changes: 0, best: 0 }),
     tree: () => ({ seeds: 0, solved: 0, given: 0 }),
     bottles: () => ({ trips: 0, posted: 0, credits: 0, outgoing: 0, seen: [], latest: [] }),
@@ -216,6 +218,29 @@
           Array.isArray(s.latest) &&
           (!s.latest.length ||
             (s.latest.length === 3 && int(s.latest[0]) && int(s.latest[1], 23) && int(s.latest[2], 5)))
+        );
+      case 'aquarium':
+        return (
+          int(s.fish, 65535) &&
+          int(s.start, 65535) &&
+          int(s.done) &&
+          int(s.perfect, s.done) &&
+          typeof s.born === 'boolean' &&
+          Array.isArray(s.history) &&
+          s.history.length <= 32 &&
+          list(s.history, s.history.length, 65535) &&
+          (s.history.length > 0 || s.fish === s.start)
+        );
+      case 'tower':
+        return (
+          int(s.style, 7) &&
+          int(s.mine) &&
+          int(s.built) &&
+          Array.isArray(s.order) &&
+          s.order.length <= 7 &&
+          list(s.order, s.order.length, 6) &&
+          new Set(s.order).size === s.order.length &&
+          list(s.local, Math.min(4, s.built), 0xffffff)
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

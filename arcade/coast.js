@@ -17,14 +17,14 @@
       refresh.textContent = busy ? 'Connecting…' : failed ? 'Retry connection' : 'Refresh world';
       onChange({ world, seconds, busy, failed });
     }
-    async function request(body) {
+    async function request(body, floor = 0) {
       if (busy || (body && !available())) return false;
       busy = true;
       update();
       const controller = new AbortController(),
         timeout = setTimeout(() => controller.abort(), 9000);
       try {
-        const response = await root.fetch('coast.php?game=' + id, {
+        const response = await root.fetch('coast.php?game=' + id + (floor ? '&floor=' + floor : ''), {
           cache: 'no-store',
           credentials: 'same-origin',
           signal: controller.signal,

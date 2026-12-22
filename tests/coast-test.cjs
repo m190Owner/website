@@ -8,7 +8,7 @@ const I = require('../arcade/packs/island.js'),
 const M = require('../arcade/models.js');
 test('shared world storage, recovery and visitor rules run on PHP', () => {
   const lines = execFileSync('php', [path.join(__dirname, 'coast-test.php')], { encoding: 'utf8' });
-  assert.equal(lines.match(/^PASS /gm)?.length, 3);
+  assert.equal(lines.match(/^PASS /gm)?.length, 5);
 });
 test('a private six-edit island survey has a route above badge level', () => {
   const grid = I.initial();

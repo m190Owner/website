@@ -15,6 +15,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 33–34 | Tab Wars and The Loading Screen. Solo and local two-tab battles, ten repairs and three hidden passengers. |
 | 35–36 | Window Walker and The Website Remembers. Fourteen solved desktops and twelve fog crossings with a persistent lighthouse journal. |
 | 37–39 | One Shared Island, The Last Tree and Messages in Bottles. Daily planning, root networks and sailing routes with shared contributions. |
+| 40–41 | Internet Aquarium and The Infinite Tower. Four-trait breeding puzzles, a shared reef, wind-balanced floors and a public elevator. |
 
 ## First 35 concepts
 
@@ -31,8 +32,8 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 - [x] The Loading Screen
 - [x] One Shared Island
 - [x] The Last Tree
-- [ ] Internet Aquarium
-- [ ] The Infinite Tower
+- [x] Internet Aquarium
+- [x] The Infinite Tower
 - [ ] Civilization.exe
 - [x] Messages in Bottles
 - [ ] The Eternal Train

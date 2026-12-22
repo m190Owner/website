@@ -482,6 +482,41 @@ function cover(canvas, id, color) {
     r(109, 63, 13, 3, dark);
     dot(128, 77, 6, pink);
   }
+  if (id === 'aquarium') {
+    r(0, 0, 240, 120, '#116576');
+    for (let i = 0; i < 30; i++) dot((i * 17) % 240, (i * 23) % 120, 2 + (i % 3), '#ffffff55');
+    for (let i = 0; i < 19; i++) r(i * 14, 98 + 12 * Math.cos(i), 9, 42, i % 3 ? '#13354e' : '#6adb9a');
+    for (const [x, y, k, col] of [
+      [37, 29, 8, gold],
+      [149, 71, 4, pink],
+      [174, 23, 3, blue],
+    ]) {
+      sprite(
+        ['x   xxx    ', 'xx x.x.xxx ', ' xxx.x.xoxx', ' xxx.x.x.xx', 'xx x.x.xxx ', 'x   xxx    '],
+        x,
+        y,
+        k,
+        col,
+      );
+    }
+  }
+  if (id === 'tower') {
+    dot(186, 44, 33, gold);
+    for (let i = 0; i < 14; i++) r(i * 19, 78 + Math.sin(i) * 20, 17, 80, dark);
+    r(17, 16, 163, 5, gold);
+    r(27, 7, 6, 98, gold);
+    line(114, 18, 114, 39, dark);
+    r(96, 37, 36, 21, blue);
+    r(100, 40, 27, 13, dark);
+    r(103, 45, 11, 7, gold);
+    for (let j = 0; j < 3; j++) {
+      r(60, 64 + j * 21, 127, 20, [pink, white, blue][j]);
+      for (let i = 0; i < 6; i++) {
+        r(64 + i * 20, j * 21 + 67, 18, 14, dark);
+        r(66 + i * 20, j * 21 + 71, 9, 8, (i + j) % 3 ? gold : lime);
+      }
+    }
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

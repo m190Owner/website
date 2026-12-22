@@ -35,6 +35,8 @@ The other games use `/arcade/play.html?game=ID`. The catalogue in `pass.js` defi
 | packs/island.js | island |
 | packs/tree.js | tree |
 | packs/bottles.js | bottles |
+| packs/aquarium.js | aquarium |
+| packs/tower.js | tower |
 
 Build a Computer From Sand uses a four-bit accumulator. The eight-hour offline allowance is capped at twice the current invention cost. Grow a Mountain stores a 121-column height map with a four-hour wind allowance.
 
@@ -51,6 +53,8 @@ The pass is stored under `m190.arcade.v1`. Stateful games listed in `models.js` 
 Serve `coast.php` with PHP 8+ and give PHP write access to `arcade/data/`. Preserve that directory across deployments. Its deny rule and PHP exit headers keep the snapshots private. A seven-day anonymous cookie identifies a browser for contribution limits. Only a per-game digest and expiry are kept for active timers. Use Refresh world to see changes from other visitors. Solo play works without the shared service.
 
 One Shared Island resets the edit allowance at midnight UTC. The Last Tree accepts a resource every 15 seconds. Messages in Bottles accepts a preset note and seal every two minutes and keeps the latest 64. No freeform messages are shared.
+
+Internet Aquarium keeps the latest fish from up to 24 browsers. The Infinite Tower stores permanent public floors as six hex digits each and returns up to 24 at a time. Each game allows one public contribution per two minutes. The homepage requests only the height without sending cookies. Imported data and personal restarts never modify a shared world.
 
 ## Local preview
 

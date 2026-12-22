@@ -21,6 +21,10 @@ function initial(string $game): array
             return ['roots' => [0, 0, 0], 'visits' => 0, 'rings' => 0, 'recent' => []];
         case 'bottles':
             return ['messages' => [], 'sent' => 0];
+        case 'aquarium':
+            return ['school' => [], 'released' => 0];
+        case 'tower':
+            return ['floors' => '', 'height' => 0];
     }
     throw new \InvalidArgumentException('Unknown world.');
 }
@@ -39,7 +43,7 @@ function allowedTile(array $grid, int $index, int $kind): bool
     return false;
 }
 
-function edit(array &$w, string $game, array $body, int $now): void
+function edit(array &$w, string $game, array $body, int $now, string $visitor): void
 {
     $v = $body['value'] ?? null;
     if (!is_int($v)) throw new \InvalidArgumentException('Choose a valid item.');
@@ -72,10 +76,25 @@ function edit(array &$w, string $game, array $body, int $now): void
             array_unshift($w['messages'], [$w['sent'], $v, $seal, intdiv($now, 86400)]);
             $w['messages'] = array_slice($w['messages'], 0, 64);
             break;
+        case 'aquarium':
+            if ($v < 0 || $v > 65535) throw new \InvalidArgumentException('Unknown fish.');
+            unset($w['school'][$visitor]);
+            $w['school'] = [$visitor => $v] + array_slice($w['school'], 0, 23, true);
+            $w['released']++;
+            break;
+        case 'tower':
+            if ($v < 0 || $v > 0xffffff) throw new \InvalidArgumentException('Unknown design.');
+            $used = [];
+            for ($i = 0; $i < 7; $i++) $used[($v >> (3 * $i)) & 7] = true;
+            if (count($used) !== 7) throw new \InvalidArgumentException('Each room must be unique.');
+            // Six hex digits encode a facade and seven decorated bays.
+            $w['floors'] .= sprintf('%06x', $v);
+            $w['height']++;
+            break;
     }
 }
 
-function update(array &$store, string $game, string $visitor, int $now, ?array $body): array
+function update(array &$store, string $game, string $visitor, int $now, ?array $body, int $floor = 0): array
 {
     $next = $store['timers'][$visitor] ?? 0;
     if ($body !== null) {
@@ -84,17 +103,29 @@ function update(array &$store, string $game, string $visitor, int $now, ?array $
             if ($expiry <= $now) unset($store['timers'][$key]);
         }
         if (count($store['timers']) >= 20000) throw new \RuntimeException('Busy');
-        edit($store['world'], $game, $body, $now);
+        edit($store['world'], $game, $body, $now, $visitor);
         $next = $game === 'island' ? (intdiv($now, 86400) + 1) * 86400 :
             $now + ($game === 'tree' ? 15 : 120);
         $store['timers'][$visitor] = $next;
     }
-    return ['game' => $game, 'world' => $store['world'], 'wait' => max(0, $next - $now)];
+    $world = $store['world'];
+    if ($game === 'aquarium') {
+        $world['school'] = array_values($world['school']);
+    }
+    if ($game === 'tower') {
+        $height = $world['height'];
+        if (strlen($world['floors']) !== 6 * $height) throw new \RuntimeException('Incomplete tower');
+        $start = $floor && !$body ? max(0, min($height - 24, $floor - 12)) : max(0, $height - 24);
+        $world['first'] = $start + 1;
+        $world['floors'] = array_map('hexdec', str_split(substr($world['floors'], $start * 6, 144), 6));
+        if (!$height) $world['floors'] = [];
+    }
+    return ['game' => $game, 'world' => $world, 'wait' => max(0, $next - $now)];
 }
 
 // Separate lock file keeps the lock stable across atomic renames. An interrupted
 // write leaves the previous snapshot intact. Never replace unreadable data.
-function transact(string $dir, string $game, string $visitor, ?array $body): array
+function transact(string $dir, string $game, string $visitor, ?array $body, int $floor = 0): array
 {
     $empty = initial($game);
     $path = $dir . '/' . $game . '.php';
@@ -113,7 +144,7 @@ function transact(string $dir, string $game, string $visitor, ?array $body): arr
                 throw new \RuntimeException('Invalid snapshot');
             }
         }
-        $snapshot = update($store, $game, $visitor, time(), $body);
+        $snapshot = update($store, $game, $visitor, time(), $body, $floor);
         if ($body !== null) {
             $data = $prefix . json_encode($store, JSON_THROW_ON_ERROR);
             $temp = $path . '.next.php';
@@ -152,6 +183,11 @@ function serve(): void
             http_response_code(405);
             return;
         }
+        if (!$post && $game === 'tower' && isset($_GET['height'])) {
+            $view = transact(__DIR__ . '/data', 'tower', '', null);
+            echo json_encode(['height' => $view['world']['height']]);
+            return;
+        }
         $id = $_COOKIE['m190coast'] ?? '';
         if (!is_string($id) || !preg_match('/^[a-f0-9]{32}$/D', $id)) {
             if ($post) throw new \InvalidArgumentException('Allow cookies and refresh to join the shared world.');
@@ -162,7 +198,8 @@ function serve(): void
                 'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
             ]);
         }
-        echo json_encode(transact(__DIR__ . '/data', $game, hash('sha256', $game . $id), $body), JSON_THROW_ON_ERROR);
+        $floor = filter_var($_GET['floor'] ?? 0, FILTER_VALIDATE_INT);
+        echo json_encode(transact(__DIR__ . '/data', $game, hash('sha256', $game . $id), $body, max(0, (int)$floor)), JSON_THROW_ON_ERROR);
     } catch (\InvalidArgumentException | \DomainException $e) {
         http_response_code($e instanceof \DomainException ? 409 : 400);
         echo json_encode(['error' => $e->getMessage()]);
