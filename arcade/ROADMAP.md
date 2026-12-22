@@ -155,6 +155,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 184 | Star Tethers. Fourteen pegboards with taut loops, two-band crossings, unique minimum lengths, drag previews, hints and medal records. Backup checks cover games 181–184 alongside Railflip. |
 | 185 | Mole Patrol. Ten dice contracts with rig limits, precision drilling, a once-per-shift brace, exact roll odds, a ledger and separate shuffled mines. |
 | 186 | Whale Way. Twelve migration charts with one to three whales, shared clockwise eddies, swipe controls, route tracing, stepping and best-voyage playback. |
+| 187 | Afterglow. Sixteen memory sketches with a moving pen, distance-based grading, error overlays, replayable strokes and separate trace practice. |
 
 ## First 35 concepts
 

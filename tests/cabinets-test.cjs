@@ -11174,6 +11174,123 @@ test('whaleway hints free a wasted arrow before painting a gold current', () => 
   s.logs[0].push(625);
   assert.equal(M.valid('whaleway', s), false);
 });
+test('afterglow all sixteen drawings earn gold via pointer controls after the glow fades', () => {
+  const G = require('../arcade/packs/afterglow.js'),
+    s = M.start.afterglow(),
+    keys = {},
+    frames = [],
+    surfaces = [];
+  const click = cabinet(A.get('afterglow'), s, keys, frames, surfaces),
+    canvas = surfaces[0];
+  for (const [i, f] of G.cards.entries()) {
+    click('Study');
+    canvas.onpointerdown([70, 98]);
+    assert.equal(s.pages[i].length, 1);
+    for (let k = 0; k <= f.duration * 20; k++) frames[0](0.05);
+    for (const [x, y] of f.points.slice(1)) {
+      canvas.onpointerdown([x + 24, y + 68]);
+      canvas.onpointerup([x + 24, y + 68]);
+    }
+    click('Check');
+    assert.equal(G.badges(G.grade(f, s.best[i].map(G.decode)).value), 3, f.name);
+    click('Ink only');
+    click('Compare');
+    click('Best ink');
+    for (let k = 0; k < 42; k++) frames[0](0.08);
+    click('Return to draft');
+    click('Next card');
+  }
+  assert.equal(s.page, 0);
+});
+test('afterglow grade is stable across sampling rates, penalizes shortcuts and keeps direction', () => {
+  const G = require('../arcade/packs/afterglow.js');
+  for (const f of G.cards) {
+    const p = f.points,
+      dense = G.sample(p, 320);
+    assert.equal(G.grade(f, p).value, 100);
+    assert.ok(G.grade(f, dense).value >= 95);
+    assert.ok(
+      G.grade(
+        f,
+        p.flatMap((a) => [a, a, a]),
+      ).value >= 99,
+    );
+    assert.ok(G.grade(f, p.slice().reverse()).value < 50);
+    assert.ok(G.grade(f, [p[0], p.at(-1)]).value < 50);
+    assert.equal(G.grade(f, [p[0], p[0]]).value, 0);
+  }
+  assert.deepEqual([49, 50, 67, 68, 84, 85].map(G.badges), [0, 1, 1, 2, 2, 3]);
+});
+test('afterglow drag undo, canceled strokes, keyboard steps and reload preserve the right draft', () => {
+  const G = require('../arcade/packs/afterglow.js'),
+    g = A.get('afterglow'),
+    s = M.start.afterglow(),
+    keys = {},
+    surfaces = [];
+  const click = cabinet(g, s, keys, [], surfaces),
+    c = surfaces[0];
+  click('Study');
+  click('Draw now');
+  c.onpointerdown([72, 380]);
+  c.onpointermove([216, 164]);
+  c.onpointerup([312, 308]);
+  assert.deepEqual(s.pages[0], [180072, 55584, 138768]);
+  click('Undo');
+  assert.deepEqual(s.pages[0], [180072]);
+  keys.ArrowRight();
+  keys.f();
+  keys.ArrowUp();
+  assert.deepEqual(G.decode(s.pages[0].at(-1)), [72, 306]);
+  c.onpointerdown([80, 125]);
+  c.onpointermove([190, -8]);
+  c.onpointercancel();
+  assert.deepEqual(G.decode(s.pages[0].at(-1)), [166, 0]);
+  const copy = JSON.parse(JSON.stringify(s));
+  cabinet(g, copy, keys);
+  keys.u();
+  assert.deepEqual(copy.pages[0], s.pages[0].slice(0, -1));
+});
+test('afterglow practice records stay separate from memory and a worse attempt leaves the record alone', () => {
+  const s = M.start.afterglow(),
+    keys = {},
+    surfaces = [];
+  const click = cabinet(A.get('afterglow'), s, keys, [], surfaces),
+    c = surfaces[0];
+  keys.m();
+  c.onpointerdown([216, 164]);
+  c.onpointermove([312, 308]);
+  c.onpointermove([408, 212]);
+  c.onpointerup([552, 380]);
+  keys.c();
+  const record = [180072, 55584, 138768, 83472, 180552];
+  assert.deepEqual(s.best[16], record);
+  keys.d();
+  click('Clear');
+  c.onpointerdown([144, 220]);
+  c.onpointerup([551, 381]);
+  keys.c();
+  keys.b();
+  keys.m();
+  assert.deepEqual(s.best[16], record);
+  assert.equal(s.best[0].length, 0);
+  assert.deepEqual(s.pages[0], [180072]);
+});
+test('afterglow long strokes resample to a bounded save without moving endpoints', () => {
+  const s = M.start.afterglow(),
+    keys = {},
+    surfaces = [];
+  cabinet(A.get('afterglow'), s, keys, [], surfaces);
+  keys.m();
+  const c = surfaces[0];
+  c.onpointerdown([72, 380]);
+  for (let i = 0; i < 805; i++) c.onpointermove([24 + (i % 144) * 4, 120 + (i % 28) * 6]);
+  c.onpointerup([700, 900]);
+  assert.ok(s.pages[16].length <= 768);
+  assert.equal(s.pages[16][0], 180072);
+  assert.equal(s.pages[16].at(-1), 222144);
+  s.pages[16].push(222145);
+  assert.equal(M.valid('afterglow', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

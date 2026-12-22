@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    afterglow: () => ({
+      page: 0,
+      practice: false,
+      pages: Array.from({ length: 32 }, () => []),
+      best: Array.from({ length: 32 }, () => []),
+    }),
     whaleway: () => ({ page: 0, logs: Array.from({ length: 12 }, () => []), best: Array(12).fill(-1) }),
     burrow: () => ({
       page: 0,
@@ -3121,6 +3127,19 @@
           Array.isArray(s.best) &&
           s.best.length === 12 &&
           s.best.every((n, i) => n === -1 || int(n, 5 ** (i < 2 ? 4 : i < 6 ? 6 : 8) - 1))
+        );
+      case 'afterglow':
+        return (
+          int(s.page, 15) &&
+          typeof s.practice === 'boolean' &&
+          [s.pages, s.best].every(
+            (rows) =>
+              Array.isArray(rows) &&
+              rows.length === 32 &&
+              rows.every(
+                (row) => Array.isArray(row) && row.length <= 768 && row.every((n) => int(n, 222144)),
+              ),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

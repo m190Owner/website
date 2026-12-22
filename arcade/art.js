@@ -3498,6 +3498,42 @@ function cover(canvas, id, color) {
     line(198, 36, 186, 48, white, 4);
     return;
   }
+  if (id === 'afterglow') {
+    r(0, 0, 240, 120, '#1b1e3b');
+    for (let x = 8; x < 240; x += 14) for (let y = 8; y < 120; y += 14) dot(x, y, 1, '#696a93');
+    for (const [points, col] of [
+      [
+        [
+          [24, 92],
+          [76, 23],
+          [118, 77],
+          [157, 36],
+          [215, 90],
+        ],
+        '#88ffde',
+      ],
+      [
+        [
+          [24, 92],
+          [70, 37],
+          [110, 81],
+          [162, 56],
+        ],
+        gold,
+      ],
+    ]) {
+      for (let i = 1; i < points.length; i++) {
+        line(...points[i - 1], ...points[i], col + '44', 12);
+        line(...points[i - 1], ...points[i], col, 4);
+      }
+      dot(...points.at(-1), 6, white);
+    }
+    dot(24, 92, 9, blue);
+    dot(24, 92, 5, dark);
+    line(162, 56, 192, 16, white, 10);
+    line(192, 16, 196, 10, pink, 10);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

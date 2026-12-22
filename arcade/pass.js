@@ -2057,6 +2057,17 @@
     '#84eddb',
     'whaleway',
   ]);
+  rows.push([
+    'afterglow',
+    'Afterglow',
+    'Action',
+    'Follow a glowing pen, then redraw its path from memory. Compare both strokes and replay your closest match.',
+    'stars',
+    32,
+    'Light Writer',
+    '#96ffe0',
+    'afterglow',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
