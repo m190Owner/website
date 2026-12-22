@@ -152,6 +152,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 181 | Ferry Flags. Ten hex maps, paired crossings, three opponent levels, route previews, tactical advice, saved local matches and move review. |
 | 182 | Seven Calls. Connect six coastal lines under deadlines and collect ten endings with a rewindable call log. |
 | 183 | Bend the Match. Twelve free kicks with jumping walls, spin, keeper dives, drag aiming, flight traces, coaching and best-goal replays. |
+| 184 | Star Tethers. Fourteen pegboards with taut loops, two-band crossings, unique minimum lengths, drag previews, hints and medal records. Backup checks cover games 181–184 alongside Railflip. |
 
 ## First 35 concepts
 

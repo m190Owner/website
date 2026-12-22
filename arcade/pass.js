@@ -2024,6 +2024,17 @@
     '#86ffc5',
     'freekick',
   ]);
+  rows.push([
+    'tethers',
+    'Star Tethers',
+    'Puzzle',
+    'Stretch bands around stars. Avoid red sparks and find the shortest loops on fourteen night skies.',
+    'medals',
+    28,
+    'Star Weaver',
+    '#99edff',
+    'tethers',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

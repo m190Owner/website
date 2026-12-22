@@ -10786,6 +10786,129 @@ test('freekick save bounds reject an invalid pitch, shot or missing record', () 
   s.best.pop();
   assert.ok(!M.valid('freekick', s));
 });
+test('tethers completes fourteen unique minimum loops through letters and restores the active band', () => {
+  const G = require('../arcade/packs/tethers.js'),
+    keys = {},
+    g = A.get('tethers');
+  let s = M.start.tethers(),
+    click = cabinet(g, s, keys);
+  const routes = [
+    'dbc',
+    'abh',
+    'dcgi',
+    'cabg',
+    'dcfjg',
+    'cag hbi',
+    'cdg iek',
+    'iac ghkj',
+    'ahkl bcig',
+    'ebhg cli',
+    'ablk mfgj',
+    'abfd gemk',
+    'aekj bfnm',
+    'eabdh ifm',
+  ];
+  for (const [i, f] of G.sheets.entries()) {
+    const all = G.plans(f);
+    assert.equal(all[0].length, f.par);
+    assert.equal(all.filter((sol) => sol.length === f.par).length, 1);
+    for (const k of routes[i]) {
+      keys[k]();
+      if (k === ' ') {
+        s = JSON.parse(JSON.stringify(s));
+        click = cabinet(g, s, keys);
+        assert.equal(s.active[i], 1);
+      }
+    }
+    assert.equal(G.judge(f, G.unpack(f, s.best[i])).stars, 3, f.name);
+    assert.equal(s.best[i], s.drafts[i].at(-1));
+    keys.ArrowRight();
+  }
+  assert.equal(s.page, 0);
+});
+test('tethers one drag tightens a loop, cancelled drags and best view leave the draft intact', () => {
+  const s = M.start.tethers(),
+    surfaces = [],
+    keys = {};
+  const click = cabinet(A.get('tethers'), s, keys, [], surfaces),
+    c = surfaces[0];
+  click('A');
+  click('C');
+  click('D');
+  assert.equal(s.best[0], 13);
+  c.onpointerdown([85, 78]);
+  c.onpointermove([171, 78]);
+  c.onpointercancel();
+  assert.equal(s.drafts[0].length, 3);
+  c.onpointerdown([85, 78]);
+  c.onpointermove([171, 78]);
+  c.onpointerup([171, 78]);
+  assert.equal(s.best[0], 14);
+  click('Undo');
+  click('Best loops');
+  keys.a();
+  keys.u();
+  click('Back to draft');
+  assert.equal(s.drafts[0].at(-1), 13);
+  click('Clear');
+  assert.equal(s.drafts[0].at(-1), 0);
+  keys.u();
+  assert.equal(s.drafts[0].at(-1), 13);
+  assert.equal(s.best[0], 14);
+});
+test('tethers rejects sharing, redundant pegs, edge sparks and stars straddling a band', () => {
+  const G = require('../arcade/packs/tethers.js'),
+    f = G.sheets[1];
+  assert.ok(!G.legal(G.sheets[5], 16385));
+  assert.ok(!G.legal(f, 15));
+  assert.ok(!G.legal(f, 1024));
+  assert.deepEqual(G.hull([0, 3, 5, 7, 30]), [0, 5, 30]);
+  const edge = G.loopInfo(
+    {
+      stars: [
+        [0.5, 0.5],
+        [2.5, 2.5],
+      ],
+      sparks: [[2.5, 2.5]],
+    },
+    [0, 5, 30],
+  );
+  assert.equal(edge.mask, 1);
+  assert.equal(edge.red, 1);
+  assert.equal(G.judge(f, [[0, 5, 30]]).stars, 0);
+  const extra = { ...f, max: 4 };
+  assert.equal(G.judge(extra, [[0, 4, 30, 7]]).stars, 0);
+  assert.equal(G.adjust(f, [[0, 4, 30]], 0, 7), undefined);
+});
+test('tethers hints reverse a bad opening and recover the nearest gold fit without editing the input', () => {
+  const G = require('../arcade/packs/tethers.js');
+  for (const f of G.sheets) {
+    let b = G.unpack(f, 1);
+    for (let k = 0; k < 16; k++) {
+      const original = JSON.stringify(b),
+        step = G.suggest(f, b, true);
+      assert.equal(JSON.stringify(b), original);
+      if (!step) break;
+      b = G.adjust(f, b, step.i, step.p);
+      assert.ok(b);
+    }
+    assert.equal(G.judge(f, b).stars, 3);
+  }
+});
+test('tethers bounds history, removes impossible boards and keeps earlier medals', () => {
+  const s = M.start.tethers(),
+    keys = {};
+  s.drafts[0] = [14, 99999];
+  s.best[0] = 14;
+  cabinet(A.get('tethers'), s, keys);
+  assert.deepEqual(s.drafts[0], [14]);
+  for (let j = 0; j < 150; j++) keys.b();
+  assert.equal(s.drafts[0].length, 128);
+  assert.equal(s.best[0], 14);
+  assert.equal(M.valid('tethers', { ...s, page: 14 }), false);
+  s.drafts[1] = [-1];
+  assert.equal(M.valid('tethers', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

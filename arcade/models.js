@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    tethers: () => ({
+      page: 0,
+      active: Array(14).fill(0),
+      drafts: Array.from({ length: 14 }, () => []),
+      best: Array(14).fill(0),
+    }),
     freekick: () => ({ page: 0, shots: Array(12).fill(10237), best: Array(12).fill(-1) }),
     operator: () => ({ goal: 2, log: [], records: Array.from({ length: 10 }, () => []) }),
     ferries: () => ({
@@ -3071,6 +3077,17 @@
           Array.isArray(s.best) &&
           s.best.length === 12 &&
           s.best.every((v) => v === -1 || int(v, 27539))
+        );
+      case 'tethers':
+        return (
+          int(s.page, 13) &&
+          list(s.active, 14, 1) &&
+          list(s.best, 14, 268435455) &&
+          Array.isArray(s.drafts) &&
+          s.drafts.length === 14 &&
+          s.drafts.every(
+            (row) => Array.isArray(row) && row.length <= 128 && row.every((n) => int(n, 268435455)),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

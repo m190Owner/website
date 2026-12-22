@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 183);
+  assert.equal(A.games.length, 184);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -1034,6 +1034,53 @@ test('Arcade Pass restores a shifted mask, a tuned car, a packed tray, suspended
   const G = require('../arcade/packs/seam.js');
   assert.deepEqual(G.replay(G.mines[0], read('seam').logs[0]).hold, [1, 1, 1]);
   assert.equal(G.take(G.replay(G.mines[0], read('seam').best[0])), 52);
+});
+test('Arcade Pass restores a local ferry game, two stories, a free kick, twin loops and a rail run', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['ferries', 'operator', 'freekick', 'tethers', 'railflip'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  saves.ferries.page = 9;
+  saves.ferries.local = true;
+  saves.ferries.logs[19] = [1, 2, 26];
+  saves.operator.goal = 9;
+  saves.operator.records[2] = [0, 1, 4, 5, 6, 7, 22];
+  saves.operator.records[9] = [3, 14, 11, 12, 15, 13, 16];
+  saves.operator.log = [2, 8, 9];
+  saves.freekick.page = 5;
+  saves.freekick.shots[5] = 23778;
+  saves.freekick.best[5] = 23778;
+  saves.freekick.best[0] = 17225;
+  saves.tethers.page = 5;
+  saves.tethers.active[5] = 1;
+  saves.tethers.drafts[5] = [4, 5, 69, 2097221];
+  saves.tethers.best[13] = 71827611;
+  saves.railflip.practice = true;
+  saves.railflip.logs[12] = Array(25).fill(0).concat(1, 0, 0, 0, 2);
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, 0, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  assert.deepEqual(JSON.parse(dest.getItem(A.key)).installed, pass.installed);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  const F = require('../arcade/packs/ferries.js');
+  assert.equal(F.replay(F.charts[9], read('ferries').logs[19]).turn, 2);
+  const O = require('../arcade/packs/operator.js');
+  for (const i of [2, 9]) assert.equal(O.read(read('operator').records[i]).end, i);
+  assert.equal(O.read(read('operator').log).t, 3);
+  const K = require('../arcade/packs/freekick.js');
+  assert.ok(K.kick(K.pitches[5], read('freekick').shots[5]).under);
+  assert.equal(K.kick(K.pitches[0], read('freekick').best[0]).stars, 3);
+  const T = require('../arcade/packs/tethers.js');
+  assert.deepEqual(T.unpack(T.sheets[5], read('tethers').drafts[5].at(-1)), [[5, 14, 29], [31]]);
+  assert.equal(T.judge(T.sheets[13], T.unpack(T.sheets[13], read('tethers').best[13])).stars, 3);
+  const R = require('../arcade/packs/railflip.js');
+  assert.equal(R.replay(R.strips[0], read('railflip').logs[12]).brake, 7);
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),

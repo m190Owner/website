@@ -3412,6 +3412,41 @@ function cover(canvas, id, color) {
     dot(112, 104, 5, dark);
     return;
   }
+  if (id === 'tethers') {
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) dot(30 + 36 * i, 24 + 36 * j, 3, '#858bc4');
+    for (const [band, ink] of [
+      [
+        [
+          [30, 24],
+          [138, 24],
+          [66, 96],
+        ],
+        blue,
+      ],
+      [
+        [
+          [102, 96],
+          [174, 24],
+          [210, 96],
+        ],
+        '#e098ff',
+      ],
+    ]) {
+      for (let i = 0; i < 3; i++) line(...band[i], ...band[(i + 1) % 3], ink, 4);
+      for (const p of band) {
+        dot(...p, 9, white);
+        dot(...p, 6, dark);
+      }
+    }
+    for (const [x, y] of [
+      [63, 62],
+      [99, 52],
+      [161, 86],
+    ])
+      txt('★', x, y, 22, gold);
+    for (let d of [-1, 1]) line(115 - 7, 59 + d * 7, 115 + 7, 59 - d * 7, pink, 5);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
