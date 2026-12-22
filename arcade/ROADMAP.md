@@ -109,6 +109,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 138 | The Clocksmith. Fourteen animated pulley trains with fractional rates, crossed belts, locked parts, optional motion and shortest repairs. |
 | 139 | Firefly Foray. Eight simultaneous swarm fields, merges, banked moves, rotating vanes, three computer levels and separate local duels. |
 | 140 | Halfpipe Nights. Ten parks with six-jump trick lines, spin braking, grabs, landing guides, rewinds, replays and independent half-speed practice. Backup checks include 137–140 and Balcony Blooms. |
+| 141 | The Missing Middle. Ninety double clues in fifteen issues, letter-bank anagrams, optional definitions, progressive hints and saved drafts. |
 
 ## First 35 concepts
 

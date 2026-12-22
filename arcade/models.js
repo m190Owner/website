@@ -2,6 +2,13 @@
 (function (root) {
   const games = {};
   const start = {
+    hinges: () => ({
+      page: 0,
+      words: Array.from({ length: 15 }, () => Array(7).fill('')),
+      best: Array(15).fill(0),
+      seen: Array(15).fill(0),
+      hints: Array(15).fill(0),
+    }),
     halfpipe: () => ({
       page: 0,
       slow: false,
@@ -2149,6 +2156,21 @@
                   v.length <= 60 &&
                   v.every((m, j) => int(m, 4502) && (!j || m >= v[j - 1])),
               ),
+          )
+        );
+      case 'hinges':
+        return (
+          int(s.page, 14) &&
+          list(s.best, 15, 3) &&
+          list(s.seen, 15, 127) &&
+          list(s.hints, 15, 99) &&
+          Array.isArray(s.words) &&
+          s.words.length === 15 &&
+          s.words.every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length === 7 &&
+              a.every((v) => typeof v === 'string' && /^[A-Z]{0,6}$/.test(v)),
           )
         );
       case 'sand':

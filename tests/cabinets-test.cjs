@@ -6304,6 +6304,79 @@ test('halfpipe half speed and rewind respect the live recording', () => {
   s.logs[0].push(1);
   assert.equal(M.valid('halfpipe', s), false);
 });
+test('hinges all ninety pairs yield the correct fifteen anagrams through keyboard input with mid-word restores', () => {
+  const G = require('../arcade/packs/hinges.js'),
+    keys = {},
+    seen = new Set();
+  let s = M.start.hinges();
+  cabinet(A.get('hinges'), s, keys);
+  for (let k = 0; k < 15; k++) {
+    const l = G.issue(k);
+    assert.notEqual(l.bank, l.word);
+    assert.deepEqual([...l.bank].sort(), [...l.word].sort());
+    for (const [a, b, c, h, j] of l.rows) {
+      assert.ok(h.length > 8 && b[j]);
+      seen.add(a + '/' + c);
+      for (const [i, ch] of [...b].entries()) {
+        keys[ch.toLowerCase()]();
+        if (i === 1) {
+          s = JSON.parse(JSON.stringify(s));
+          cabinet(A.get('hinges'), s, keys);
+        }
+      }
+    }
+    assert.equal(G.count(l, s.words[k]), 6);
+    for (const ch of l.word) keys[ch]();
+    assert.equal(s.best[k], 3);
+    keys.ArrowRight();
+  }
+  assert.equal(seen.size, 90);
+});
+test('hinges touch keyboard, skipping, hints and replacing a wrong anagram preserve records', () => {
+  const keys = {},
+    surfaces = [],
+    s = M.start.hinges();
+  const click = cabinet(A.get('hinges'), s, keys, [], surfaces);
+  const tap = (x, y) => surfaces[0].onpointerdown([x, y]);
+  tap(430, 468);
+  tap(90, 406);
+  tap(370, 406);
+  assert.equal(s.words[0][0], 'BAG');
+  tap(672, 468);
+  keys.x();
+  tap(59, 465);
+  assert.equal(s.words[0][2], '');
+  keys['?']();
+  keys['?']();
+  assert.equal(s.hints[0], 1);
+  keys.f();
+  click('Letter');
+  assert.equal(s.words[0][2], 'A');
+  for (const w of ['PPLE', 'HEART', 'PAPER', 'CUP', 'PHONE']) for (const ch of w) keys[ch]();
+  keys.l();
+  keys.l();
+  assert.equal(s.words[0][6], 'L');
+  keys.Backspace();
+  for (const ch of 'PLATENPLANET') keys[ch]();
+  assert.equal(s.best[0], 2);
+  click('Replay issue');
+  assert.equal(s.best[0], 2);
+  assert.equal(s.hints[0], 0);
+});
+test('hinges repeated letters, hint cap, duplicate clue use and invalid drafts', () => {
+  const G = require('../arcade/packs/hinges.js'),
+    l = G.issue(13);
+  assert.ok(G.allowed(l, 6, 'LL'));
+  assert.ok(!G.allowed(l, 6, 'LLL'));
+  const s = M.start.hinges(),
+    keys = {};
+  s.hints[0] = 99;
+  cabinet(A.get('hinges'), s, keys);
+  keys['?']();
+  assert.equal(s.hints[0], 99);
+  s.words[1][2] = 'abc';
+  assert.equal(M.valid('hinges', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

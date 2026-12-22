@@ -1551,6 +1551,17 @@
     '#ff7ea6',
     'halfpipe',
   ]);
+  rows.push([
+    'hinges',
+    'The Missing Middle',
+    'Puzzle',
+    'Supply one word that fits two expressions. Unjumble the highlighted letters to finish each edition.',
+    'issues',
+    15,
+    'Sunday Editor',
+    '#ffce79',
+    'hinges',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

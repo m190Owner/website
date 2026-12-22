@@ -2472,6 +2472,20 @@ function cover(canvas, id, color) {
     r(105, 15, 22, 6, pink);
     return;
   }
+  if (id === 'hinges') {
+    r(27, 9, 186, 102, dark);
+    r(31, 13, 178, 94, white);
+    for (let j = 0; j < 6; j++) r(39, 23 + 14 * j, 162, 2, '#d6c2ac');
+    txt('THE DAILY', 120, 34, 17, dark);
+    for (let j = 0; j < 3; j++) {
+      r(81 + j * 27, 42, 25, 33, j === 1 ? gold : dark);
+      txt('DAY'[j], 93 + j * 27, 65, 21, j === 1 ? dark : white);
+    }
+    txt('TIME', 182, 63, 14, dark);
+    txt('SUN', 58, 63, 14, dark);
+    for (let j = 0; j < 6; j++) r(47 + j * 25, 86, 19, 6, dark);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
