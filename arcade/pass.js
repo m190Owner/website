@@ -2409,6 +2409,17 @@
     '#7be2b2',
     'mush',
   ]);
+  rows.push([
+    'darkroom',
+    'Darkroom',
+    'Puzzle',
+    'Combine moving lights on one negative. Avoid double exposures and develop fourteen night prints.',
+    'prints',
+    11,
+    'Night Photographer',
+    '#ffb954',
+    'darkroom',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

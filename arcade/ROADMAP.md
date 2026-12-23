@@ -187,6 +187,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 216 | Wiper Rider. Twelve rainy drives with airborne dodges, landing forecasts, sheltered leaves and slow motion. |
 | 217 | Belfry. Twelve change-ringing scores with simultaneous swaps, audible replays and a free composition studio. |
 | 218 | Aurora Relay. Twelve sled races with terrain specialists, energy management, camp stops and optimal pace targets. |
+| 219 | Darkroom. Fourteen light exposures, frame scanning, a spot filter and a permanent print album. |
 
 ## First 35 concepts
 

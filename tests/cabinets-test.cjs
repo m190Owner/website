@@ -14847,6 +14847,92 @@ test('mush ignores illegal pairs and validates the whole team roster', () => {
   s.rears[0] = 5;
   assert.ok(!M.valid('mush', s));
 });
+test('darkroom has exactly one clean solution per plate and all play through real controls', () => {
+  const G = require('../arcade/packs/darkroom.js'),
+    keys = {},
+    wins = [
+      [0, 2],
+      [0, 5],
+      [0, 1, 2],
+      [0, 4, 9],
+      [1, 3, 6],
+      [1, 3, 6],
+      [0, 3, 5, 8],
+      [0, 9, 11, 14],
+      [2, 5, 6, 7],
+      [4, 7, 12, 15],
+      [0, 5, 7, 18, 19],
+      [3, 9, 10, 16, 22],
+      [8, 9, 14, 20, 25],
+      [1, 8, 13, 20, 25, 26],
+    ];
+  let s = M.start.darkroom();
+  cabinet(A.get('darkroom'), s, keys);
+  for (const [i, frames] of wins.entries()) {
+    const f = G.plates[i];
+    assert.deepEqual(G.solve(f, [], true), [frames]);
+    for (const n of frames) {
+      for (let k = s.frames[i]; k < n; k++) keys.ArrowRight();
+      keys.Enter();
+      s = JSON.parse(JSON.stringify(s));
+      cabinet(A.get('darkroom'), s, keys);
+    }
+    assert.deepEqual(s.album[i], frames);
+    keys.r();
+    assert.deepEqual(s.logs[i], []);
+    keys.v();
+    assert.deepEqual(s.logs[i], frames);
+    keys.n();
+  }
+  assert.equal(s.page, 0);
+});
+test('darkroom distinguishes stray light, a double exposure and an incomplete image', () => {
+  const G = require('../arcade/packs/darkroom.js'),
+    f = G.plates[0];
+  assert.ok(G.negative(f, [0, 1]).extra);
+  assert.ok(G.negative(f, [0, 4]).burn);
+  assert.equal(G.negative(f, [0]).left, 2);
+  assert.equal(G.solve(f, [4]).length, 0);
+  assert.deepEqual(G.solve(f, [2]), [[0]]);
+  assert.ok(G.negative(f, [2, 0]).done);
+});
+test('darkroom filters by spot, scans, stops on a tap and removes mistaken shots', () => {
+  const s = M.start.darkroom(),
+    keys = {},
+    frames = [],
+    pads = [];
+  const click = cabinet(A.get('darkroom'), s, keys, frames, pads),
+    tap = (x, y) => pads[0].onpointerdown([x, y]);
+  tap(280, 140);
+  click('Clear filter');
+  keys.p();
+  frames[0](0.66);
+  assert.equal(s.frames[0], 1);
+  tap(510, 89);
+  frames[0](1);
+  assert.equal(s.frames[0], 0);
+  tap(600, 418);
+  keys.h();
+  tap(624, 89);
+  keys.Enter();
+  assert.deepEqual(s.album[0], [0, 2]);
+  keys.u();
+  assert.deepEqual(s.logs[0], [0]);
+  keys.v();
+  assert.deepEqual(s.logs[0], [0, 2]);
+});
+test('darkroom rejects bad negatives and normalizes out-of-reel frames on load', () => {
+  const s = M.start.darkroom();
+  s.album[0] = [0, 4];
+  s.logs[0] = [1, 29, 1];
+  s.frames[0] = 28;
+  cabinet(A.get('darkroom'), s);
+  assert.deepEqual(s.logs[0], [1]);
+  assert.deepEqual(s.album[0], []);
+  assert.equal(s.frames[0], 4);
+  s.logs[0] = [30];
+  assert.ok(!M.valid('darkroom', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

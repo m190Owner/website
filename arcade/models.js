@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    darkroom: () => ({
+      page: 0,
+      logs: Array.from({ length: 14 }, () => []),
+      album: Array.from({ length: 14 }, () => []),
+      frames: Array(14).fill(0),
+    }),
     mush: () => ({
       page: 0,
       leads: Array(12).fill(4),
@@ -3760,6 +3766,17 @@
               Array.isArray(rows) &&
               rows.length === 12 &&
               rows.every((r) => Array.isArray(r) && r.length <= 15 && r.every((n) => int(n, 16))),
+          )
+        );
+      case 'darkroom':
+        return (
+          int(s.page, 13) &&
+          list(s.frames, 14, 29) &&
+          [s.logs, s.album].every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length === 14 &&
+              a.every((r) => Array.isArray(r) && r.length <= 6 && r.every((i) => int(i, 29))),
           )
         );
       case 'sand':

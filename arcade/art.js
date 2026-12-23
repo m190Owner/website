@@ -4148,6 +4148,18 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'darkroom') {
+    r(31, 23, 178, 84, dark);
+    r(49, 13, 39, 14, pink);
+    r(35, 34, 170, 7, gold);
+    dot(124, 66, 38, white);
+    dot(124, 66, 33, dark);
+    dot(124, 66, 24, '#3f437b');
+    dot(133, 55, 9, blue);
+    dot(182, 53, 5, pink);
+    for (let j = 0; j < 4; j++) r(41 + j * 8, 61, 4, 35, '#504564');
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
