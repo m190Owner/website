@@ -192,6 +192,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 221 | Goblin Toll. Twelve divisor vaults with a one-use seal, move previews and provably optimal payouts. |
 | 222 | Spun Sugar. Twelve spinning cake orders with continuous and single-bead play, saved replays and a free icing studio. |
 | 223 | Hours of Sun. Sixteen uniquely solvable gardens with five shadow angles, flower reports and a daylight preview. |
+| 224 | Pogo District. Twelve skyline courses with momentum, ice, springs, live play and recorded jumps. |
 
 ## First 35 concepts
 

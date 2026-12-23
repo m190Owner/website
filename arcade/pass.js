@@ -2464,6 +2464,17 @@
     '#98f5a6',
     'daylight',
   ]);
+  rows.push([
+    'pogo',
+    'Pogo District',
+    'Action',
+    'Carry speed across city roofs on a pogo stick. Bounce off springs, brake on rubber and glide across ice.',
+    'medals',
+    28,
+    'Skyline Hopper',
+    '#ffdb72',
+    'pogo',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

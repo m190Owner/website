@@ -15263,6 +15263,100 @@ test('daylight hints repair mistakes and impossible saved actions are trimmed', 
   s.logs[1] = [30];
   assert.ok(!M.valid('daylight', s));
 });
+test('pogo collects all skyline stars via controls and reopens after a bounce', () => {
+  const G = require('../arcade/packs/pogo.js'),
+    paths = [
+      '433',
+      '4522',
+      '4233',
+      '52323',
+      '45323',
+      '43242',
+      '523432',
+      '4214233',
+      '3223142',
+      '4322433',
+      '5232324',
+      '42234133',
+    ],
+    keys = {};
+  let s = M.start.pogo();
+  cabinet(A.get('pogo'), s, keys);
+  for (const [i, path] of paths.entries()) {
+    for (let j = 0; j < path.length; j++) {
+      keys[path[j]]();
+      keys.Enter();
+      if (j === 1) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('pogo'), s, keys);
+      }
+    }
+    const f = G.parks[i],
+      r = G.replay(f, s.best[i]);
+    assert.equal(r.stars, f.goal);
+    assert.equal(G.medals(f, r), 3);
+    assert.equal(r.x, f.end);
+    keys.n();
+  }
+});
+test('pogo spring doubles lift, ice carries momentum and a brake resets speed', () => {
+  const G = require('../arcade/packs/pogo.js'),
+    r = { ...G.start(), v: 3 };
+  const test = (t) =>
+    G.hop(
+      {
+        end: 1,
+        tiles: [
+          { x: 0, type: t, h: 0 },
+          { x: 1, type: '0', h: 0 },
+        ],
+      },
+      r,
+      2,
+    );
+  assert.equal(test('s').impulse, 2 * test('0').impulse);
+  assert.equal(test('b').v, 2);
+  assert.ok(test('i').v > test('0').v);
+  assert.ok(test('s').duration > test('0').duration);
+});
+test('pogo live timer, tapping the skyline and replay do not replace a saved attempt', () => {
+  const s = M.start.pogo(),
+    keys = {},
+    frames = [],
+    pads = [];
+  cabinet(A.get('pogo'), s, keys, frames, pads);
+  const frame = () => frames[0](0.05);
+  pads[0].onpointerdown([555, 392]);
+  pads[0].onpointerdown([140, 245]);
+  keys[3]();
+  keys.p();
+  for (let j = 0; j < 95; j++) frame();
+  assert.deepEqual(s.best[0], [3, 2, 2]);
+  keys.u();
+  keys.v();
+  for (let j = 0; j < 95; j++) frame();
+  keys.u();
+  keys.r();
+  keys.v();
+  assert.deepEqual(s.logs[0], [3, 2]);
+  keys.r();
+  keys[1]();
+  keys.Enter();
+  keys.Enter();
+  assert.deepEqual(s.logs[0], [0]);
+  keys.u();
+  assert.deepEqual(s.logs[0], []);
+});
+test('pogo rejects out of bounds power and stops at the first miss', () => {
+  const s = M.start.pogo();
+  s.best[0] = [0];
+  s.logs[0] = [0, 1];
+  cabinet(A.get('pogo'), s);
+  assert.deepEqual(s.logs[0], [0]);
+  assert.deepEqual(s.best[0], []);
+  s.logs[0] = [5];
+  assert.ok(!M.valid('pogo', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

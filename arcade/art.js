@@ -4229,6 +4229,26 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'pogo') {
+    dot(190, 33, 23, gold);
+    for (let j = 0; j < 5; j++) {
+      const x = 48 * j,
+        y = 78 + ((j * 17) % 26);
+      r(x, y, 43, 50, dark);
+      r(x, y, 43, 5, blue);
+      r(x + 7, y + 12, 9, 7, gold);
+    }
+    r(103, 40, 6, 36, dark);
+    r(96, 68, 20, 4, lime);
+    r(88, 31, 13, 26, pink);
+    line(95, 51, 84, 61, dark, 6);
+    line(84, 61, 100, 69, dark, 6);
+    dot(94, 25, 13, dark);
+    dot(94, 24, 10, gold);
+    r(93, 21, 13, 6, dark);
+    txt('★', 152, 64, 23, white);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
