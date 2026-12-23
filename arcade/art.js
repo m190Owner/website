@@ -3981,6 +3981,23 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'decant') {
+    for (let i = 0; i < 4; i++) {
+      const x = 15 + i * 55;
+      r(x, 30, 43, 78, white);
+      r(x - 3, 27, 49, 5, white);
+      r(x + 4, 30, 35, 73, dark);
+      for (let j = 0; j < 4 - (i % 2); j++) {
+        r(x + 5, 85 - j * 17, 33, 16, [gold, pink, lime, blue][[0, 2, 1, 3][(j + i) % 4]]);
+        dot(x + 15 + j * 4, 92 - j * 17, 2, white);
+      }
+      r(x + 8, 32, 4, 66, '#ffffff66');
+    }
+    line(47, 14, 196, 14, white, 3);
+    line(185, 7, 196, 14, white, 3);
+    line(185, 21, 196, 14, white, 3);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

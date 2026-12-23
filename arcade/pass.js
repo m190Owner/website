@@ -2310,6 +2310,17 @@
     '#85e4ff',
     'roost',
   ]);
+  rows.push([
+    'decant',
+    'Flip & Fizz',
+    'Puzzle',
+    'Pour layers of soda, then invert the entire rack. Match sixteen orders using the fewest pours and flips.',
+    'stars',
+    36,
+    'Soda Artist',
+    '#9be9c0',
+    'decant',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

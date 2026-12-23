@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 209);
+  assert.equal(A.games.length, 210);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -1365,6 +1365,43 @@ test('Arcade Pass transfers a reversing trailer and a half-finished ghost seatin
   assert.equal(Math.ceil(H.replay(H.lots[11], restored.logs[11]).dist), 183);
   assert.equal(T.replay(T.dinners[15], guests.logs[15]).a[guests.mark[15] - 1], 2);
   assert.equal(T.replay(T.dinners[0], guests.best[0]).done, true);
+});
+test('Arcade Pass restores a wave, a theater cast, a tied bird match and a soda pour', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['swell', 'understudy', 'roost', 'decant'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  saves.swell.page = 11;
+  saves.swell.logs[11] = [0, 0, 2, 2, 2, 2, 0, 0, 0, 1, 2, 2, 2, 0, 0, 2, 0, 1, 0, 1, 2, 2, 1];
+  saves.swell.best[0] = [1, 0, 1, 0, 1, 2, 2, 2, 2, 0, 1, 2, 0, 0, 0, 2, 2, 0, 0, 1, 1, 2, 2, 0, 0, 0];
+  saves.understudy.path = [2, 2, 0, 0, 1, 1];
+  saves.understudy.ends[0] = [0, 1, 1, 3, 2, 3, 2, 0];
+  saves.roost.page = 9;
+  saves.roost.logs[9] = [5, 31, 140, 291, 83, 467, 265, 158];
+  saves.roost.best[0] = [56, 30, 164, 132, 212, 82, 261, 100, 334, 314, 386, 236];
+  saves.decant.best[0] = [3, 4, 16];
+  saves.decant.logs[0] = [3];
+  saves.decant.pick[0] = 2;
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, 1, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  assert.deepEqual(JSON.parse(dest.getItem(A.key)).installed, pass.installed);
+  const W = require('../arcade/packs/swell.js'),
+    U = require('../arcade/packs/understudy.js'),
+    B = require('../arcade/packs/roost.js'),
+    D = require('../arcade/packs/decant.js');
+  assert.equal(W.replay(W.beaches[11], read('swell').logs[11]).gap, 33.4);
+  assert.equal(U.play([...read('understudy').path, 3, 3]).result, 9);
+  assert.deepEqual(B.replay(B.rivals[9], read('roost').logs[9]).r.score, [4, 4]);
+  const soda = read('decant');
+  assert.ok(D.replay(D.racks[0], [...soda.logs[0], (soda.pick[0] - 1) * 4, 16]).done);
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),

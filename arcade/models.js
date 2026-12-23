@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    decant: () => ({
+      page: 0,
+      pick: Array(16).fill(0),
+      logs: Array.from({ length: 16 }, () => []),
+      best: Array.from({ length: 16 }, () => []),
+    }),
     roost: () => ({
       page: 0,
       local: 0,
@@ -3589,6 +3595,22 @@
               Array.isArray(rows) &&
               rows.length === (j ? 10 : 20) &&
               rows.every((r) => Array.isArray(r) && r.length <= 23 && r.every((n) => int(n, 624))),
+          )
+        );
+      case 'decant':
+        return (
+          int(s.page, 15) &&
+          list(s.pick, 16, 4) &&
+          [s.logs, s.best].every(
+            (rows) =>
+              Array.isArray(rows) &&
+              rows.length === 16 &&
+              rows.every(
+                (r) =>
+                  Array.isArray(r) &&
+                  r.length <= 60 &&
+                  r.every((n) => int(n, 16) && (n === 16 || n % 5 !== 0)),
+              ),
           )
         );
       case 'sand':

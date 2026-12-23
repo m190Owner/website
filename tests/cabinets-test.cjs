@@ -14013,6 +14013,100 @@ test('roost drops illegal jumps and unfinished records', () => {
   s.logs[0] = [625];
   assert.equal(M.valid('roost', s), false);
 });
+test('decant solves every rack at par through real controls with mid-pour restores and replays', () => {
+  const T = require('../arcade/packs/decant.js'),
+    g = A.get('decant'),
+    keys = {};
+  let s = M.start.decant();
+  cabinet(g, s, keys);
+  for (const [i, f] of T.racks.entries()) {
+    const path = T.solve(f.start, f.target);
+    assert.equal(path.length, f.par);
+    for (const m of path) {
+      if (m === 16) keys.f();
+      else {
+        keys[Math.floor(m / 4) + 1]();
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(g, s, keys);
+        keys[(m % 4) + 1]();
+      }
+    }
+    assert.deepEqual(s.best[i], path);
+    assert.equal(T.stars(f, path.length), 3);
+    keys.v();
+    keys.ArrowRight();
+    keys.u();
+    keys.f();
+    keys.r();
+    keys.v();
+    assert.deepEqual(s.logs[i], path);
+    keys.u();
+    assert.equal(s.logs[i].length, path.length - 1);
+    keys.r();
+    assert.deepEqual(s.logs[i], []);
+    keys.n();
+  }
+});
+test('decant reverse search includes every valid partial pour and never invents a predecessor', () => {
+  const T = require('../arcade/packs/decant.js');
+  for (let i = 1; i <= 4; i++)
+    for (let j = 0; j <= 4; j++) {
+      const r = ['R'.repeat(i), 'Y'.repeat(j), 'BY', ''],
+        next = T.pour(r, 1);
+      if (j === 4) {
+        assert.equal(next, null);
+        continue;
+      }
+      assert.equal(next[0].length, Math.max(i + j - 4, 0));
+      assert.equal(next[1].length, Math.min(4, i + j));
+      const edges = [];
+      T.edges(next, true, (a, m) => {
+        assert.deepEqual(T.pour(a, m), next);
+        edges.push(a);
+      });
+      assert.ok(edges.some((a) => T.same(a, r)));
+      assert.deepEqual(T.pour(T.pour(r, T.flip), T.flip), r);
+    }
+});
+test('decant hints recover after detours, pointer cancellation and a saved full glass', () => {
+  const T = require('../arcade/packs/decant.js'),
+    s = M.start.decant(),
+    keys = {},
+    frames = [],
+    surface = [];
+  cabinet(A.get('decant'), s, keys, frames, surface);
+  const tap = surface[0].onpointerdown;
+  tap([100, 330]);
+  tap([100, 330]);
+  assert.equal(s.pick[0], 0);
+  tap([100, 330]);
+  tap([300, 320]);
+  assert.equal(s.pick[0], 1);
+  tap([710, 330]);
+  assert.deepEqual(s.logs[0], [3]);
+  frames[0](0.2);
+  frames[0](0.2);
+  keys.f();
+  keys.f();
+  keys.h();
+  assert.equal(s.pick[0], 2);
+  keys[1]();
+  keys.f();
+  assert.equal(T.stars(T.racks[0], s.best[0].length), 2);
+  assert.deepEqual(T.solve(T.racks[0].target, T.racks[0].target), []);
+});
+test('decant best records need a solved order and invalid moves are trimmed on restore', () => {
+  const s = M.start.decant();
+  s.best[0] = [3];
+  s.logs[0] = [1, 16];
+  s.pick[0] = 4;
+  cabinet(A.get('decant'), s);
+  assert.deepEqual(s.logs[0], []);
+  assert.deepEqual(s.best[0], []);
+  assert.equal(s.pick[0], 0);
+  s.logs[0] = [15];
+  assert.equal(M.valid('decant', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();
