@@ -4379,6 +4379,19 @@ function cover(canvas, id, color) {
     r(174, 69, 8, 8, gold);
     return;
   }
+  if (id === 'topiary') {
+    r(95, 80, 44, 31, pink);
+    r(109, 53, 16, 32, gold);
+    for (let i = 0; i < 7; i++) r(112 - 10 * i, 8 + 9 * i, 12 + 20 * i, 10, lime);
+    line(57, 78, 119, 8, gold, 4);
+    line(119, 8, 183, 78, gold, 4);
+    line(125, 10, 191, 83, white, 5);
+    for (const x of [191, 209]) {
+      dot(x, 89, 11, blue);
+      dot(x, 89, 6, dark);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

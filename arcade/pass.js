@@ -2574,6 +2574,17 @@
     '#abf099',
     'islandgrid',
   ]);
+  rows.push([
+    'topiary',
+    'Topiary Club',
+    'Sim',
+    'Sculpt twelve hedges with straight cuts. Preview the clippings and match a golden outline in as few snips as possible.',
+    'stars',
+    24,
+    'Garden Artist',
+    '#92ffbd',
+    'topiary',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

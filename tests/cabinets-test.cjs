@@ -16105,6 +16105,90 @@ test('islandgrid tapping, hints and replays preserve a shorter schedule on undo'
   s.logs[1] = [5];
   assert.ok(!M.valid('islandgrid', s));
 });
+test('topiary every silhouette reaches 100 percent with a saved first cut and reversed strokes', () => {
+  const G = require('../arcade/packs/topiary.js'),
+    keys = {},
+    pads = [];
+  let s = M.start.topiary();
+  cabinet(A.get('topiary'), s, keys, [], pads);
+  for (const [i, f] of G.plots.entries()) {
+    for (const [j, v] of f.shape.entries()) {
+      const p = pads.at(-1);
+      p.onpointerdown(f.shape[(j + 1) % f.shape.length]);
+      p.onpointermove(v);
+      p.onpointerup();
+      keys.Enter();
+      if (!j) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('topiary'), s, keys, [], pads);
+      }
+    }
+    const r = G.replay(f, s.best[i]);
+    assert.equal(r.fit, 100, f.name);
+    assert.equal(r.count, f.shape.length);
+    assert.equal(G.stars(f, r), 3);
+    keys.n();
+  }
+});
+test('topiary an area match penalizes both bald spots and excess leaves', () => {
+  const G = require('../arcade/packs/topiary.js'),
+    f = G.plots[0];
+  assert.equal(G.cut(G.initial, [300, 20], [300, 300]), null);
+  assert.equal(G.cut(G.initial, [10, 20], [10, 350]), null);
+  const r = G.measure(f, G.cut(G.initial, [200, 150], [500, 150]));
+  assert.ok(r.extra > 0 && r.lost > 0);
+  assert.ok(r.fit < 100);
+});
+test('topiary two taps, keyboard adjustments and preview undo do not affect committed cuts', () => {
+  const G = require('../arcade/packs/topiary.js'),
+    s = M.start.topiary(),
+    keys = {},
+    pads = [];
+  cabinet(A.get('topiary'), s, keys, [], pads);
+  const p = pads[0];
+  p.onpointerdown([305, 65]);
+  p.onpointerup();
+  p.onpointerdown([480, 425]);
+  p.onpointerup();
+  keys.e();
+  keys.ArrowLeft();
+  p.onpointerdown([700, 420]);
+  assert.deepEqual(s.logs[0].map(G.decode), [
+    [300, 65],
+    [480, 425],
+  ]);
+  keys.ArrowUp();
+  keys.u();
+  assert.equal(s.logs[0].length, 2);
+  keys.u();
+  assert.equal(s.logs[0].length, 0);
+});
+test('topiary review stays separate and illegal cuts are removed after reload', () => {
+  const G = require('../arcade/packs/topiary.js'),
+    s = M.start.topiary(),
+    keys = {};
+  s.best[0] = [
+    [300, 65],
+    [480, 425],
+    [480, 425],
+    [120, 425],
+    [120, 425],
+    [300, 65],
+  ].map(G.encode);
+  s.logs[0] = s.best[0].slice(0, 2).concat([0, 0]);
+  cabinet(A.get('topiary'), s, keys);
+  keys.v();
+  for (let i = 0; i < 4; i++) {
+    keys.Enter();
+    keys.r();
+    keys.u();
+  }
+  keys.v();
+  assert.equal(s.logs[0].length, 2);
+  assert.equal(s.best[0].length, 6);
+  s.logs[1] = [999999];
+  assert.ok(!M.valid('topiary', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

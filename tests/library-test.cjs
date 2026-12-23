@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 233);
+  assert.equal(A.games.length, 234);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -1639,6 +1639,65 @@ test('Arcade Pass restores sliding dishes, pencilled joints, choir timing and bo
   assert.equal(J.replay(vault, r.local[11]).turn, 1);
   assert.deepEqual(J.replay(vault, r.logs[11]).loot, [14, 15]);
   assert.equal(J.medals(J.replay(vault, r.logs[11].concat([22, 17, 11, 15, 0, 2, 7, 6, 5, 10, 20]))), 3);
+});
+test('Arcade Pass restores a camera roll, buried type, spent reserve and partially trimmed hedge', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['fieldglass', 'leadtype', 'islandgrid', 'topiary'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  const F = require('../arcade/packs/fieldglass.js'),
+    L = require('../arcade/packs/leadtype.js'),
+    I = require('../arcade/packs/islandgrid.js'),
+    T = require('../arcade/packs/topiary.js');
+  saves.fieldglass.page = 11;
+  saves.fieldglass.logs[11] = [259, 619, 256, 2];
+  saves.fieldglass.best[0] = [189, 236, 269, 2];
+  saves.leadtype.page = 15;
+  saves.leadtype.logs[15] = [0, 5, 0, 1, 3, 0, 4, 14, 12, 14];
+  saves.islandgrid.page = 11;
+  saves.islandgrid.logs[11] = [1, 4, 0, 0];
+  saves.islandgrid.best[0] = [0, 0, 0, 1, 3, 0];
+  saves.topiary.logs[0] = [
+    [300, 65],
+    [480, 425],
+  ].map(T.encode);
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, 1, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  assert.deepEqual(JSON.parse(dest.getItem(A.key)).installed, pass.installed);
+
+  assert.equal(F.rate(F.sites[11], read('fieldglass').logs[11]), 3);
+  assert.equal(F.rate(F.sites[0], read('fieldglass').best[0]), 3);
+  const f = L.packs[15],
+    words = L.replay(f, read('leadtype').logs[15]);
+  assert.deepEqual(words.words, ['LETTER', 'P', 'TYP']);
+  assert.equal(words.changes + L.solve(f, words).cost, 5);
+  const shift = I.shifts[11],
+    row = read('islandgrid').logs[11];
+  assert.equal(I.replay(shift, row).reserve, 0);
+  assert.equal(I.stars(shift, I.replay(shift, row.concat([0, 1, 0, 0, 3, 3, 3, 1]))), 3);
+  const hedge = read('topiary').logs[0];
+  assert.equal(
+    T.replay(
+      T.plots[0],
+      hedge.concat(
+        [
+          [480, 425],
+          [120, 425],
+          [120, 425],
+          [300, 65],
+        ].map(T.encode),
+      ),
+    ).fit,
+    100,
+  );
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),
