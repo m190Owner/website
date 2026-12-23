@@ -4428,6 +4428,19 @@ function cover(canvas, id, color) {
     txt('?', 177, 83, 26, white);
     return;
   }
+  if (id === 'windfall') {
+    dot(170, 39, 30, gold);
+    r(0, 93, 240, 25, dark);
+    for (let i = 0; i < 3; i++) {
+      let x = 48 + i * 74;
+      r(x - 6, 47, 12, 55, gold);
+      dot(x, 53, 35, lime);
+      dot(x, 50, 29, dark);
+      for (let j = 0; j < 4 + i; j++)
+        dot(x + 20 * Math.cos(j * 1.7), 49 + 17 * Math.sin(j * 1.7), 6, i === 1 ? gold : pink);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

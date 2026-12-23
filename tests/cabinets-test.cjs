@@ -16349,6 +16349,98 @@ test('swatch respects the current loom width and retains solved status through c
   s.logs[0] = [90];
   assert.ok(!M.valid('swatch', s));
 });
+test('windfall beats each rival by ten or more after a midgame reload', () => {
+  const G = require('../arcade/packs/windfall.js'),
+    keys = {},
+    paths = [
+      [6, 0, 3, 2, 4, 0, 1, 3],
+      [9, 1, 3, 4, 3, 1, 0, 2],
+      [0, 2, 1, 4, 8, 2, 0, 1],
+      [0, 3, 4, 5, 3, 2, 6, 4],
+      [8, 9, 1, 0, 2, 4, 3, 0, 2, 4],
+      [2, 8, 4, 1, 0, 2, 4, 3, 6, 0],
+      [8, 1, 2, 4, 0, 3, 1, 7, 4, 0],
+      [0, 1, 8, 2, 4, 3, 0, 6, 2, 3],
+      [8, 4, 1, 2, 0, 1, 3, 4, 2, 3, 0, 1],
+      [4, 0, 2, 8, 9, 1, 0, 1, 2, 3, 4, 0],
+      [1, 7, 0, 4, 8, 2, 1, 0, 3, 4, 1, 2],
+      [1, 0, 8, 1, 2, 0, 3, 1, 4, 5, 3, 2],
+    ];
+  let s = M.start.windfall();
+  cabinet(A.get('windfall'), s, keys);
+  for (const [i, path] of paths.entries()) {
+    for (let k = 0; k < path.length; k += 2) {
+      let m = path[k];
+      keys[(m % 5) + 1]();
+      if (m >= 5) keys.f();
+      keys.Enter();
+      assert.deepEqual(s.logs[i], path.slice(0, k + 2));
+      if (k === 2) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('windfall'), s, keys);
+      }
+    }
+    assert.equal(G.stars(G.replay(G.orchards[i], s.best[i])), 3);
+    keys.u();
+    keys.v();
+    for (let j = 0; j < path.length + 1; j++) {
+      keys.Enter();
+      keys.u();
+    }
+    keys.v();
+    assert.deepEqual(s.logs[i], path.slice(0, -2));
+    assert.deepEqual(s.best[i], path);
+    keys.n();
+  }
+});
+test('windfall overripe neighbors fall, picked trees empty and gold doubles', () => {
+  const G = require('../arcade/packs/windfall.js'),
+    f = G.orchards[11],
+    r = G.replay(f, [1]);
+  assert.deepEqual(r.score, [14, 0]);
+  assert.deepEqual(r.crop, [4, 0, 1, 3, 9]);
+  assert.deepEqual(r.lost, [2]);
+  assert.equal(G.harvest(f, r, 1), null);
+});
+test('windfall each player can freeze growth once and undo one move in a local duel', () => {
+  const G = require('../arcade/packs/windfall.js'),
+    s = M.start.windfall(),
+    keys = {},
+    pads = [];
+  cabinet(A.get('windfall'), s, keys, [], pads);
+  keys.j();
+  keys.d();
+  pads[0].onpointerdown([701, 230]);
+  keys.f();
+  keys.Enter();
+  keys['2']();
+  keys.f();
+  keys.Enter();
+  const f = G.orchards[11],
+    r = G.replay(f, s.local[11]);
+  assert.deepEqual(r.crop, [2, 0, 8, 2, 0]);
+  assert.equal(r.ice, 0);
+  assert.equal(G.harvest(f, r, 5), null);
+  keys.d();
+  keys.h();
+  keys.Enter();
+  assert.deepEqual(s.logs[11], [1, 0]);
+  keys.d();
+  keys.u();
+  assert.deepEqual(s.local[11], [9]);
+  assert.deepEqual(s.logs[11], [1, 0]);
+});
+test('windfall trims illegal picks and rejects oversized histories', () => {
+  const s = M.start.windfall();
+  s.local[0] = [6, 1, 1];
+  s.duo = true;
+  s.best[0] = [0];
+  cabinet(A.get('windfall'), s);
+  assert.deepEqual(s.local[0], [6]);
+  assert.equal(s.best[0].length, 0);
+  s.logs[0] = Array(13).fill(0);
+  assert.ok(!M.valid('windfall', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

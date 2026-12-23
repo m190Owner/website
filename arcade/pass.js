@@ -2607,6 +2607,17 @@
     '#ffcf6b',
     'swatch',
   ]);
+  rows.push([
+    'windfall',
+    'Windfall',
+    'Strategy',
+    'Race a robin or a friend to the ripest fruit. Pick a tree, feed its neighbors and use one frost to stop the harvest clock.',
+    'stars',
+    22,
+    'Orchard Keeper',
+    '#aff79a',
+    'windfall',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

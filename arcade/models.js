@@ -2,6 +2,13 @@
 (function (root) {
   const games = {};
   const start = {
+    windfall: () => ({
+      page: 0,
+      logs: Array.from({ length: 12 }, () => []),
+      best: Array.from({ length: 12 }, () => []),
+      duo: false,
+      local: Array.from({ length: 12 }, () => []),
+    }),
     swatch: () => ({ page: 0, logs: Array.from({ length: 14 }, () => []), won: Array(14).fill(0) }),
     clockrace: () => ({
       page: 0,
@@ -4067,6 +4074,20 @@
           Array.isArray(s.won) &&
           s.won.length === 14 &&
           s.won.every((v) => int(v, 1))
+        );
+      case 'windfall':
+        return (
+          int(s.page, 11) &&
+          [s.logs, s.best].every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length === 12 &&
+              a.every((r) => Array.isArray(r) && r.length <= 12 && r.every((i) => int(i, 9))),
+          ) &&
+          typeof s.duo === 'boolean' &&
+          Array.isArray(s.local) &&
+          s.local.length === 12 &&
+          s.local.every((a) => Array.isArray(a) && a.length <= 12 && a.every((v) => int(v, 9)))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
