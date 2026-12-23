@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    shortstrip: () => ({
+      page: 0,
+      logs: Array.from({ length: 12 }, () => []),
+      best: Array.from({ length: 12 }, () => []),
+      guide: true,
+    }),
     twinwake: () => ({
       page: 0,
       duo: false,
@@ -4201,6 +4207,17 @@
               a.length === 10 &&
               a.every((r) => Array.isArray(r) && r.length <= 32 && r.every((v) => int(v, 89))),
           )
+        );
+      case 'shortstrip':
+        return (
+          int(s.page, 11) &&
+          [s.logs, s.best].every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length === 12 &&
+              a.every((r) => Array.isArray(r) && r.length <= 48 && r.every((i) => int(i, 2))),
+          ) &&
+          typeof s.guide === 'boolean'
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

@@ -16901,6 +16901,88 @@ test('twinwake no wraps, reef collisions or invalid duplicate ship moves', () =>
   s.local[0] = [90];
   assert.ok(!M.valid('twinwake', s));
 });
+test('shortstrip all twelve lessons land softly and park through the controls after a reload', () => {
+  const G = require('../arcade/packs/shortstrip.js'),
+    keys = {},
+    pads = [];
+  let s = M.start.shortstrip();
+  cabinet(A.get('shortstrip'), s, keys, [], pads);
+  for (const [i, f] of G.fields.entries()) {
+    const route = [...G.lessons[i]].map(Number);
+    for (const [j, k] of route.entries()) {
+      if (j === 7) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('shortstrip'), s, keys, [], pads);
+      }
+      keys.h();
+      if (j % 2) pads.at(-1).onpointerdown([130 + 270 * k, 469]);
+      else keys[1 + k]();
+    }
+    const z = G.replay(f, s.logs[i]);
+    assert.equal(G.grade(f, z), 3);
+    assert.ok(z.touch.fall <= 3 && z.touch.v <= 46);
+    assert.ok(Math.abs(z.x - f.strip - f.len + 42) <= 18);
+    assert.deepEqual(s.best[i], route);
+    keys.n();
+  }
+});
+test('shortstrip touchdown forecasts match holding through wind and braking predictions match the stop', () => {
+  const G = require('../arcade/packs/shortstrip.js');
+  for (const [i, f] of G.fields.entries()) {
+    let q = G.start(f);
+    for (const k of [...G.lessons[i]].map(Number)) {
+      const path = G.predict(f, q, k);
+      let a = G.tick(f, q, k);
+      for (let j = 1; j < path.length; j++) a = G.tick(f, a, q.h ? 1 : k);
+      assert.deepEqual(a, path.at(-1));
+      q = G.tick(f, q, k);
+    }
+  }
+});
+test('shortstrip live ticks, pause and replay do not clobber a different approach', () => {
+  const G = require('../arcade/packs/shortstrip.js'),
+    keys = {},
+    frames = [],
+    s = M.start.shortstrip();
+  cabinet(A.get('shortstrip'), s, keys, frames);
+  const advance = () => {
+    for (let i = 0; i < 22; i++) frames[0](0.05);
+  };
+  keys.l();
+  for (const k of G.lessons[0]) {
+    keys[+k + 1]();
+    advance();
+  }
+  assert.equal(G.grade(G.fields[0], G.replay(G.fields[0], s.best[0])), 3);
+  keys.r();
+  keys.l();
+  keys['1']();
+  advance();
+  keys.l();
+  advance();
+  assert.deepEqual(s.logs[0], [0]);
+  keys.v();
+  for (let j = 0; j < 12; j++) advance();
+  keys.l();
+  assert.deepEqual(s.logs[0], [0]);
+  keys.u();
+  assert.deepEqual(s.logs[0], []);
+});
+test('shortstrip a short landing or an overrun scores nothing, invalid tails are discarded', () => {
+  const G = require('../arcade/packs/shortstrip.js'),
+    f = G.fields[0],
+    s = M.start.shortstrip();
+  assert.equal(G.replay(f, Array(10).fill(1)).stop, 'Short of the runway');
+  const fail = [...(G.lessons[0].slice(0, 11) + '0000000')].map(Number);
+  assert.equal(G.replay(f, fail).stop, 'Overrun');
+  s.logs[0] = fail.concat(1);
+  s.best[0] = fail;
+  cabinet(A.get('shortstrip'), s);
+  assert.deepEqual(s.logs[0], []);
+  assert.deepEqual(s.best[0], []);
+  s.logs[0] = [3];
+  assert.ok(!M.valid('shortstrip', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

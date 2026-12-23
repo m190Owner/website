@@ -4509,6 +4509,21 @@ function cover(canvas, id, color) {
     line(145, 64, 120, 40, gold, 3);
     return;
   }
+  if (id === 'shortstrip') {
+    r(0, 0, 240, 98, '#87cbe5');
+    dot(190, 32, 19, gold);
+    r(90, 91, 150, 24, '#42506b');
+    r(98, 91, 36, 6, gold);
+    r(183, 91, 17, 24, lime);
+    for (let i = 0; i < 6; i++) dot(19 + i * 17, 16 + i * 6, 2, white);
+    r(78, 39, 14, 28, pink);
+    r(77, 55, 72, 14, white);
+    r(119, 48, 20, 10, dark);
+    r(92, 60, 28, 10, pink);
+    dot(91, 74, 6, dark);
+    dot(129, 74, 6, dark);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

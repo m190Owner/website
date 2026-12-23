@@ -211,6 +211,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 240 | Ice Crew. Brush both sides of a truck, lift the brushes to corner and clear twelve rinks at par. |
 | 241 | The Third Ring. Infer word order, number, tense and negation in a radio drama with twenty-four transmissions. |
 | 242 | Twin Wake. Pair ships for crossfire or race the far shore against ten captains or a second local player. |
+| 243 | Short Final. Touch down on twelve windy runways and brake on target with instant forecasts, live control and saved flights. |
 
 ## First 35 concepts
 

@@ -2673,6 +2673,17 @@
     '#67eaff',
     'twinwake',
   ]);
+  rows.push([
+    'shortstrip',
+    'Short Final',
+    'Sim',
+    'Flare over twelve short runways. Read wind shifts, touch down softly and brake into the parking box in live or step mode.',
+    'stars',
+    27,
+    'Bush Pilot',
+    '#87cbe5',
+    'shortstrip',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
