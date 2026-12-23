@@ -4392,6 +4392,26 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'clockrace') {
+    for (const [n, col] of [
+      [55, lime],
+      [39, blue],
+      [23, pink],
+    ]) {
+      dot(120, 60, n, col);
+      dot(120, 60, n - 4, dark);
+    }
+    for (const [x, y] of [
+      [120, 5],
+      [159, 60],
+      [97, 60],
+    ])
+      dot(x, y, 7, gold);
+    dot(120, 60, 9, white);
+    line(35, 91, 62, 68, white, 6);
+    dot(62, 68, 7, blue);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

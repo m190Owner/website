@@ -16189,6 +16189,91 @@ test('topiary review stays separate and illegal cuts are removed after reload', 
   s.logs[1] = [999999];
   assert.ok(!M.valid('topiary', s));
 });
+test('clockrace all twelve races finish at par from a reloaded halfway save', () => {
+  const G = require('../arcade/packs/clockrace.js'),
+    keys = {},
+    paths = [
+      '213111221',
+      '21131112211',
+      '1112312211',
+      '221133242',
+      '23212314322',
+      '122113131422',
+      '11111223142',
+      '112314123221',
+      '11111422132',
+      '121312244321',
+      '1112311212141',
+      '1411122111342',
+    ];
+  let s = M.start.clockrace();
+  cabinet(A.get('clockrace'), s, keys);
+  for (const [i, path] of paths.entries()) {
+    const f = G.races[i];
+    assert.equal(G.solve(f).length, f.par);
+    for (const [k, c] of [...path].entries()) {
+      keys[c]();
+      if (k === Math.floor(path.length / 2)) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('clockrace'), s, keys);
+      }
+    }
+    const r = G.replay(f, s.best[i]);
+    assert.equal(r.keys, 7);
+    assert.equal(r.pos, G.port(f, r.t));
+    assert.equal(G.stars(f, r), 3);
+    keys.n();
+  }
+});
+test('clockrace live queue takes a single turn and coasts until paused', () => {
+  const s = M.start.clockrace(),
+    keys = {},
+    frames = [];
+  cabinet(A.get('clockrace'), s, keys, frames);
+  keys.p();
+  keys.ArrowUp();
+  for (let i = 0; i < 51; i++) frames[0](0.05);
+  keys.p();
+  assert.deepEqual(s.logs[0], [1, 0]);
+  frames[0](2);
+  assert.deepEqual(s.logs[0], [1, 0]);
+  keys['3']();
+  assert.deepEqual(s.logs[0], [1, 0, 2]);
+});
+test('clockrace a double move clears a meteor and consumes one boost', () => {
+  const G = require('../arcade/packs/clockrace.js'),
+    f = G.races[11],
+    a = G.replay(f, [0, 0, 0]),
+    b = G.replay(f, [0, 3]);
+  assert.ok(a.dead);
+  assert.equal(a.t, 2);
+  assert.equal(b.boost, 1);
+  assert.equal(b.pos, 9);
+  assert.equal(b.dead, false);
+  assert.equal(G.tick(f, { ...b, boost: 0 }, 3), null);
+  assert.equal(G.tick(f, { ...b, t: 48 }, 0), null);
+});
+test('clockrace tapping a future position and replaying the best run keep the current race separate', () => {
+  const s = M.start.clockrace(),
+    keys = {},
+    pads = [];
+  cabinet(A.get('clockrace'), s, keys, [], pads);
+  pads[0].onpointerdown([343, 141]);
+  assert.deepEqual(s.logs[0], [1]);
+  for (const k of '13111221') keys[k]();
+  assert.equal(s.best[0].length, 9);
+  keys.u();
+  keys.v();
+  for (let i = 0; i < 10; i++) {
+    keys.Enter();
+    keys.u();
+    keys.r();
+  }
+  keys.v();
+  assert.equal(s.logs[0].length, 8);
+  s.logs[2] = [4];
+  assert.ok(!M.valid('clockrace', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

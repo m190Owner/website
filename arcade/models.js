@@ -2,6 +2,11 @@
 (function (root) {
   const games = {};
   const start = {
+    clockrace: () => ({
+      page: 0,
+      logs: Array.from({ length: 12 }, () => []),
+      best: Array.from({ length: 12 }, () => []),
+    }),
     topiary: () => ({
       page: 0,
       logs: Array.from({ length: 12 }, () => []),
@@ -4040,6 +4045,16 @@
               Array.isArray(a) &&
               a.length === 12 &&
               a.every((r) => Array.isArray(r) && r.length <= 36 && r.every((i) => int(i, 295090))),
+          )
+        );
+      case 'clockrace':
+        return (
+          int(s.page, 11) &&
+          [s.logs, s.best].every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length === 12 &&
+              a.every((r) => Array.isArray(r) && r.length <= 48 && r.every((i) => int(i, 3))),
           )
         );
       case 'sand':

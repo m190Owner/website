@@ -2585,6 +2585,17 @@
     '#92ffbd',
     'topiary',
   ]);
+  rows.push([
+    'clockrace',
+    'Clockwork Orbit',
+    'Action',
+    'Switch orbital tracks to collect three beacons. Double your speed to skip meteors and catch a moving dock.',
+    'stars',
+    25,
+    'Orbital Pilot',
+    '#6ee9ff',
+    'clockrace',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
