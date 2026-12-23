@@ -4481,6 +4481,17 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'starlingo') {
+    r(0, 0, 240, 120, '#102632');
+    for (let i = 0; i < 35; i++) dot((i * 53) % 240, (i * i) % 120, 1, white);
+    dot(185, 31, 20, gold);
+    for (let i = 0; i < 32; i++) {
+      let h = 4 + Math.round(Math.abs(Math.sin(i * 0.42) * Math.cos(i * 0.7)) * 30);
+      r(i * 7 + 7, 61 - h, 5, 2 * h, lime);
+    }
+    txt('lu vi lo', 120, 103, 16, white);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

@@ -2,6 +2,13 @@
 (function (root) {
   const games = {};
   const start = {
+    starlingo: () => ({
+      page: 0,
+      logs: Array.from({ length: 24 }, () => []),
+      cost: Array(24).fill(0),
+      sent: Array(24).fill(0),
+      stamps: Array(24).fill(0),
+    }),
     icecrew: () => ({
       page: 0,
       logs: Array.from({ length: 12 }, () => []),
@@ -4163,6 +4170,16 @@
           ) &&
           list(s.lifted, 12, 1) &&
           typeof s.up === 'boolean'
+        );
+      case 'starlingo':
+        return (
+          int(s.page, 23) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 24 &&
+          s.logs.every((r) => Array.isArray(r) && r.length <= 9 && r.every((v) => int(v, 9))) &&
+          list(s.cost, 24, 2) &&
+          list(s.sent, 24, 1) &&
+          list(s.stamps, 24, 3)
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

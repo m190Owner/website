@@ -16735,6 +16735,72 @@ test('icecrew removes broken routes without losing an earned record', () => {
   s.logs[3] = [8];
   assert.ok(!M.valid('icecrew', s));
 });
+test('starlingo all 24 signals use only sounds in the logs and work after reloading a partial line', () => {
+  const G = require('../arcade/packs/starlingo.js'),
+    keys = {};
+  const solutions =
+    '425 523 563 426 17638 45362 35184 16578 0814952 752384 3672 7541 2165 6342 56324 31265 2358960 3562 3697801 4260879 07236149 95406821 384260179 53297068'.split(
+      ' ',
+    );
+  let s = M.start.starlingo();
+  cabinet(A.get('starlingo'), s, keys);
+  for (const [i, code] of solutions.entries()) {
+    const p = G.logbook[i >> 1],
+      g = p.orders[i % 2];
+    assert.ok(g.tx.every((x) => x && p.logs.some((m) => m.tx.includes(x))));
+    assert.ok(p.logs.every((l) => l.en !== g.en));
+    keys[code[0]]();
+    s = JSON.parse(JSON.stringify(s));
+    cabinet(A.get('starlingo'), s, keys);
+    for (const x of code.slice(1)) keys[x]();
+    keys.Enter();
+    assert.equal(s.stamps[i], 3);
+    assert.equal(s.sent[i], 1);
+    keys.n();
+  }
+});
+test('starlingo future negative, plural and color positions are consistent', () => {
+  const G = require('../arcade/packs/starlingo.js');
+  assert.deepEqual(G.message('ships.old hide.fn seeds.blue'), {
+    en: 'old ships will not hide blue seeds',
+    tx: 'po ze ri vi ar ri nu um va'.split(' '),
+  });
+  assert.equal(G.message('drone carry seed').en, 'drone carries seed');
+  assert.equal(G.message('ship see.n moon').en, 'ship does not see moon');
+});
+test('starlingo a failed transmission can be edited and improved without erasing the old score', () => {
+  let s = M.start.starlingo(),
+    keys = {},
+    click = cabinet(A.get('starlingo'), s, keys);
+  click('4 ki');
+  click('2 os');
+  click('1 vi');
+  click('Transmit');
+  click('vi');
+  click('5 ka');
+  keys.h();
+  assert.equal(s.cost[0], 1);
+  keys.Enter();
+  assert.equal(s.stamps[0], 2);
+  keys.r();
+  assert.equal(s.stamps[0], 2);
+  assert.equal(s.sent[0], 0);
+  keys['4']();
+  keys['2']();
+  keys['5']();
+  keys.Enter();
+  assert.equal(s.stamps[0], 3);
+});
+test('starlingo reused tiles and invalid completion flags do not lock a line', () => {
+  const s = M.start.starlingo();
+  s.logs[1] = [1, 1];
+  s.sent[1] = 1;
+  cabinet(A.get('starlingo'), s);
+  assert.deepEqual(s.logs[1], []);
+  assert.equal(s.sent[1], 0);
+  s.cost[3] = 3;
+  assert.ok(!M.valid('starlingo', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

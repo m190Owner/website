@@ -2651,6 +2651,17 @@
     '#6de6e1',
     'icecrew',
   ]);
+  rows.push([
+    'starlingo',
+    'The Third Ring',
+    'Puzzle',
+    'Learn an orbital radio language from intercepted calls. Transmit 24 new sentences and find out who answers.',
+    'stars',
+    54,
+    'First Contact',
+    '#7bf7c1',
+    'starlingo',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
