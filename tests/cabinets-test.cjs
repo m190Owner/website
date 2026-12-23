@@ -13261,6 +13261,112 @@ test('crosskeep validates saved moves and trims invalid endings without altering
   s.logs[0] = Array(61).fill(1);
   assert.equal(M.valid('crosskeep', s), false);
 });
+test('teeter all 132 stars are earned through real controls with mid-show restores and replay', () => {
+  const T = require('../arcade/packs/teeter.js'),
+    keys = {};
+  let s = M.start.teeter(),
+    click = cabinet(A.get('teeter'), s, keys);
+  for (const [j, f] of T.tents.entries()) {
+    const { gain, path } = T.solve(f);
+    assert.equal(gain, f.acts.length * 2);
+    for (const [i, code] of path.entries()) {
+      const lean = Math.floor(code / 5) - 3;
+      for (let n = 0; n < Math.abs(lean); n++) keys[lean < 0 ? 'ArrowLeft' : 'ArrowRight']();
+      keys[(code % 5) + 1]();
+      if (i === 1) {
+        s = JSON.parse(JSON.stringify(s));
+        click = cabinet(A.get('teeter'), s, keys);
+      }
+      assert.equal(s.plans[j], code);
+      if (i < f.acts.length - 1) {
+        keys.p();
+        keys.g();
+        assert.equal(s.logs[j].length, i);
+        click('Back to leap');
+      }
+      keys.g();
+      keys.g();
+    }
+    assert.deepEqual(s.best[j], path);
+    keys.u();
+    keys.v();
+    for (const code of path) keys.ArrowRight();
+    keys.r();
+    keys.g();
+    keys.v();
+    assert.equal(s.logs[j].length, path.length - 1);
+    keys.r();
+    assert.deepEqual(s.best[j], path);
+    keys.n();
+  }
+  assert.equal(
+    T.tents.reduce((sum, f, i) => sum + T.replay(f, s.best[i]).stars, 0),
+    132,
+  );
+});
+test('teeter partner height changes future stars even when the immediate score ties', () => {
+  const T = require('../arcade/packs/teeter.js'),
+    f = T.tents[0],
+    a = T.move(f, T.start(), 22),
+    b = T.move(f, T.start(), 28);
+  assert.equal(a.stars, 2);
+  assert.equal(b.stars, 2);
+  assert.notEqual(a.power, b.power);
+  assert.equal(T.solve(f, a).gain, 6);
+  assert.ok(T.solve(f, b).gain < 6);
+  assert.equal(T.move(f, T.start(), 2), null);
+  for (const v of [T.flight(T.start(), 22), T.flight(a, 33)]) {
+    assert.deepEqual(T.spot(v, 0), [v.x0, 388]);
+    assert.deepEqual(T.spot(v, 1), [v.x1, 388]);
+    assert.equal(T.spot(v, 0.5)[1], 388 - v.peak);
+  }
+});
+test('teeter touch aiming, animation lock, missed catches and firework collisions', () => {
+  const T = require('../arcade/packs/teeter.js'),
+    keys = {},
+    frames = [],
+    surfaces = [],
+    s = M.start.teeter();
+  const click = cabinet(A.get('teeter'), s, keys, frames, surfaces),
+    c = surfaces[0];
+  c.onpointerdown([290, 190]);
+  c.onpointermove([342, 180]);
+  c.onpointerup();
+  c.onpointerdown([410, 512]);
+  c.onpointercancel();
+  assert.equal(s.plans[0], 22);
+  click('Leap');
+  keys.n();
+  keys[1]();
+  keys.r();
+  for (let i = 0; i < 20; i++) frames[0](0.08);
+  assert.equal(s.page, 0);
+  assert.deepEqual(s.logs[0], [22]);
+  keys[1]();
+  keys.g();
+  keys.g();
+  assert.deepEqual(s.logs[0], [22]);
+  const f = T.tents[2],
+    a = T.move(f, T.start(), 6);
+  let blocked = false;
+  for (let j = 0; j < 35; j++)
+    if (T.assess(f, a, j).hit) {
+      blocked = true;
+      assert.equal(T.move(f, a, j), null);
+    }
+  assert.ok(blocked);
+});
+test('teeter rejects damaged drafts and incomplete best performances', () => {
+  const s = M.start.teeter();
+  s.logs[0] = [2];
+  cabinet(A.get('teeter'), s);
+  assert.deepEqual(s.logs[0], []);
+  s.best[0] = [1, 2];
+  assert.equal(M.valid('teeter', s), false);
+  s.best[0] = [];
+  s.plans[0] = 35;
+  assert.equal(M.valid('teeter', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

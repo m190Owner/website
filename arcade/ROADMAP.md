@@ -171,6 +171,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 200 | The 200 Club. Book all 197 non-secret titles from the first 199 games and three returning favorites across ten four-night venues. Forecast guests, inspect seating and replay the highest earning nights. Backup transfers cover games 196–200. |
 | 201 | The Butterfly Almanac. Sixteen flower trails, movable growing pots, a four-phase sky, greenhouse upgrades and up to twelve hours of offline visits. |
 | 202 | Crossfire Keep. Sixteen tactical courtyards with simultaneous cannon fire, one mirror charge, shortest-route hints and turn-by-turn best runs. |
+| 203 | Big Top Bounce. Twelve seesaw routines with alternating acrobats, landing-dependent launch height, next-leap previews, fireworks and best-show review. |
 
 ## First 35 concepts
 

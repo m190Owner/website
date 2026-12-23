@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    teeter: () => ({
+      page: 0,
+      plans: Array(12).fill(17),
+      logs: Array.from({ length: 12 }, () => []),
+      best: Array.from({ length: 12 }, () => []),
+    }),
     crosskeep: () => ({
       page: 0,
       logs: Array.from({ length: 16 }, () => []),
@@ -3454,6 +3460,23 @@
               Array.isArray(a) &&
               a.length === 16 &&
               a.every((r) => Array.isArray(r) && r.length <= 60 && r.every((n) => int(n, 4))),
+          )
+        );
+      case 'teeter':
+        return (
+          int(s.page, 11) &&
+          list(s.plans, 12, 34) &&
+          [s.logs, s.best].every(
+            (rows, j) =>
+              Array.isArray(rows) &&
+              rows.length === 12 &&
+              rows.every(
+                (r, i) =>
+                  Array.isArray(r) &&
+                  r.length <= 4 + Math.floor(i / 3) &&
+                  (!j || !r.length || r.length === 4 + Math.floor(i / 3)) &&
+                  r.every((n) => int(n, 34)),
+              ),
           )
         );
       case 'sand':

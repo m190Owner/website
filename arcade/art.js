@@ -3835,6 +3835,25 @@ function cover(canvas, id, color) {
     line(120, 86, 120, 106, blue, 4);
     return;
   }
+  if (id === 'teeter') {
+    r(0, 0, 240, 120, dark);
+    for (let i = 0; i < 10; i++) dot(i * 26, 0, 22, i % 2 ? pink : gold);
+    line(36, 81, 204, 102, white, 6);
+    line(103, 117, 120, 92, gold, 7);
+    line(120, 92, 137, 117, gold, 7);
+    for (let i = 0; i < 15; i++) dot(35 + i * 6, 74 - 41 * Math.sin((i * Math.PI) / 14), 2, blue);
+    txt('★', 75, 42, 24, gold);
+    for (const [x, y, col] of [
+      [110, 54, pink],
+      [186, 81, blue],
+    ]) {
+      dot(x, y, 10, col);
+      dot(x, y - 14, 8, white);
+      r(x - 11, y - 24, 22, 5, col);
+      r(x - 6, y - 30, 12, 7, col);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

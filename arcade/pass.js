@@ -2233,6 +2233,17 @@
     '#8cf4ce',
     'crosskeep',
   ]);
+  rows.push([
+    'teeter',
+    'Big Top Bounce',
+    'Action',
+    'Steer two acrobats through the stars. Slide the seesaw to catch each landing and set up the next leap.',
+    'stars',
+    105,
+    'Top Billing',
+    '#ffb17d',
+    'teeter',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
