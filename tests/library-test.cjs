@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 253);
+  assert.equal(A.games.length, 254);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -1924,6 +1924,54 @@ test('Arcade Pass restores a wire crossing, jewelry duel, compass heading and ro
     g = Q.trays[0];
   assert.equal(Q.value(g, Q.replay(g, r.logs[0].concat(r.best[0].slice(79)))), 25);
   assert.ok(r.slow);
+});
+test('Arcade Pass restores the paint belt, hat shuffle, orchard plots and two council matches', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['tinparade', 'hatpass', 'deeds', 'council'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  const T = require('../arcade/packs/tinparade.js'),
+    H = require('../arcade/packs/hatpass.js'),
+    D = require('../arcade/packs/deeds.js'),
+    C = require('../arcade/packs/council.js');
+  const t = saves.tinparade;
+  t.page = 12;
+  t.last = 100;
+  t.belts[12] = [0, 2, 2, 2, 2, 2, 2, 1];
+  T.run(t, 1);
+  const h = saves.hatpass;
+  h.page = 11;
+  h.rounds[11] = { seed: 44, index: 9, picks: H.answer(H.show(H.acts[11], 44)).slice(0, 1), help: 1 };
+  saves.deeds.page = 15;
+  saves.deeds.logs[15] = [2, 197, 391];
+  saves.deeds.tips[15] = 1;
+  saves.council.logs[0] = [29, 27, 16, 18];
+  saves.council.local[0] = [4, 1, 10];
+  saves.council.duo = true;
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, 1, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  assert.deepEqual(JSON.parse(dest.getItem(A.key)).installed, pass.installed);
+  const belt = read('tinparade');
+  assert.equal(T.settle(belt, 100 + 31 * T.period(belt)), 217);
+  assert.equal(T.grade(belt, 12), 3);
+  const r = read('hatpass').rounds[11],
+    g = H.show(H.acts[11], r.seed);
+  r.picks.push(...H.answer(g).slice(1));
+  assert.equal(H.result(g, r), 2);
+  const f = D.farms[15],
+    q = D.replay(f, read('deeds').logs[15]);
+  assert.equal(D.solve(f, q.plots)[0].length, 10);
+  const c = read('council');
+  assert.equal(C.replay(c.local[0]).turn, 1);
+  assert.deepEqual(C.count(C.houses[0], C.replay(c.logs[0].concat([14, 12, 1, 7]))), [15, 12]);
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),

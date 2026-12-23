@@ -2794,6 +2794,17 @@
     '#b5f39f',
     'deeds',
   ]);
+  rows.push([
+    'council',
+    'Candle Council',
+    'Strategy',
+    'Light four candles around the council table. Outshine your neighbors to claim the halls between you against ten rivals or a friend.',
+    'wins',
+    8,
+    'Chandler',
+    '#ffda73',
+    'council',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

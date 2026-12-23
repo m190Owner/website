@@ -2,6 +2,13 @@
 (function (root) {
   const games = {};
   const start = {
+    council: () => ({
+      page: 0,
+      logs: Array.from({ length: 10 }, () => []),
+      local: Array.from({ length: 10 }, () => []),
+      duo: false,
+      wins: Array(10).fill(0),
+    }),
     deeds: () => ({
       page: 0,
       logs: Array.from({ length: 16 }, () => []),
@@ -4463,6 +4470,18 @@
           Array.isArray(s.logs) &&
           s.logs.length === 16 &&
           s.logs.every((a) => Array.isArray(a) && a.length <= 13 && a.every((n) => int(n, 4095)))
+        );
+      case 'council':
+        return (
+          int(s.page, 9) &&
+          typeof s.duo === 'boolean' &&
+          list(s.wins, 10, 1) &&
+          [s.logs, s.local].every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length === 10 &&
+              a.every((b) => Array.isArray(b) && b.length <= 8 && b.every((i) => int(i, 31))),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

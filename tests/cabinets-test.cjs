@@ -17900,6 +17900,99 @@ test('deeds outside gestures, overlap and impossible saves cannot create land', 
   s.logs[2] = [4100];
   assert.ok(!M.valid('deeds', s));
 });
+test('council all ten opponents are beatable through the controls across reloads', () => {
+  const G = require('../arcade/packs/council.js'),
+    scripts = [
+      ['Wren', [29, 27, 16, 18, 14, 12, 1, 7], [15, 12]],
+      ['Juno', [30, 29, 19, 20, 9, 8, 2, 7], [16, 5]],
+      ['Rye', [25, 24, 20, 23, 10, 14, 3, 5], [15, 9]],
+      ['Fenn', [30, 25, 20, 16, 10, 15, 3, 5], [18, 14]],
+      ['Ember', [19, 26, 24, 22, 12, 13, 1, 7], [18, 17]],
+      ['Aster', [28, 16, 11, 15, 5, 6, 18, 25], [15, 14]],
+      ['Nox', [22, 23, 25, 27, 12, 13, 0, 2], [15, 10]],
+      ['Vesper', [25, 20, 22, 31, 10, 11, 0, 5], [18, 16]],
+      ['Peregrine', [30, 18, 19, 8, 15, 28, 1, 5], [14, 13]],
+      ['Sol', [24, 11, 7, 25, 21, 22, 10, 4], [12, 11]],
+    ],
+    keys = {},
+    pads = [];
+  let s = M.start.council();
+  function restore() {
+    s = JSON.parse(JSON.stringify(s));
+    cabinet(A.get('council'), s, keys, [], pads);
+  }
+  restore();
+  for (const [i, [name, game, score]] of scripts.entries()) {
+    const f = G.houses[i];
+    assert.equal(f.name, name);
+    for (let t = 0; t < 8; t += 2) {
+      const k = game[t];
+      if (t === 4) restore();
+      if (t % 4) {
+        pads.at(-1).onpointerdown([80 + 173 * (k >> 3), 630]);
+        pads.at(-1).onpointerdown(G.position(k % 8));
+      } else {
+        keys['qwer'[k >> 3]]();
+        keys[1 + (k % 8)]();
+      }
+      assert.equal(s.logs[i].length, t);
+      keys.Enter();
+      assert.deepEqual(s.logs[i], game.slice(0, t + 2));
+    }
+    assert.equal(s.wins[i], 1);
+    assert.deepEqual(G.count(f, G.replay(game)), score);
+    assert.ok(score[0] > score[1]);
+    keys.u();
+    assert.equal(s.logs[i].length, 6);
+    keys.r();
+    assert.equal(s.wins[i], 1);
+    keys.n();
+  }
+});
+test('council two-player matches keep separate turns and cannot award solo medals', () => {
+  const G = require('../arcade/packs/council.js'),
+    s = M.start.council(),
+    keys = {};
+  cabinet(A.get('council'), s, keys);
+  keys.h();
+  keys.Enter();
+  const old = s.logs[0].slice();
+  keys.m();
+  for (const k of [29, 27, 16, 18, 14, 12, 1, 7]) {
+    keys['qwer'[k >> 3]]();
+    keys[(k % 8) + 1]();
+    keys.Enter();
+  }
+  assert.deepEqual(G.count(G.houses[0], G.replay(s.local[0])), [15, 12]);
+  assert.equal(s.wins[0], 0);
+  keys.u();
+  assert.equal(s.local[0].length, 7);
+  keys.m();
+  assert.deepEqual(s.logs[0], old);
+});
+test('council ties, same-color halls and wraparound at the final sconce', () => {
+  const G = require('../arcade/packs/council.js'),
+    q = G.replay([0, 7, 9, 22]);
+  assert.equal(G.owner(q, 7), 0);
+  assert.equal(G.owner(q, 0), 1);
+  assert.equal(G.owner(q, 6), -1);
+  assert.equal(G.owner(q, 5), null);
+  assert.equal(G.put(q, 10), null);
+  assert.equal(G.replay([0, 0]), null);
+  assert.equal(G.put(q, 32), null);
+});
+test('council bad logs are isolated, reload handles an interrupted rival response', () => {
+  const s = M.start.council();
+  s.logs[1] = [9, 9];
+  s.local[0] = [2, 1];
+  s.logs[0] = [29];
+  cabinet(A.get('council'), s);
+  assert.deepEqual(s.logs[1], []);
+  assert.deepEqual(s.local[0], [2, 1]);
+  assert.deepEqual(s.logs[0], [29, 27]);
+  s.local[2] = [32];
+  assert.ok(!M.valid('council', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

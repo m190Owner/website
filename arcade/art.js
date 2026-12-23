@@ -4718,6 +4718,28 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'council') {
+    r(0, 0, 240, 120, dark);
+    r(0, 92, 240, 28, '#3b2355');
+    for (let [x, y, col] of [
+      [47, 52, blue],
+      [120, 34, pink],
+      [193, 63, blue],
+    ]) {
+      dot(x, y - 14, 20, '#5c3053');
+      dot(x, y - 14, 12, gold);
+      dot(x, y - 10, 7, white);
+      r(x - 2, y - 8, 4, 10, dark);
+      r(x - 15, y, 30, 96 - y, col);
+      r(x - 10, y + 4, 5, 87 - y, white);
+      r(x - 22, 96, 44, 6, gold);
+    }
+    for (let x of [82, 158]) {
+      dot(x, 63, 15, gold);
+      txt(x === 82 ? '7' : '3', x, 69, 17, dark);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
