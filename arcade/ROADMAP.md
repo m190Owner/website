@@ -172,6 +172,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 201 | The Butterfly Almanac. Sixteen flower trails, movable growing pots, a four-phase sky, greenhouse upgrades and up to twelve hours of offline visits. |
 | 202 | Crossfire Keep. Sixteen tactical courtyards with simultaneous cannon fire, one mirror charge, shortest-route hints and turn-by-turn best runs. |
 | 203 | Big Top Bounce. Twelve seesaw routines with alternating acrobats, landing-dependent launch height, next-leap previews, fireworks and best-show review. |
+| 204 | The Crown Quarry. Ten rivals, three scoring rules, shuffled practice and local two-player games. Backup transfers cover games 200–204. |
 
 ## First 35 concepts
 

@@ -2,6 +2,13 @@
 (function (root) {
   const games = {};
   const start = {
+    quarry: () => ({
+      page: 0,
+      mode: 0,
+      deals: Array(20).fill(0),
+      logs: Array.from({ length: 30 }, () => []),
+      best: Array.from({ length: 10 }, () => []),
+    }),
     teeter: () => ({
       page: 0,
       plans: Array(12).fill(17),
@@ -3476,6 +3483,25 @@
                   r.length <= 4 + Math.floor(i / 3) &&
                   (!j || !r.length || r.length === 4 + Math.floor(i / 3)) &&
                   r.every((n) => int(n, 34)),
+              ),
+          )
+        );
+      case 'quarry':
+        return (
+          int(s.page, 9) &&
+          int(s.mode, 2) &&
+          list(s.deals, 20, 9999) &&
+          [s.logs, s.best].every(
+            (rows, j) =>
+              Array.isArray(rows) &&
+              rows.length === (j ? 10 : 30) &&
+              rows.every(
+                (r) =>
+                  Array.isArray(r) &&
+                  r.length <= 21 &&
+                  (!j || !r.length || r.length === 21) &&
+                  new Set(r).size === r.length &&
+                  r.every((n) => int(n, 20)),
               ),
           )
         );

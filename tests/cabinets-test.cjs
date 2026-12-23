@@ -13367,6 +13367,125 @@ test('teeter rejects damaged drafts and incomplete best performances', () => {
   s.plans[0] = 35;
   assert.equal(M.valid('teeter', s), false);
 });
+test('quarry tour beats all ten rivals through real controls and recovers mid-game', () => {
+  const G = require('../arcade/packs/quarry.js'),
+    keys = {},
+    g = A.get('quarry');
+  let s = M.start.quarry();
+  cabinet(g, s, keys);
+  for (const [j, { path, margin }] of [
+    { path: [4, 1, 3, 8, 6, 9, 0, 13, 5, 2, 7, 11, 10, 14, 17, 12, 16, 19, 15, 18, 20], margin: 8 },
+    { path: [2, 1, 4, 6, 3, 5, 0, 9, 8, 13, 17, 7, 12, 16, 19, 11, 15, 18, 20, 10, 14], margin: 14 },
+    { path: [2, 0, 5, 6, 11, 4, 10, 3, 8, 1, 7, 12, 15, 9, 13, 16, 18, 14, 17, 19, 20], margin: 14 },
+    { path: [3, 0, 2, 4, 8, 13, 9, 5, 6, 10, 14, 17, 1, 7, 11, 12, 15, 16, 18, 19, 20], margin: 12 },
+    { path: [2, 0, 3, 9, 5, 1, 7, 6, 11, 4, 13, 10, 14, 8, 12, 15, 17, 16, 19, 18, 20], margin: 16 },
+    { path: [0, 5, 1, 4, 10, 2, 6, 11, 7, 3, 9, 14, 17, 8, 13, 12, 16, 19, 15, 18, 20], margin: 10 },
+    { path: [1, 5, 4, 7, 10, 0, 2, 3, 9, 8, 13, 14, 12, 6, 15, 11, 16, 18, 17, 19, 20], margin: 14 },
+    { path: [2, 1, 4, 3, 9, 8, 7, 13, 11, 16, 0, 6, 12, 5, 10, 14, 15, 17, 19, 18, 20], margin: 6 },
+    { path: [0, 2, 1, 3, 6, 7, 9, 4, 11, 14, 8, 13, 17, 12, 15, 5, 10, 16, 19, 18, 20], margin: 6 },
+    { path: [4, 1, 5, 9, 2, 7, 12, 0, 6, 11, 15, 3, 8, 13, 16, 18, 10, 14, 17, 19, 20], margin: 8 },
+  ].entries()) {
+    const f = G.deal(G.pits[j]);
+    for (let i = 0; i < 21; i += 2) {
+      if (i === 10) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(g, s, keys);
+      }
+      const r = G.replay(f, s.logs[j]);
+      keys[G.options(r).indexOf(path[i]) + 1]();
+      keys.g();
+      assert.deepEqual(s.logs[j], path.slice(0, i + 2));
+    }
+    assert.equal(G.margin(f, G.replay(f, s.logs[j])), margin);
+    assert.deepEqual(s.best[j], path);
+    keys.v();
+    keys.ArrowRight();
+    keys.g();
+    keys.u();
+    keys.r();
+    assert.deepEqual(s.logs[j], path);
+    keys.v();
+    keys.u();
+    assert.equal(s.logs[j].length, 20);
+    keys.r();
+    assert.deepEqual(s.logs[j], []);
+    assert.deepEqual(s.best[j], path);
+    keys.n();
+  }
+  assert.equal(s.best.filter((r) => r.length === 21).length, 10);
+});
+test('quarry hooks charge the correct player once and never remove a double support', () => {
+  const Q = require('../arcade/packs/quarry.js'),
+    f = Q.deal(Q.pits[0]);
+  let r = Q.initial();
+  assert.equal(Q.take(f, r, 6), null);
+  r = Q.take(f, r, 0);
+  assert.equal(Q.cost(r, 6), 1);
+  r = Q.take(f, r, 6);
+  assert.equal(r.hooks, 1);
+  assert.equal(Q.take(f, r, 6), null);
+  r = Q.take(f, r, 11);
+  assert.equal(r.hooks, 0);
+  assert.equal(Q.take(f, r, 15), null);
+  assert.equal(Q.cost(Q.take(f, r, 1), 7), -1);
+  const end = Q.replay(
+    f,
+    Array.from({ length: 21 }, (_, i) => i),
+  );
+  assert.equal(end.base[0] + end.base[1], 66);
+  assert.equal(Q.choose(f, end), null);
+});
+test('quarry local pointer draft, new deals and practice never change the tour', () => {
+  const s = M.start.quarry(),
+    keys = {},
+    surfaces = [],
+    click = cabinet(A.get('quarry'), s, keys, [], surfaces);
+  keys.g();
+  const tour = s.logs[0].slice();
+  keys.m();
+  const tap = surfaces[0].onpointerdown;
+  tap([105, 146]);
+  assert.equal(s.logs[10].length, 0);
+  tap([60, 60]);
+  tap([105, 146]);
+  click('Use hook');
+  assert.deepEqual(s.logs[10], [0, 6]);
+  keys.u();
+  assert.deepEqual(s.logs[10], [0]);
+  for (let i = 1; i < 21; i++) keys.g();
+  assert.deepEqual(s.best[0], []);
+  keys.r();
+  assert.equal(s.deals[0], 1);
+  keys.m();
+  keys.r();
+  keys.g();
+  assert.equal(s.deals[10], 1);
+  assert.equal(s.logs[20].length, 2);
+  keys.m();
+  assert.deepEqual(s.logs[0], tour);
+});
+test('quarry bonuses count pairs, full color sets and strict majorities independently', () => {
+  const Q = require('../arcade/packs/quarry.js'),
+    r = {
+      piles: [
+        [1, 1, 3, 4],
+        [4, 4, 2, 1],
+      ],
+    };
+  assert.deepEqual(
+    [0, 1, 2].map((rule) => Q.bonus({ rule }, r, 0)),
+    [12, 10, 10],
+  );
+  const s = M.start.quarry();
+  s.logs[0] = [1, 1];
+  assert.equal(M.valid('quarry', s), false);
+  s.logs[0] = [1, 20];
+  assert.equal(M.valid('quarry', s), true);
+  s.best[0] = Array.from({ length: 21 }, (_, i) => 20 - i);
+  cabinet(A.get('quarry'), s);
+  assert.deepEqual(s.logs[0], []);
+  assert.deepEqual(s.best[0], []);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

@@ -2244,6 +2244,17 @@
     '#ffb17d',
     'teeter',
   ]);
+  rows.push([
+    'quarry',
+    'The Crown Quarry',
+    'Strategy',
+    'Draft a pyramid of gems. Spend your hook to reach a blocked stone and outscore ten rivals or a friend.',
+    'wins',
+    8,
+    'Crown Jeweler',
+    '#e6b1ff',
+    'quarry',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

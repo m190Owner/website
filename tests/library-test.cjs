@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 203);
+  assert.equal(A.games.length, 204);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -1282,6 +1282,55 @@ test('Arcade Pass restores tour bookings, rhythm scores, stamps, type and a vaul
   assert.equal(R.measure(R.rolls[0], read('ribbon').best[0]).used, 17);
   assert.equal(T.solved(T.stamps[0], [...read('tidemail').grids[0]].map(Number)), true);
   assert.equal(read('tidemail').books[19][0], '0'.repeat(81));
+});
+test('Arcade Pass restores an arcade season, a growing garden and a knight, a seesaw and a gem draft', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['showfloor', 'almanac', 'crosskeep', 'teeter', 'quarry'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  saves.showfloor.logs[0] = [16, 6, 39];
+  saves.showfloor.orders[0] = 20;
+  saves.showfloor.best[9] = [37, 18, 33, 61];
+  saves.almanac.age[1] = 12;
+  saves.almanac.visits[2] = 1;
+  saves.almanac.pollen = 98;
+  saves.crosskeep.page = 15;
+  saves.crosskeep.best[0] = [1, 0, 0, 0, 0];
+  saves.crosskeep.logs[15] = [4, 1, 1, 0, 0, 0, 0, 2, 1, 3, 0, 3, 3, 3, 1, 3, 0];
+  saves.teeter.logs[0] = [22, 33];
+  saves.teeter.plans[0] = 7;
+  saves.teeter.best[11] = [0, 10, 26, 11, 0, 32, 28];
+  saves.quarry.best[0] = [4, 1, 3, 8, 6, 9, 0, 13, 5, 2, 7, 11, 10, 14, 17, 12, 16, 19, 15, 18, 20];
+  saves.quarry.logs[0] = [4, 1, 3, 8];
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, 0, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  assert.deepEqual(JSON.parse(dest.getItem(A.key)).installed, pass.installed);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  const Q = require('../arcade/packs/quarry.js'),
+    T = require('../arcade/packs/teeter.js'),
+    mine = Q.deal(Q.pits[0]);
+  assert.equal(Q.margin(mine, Q.replay(mine, read('quarry').best[0])), 8);
+  assert.equal(Q.replay(mine, read('quarry').logs[0]).turn, 4);
+  assert.equal(T.replay(T.tents[11], read('teeter').best[11]).stars, 14);
+  assert.equal(T.replay(T.tents[0], read('teeter').logs[0]).stars, 4);
+  const F = require('../arcade/packs/showfloor.js'),
+    stops = F.tour(A.games),
+    sf = read('showfloor');
+  assert.equal(F.replay(stops[0], [...sf.logs[0], sf.orders[0]]).total, 160);
+  const K = require('../arcade/packs/crosskeep.js'),
+    G = require('../arcade/packs/almanac.js'),
+    s = read('almanac');
+  assert.deepEqual(K.solve(K.fields[15], K.replay(K.fields[15], read('crosskeep').logs[15])), [2]);
+  assert.equal(G.settle(s, s.last + 5000), 1);
+  assert.equal(s.visits[0], 1);
+  assert.equal(s.pollen, 100);
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),

@@ -3854,6 +3854,27 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'quarry') {
+    for (let j = 0; j < 4; j++)
+      for (let i = 0; i < 4 - j; i++) {
+        const x = 60 + 40 * i + j * 20,
+          y = 19 + j * 27,
+          c = j === 3 ? gold : [blue, pink, lime, color][(i + j * 2) % 4];
+        for (let h = -16; h <= 16; h += 2) {
+          let dx = 18 - Math.abs(h);
+          r(x - dx - 2, y + h, dx * 2 + 4, 4, dark);
+          r(x - dx, y + h, dx * 2, 2, c);
+          r(x, y + h, dx, 2, h < 0 ? '#ffffff70' : '#12122c44');
+        }
+        line(x - 10, y - 2, x - 3, y - 9, white, 3);
+      }
+    line(211, 0, 211, 59, gold, 5);
+    dot(199, 59, 14, gold);
+    dot(199, 58, 9, dark);
+    r(184, 41, 24, 16, '#302641');
+    line(186, 60, 186, 51, gold, 4);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
