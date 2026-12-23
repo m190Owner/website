@@ -4196,6 +4196,22 @@ function cover(canvas, id, color) {
     r(110, 66, 18, 4, dark);
     return;
   }
+  if (id === 'icingwheel') {
+    dot(120, 60, 58, white);
+    dot(120, 60, 53, '#743943');
+    for (let i = 0; i < 16; i++) {
+      const a = (i * Math.PI) / 8;
+      for (let j = 0; j < 2; j++) {
+        const x = 120 + (42 - 18 * j) * Math.cos(a),
+          y = 60 + (42 - 18 * j) * Math.sin(a);
+        dot(x, y, 7 - j * 3, [gold, pink, blue][(i + j) % 3]);
+        dot(x - 1, y - 3, 2, white);
+      }
+    }
+    dot(120, 60, 12, pink);
+    dot(117, 57, 4, white);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

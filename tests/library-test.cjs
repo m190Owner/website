@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 221);
+  assert.equal(A.games.length, 222);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -1491,6 +1491,60 @@ test('Arcade Pass restores snow trails, a midair frog, pending bell changes and 
   assert.ok(B.replay(B.songs[11], [...tune.logs[11], tune.pending[11], 21, 10, 21]).done);
   const team = read('mush');
   assert.equal(D.medals(11, [...team.logs[11], team.leads[11] * 4, 2, 9, 7, 12, 11, 4, 2]), 3);
+});
+test('Arcade Pass restores a negative, a drifting ring, a spent seal and piped decorations', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['darkroom', 'hoopjet', 'tribute', 'icingwheel'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  const D = require('../arcade/packs/darkroom.js'),
+    H = require('../arcade/packs/hoopjet.js'),
+    G = require('../arcade/packs/tribute.js'),
+    I = require('../arcade/packs/icingwheel.js');
+  saves.darkroom.page = 13;
+  saves.darkroom.logs[13] = [1, 8, 13];
+  saves.darkroom.frames[13] = 13;
+  saves.darkroom.album[0] = [0, 2];
+  const path = Array.from('112222220000122202000011220000000000201000', Number);
+  saves.hoopjet.page = 11;
+  saves.hoopjet.logs[11] = path.slice(0, 24);
+  saves.hoopjet.best[0] = [3, 0, 0, 0, 0, 0];
+  saves.tribute.page = 11;
+  saves.tribute.logs[11] = [23, 14, 40];
+  saves.tribute.best[0] = [5, 4, 6];
+  saves.icingwheel.page = 12;
+  saves.icingwheel.last = 11;
+  saves.icingwheel.logs[11] = [1, 2, 3, 0];
+  saves.icingwheel.best[0] = I.cakes[0].plan;
+  saves.icingwheel.history = [[0, Array(24).fill(0)]];
+  saves.icingwheel.custom[6] = 2;
+  saves.icingwheel.cursor = 7;
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, 3, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  assert.deepEqual(JSON.parse(dest.getItem(A.key)).installed, pass.installed);
+  assert.ok(D.negative(D.plates[13], [...read('darkroom').logs[13], 20, 25, 26]).done);
+  const f = H.tanks[11],
+    ring = read('hoopjet').logs[11];
+  assert.equal(Math.round(H.replay(f, ring).x), 627);
+  assert.ok(H.full(f, H.replay(f, ring.concat(path.slice(24)))));
+  const coins = G.replay(G.tables[11], read('tribute').logs[11]);
+  assert.equal(coins.seal, false);
+  assert.equal(G.solve(G.tables[11], coins).gain + coins.bank, 185);
+  const cake = read('icingwheel');
+  assert.equal(cake.custom[6], 2);
+  assert.equal(cake.history[0][1][6], 0);
+  assert.equal(
+    I.rate(I.cakes[cake.last], cake.logs[cake.last].concat(I.cakes[cake.last].plan.slice(4))).stars,
+    3,
+  );
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),

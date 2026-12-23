@@ -15096,6 +15096,90 @@ test('tribute truncates invalid picks and rejects out-of-range codes', () => {
   s.logs[1] = [49];
   assert.ok(!M.valid('tribute', s));
 });
+test('icingwheel pipes every cake in continuous play and reviews the entire recording', () => {
+  const G = require('../arcade/packs/icingwheel.js'),
+    s = M.start.icingwheel(),
+    keys = {},
+    frames = [];
+  cabinet(A.get('icingwheel'), s, keys, frames);
+  for (const [i, f] of G.cakes.entries()) {
+    keys.p();
+    for (const lane of f.plan) {
+      keys[lane]();
+      for (let k = 0; k < 10; k++) frames[0](f.period / 10 + 0.00001);
+    }
+    assert.deepEqual(s.best[i], f.plan);
+    assert.equal(G.rate(f, s.best[i]).stars, 3);
+    keys.v();
+    for (let k = 0; k < f.plan.length; k++) keys.Enter();
+    keys.v();
+    keys.n();
+  }
+  assert.equal(s.page, 12);
+});
+test('icingwheel single steps restore after refresh and score accuracy without forgetting a better cake', () => {
+  const G = require('../arcade/packs/icingwheel.js'),
+    s = M.start.icingwheel(),
+    keys = {};
+  cabinet(A.get('icingwheel'), s, keys);
+  for (let i = 0; i < 4; i++) keys.Enter();
+  const v = JSON.parse(JSON.stringify(s));
+  cabinet(A.get('icingwheel'), v, keys);
+  for (const lane of G.cakes[0].plan.slice(4)) {
+    keys[lane]();
+    keys.Enter();
+  }
+  keys.u();
+  keys[3]();
+  keys.Enter();
+  assert.equal(G.rate(G.cakes[0], v.logs[0]).stars, 2);
+  assert.equal(G.rate(G.cakes[0], v.best[0]).stars, 3);
+  keys.r();
+  for (let i = 0; i < 16; i++) keys.Enter();
+  assert.equal(G.rate(G.cakes[0], v.logs[0]).stars, 0);
+});
+test('icingwheel studio paints and erases by lane, clears with undo and preserves orders', () => {
+  const s = M.start.icingwheel(),
+    keys = {},
+    pads = [];
+  cabinet(A.get('icingwheel'), s, keys, [], pads);
+  keys.Enter();
+  keys.t();
+  const tap = (x, y) => pads[0].onpointerdown([x, y]);
+  tap(239, 58);
+  tap(371, 237);
+  tap(239, 321);
+  assert.equal(s.custom[0], 1);
+  assert.equal(s.custom[6], 2);
+  assert.equal(s.custom[12], 3);
+  tap(371, 237);
+  assert.equal(s.custom[6], 0);
+  keys.u();
+  keys.r();
+  assert.ok(!s.custom.some(Boolean));
+  keys.u();
+  assert.equal(s.custom[6], 2);
+  keys.t();
+  assert.deepEqual(s.logs[0], [1]);
+  assert.equal(s.best.flat().length, 0);
+  s.history.push([24, Array(24).fill(0)]);
+  assert.ok(!M.valid('icingwheel', s));
+});
+test('icingwheel supports slower play and does not keep spinning on a different order', () => {
+  const s = M.start.icingwheel(),
+    keys = {},
+    frames = [];
+  cabinet(A.get('icingwheel'), s, keys, frames);
+  keys.p();
+  keys.f();
+  for (let i = 0; i < 16; i++) frames[0](0.06);
+  assert.equal(s.logs[0].length, 0);
+  for (let i = 0; i < 6; i++) frames[0](0.06);
+  assert.deepEqual(s.logs[0], [1]);
+  keys.n();
+  for (let i = 0; i < 30; i++) frames[0](0.06);
+  assert.equal(s.logs[1].length, 0);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

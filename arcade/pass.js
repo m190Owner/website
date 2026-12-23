@@ -2442,6 +2442,17 @@
     '#82ecbe',
     'tribute',
   ]);
+  rows.push([
+    'icingwheel',
+    'Spun Sugar',
+    'Action',
+    'Pipe flowers on a spinning cake. Change lanes to match twelve orders, then invent a design in your own studio.',
+    'stars',
+    29,
+    'Pastry Artist',
+    '#ff84ab',
+    'icingwheel',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

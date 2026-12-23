@@ -2,6 +2,17 @@
 (function (root) {
   const games = {};
   const start = {
+    icingwheel: () => ({
+      page: 0,
+      last: 0,
+      logs: Array.from({ length: 12 }, () => []),
+      best: Array.from({ length: 12 }, () => []),
+      slow: false,
+      lane: 1,
+      cursor: 0,
+      custom: Array(24).fill(0),
+      history: [],
+    }),
     tribute: () => ({
       page: 0,
       logs: Array.from({ length: 12 }, () => []),
@@ -3809,6 +3820,26 @@
               Array.isArray(a) &&
               a.length === 12 &&
               a.every((r) => Array.isArray(r) && r.length <= 12 && r.every((i) => int(i, 48))),
+          )
+        );
+      case 'icingwheel':
+        return (
+          int(s.page, 12) &&
+          int(s.last, 11) &&
+          typeof s.slow === 'boolean' &&
+          int(s.lane, 3) &&
+          int(s.cursor, 23) &&
+          list(s.custom, 24, 3) &&
+          Array.isArray(s.history) &&
+          s.history.length <= 32 &&
+          s.history.every(
+            (a) => Array.isArray(a) && a.length === 2 && int(a[0], 23) && list(a[1], 24, 3),
+          ) &&
+          [s.logs, s.best].every(
+            (rows) =>
+              Array.isArray(rows) &&
+              rows.length === 12 &&
+              rows.every((r) => Array.isArray(r) && r.length <= 28 && r.every((i) => int(i, 3))),
           )
         );
       case 'sand':

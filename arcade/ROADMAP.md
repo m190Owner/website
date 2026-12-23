@@ -190,6 +190,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 219 | Darkroom. Fourteen light exposures, frame scanning, a spot filter and a permanent print album. |
 | 220 | Pocket Tide. Twelve water toys with fixed-step physics, forecasts, continuous play and best-run replays. |
 | 221 | Goblin Toll. Twelve divisor vaults with a one-use seal, move previews and provably optimal payouts. |
+| 222 | Spun Sugar. Twelve spinning cake orders with continuous and single-bead play, saved replays and a free icing studio. |
 
 ## First 35 concepts
 
