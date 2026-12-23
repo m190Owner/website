@@ -3875,6 +3875,29 @@ function cover(canvas, id, color) {
     line(186, 60, 186, 51, gold, 4);
     return;
   }
+  if (id === 'hitch') {
+    r(0, 10, 240, 100, '#334254');
+    for (let i = 4; i < 240; i += 19) {
+      r(i, 12, 9, 4, white);
+      r(i, 104, 9, 4, white);
+    }
+    r(9, 30, 81, 59, lime);
+    r(13, 34, 81, 51, '#334254');
+    dot(47, 60, 17, lime);
+    dot(47, 60, 12, dark);
+    r(82, 56, 81, 9, dark);
+    r(66, 35, 73, 51, dark);
+    r(70, 39, 65, 43, gold);
+    for (let x = 92; x < 131; x += 9) r(x, 42, 4, 36, '#ba773d');
+    for (let y of [33, 78]) r(74, y, 14, 10, dark);
+    dot(82, 60, 9, dark);
+    dot(82, 60, 5, white);
+    line(151, 60, 198, 36, dark, 36);
+    line(151, 60, 198, 36, blue, 28);
+    line(177, 37, 186, 56, dark, 10);
+    dot(150, 60, 5, white);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

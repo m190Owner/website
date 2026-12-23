@@ -2255,6 +2255,17 @@
     '#e6b1ff',
     'quarry',
   ]);
+  rows.push([
+    'hitch',
+    'Hitch Shift',
+    'Sim',
+    'Back a trailer around freight containers. Watch the hitch angle and park on the mark in twelve yards.',
+    'stars',
+    30,
+    'Dock Master',
+    '#ffcc68',
+    'hitch',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

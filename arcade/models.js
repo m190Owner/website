@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    hitch: () => ({
+      page: 0,
+      gears: Array(12).fill(4),
+      logs: Array.from({ length: 12 }, () => []),
+      best: Array.from({ length: 12 }, () => []),
+    }),
     quarry: () => ({
       page: 0,
       mode: 0,
@@ -3503,6 +3509,17 @@
                   new Set(r).size === r.length &&
                   r.every((n) => int(n, 20)),
               ),
+          )
+        );
+      case 'hitch':
+        return (
+          int(s.page, 11) &&
+          list(s.gears, 12, 5) &&
+          [s.logs, s.best].every(
+            (rows) =>
+              Array.isArray(rows) &&
+              rows.length === 12 &&
+              rows.every((r) => Array.isArray(r) && r.length <= 60 && r.every((n) => int(n, 5))),
           )
         );
       case 'sand':

@@ -13486,6 +13486,100 @@ test('quarry bonuses count pairs, full color sets and strict majorities independ
   assert.deepEqual(s.logs[0], []);
   assert.deepEqual(s.best[0], []);
 });
+test('hitch parks all twelve trailers at par with coaching, saves and best-run playback', () => {
+  const H = require('../arcade/packs/hitch.js'),
+    keys = {},
+    frames = [],
+    g = A.get('hitch');
+  let s = M.start.hitch(),
+    click = cabinet(g, s, keys, frames);
+  assert.equal(new Set(H.lots.map((f) => f.name)).size, 12);
+  for (const [j, f] of H.lots.entries()) {
+    for (let i = 0; i < f.route.length; i++) {
+      if (i === 3) {
+        s = JSON.parse(JSON.stringify(s));
+        frames.length = 0;
+        click = cabinet(g, s, keys, frames);
+      }
+      keys.h();
+      assert.equal(s.gears[j], f.route[i]);
+      keys.g();
+      frames[0](0.08);
+      assert.equal(s.logs[j].length, i + 1);
+    }
+    assert.equal(H.stars(f, s.best[j]), 3);
+    assert.deepEqual(s.best[j], f.route);
+    keys.v();
+    for (let i = 0; i < f.route.length; i++) keys.ArrowRight();
+    keys.ArrowLeft();
+    keys.u();
+    keys.r();
+    keys.g();
+    assert.deepEqual(s.logs[j], f.route);
+    keys.v();
+    keys.u();
+    assert.equal(s.logs[j].length, f.route.length - 1);
+    keys.r();
+    assert.deepEqual(s.logs[j], []);
+    assert.deepEqual(s.best[j], f.route);
+    keys.n();
+  }
+});
+test('hitch catches curbs, jackknives and container clips along the full steering arc', () => {
+  const H = require('../arcade/packs/hitch.js'),
+    f = H.lots[0],
+    p = H.initial(f);
+  assert.equal(H.collision(f, p), '');
+  assert.equal(H.collision(f, { ...p, x: 91 }), 'Curb');
+  assert.equal(H.collision(f, { ...p, tow: 1.46 }), 'Jackknife');
+  assert.equal(H.roll({ ...f, boxes: [[653, 214, 4, 4]] }, p, 1).error, 'Barrier');
+  assert.equal(H.roll(f, p, 6).error, 'Unknown gear');
+  const drive = H.roll(f, p, 3);
+  assert.equal(drive.frames.length, 32);
+  assert.ok(drive.p.cab > 0 && drive.p.tow < 0);
+  const undo = H.roll(f, drive.p, 0).p;
+  assert.ok(Math.abs(undo.x - p.x) < 0.001 && Math.abs(undo.tow) < 0.001);
+  assert.equal(H.roll(f, drive.p, 3).error, '');
+  assert.equal(H.roll(f, H.roll(f, drive.p, 3).p, 3).error, 'Jackknife');
+});
+test('hitch driver can reject a bad preview, tap to drive and earn stars on longer routes', () => {
+  const H = require('../arcade/packs/hitch.js'),
+    f = H.lots[0],
+    keys = {},
+    s = M.start.hitch(),
+    surfaces = [];
+  cabinet(A.get('hitch'), s, keys, [], surfaces);
+  keys.a();
+  keys.g();
+  keys.g();
+  keys.g();
+  assert.deepEqual(s.logs[0], [3, 3]);
+  keys.r();
+  const tap = surfaces[0].onpointerdown;
+  tap([191, 478]);
+  tap([188, 100]);
+  keys.w();
+  keys.g();
+  keys.s();
+  for (let i = 0; i < 8; i++) keys.g();
+  assert.equal(H.stars(f, s.best[0]), 2);
+  assert.equal(H.stars(f, [1, 4, 1, 4, 1, 4, ...f.route]), 1);
+  assert.equal(H.parking(f, { ...H.initial(f), x: f.tx - 58, tow: Math.PI }).done, false);
+  assert.equal(H.stars(f, []), 0);
+});
+test('hitch trims broken routes and rejects invalid gears and overlong logs', () => {
+  const s = M.start.hitch();
+  s.best[2] = [2];
+  s.logs[0] = [3, 3, 3, 1];
+  cabinet(A.get('hitch'), s);
+  assert.deepEqual(s.logs[0], [3, 3]);
+  assert.deepEqual(s.best[2], []);
+  s.gears[1] = 6;
+  assert.equal(M.valid('hitch', s), false);
+  s.gears[1] = 0;
+  s.logs[0] = Array(61).fill(1);
+  assert.equal(M.valid('hitch', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();
