@@ -4177,6 +4177,25 @@ function cover(canvas, id, color) {
     dot(186, 36, 13, pink);
     return;
   }
+  if (id === 'tribute') {
+    for (let i = 0; i < 7; i++) {
+      const x = 17 + i * 34,
+        y = 88 + 8 * (i % 2);
+      dot(x, y, 16, gold);
+      txt(i + 1, x, y + 6, 17, dark);
+    }
+    dot(119, 51, 39, lime);
+    for (let d of [-1, 1]) {
+      line(119 + d * 28, 55, 119 + d * 57, 25, lime, 14);
+      dot(119 + d * 17, 48, 10, white);
+      dot(119 + d * 16, 48, 5, dark);
+      line(119 + d * 6, 39, 119 + d * 25, 33, dark, 4);
+    }
+    r(88, 19, 62, 10, pink);
+    dot(119, 22, 7, gold);
+    r(110, 66, 18, 4, dark);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

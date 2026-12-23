@@ -2,6 +2,11 @@
 (function (root) {
   const games = {};
   const start = {
+    tribute: () => ({
+      page: 0,
+      logs: Array.from({ length: 12 }, () => []),
+      best: Array.from({ length: 12 }, () => []),
+    }),
     hoopjet: () => ({
       page: 0,
       logs: Array.from({ length: 12 }, () => []),
@@ -3795,6 +3800,16 @@
               a.every((r) => Array.isArray(r) && r.length <= 120 && r.every((i) => int(i, 3))),
           ) &&
           typeof s.preview === 'boolean'
+        );
+      case 'tribute':
+        return (
+          int(s.page, 11) &&
+          [s.logs, s.best].every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length === 12 &&
+              a.every((r) => Array.isArray(r) && r.length <= 12 && r.every((i) => int(i, 48))),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

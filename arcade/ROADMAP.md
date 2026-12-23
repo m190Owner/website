@@ -189,6 +189,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 218 | Aurora Relay. Twelve sled races with terrain specialists, energy management, camp stops and optimal pace targets. |
 | 219 | Darkroom. Fourteen light exposures, frame scanning, a spot filter and a permanent print album. |
 | 220 | Pocket Tide. Twelve water toys with fixed-step physics, forecasts, continuous play and best-run replays. |
+| 221 | Goblin Toll. Twelve divisor vaults with a one-use seal, move previews and provably optimal payouts. |
 
 ## First 35 concepts
 

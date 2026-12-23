@@ -15019,6 +15019,83 @@ test('hoopjet checks input bounds and trims moves after a finish', () => {
   s.logs[0] = Array(121).fill(0);
   assert.ok(!M.valid('hoopjet', s));
 });
+test('tribute coach finds optimal payouts on all vaults and the seal improves every advanced score', () => {
+  const G = require('../arcade/packs/tribute.js'),
+    keys = {},
+    s = M.start.tribute();
+  cabinet(A.get('tribute'), s, keys);
+  for (const [i, f] of G.tables.entries()) {
+    const plan = G.solve(f);
+    assert.equal(plan.gain, f.par);
+    if (f.seal) assert.ok(G.solve({ ...f, seal: false }).gain < f.par);
+    for (const p of plan.path) {
+      keys.h();
+      keys.Enter();
+      const r = G.replay(f, s.logs[i]);
+      assert.equal(r.bank + r.tax + G.sum(r.left), f.total);
+      assert.equal(s.logs[i].at(-1), p);
+    }
+    assert.deepEqual(s.best[i], plan.path);
+    assert.equal(G.stars(f, G.replay(f, s.best[i])), 3);
+    keys.n();
+  }
+});
+test('tribute charges proper divisors and awards leftovers to the goblin', () => {
+  const G = require('../arcade/packs/tribute.js'),
+    f = G.tables[0],
+    a = G.take(G.start(f), 6);
+  assert.deepEqual(G.coins(a.paid), [1, 2, 3]);
+  assert.deepEqual(G.coins(a.left), [4, 5]);
+  assert.ok(G.over(a));
+  assert.equal(G.stars(f, a), 0);
+  assert.equal(G.take(a, 5), null);
+  assert.equal(G.take(G.start(f), 30), null);
+});
+test('tribute preserves the spared divisor after reloading the citadel and blocks a second seal', () => {
+  const G = require('../arcade/packs/tribute.js'),
+    s = M.start.tribute(),
+    keys = {},
+    pads = [];
+  cabinet(A.get('tribute'), s, keys, [], pads);
+  keys.j();
+  for (const n of [23, 14, 16]) {
+    pads[0].onpointerdown([
+      284 + (((n - 1) % 6) - 2.5) * 89,
+      229 + (Math.floor((n - 1) / 6) - 1.5) * 88,
+    ]);
+    if (n === 16) keys.s();
+    keys.Enter();
+  }
+  const v = JSON.parse(JSON.stringify(s));
+  cabinet(A.get('tribute'), v, keys);
+  const a = G.replay(G.tables[11], v.logs[11]);
+  assert.equal(a.keep, 8);
+  assert.equal(a.seal, false);
+  assert.equal(a.bank, 53);
+  assert.equal(G.take(a, 48), null);
+  for (let i = 0; i < 7; i++) {
+    keys.h();
+    keys.Enter();
+  }
+  assert.equal(G.replay(G.tables[11], v.best[11]).bank, 185);
+  keys.u();
+  keys.v();
+  keys.ArrowRight();
+  keys.u();
+  keys.r();
+  keys.v();
+  assert.equal(v.logs[11].length, 9);
+});
+test('tribute truncates invalid picks and rejects out-of-range codes', () => {
+  const s = M.start.tribute();
+  s.logs[0] = [5, 5, 4, 6];
+  s.best[0] = [1, 1];
+  cabinet(A.get('tribute'), s);
+  assert.deepEqual(s.logs[0], [5]);
+  assert.deepEqual(s.best[0], []);
+  s.logs[1] = [49];
+  assert.ok(!M.valid('tribute', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

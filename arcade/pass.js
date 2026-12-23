@@ -2431,6 +2431,17 @@
     '#63dcf7',
     'hoopjet',
   ]);
+  rows.push([
+    'tribute',
+    'Goblin Toll',
+    'Strategy',
+    'Choose a coin and pay the goblin its smaller divisors. Win a majority in twelve vaults and learn when to spend your seal.',
+    'stars',
+    26,
+    'Toll Keeper',
+    '#82ecbe',
+    'tribute',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
