@@ -199,7 +199,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 228 | Brick Bonds. Build thirteen walls with staggered joints, column clues and a pencil for notes. |
 | 229 | Bubble Opera. Ten moving choirs with a frame-by-frame rehearsal mode, optional sound and best-chain replays. |
 | 230 | Jackal Steps. Twelve shared-piece duels, solo and two-player saves, reply previews and turn-by-turn review. |
-| 231 | Fieldglass. Twelve wildlife photographs with moving subjects, three lens sizes, a scrubber and a print album. |
+| 231 | Fieldglass. Twelve double exposures with a locked tripod, separate single-shot mode and saved albums. |
 | 232 | Lead Type. Sixteen three-clue editions with exposed letter stacks, minimum switch counts and best-run playback. |
 | 233 | Island Grid. Twelve island shifts with variable demand, a limited battery, emergency generation and least-cost schedules. |
 | 234 | Topiary Club. Twelve geometric hedges with adjustable shears, live area matching and saved best cuts. |

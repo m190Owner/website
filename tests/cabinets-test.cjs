@@ -15867,6 +15867,7 @@ test('fieldglass photographs every pair at full zoom through the play screen and
     keys = {},
     pads = [];
   let s = M.start.fieldglass();
+  s.double = false;
   cabinet(A.get('fieldglass'), s, keys, [], pads);
   const shots = [
     [189, 236, 269, 2],
@@ -15918,6 +15919,7 @@ test('fieldglass a wider shot does not replace a zoomed print and the timeline w
     keys = {},
     frames = [];
   s.logs[0] = [189, 236, 269, 2];
+  s.double = false;
   cabinet(A.get('fieldglass'), s, keys, frames);
   keys.Enter();
   keys.a();
@@ -15937,6 +15939,7 @@ test('fieldglass a wider shot does not replace a zoomed print and the timeline w
 test('fieldglass discards an impossible album entry and rejects nonnumeric coordinates', () => {
   const s = M.start.fieldglass();
   s.best[0] = [400, 80, 44, 1];
+  s.double = false;
   s.logs[0] = [12];
   cabinet(A.get('fieldglass'), s);
   assert.deepEqual(s.best[0], []);
@@ -16440,6 +16443,84 @@ test('windfall trims illegal picks and rejects oversized histories', () => {
   assert.equal(s.best[0].length, 0);
   s.logs[0] = Array(13).fill(0);
   assert.ok(!M.valid('windfall', s));
+});
+test('fieldglass all twelve locked compositions can be finished after saving the first exposure', () => {
+  const G = require('../arcade/packs/fieldglass.js'),
+    keys = {},
+    pads = [];
+  let s = M.start.fieldglass();
+  cabinet(A.get('fieldglass'), s, keys, [], pads);
+  for (const [i, pair] of [
+    [243, 420, 377, 2, 200],
+    [265, 475, 107, 2, 139],
+    [274, 373, 183, 2, 173],
+    [347, 363, 248, 2, 235],
+    [327, 126, 174, 2, 178],
+    [281, 603, 372, 2, 189],
+    [226, 396, 376, 2, 86],
+    [342, 145, 160, 2, 200],
+    [312, 444, 272, 2, 178],
+    [185, 593, 136, 2, 83],
+    [164, 273, 189, 2, 88],
+    [231, 327, 166, 2, 162],
+  ].entries()) {
+    const [end, x, y, z, start] = pair;
+    const tap = (x, y) => {
+      pads.at(-1).onpointerdown([x, y]);
+      pads.at(-1).onpointerup();
+    };
+    const seek = (t) => tap(((t + 0.5) * 800) / 360, 500);
+    keys.z();
+    keys.z();
+    seek(start);
+    tap(x, y);
+    keys.Enter();
+    assert.deepEqual(s.pairs[i], [start, x, y, z, start]);
+    s = JSON.parse(JSON.stringify(s));
+    cabinet(A.get('fieldglass'), s, keys, [], pads);
+    keys.ArrowRight();
+    keys.z();
+    tap(302, 217);
+    assert.deepEqual(s.pairs[i], [start, x, y, z, start]);
+    seek(end);
+    keys.Enter();
+    assert.deepEqual(s.prints[i], pair);
+    assert.equal(G.doubleRate(G.sites[i], pair), 3);
+    keys.a();
+    assert.equal(s.pairs[i].length, 4);
+    keys.n();
+  }
+});
+test('fieldglass older saves keep their single shots and both albums can be opened independently', () => {
+  const s = M.start.fieldglass(),
+    keys = {};
+  delete s.double;
+  delete s.pairs;
+  delete s.prints;
+  s.best[0] = [189, 236, 269, 2];
+  assert.ok(M.valid('fieldglass', s));
+  cabinet(A.get('fieldglass'), s, keys);
+  assert.equal(s.double, false);
+  keys.a();
+  keys.d();
+  s.pairs[0] = [243, 420, 377, 2, 200];
+  cabinet(A.get('fieldglass'), s, keys);
+  keys.Enter();
+  keys.d();
+  assert.deepEqual(s.best[0], [189, 236, 269, 2]);
+  assert.deepEqual(s.prints[0], [243, 420, 377, 2, 200]);
+});
+test('fieldglass rejects an exposure outside the time limit and a second shot without a lock', () => {
+  const G = require('../arcade/packs/fieldglass.js'),
+    f = G.sites[0],
+    b = G.box(420, 377, 2);
+  assert.ok(!G.exposure(f, 243, b, 242).ready);
+  assert.ok(!G.exposure(f, 243, b, 90).ready);
+  assert.equal(G.doubleRate(f, [243, 420, 377, 2]), 0);
+  const s = M.start.fieldglass();
+  s.pairs[0] = [243, 420, 377, 2, 400];
+  cabinet(A.get('fieldglass'), s);
+  assert.equal(s.pairs[0].length, 4);
 });
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');

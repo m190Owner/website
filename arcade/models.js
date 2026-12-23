@@ -32,6 +32,9 @@
     }),
     fieldglass: () => ({
       page: 0,
+      double: true,
+      pairs: Array.from({ length: 12 }, () => []),
+      prints: Array.from({ length: 12 }, () => []),
       logs: Array.from({ length: 12 }, () => []),
       best: Array.from({ length: 12 }, () => []),
     }),
@@ -1214,7 +1217,15 @@
       !Object.hasOwn(start, id) ||
       !s ||
       typeof s !== 'object' ||
-      Object.keys(id === 'aquarium' ? { caves: 0, ...s } : id === 'tower' ? { decor: 0, ...s } : s)
+      Object.keys(
+        id === 'fieldglass'
+          ? { double: false, pairs: [], prints: [], ...s }
+          : id === 'aquarium'
+            ? { caves: 0, ...s }
+            : id === 'tower'
+              ? { decor: 0, ...s }
+              : s,
+      )
         .sort()
         .join() !== Object.keys(start[id]()).sort().join()
     )
@@ -4018,6 +4029,14 @@
       case 'fieldglass':
         return (
           int(s.page, 11) &&
+          ((s.double === undefined && s.pairs === undefined && s.prints === undefined) ||
+            (typeof s.double === 'boolean' &&
+              [s.pairs, s.prints].every(
+                (a) =>
+                  Array.isArray(a) &&
+                  a.length === 12 &&
+                  a.every((r) => Array.isArray(r) && r.length <= 5 && r.every((i) => int(i, 800))),
+              ))) &&
           [s.logs, s.best].every(
             (a) =>
               Array.isArray(a) &&

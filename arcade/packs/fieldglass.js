@@ -87,6 +87,41 @@
     if (row.length !== 4 || row[0] >= 360 || row[2] > 470 || row[3] > 2) return 0;
     return assess(f, row[0], box(...row.slice(1))).stars;
   }
+  function exposure(f, t, b, first) {
+    const actors = f.paths.map((p) => p[t]);
+    const idx = first === undefined ? 0 : 1;
+    const right = idx !== Number(f === sites[4]);
+    const v = actors[idx],
+      side = right ? 'right' : 'left',
+      name = names[v.v];
+    const extra = actors.some(
+      (u, i) => i !== idx && Math.abs(u.x - b.x) < b.w / 2 + 34 && Math.abs(u.y - b.y) < b.h / 2 + 34,
+    );
+    const inside =
+      Math.abs(v.x - b.x) <= b.w / 2 - 34 &&
+      Math.abs(v.y - b.y) <= b.h / 2 - 34 &&
+      (v.x - b.x) * (right ? 1 : -1) >= 37;
+    const elapsed = (t - first + period) % period;
+    const gap = idx === 0 || (elapsed >= 12 && elapsed <= 150);
+    const ready = inside && !extra && gap;
+    return {
+      actors,
+      ready,
+      stars: ready && idx ? b.z + 1 : 0,
+      reason: !inside
+        ? 'Frame the ' + name + ' on the ' + side + '.'
+        : extra
+          ? 'Only the ' + name + ' can be in view.'
+          : !gap
+            ? 'Second shot must be 12–150 frames later.'
+            : 'Snap the ' + name + ' now.',
+    };
+  }
+  function doubleRate(f, row) {
+    if (row.length !== 5 || row[0] >= 360 || row[4] >= 360 || row[2] > 470 || row[3] > 2) return 0;
+    const b = box(...row.slice(1));
+    return exposure(f, row[4], b).ready ? exposure(f, row[0], b, row[4]).stars : 0;
+  }
   function fieldglass(u) {
     const { s, canvas, button, guide, score, metrics, say, hotkeys, loop } = u;
     const { c, ctx, rect, line, text, dot, point } = canvas('Fieldglass', 800, 528);
@@ -102,7 +137,20 @@
       clock = 0,
       tip = '',
       drag = false;
-    const best = () => s.best[s.page];
+    if (s.double === undefined) {
+      s.double = false;
+      s.pairs = sites.map(() => []);
+      s.prints = sites.map(() => []);
+    }
+    let first;
+    const best = () => (s.double ? s.prints : s.best)[s.page];
+    const logs = () => (s.double ? s.pairs : s.logs);
+    const locked = () => s.double && first !== undefined;
+    const inspect = () => (s.double ? exposure(f, t, b, first) : assess(f, t, b));
+    const rating = () => (s.double ? doubleRate(f, best()) : rate(f, best()));
+    function saveFrame() {
+      logs()[s.page] = locked() ? [t, b.x, b.y, b.z, first] : [t, b.x, b.y, b.z];
+    }
     function animal({ v, x, y, face }) {
       const fur = ['#f68246', '#dedacf', '#9976bd', '#c78857', '#794238', '#389b82'][v];
       ctx.save();
@@ -170,7 +218,7 @@
       for (const v of a.actors.slice().sort((a, b) => a.y - b.y)) animal(v);
     }
     function draw() {
-      const a = assess(f, t, b);
+      const a = inspect();
       if (album) {
         rect(0, 0, 800, 528, ink);
         ctx.save();
@@ -178,22 +226,40 @@
         ctx.scale(580 / b.w, 580 / b.w);
         ctx.translate(-b.x, -b.y);
         landscape(a);
+        if (locked()) animal(f.paths[0][first]);
         ctx.restore();
         for (const x of [0, 690]) rect(x, 0, 110, 528, ink);
         rect(0, 0, 800, 23, ink);
         rect(0, 417, 800, 111, ink);
         for (const x of [102, 690]) rect(x, 15, 8, 410, white);
         for (const y of [15, 417]) rect(102, y, 596, 8, white);
-        text(f.name + '   /   ' + a.stars + ' stars   /   frame ' + t, 400, 470, 27, gold);
+        text(
+          f.name + '   /   ' + a.stars + ' stars   /   ' + (locked() ? first + ' + ' : 'frame ') + t,
+          400,
+          470,
+          27,
+          gold,
+        );
         return;
       }
       landscape(a);
+      if (locked()) {
+        ctx.globalAlpha = 0.5;
+        animal(f.paths[0][first]);
+        ctx.globalAlpha = 1;
+      }
       const x = b.x - b.w / 2,
         y = b.y - b.h / 2,
         w = b.w,
         h = b.h,
         shade = '#0a122978',
-        col = a.stars ? mint : white;
+        col = a.stars || a.ready ? mint : white;
+      if (s.double) {
+        const right = locked() !== (f === sites[4]);
+        rect(right ? b.x : x, y, w / 2, h, '#fff56c23');
+        line(b.x, y, b.x, y + h, gold, 3);
+        if (locked()) text('LOCKED  +' + ((t - first + period) % period), 18, 24, 22, white, 'left');
+      }
       rect(0, 0, 800, y, shade);
       rect(0, y + h, 800, 470 - y - h, shade);
       rect(0, y, x, h, shade);
@@ -207,7 +273,12 @@
       rect(0, 470, (800 * (t + 1)) / 360, 7, gold);
       text(s.page + 1 + '/12   ' + f.name, 18, 502, 24, white, 'left');
       text(
-        (play ? 'LIVE ' : 'HOLD ') + t + '   ' + (b.z + 1) + '×   ' + (a.stars ? 'READY' : 'AIM'),
+        (play ? 'LIVE ' : 'HOLD ') +
+          t +
+          '   ' +
+          (b.z + 1) +
+          '×   ' +
+          (a.stars || a.ready ? 'READY' : 'AIM'),
         779,
         502,
         22,
@@ -216,9 +287,14 @@
       );
     }
     function update(n = 0) {
-      const a = assess(f, t, b);
-      if (!album) s.logs[s.page] = [t, b.x, b.y, b.z];
+      const a = inspect();
+      if (!album) saveFrame();
       for (let btn of [go, snap, zoom, prev, next]) btn.disabled = album;
+      zoom.disabled = album || locked();
+      unlock.hidden = !s.double;
+      unlock.disabled = album || !locked();
+      mode.textContent = s.double ? 'Single shot' : 'Double exposure';
+      snap.textContent = s.double ? (locked() ? 'Finish pair' : 'Lock shot') : 'Snap';
       go.textContent = play ? 'Freeze' : 'Play';
       photo.disabled = !best().length;
       photo.textContent = album ? 'Return' : 'Album';
@@ -226,7 +302,7 @@
         .slice(0, 2)
         .map((x) => names[x])
         .join(' + ');
-      metrics(['Find', goal], ['Zoom', b.z + 1 + '×'], ['Frame', t], ['Best', rate(f, best()) + '/3']);
+      metrics(['Find', goal], ['Zoom', b.z + 1 + '×'], ['Frame', t], ['Best', rating() + '/3']);
       const msg = album ? f.name + ' · ' + goal + '. Return to the field.' : tip || a.reason;
       say(msg);
       c.setAttribute(
@@ -244,13 +320,14 @@
           a.actors.map((v) => names[v.v] + ' at ' + v.x + ', ' + v.y).join('. '),
       );
       score(
-        s.best.reduce((n, row, i) => n + rate(sites[i], row), 0),
+        s.best.reduce((n, row, i) => n + rate(sites[i], row) + doubleRate(sites[i], s.prints[i]), 0),
         n,
       );
       draw();
     }
     function load(row) {
       [t = 0] = row;
+      first = row[4];
       b = box(row[1] ?? 400, row[2] ?? 235, row[3] ?? 0);
       play = drag = false;
       clock = 0;
@@ -261,10 +338,10 @@
       s.page = (s.page + d + 12) % 12;
       f = sites[s.page];
       album = false;
-      load(s.logs[s.page]);
+      load(logs()[s.page]);
     }
     function aim(x, y, z = b.z) {
-      if (album) return;
+      if (album || locked()) return;
       b = box(x, y, z);
       tip = '';
       update();
@@ -282,14 +359,20 @@
     });
     const snap = button('Snap', () => {
       play = false;
-      const a = assess(f, t, b);
+      const a = inspect();
+      if (s.double && !locked() && a.ready) {
+        first = t;
+        tip = 'Tripod locked. Advance 12–150 frames. Keep only the ' + names[f.cast[1]] + ' in view.';
+        return update(1);
+      }
       if (!a.stars) {
         tip = a.reason;
         return update(1);
       }
-      if (a.stars >= rate(f, best())) {
-        s.logs[s.page] = [t, b.x, b.y, b.z];
-        s.best[s.page] = s.logs[s.page].slice();
+      if (a.stars >= rating()) {
+        saveFrame();
+        (s.double ? s.prints : s.best)[s.page] = logs()[s.page].slice();
+        if (s.double) logs()[s.page] = [t, b.x, b.y, b.z];
         album = true;
       } else tip = 'Kept your higher zoom photo.';
       update(1);
@@ -299,11 +382,23 @@
       next = button('Frame +', () => step(1));
     const photo = button('Album', () => {
       album = !album;
-      load(album ? best() : s.logs[s.page]);
+      load(album ? best() : logs()[s.page]);
+    });
+    const unlock = button('Unlock', () => {
+      first = undefined;
+      tip = '';
+      play = false;
+      update();
+    });
+    const mode = button('Single shot', () => {
+      s.double = !s.double;
+      open(0);
     });
     button('Previous', () => open(-1));
     button('Next site', () => open(1));
     hotkeys({
+      d: () => mode.click(),
+      u: () => unlock.click(),
       p: () => go.click(),
       Enter: () => snap.click(),
       z: () => zoom.click(),
@@ -360,20 +455,32 @@
         ],
         ['Zoom', b.z + 1 + '×'],
         ['Frame', t],
-        ['Best', rate(f, best()) + '/3'],
+        ['Best', rating() + '/3'],
       );
-      say(assess(f, t, b).reason);
+      say(inspect().reason);
     });
     guide(
-      'Photograph the named pair together with clear space between them and no visitors. Drag or use arrows to frame. H/L and K/M nudge by one pixel. P starts or freezes movement. Scrub the bottom strip or step with comma and period. Z cycles zoom for one, two or three stars. Enter takes the shot. A opens your best print. Equal scores replace the photo. J/N change sites.',
+      'Double exposure combines two moments. Frame the first animal alone on the highlighted side. Enter locks the tripod. Wait 12–150 frames for just the second animal on the opposite side, then press Enter. U unlocks. D switches to single shots of both animals together. Drag or use arrows to aim. H/L and K/M nudge. P plays or freezes. Scrub below or step with comma and period. Z cycles zoom for 1–3 stars. A shows the best print for this mode. Ties replace it. J/N change sites.',
     );
     for (let i = 0; i < sites.length; i++) {
       const row = s.logs[i];
       if (row.length !== 4 || row[0] >= 360 || row[2] > 470 || row[3] > 2) s.logs[i] = [];
       if (!rate(sites[i], s.best[i])) s.best[i] = [];
+      const pair = s.pairs[i];
+      if (
+        pair.length < 4 ||
+        pair[0] >= 360 ||
+        pair[2] > 470 ||
+        pair[3] > 2 ||
+        (pair.length === 5 &&
+          (pair[4] >= 360 || !exposure(sites[i], pair[4], box(...pair.slice(1))).ready))
+      )
+        s.pairs[i] = [];
+      if (!doubleRate(sites[i], s.prints[i])) s.prints[i] = [];
     }
     open(0);
   }
-  if (typeof module !== 'undefined') module.exports = { fieldglass, sites, box, rate, assess };
+  if (typeof module !== 'undefined')
+    module.exports = { fieldglass, sites, box, rate, assess, exposure, doubleRate };
   else root.Cabinets.games.fieldglass = fieldglass;
 })(globalThis);

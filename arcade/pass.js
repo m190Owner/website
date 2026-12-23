@@ -2545,7 +2545,7 @@
     'fieldglass',
     'Fieldglass',
     'Action',
-    'Catch two woodland animals in the same photograph. Wait for a clear frame and fill a twelve-print album.',
+    'Lock a tripod between two exposures. Combine animals from different moments into a single woodland print.',
     'stars',
     25,
     'Trail Camera',
