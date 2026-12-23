@@ -2,6 +2,13 @@
 (function (root) {
   const games = {};
   const start = {
+    crossgrain: () => ({
+      page: 0,
+      logs: Array.from({ length: 12 }, () => []),
+      best: Array.from({ length: 12 }, () => []),
+      duo: false,
+      local: Array.from({ length: 12 }, () => []),
+    }),
     pogo: () => ({
       page: 0,
       logs: Array.from({ length: 12 }, () => []),
@@ -3873,6 +3880,20 @@
               a.every((r) => Array.isArray(r) && r.length <= 24 && r.every((i) => int(i, 4))),
           ) &&
           typeof s.practice === 'boolean'
+        );
+      case 'crossgrain':
+        return (
+          int(s.page, 11) &&
+          [s.logs, s.best].every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length === 12 &&
+              a.every((r) => Array.isArray(r) && r.length <= 25 && r.every((i) => int(i, 49))),
+          ) &&
+          typeof s.duo === 'boolean' &&
+          Array.isArray(s.local) &&
+          s.local.length === 12 &&
+          s.local.every((r) => Array.isArray(r) && r.length <= 25 && r.every((n) => int(n, 49)))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

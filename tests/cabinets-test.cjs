@@ -15357,6 +15357,96 @@ test('pogo rejects out of bounds power and stops at the first miss', () => {
   s.logs[0] = [5];
   assert.ok(!M.valid('pogo', s));
 });
+test('crossgrain all mills allow a forced win and every gold margin is attainable against its rival', () => {
+  const G = require('../arcade/packs/crossgrain.js'),
+    s = M.start.crossgrain(),
+    keys = {},
+    games = [
+      [4, 2, 10, 3, 0, 8],
+      [4, 10, 0, 7, 8, 2, 12],
+      [8, 0, 10, 2, 12, 3, 14],
+      [5, 8, 10, 3, 38, 0, 1, 14],
+      [14, 2, 8, 0, 10, 3, 12],
+      [8, 13, 10, 0, 1, 14, 3, 6, 15],
+      [10, 4, 30, 14, 7, 12, 0, 2, 15],
+      [5, 14, 8, 11, 12, 2, 40, 35, 0, 3, 17],
+      [8, 0, 15, 7, 13, 31, 3, 17, 23, 20],
+      [5, 16, 42, 4, 1, 7, 13, 19, 22, 28, 10],
+      [6, 11, 18, 3, 35, 15, 23, 9, 0, 21],
+      [5, 11, 13, 46, 23, 4, 2, 15, 0, 17, 32],
+    ];
+  cabinet(A.get('crossgrain'), s, keys);
+  for (const [i, f] of G.mills.entries()) {
+    assert.ok(G.coach(f)(G.start()).v > 0, f.name);
+    for (let j = 0; j < 14 && !s.best[i].length; j++) {
+      keys.h();
+      keys.Enter();
+    }
+    assert.deepEqual(s.best[i], games[i]);
+    const r = G.replay(f, s.best[i]);
+    assert.equal(G.stars(f, r), 3);
+    assert.equal(r.score[0] - r.score[1], f.par);
+    keys.n();
+  }
+});
+test('crossgrain blocks wrapping, spent nail saws and recutting occupied timber', () => {
+  const G = require('../arcade/packs/crossgrain.js'),
+    f = G.mills[3],
+    r = G.start();
+  assert.equal(G.cut(f, r, 3), null);
+  const b = G.cut(f, r, 31);
+  assert.equal(b.saws, 2);
+  assert.equal(G.cut(f, b, 2), null);
+  const a = G.cut(f, b, 0);
+  assert.equal(G.cut(f, a, 38), null);
+  assert.deepEqual(G.tiles(f, 1, 2), [2, 6]);
+});
+test('crossgrain independent local turns, undo and replay survive reload', () => {
+  const s = M.start.crossgrain(),
+    keys = {},
+    pads = [];
+  cabinet(A.get('crossgrain'), s, keys, [], pads);
+  pads[0].onpointerdown([102.5, 235]);
+  keys.Enter();
+  assert.deepEqual(s.logs[0], [4, 2]);
+  keys.t();
+  keys.Enter();
+  const v = JSON.parse(JSON.stringify(s));
+  cabinet(A.get('crossgrain'), v, keys);
+  keys.Enter();
+  keys.u();
+  assert.equal(v.local[0].length, 1);
+  keys.t();
+  keys.u();
+  assert.deepEqual(v.logs[0], []);
+  assert.deepEqual(v.local[0], [0]);
+  for (let i = 0; i < 4; i++) {
+    keys.h();
+    keys.Enter();
+  }
+  keys.r();
+  keys.v();
+  keys.ArrowRight();
+  keys.Enter();
+  keys.v();
+  assert.deepEqual(v.logs[0], []);
+  assert.equal(v.best[0].length, 6);
+});
+test('crossgrain checks extra turns when no vertical cuts remain and guards save range', () => {
+  const G = require('../arcade/packs/crossgrain.js'),
+    f = G.mills[0],
+    a = G.replay(f, [4, 2, 10, 3, 0]);
+  assert.equal(a.turn, 0);
+  assert.deepEqual(G.cuts(f, a), [8]);
+  const s = M.start.crossgrain();
+  s.logs[0] = [3];
+  s.best[0] = [49];
+  cabinet(A.get('crossgrain'), s);
+  assert.deepEqual(s.logs[0], []);
+  assert.deepEqual(s.best[0], []);
+  s.local[0] = [50];
+  assert.ok(!M.valid('crossgrain', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

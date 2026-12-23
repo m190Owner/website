@@ -4249,6 +4249,17 @@ function cover(canvas, id, color) {
     txt('★', 152, 64, 23, white);
     return;
   }
+  if (id === 'crossgrain') {
+    for (let i = 0; i < 15; i++) {
+      const x = 26 + (i % 5) * 38,
+        y = 5 + Math.floor(i / 5) * 37;
+      r(x, y, 35, 34, [3, 8].includes(i) ? pink : [5, 6].includes(i) ? blue : '#d99255');
+      txt(1 + ((i * 5) % 6), x + 18, y + 24, 20, dark);
+    }
+    dot(132, 50, 6, gold);
+    line(129, 50, 135, 50, dark, 2);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

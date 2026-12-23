@@ -193,6 +193,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 222 | Spun Sugar. Twelve spinning cake orders with continuous and single-bead play, saved replays and a free icing studio. |
 | 223 | Hours of Sun. Sixteen uniquely solvable gardens with five shadow angles, flower reports and a daylight preview. |
 | 224 | Pogo District. Twelve skyline courses with momentum, ice, springs, live play and recorded jumps. |
+| 225 | Crossgrain. Twelve board-cutting duels, escalating opponents, one-use nail cuts and independent local matches. |
 
 ## First 35 concepts
 

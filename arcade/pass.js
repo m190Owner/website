@@ -2475,6 +2475,17 @@
     '#ffdb72',
     'pogo',
   ]);
+  rows.push([
+    'crossgrain',
+    'Crossgrain',
+    'Strategy',
+    'Two carpenters share a board. Cut across while Rose cuts down. Claim the best timber and save a nail cut for a steal.',
+    'stars',
+    25,
+    'Master Carpenter',
+    '#ffca79',
+    'crossgrain',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
