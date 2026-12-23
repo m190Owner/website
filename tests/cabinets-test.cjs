@@ -16029,6 +16029,82 @@ test('leadtype trims impossible takes from an empty pile and discards false reco
   s.logs[1] = [15];
   assert.ok(!M.valid('leadtype', s));
 });
+test('islandgrid all schedules can meet the minimum fuel cost with a mid-shift reload', () => {
+  const G = require('../arcade/packs/islandgrid.js'),
+    keys = {};
+  let s = M.start.islandgrid();
+  cabinet(A.get('islandgrid'), s, keys);
+  for (const [i, path] of [
+    '111241',
+    '421113',
+    '341121',
+    '12131342',
+    '24114215',
+    '12341341',
+    '1121341412',
+    '2512121144',
+    '4134431211',
+    '512113421434',
+    '111124311244',
+    '251112114442',
+  ].entries()) {
+    let f = G.shifts[i];
+    assert.equal(f.par, G.solve(f).cost);
+    for (const [k, v] of [...path].entries()) {
+      keys[v]();
+      if (k === 2) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('islandgrid'), s, keys);
+      }
+    }
+    const r = G.replay(f, s.best[i]);
+    assert.equal(G.stars(f, r), 3);
+    assert.equal(r.wash, 0);
+    assert.ok(r.cell >= f.target);
+    keys.n();
+  }
+});
+test('islandgrid surplus spills at the battery limit and full cells still have a discharge cap', () => {
+  const G = require('../arcade/packs/islandgrid.js'),
+    f = { wind: [4, 0], load: [0, 5], gen: 2, cell: 4, wash: 0, target: 2 };
+  const a = G.replay(f, [0]);
+  assert.equal(a.waste, 5);
+  assert.equal(a.cell, 5);
+  assert.equal(G.dispatch(f, a, 0).fail, 'Blackout');
+  assert.equal(G.dispatch(f, a, 1).cell, 3);
+  assert.equal(G.dispatch(f, a, 4).cost, 10);
+});
+test('islandgrid reserve is single use, restarting incurs a fee and missed objectives are distinct', () => {
+  const G = require('../arcade/packs/islandgrid.js'),
+    f = { wind: [2, 2], load: [1, 2], gen: 0, cell: 0, wash: 1, target: 4 };
+  assert.equal(G.replay(f, [1]).cost, 3);
+  assert.equal(G.dispatch(f, G.replay(f, [4]), 4), null);
+  assert.equal(G.replay(f, [0, 0]).fail, 'Missed laundry');
+  assert.equal(G.replay(f, [1, 3]).fail, 'Low battery');
+});
+test('islandgrid tapping, hints and replays preserve a shorter schedule on undo', () => {
+  const s = M.start.islandgrid(),
+    keys = {},
+    pads = [];
+  cabinet(A.get('islandgrid'), s, keys, [], pads);
+  pads[0].onpointerdown([66, 413]);
+  for (const v of '11241') {
+    keys.h();
+    keys[v]();
+  }
+  assert.deepEqual(s.best[0], [0, 0, 0, 1, 3, 0]);
+  keys.u();
+  keys.v();
+  for (let n = 0; n < 8; n++) {
+    keys.Enter();
+    keys.r();
+    keys['2']();
+  }
+  keys.v();
+  assert.deepEqual(s.logs[0], [0, 0, 0, 1, 3]);
+  s.logs[1] = [5];
+  assert.ok(!M.valid('islandgrid', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

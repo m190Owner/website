@@ -2563,6 +2563,17 @@
     '#ffd586',
     'leadtype',
   ]);
+  rows.push([
+    'islandgrid',
+    'Island Grid',
+    'Sim',
+    'Keep the island lit through twelve shifts. Store spare wind power and time the laundry to cut generator costs.',
+    'stars',
+    26,
+    'Grid Operator',
+    '#abf099',
+    'islandgrid',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

@@ -201,6 +201,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 230 | Jackal Steps. Twelve shared-piece duels, solo and two-player saves, reply previews and turn-by-turn review. |
 | 231 | Fieldglass. Twelve wildlife photographs with moving subjects, three lens sizes, a scrubber and a print album. |
 | 232 | Lead Type. Sixteen three-clue editions with exposed letter stacks, minimum switch counts and best-run playback. |
+| 233 | Island Grid. Twelve island shifts with variable demand, a limited battery, emergency generation and least-cost schedules. |
 
 ## First 35 concepts
 

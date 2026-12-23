@@ -4361,6 +4361,24 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'islandgrid') {
+    dot(177, 43, 27, gold);
+    r(8, 95, 224, 16, blue);
+    r(24, 82, 192, 15, lime);
+    for (let x of [66, 117]) {
+      line(x, 45, x, 87, white, 5);
+      for (let i = 0; i < 3; i++) {
+        let a = i * 2.094 + x;
+        line(x, 45, x + Math.sin(a) * 28, 45 + Math.cos(a) * 28, white, 5);
+      }
+      dot(x, 45, 5, dark);
+    }
+    r(148, 63, 44, 21, dark);
+    r(145, 57, 50, 7, pink);
+    r(155, 69, 8, 8, gold);
+    r(174, 69, 8, 8, gold);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
