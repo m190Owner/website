@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    swatch: () => ({ page: 0, logs: Array.from({ length: 14 }, () => []), won: Array(14).fill(0) }),
     clockrace: () => ({
       page: 0,
       logs: Array.from({ length: 12 }, () => []),
@@ -4056,6 +4057,16 @@
               a.length === 12 &&
               a.every((r) => Array.isArray(r) && r.length <= 48 && r.every((i) => int(i, 3))),
           )
+        );
+      case 'swatch':
+        return (
+          int(s.page, 13) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 14 &&
+          s.logs.every((a) => Array.isArray(a) && a.length <= 180 && a.every((i) => int(i, 89))) &&
+          Array.isArray(s.won) &&
+          s.won.length === 14 &&
+          s.won.every((v) => int(v, 1))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

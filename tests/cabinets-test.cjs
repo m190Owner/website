@@ -16274,6 +16274,81 @@ test('clockrace tapping a future position and replaying the best run keep the cu
   s.logs[2] = [4];
   assert.ok(!M.valid('clockrace', s));
 });
+test('swatch every damaged design has exactly one solution and finishes after a reload', () => {
+  const G = require('../arcade/packs/swatch.js'),
+    keys = {};
+  let s = M.start.swatch();
+  cabinet(A.get('swatch'), s, keys);
+  for (const [i, path] of [
+    '123212143',
+    '131224321',
+    '311221234',
+    '212311432',
+    '13212341321',
+    '31224141352',
+    '23114221453',
+    '24231121354',
+    '2423311452113',
+    '2134321314215',
+    '3142231514123',
+    '3421123531421',
+    '342342111221543',
+    '243214132152143',
+  ].entries()) {
+    const f = G.cloths[i];
+    assert.deepEqual(G.solve(f, undefined, 2), [[...path].map(Number)]);
+    for (const [j, k] of [...path].entries()) {
+      keys[j < f.w ? k : 'abcde'[Number(k) - 1]]();
+      if (j === f.w - 1) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('swatch'), s, keys);
+      }
+    }
+    assert.equal(s.won[i], 1);
+    const r = G.replay(f, s.logs[i]);
+    assert.ok(r.done);
+    assert.equal(r.good, f.w * f.h - i - 1);
+    keys.n();
+  }
+});
+test('swatch crossed stitches react to both the column shaft and the row key', () => {
+  const G = require('../arcade/packs/swatch.js'),
+    f = G.cloths[0];
+  const r = G.replay(f, [3, 32]);
+  assert.equal(r.bad, 1);
+  assert.equal(r.good, 0);
+  assert.equal(G.project(f, r.a, 1, 0), -1);
+  assert.equal(G.replay(f, [3, 32, 1]).good, 1);
+  assert.equal(G.replay(f, [3, 32, 30]).bad, 0);
+});
+test('swatch hint targets a wrong column and undo restores it instead of clearing it', () => {
+  const G = require('../arcade/packs/swatch.js'),
+    s = M.start.swatch(),
+    keys = {},
+    pads = [];
+  cabinet(A.get('swatch'), s, keys, [], pads);
+  pads[0].onpointerdown([100, 70]);
+  pads[0].onpointerdown([640, 399]);
+  keys.h();
+  keys['1']();
+  assert.deepEqual(s.logs[0], [3, 1]);
+  keys.u();
+  assert.equal(G.replay(G.cloths[0], s.logs[0]).a[0], 3);
+  keys.Backspace();
+  assert.equal(s.logs[0].at(-1), 0);
+});
+test('swatch respects the current loom width and retains solved status through clearing', () => {
+  const s = M.start.swatch(),
+    keys = {};
+  s.logs[0] = [1, 8, 15, 23, 29];
+  cabinet(A.get('swatch'), s, keys);
+  assert.deepEqual(s.logs[0], [1, 8, 15]);
+  for (const k of '212143') keys[k]();
+  keys.r();
+  assert.equal(s.won[0], 1);
+  s.logs[0] = [90];
+  assert.ok(!M.valid('swatch', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

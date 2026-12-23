@@ -2596,6 +2596,17 @@
     '#6ee9ff',
     'clockrace',
   ]);
+  rows.push([
+    'swatch',
+    'Swatch Detective',
+    'Puzzle',
+    'Restore fourteen faded swatches. Match each surviving stitch by working out the loom settings along two edges.',
+    'swatches',
+    10,
+    'Master Weaver',
+    '#ffcf6b',
+    'swatch',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

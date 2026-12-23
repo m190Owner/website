@@ -4412,6 +4412,22 @@ function cover(canvas, id, color) {
     dot(62, 68, 7, blue);
     return;
   }
+  if (id === 'swatch') {
+    for (let x = 0; x < 9; x++)
+      for (let y = 0; y < 5; y++) {
+        let a = 24 + x * 21,
+          b = 10 + y * 20,
+          c = (x + y * 2) % 4 < 2;
+        r(a, b, 18, 18, c ? gold : blue);
+        if (c) r(a + 7, b, 3, 18, white);
+        else r(a, b + 7, 18, 3, white);
+      }
+    dot(177, 75, 27, white);
+    dot(177, 75, 21, dark);
+    line(195, 94, 214, 112, gold, 9);
+    txt('?', 177, 83, 26, white);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
