@@ -12632,6 +12632,143 @@ test('ribbon validation and replay handle corrupt or truncated print jobs', () =
   assert.equal(M.valid('ribbon', s), false);
   assert.equal(G.solve(['COAT', 'HAT']), null);
 });
+test('tidemail every stamp is uniquely determined by line deductions without guessing', () => {
+  const T = require('../arcade/packs/tidemail.js');
+  assert.equal(new Set(T.stamps.map((f) => f.cells.join(''))).size, 20);
+  for (const f of T.stamps) {
+    assert.ok(f.art.every((row) => row.length === f.n));
+    const grid = Array(f.n ** 2).fill(0);
+    while (grid.includes(0)) {
+      const before = grid.slice();
+      for (const [i, line] of f.lines.entries()) {
+        const possibilities = [];
+        for (let mask = 0; mask < 1 << f.n; mask++) {
+          const candidate = line.map((_, j) => (mask & (1 << j) ? 1 : 2));
+          if (line.some((k, j) => grid[k] && grid[k] !== candidate[j])) continue;
+          const groups = candidate.join('').match(/1+/g) || [];
+          if (groups.map((g) => g.length).join() === f.clues[i].join()) possibilities.push(candidate);
+        }
+        assert.ok(possibilities.length);
+        line.forEach((k, j) => {
+          if (possibilities.every((row) => row[j] === possibilities[0][j]))
+            grid[k] = possibilities[0][j];
+        });
+      }
+      assert.notDeepEqual(grid, before, f.name);
+    }
+    assert.deepEqual(grid, f.cells);
+    assert.equal(T.solved(f, grid), true);
+  }
+});
+test('tidemail draw all twenty stamps, restore mid-picture and browse the complete album', () => {
+  const T = require('../arcade/packs/tidemail.js'),
+    keys = {},
+    surfaces = [];
+  let s = M.start.tidemail(),
+    click = cabinet(A.get('tidemail'), s, keys, [], surfaces);
+  for (const [i, f] of T.stamps.entries()) {
+    const at = (x, y) => [146 + ((x + 0.5) * 450) / f.n, 146 + ((y + 0.5) * 450) / f.n];
+    for (const [y, row] of f.art.entries()) {
+      if (y === 2) {
+        s = JSON.parse(JSON.stringify(s));
+        click = cabinet(A.get('tidemail'), s, keys, [], surfaces);
+      }
+      for (const run of row.matchAll(/[^.]+/g)) {
+        const c = surfaces.at(-1);
+        c.onpointerdown(at(run.index, y));
+        c.onpointerup(at(run.index + run[0].length - 1, y));
+      }
+    }
+    assert.equal(s.stars[i], 3, f.name);
+    assert.ok(s.books[i].length <= 12);
+    assert.equal(s.grids[i], f.cells.join('').replaceAll('2', '0'));
+    keys.n();
+  }
+  assert.equal(s.page, 0);
+  click('Album');
+  surfaces.at(-1).onpointerdown([560, 530]);
+  assert.equal(s.page, 19);
+  click('Retry');
+  keys.h();
+  assert.equal(s.help[19], 1);
+  assert.equal(s.stars[19], 3);
+});
+test('tidemail cancels strokes, locks the drag axis and saves history across visits', () => {
+  const keys = {},
+    surfaces = [],
+    s = M.start.tidemail(),
+    click = cabinet(A.get('tidemail'), s, keys, [], surfaces);
+  const c = surfaces[0];
+  c.onpointerdown([40, 70]);
+  c.onpointerdown([180, 190]);
+  c.onpointermove([555, 291]);
+  c.onpointercancel([555, 291]);
+  assert.equal(s.grids[0], '');
+  c.onpointerdown([555, 291]);
+  c.onpointerup([180, 190]);
+  assert.equal(s.grids[0], '0000011111000000000000000');
+  keys.n();
+  keys.j();
+  click('Undo');
+  assert.equal(s.grids[0], '0'.repeat(25));
+  click('Redo');
+  assert.equal(s.grids[0].slice(5, 10), '11111');
+  keys.u();
+  keys.x();
+  keys.ArrowRight();
+  keys.z();
+  keys.y();
+  assert.equal(s.grids[0].slice(0, 2), '21');
+  keys.e();
+  assert.equal(s.grids[0].slice(0, 2), '20');
+});
+test('tidemail hints explain forced moves and preserve a better album rating', () => {
+  const T = require('../arcade/packs/tidemail.js'),
+    s = M.start.tidemail(),
+    keys = {},
+    surfaces = [];
+  const click = cabinet(A.get('tidemail'), s, keys, [], surfaces),
+    f = T.stamps[0];
+  keys.z();
+  keys.h();
+  keys.h();
+  assert.equal(s.help[0], 1);
+  keys.e();
+  const g = Array(25).fill(0);
+  while (!T.solved(f, g)) {
+    const t = T.tip(f, g, T.inspect(f, g));
+    assert.ok(t && !g[t.cell]);
+    keys.h();
+    if (f.cells[t.cell] === 1) keys.z();
+    else keys.x();
+    g[t.cell] = f.cells[t.cell];
+  }
+  assert.equal(s.stars[0], 1);
+  click('Retry');
+  for (const [i, v] of f.cells.entries()) {
+    if (v === 1) keys.z();
+    keys.ArrowRight();
+    if (i % 5 === 4) keys.ArrowDown();
+  }
+  assert.equal(s.stars[0], 3);
+  keys.u();
+  keys.h();
+  keys.y();
+  assert.equal(s.stars[0], 3);
+});
+test('tidemail rejects damaged grids, misplaced histories and invalid help counts', () => {
+  const s = M.start.tidemail();
+  for (const v of ['0', '1'.repeat(81), 'X'.repeat(25), 11, null]) {
+    s.grids[0] = v;
+    assert.equal(M.valid('tidemail', s), false);
+  }
+  s.grids[0] = '';
+  s.books[5] = ['1'.repeat(25)];
+  assert.equal(M.valid('tidemail', s), false);
+  s.books[5] = [];
+  s.help[18] = 3;
+  assert.equal(M.valid('tidemail', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

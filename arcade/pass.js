@@ -2178,6 +2178,17 @@
     '#ffbf92',
     'ribbon',
   ]);
+  rows.push([
+    'tidemail',
+    'Tide Mail',
+    'Puzzle',
+    'Read the numbers along each shore. Paint the hidden sea creatures and collect twenty full-color stamps.',
+    'stars',
+    45,
+    'Ocean Postmaster',
+    '#80f3d6',
+    'tidemail',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

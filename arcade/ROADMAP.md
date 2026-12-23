@@ -166,6 +166,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 195 | Balloon Atlas. Twelve balloon mail routes with five wind bands, changing forecasts, full crossing checks, flight previews and shortest-route playback. |
 | 196 | Over the Bar. Ten pole vault meets with wind, three pole lengths, real-time and precision controls, best jump review and landing scores. Backup transfers cover games 192–196. |
 | 197 | Ribbon Type. Eighteen double-ended word chains with optimal printing proofs, contextual hints and best prints. |
+| 198 | Tide Mail. Twenty hand-drawn sea stamps with line deduction, drag painting, guided hints, undo history and a collectible album. |
 
 ## First 35 concepts
 

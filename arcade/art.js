@@ -3745,6 +3745,26 @@ function cover(canvas, id, color) {
       });
     return;
   }
+  if (id === 'tidemail') {
+    r(66, 5, 112, 110, white);
+    r(72, 10, 100, 100, dark);
+    for (let j = 0; j < 8; j++) {
+      dot(66, 11 + j * 14, 3, dark);
+      dot(178, 11 + j * 14, 3, dark);
+    }
+    sprite(
+      ['  xxxx  ', ' x    x ', ' x.xx.x ', ' xoxxox ', '  xxxx  ', 'xxx  xxx', 'x xxxx x', ' x xx x '],
+      82,
+      20,
+      10,
+      pink,
+    );
+    for (let j = 0; j < 3; j++) {
+      txt([4, 6, 2][j], 42, 40 + 26 * j, 18, white);
+      line(163, 74 + j * 8, 220, 64 + j * 8, blue, 3);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

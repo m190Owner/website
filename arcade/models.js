@@ -2,6 +2,13 @@
 (function (root) {
   const games = {};
   const start = {
+    tidemail: () => ({
+      page: 0,
+      grids: Array(20).fill(''),
+      books: Array.from({ length: 20 }, () => []),
+      stars: Array(20).fill(0),
+      help: Array(20).fill(0),
+    }),
     ribbon: () => ({
       page: 0,
       logs: Array.from({ length: 18 }, () => []),
@@ -3359,6 +3366,26 @@
                 );
               }),
           )
+        );
+      case 'tidemail':
+        return (
+          int(s.page, 19) &&
+          list(s.stars, 20, 3) &&
+          list(s.help, 20, 2) &&
+          Array.isArray(s.grids) &&
+          s.grids.length === 20 &&
+          Array.isArray(s.books) &&
+          s.books.length === 20 &&
+          s.books.every((row, i) => {
+            const size = (5 + Math.floor(i / 4)) ** 2,
+              ok = (str) => typeof str === 'string' && str.length === size && /^[012]+$/.test(str);
+            return (
+              (s.grids[i] === '' || ok(s.grids[i])) &&
+              Array.isArray(row) &&
+              row.length <= 12 &&
+              row.every(ok)
+            );
+          })
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
