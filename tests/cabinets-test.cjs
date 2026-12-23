@@ -13040,6 +13040,120 @@ test('showfloor pointer choices, forecast, undo and save validation', () => {
   s.logs[0] = [1, 2, 3, 4, 5];
   assert.equal(M.valid('showfloor', s), false);
 });
+test('almanac attracts all sixteen butterflies through controls, including delayed visits and garden restores', (t) => {
+  let now = 500000;
+  t.mock.method(Date, 'now', () => now);
+  const T = require('../arcade/packs/almanac.js'),
+    routes = [
+      [0, 1],
+      [1, 2],
+      [2, 5],
+      [5, 8],
+      [6, 3, 4],
+      [4, 1, 2],
+      [8, 5, 4, 7],
+      [0, 3, 6, 7],
+      [4, 3, 0, 1, 2],
+      [8, 7, 4, 5, 2],
+      [3, 0, 1, 4, 7, 8],
+      [1, 2, 5, 8, 7, 4],
+      [2, 5, 4, 1, 0, 3, 6],
+      [3, 0, 1, 2, 5, 8, 7, 4],
+      [5, 8, 7, 6, 3, 4, 1, 0],
+      [6, 7, 8, 5, 2, 1, 4, 3, 0],
+    ],
+    keys = {};
+  let s = M.start.almanac();
+  cabinet(A.get('almanac'), s, keys);
+  for (const [j, b] of T.butterflies.entries()) {
+    for (const [k, i] of routes[j].entries()) {
+      keys[i + 1]();
+      keys[b.pattern[k].toLowerCase()]();
+    }
+    assert.equal(T.trail(s, b, false).length, b.pattern.length);
+    now += 6 * 60 * 1000;
+    s = JSON.parse(JSON.stringify(s));
+    cabinet(A.get('almanac'), s, keys);
+    assert.equal(s.visits[j], b.need, b.name);
+    assert.ok(M.valid('almanac', s));
+    keys.n();
+  }
+  assert.equal(T.count(s), 16);
+});
+test('almanac dawn tutorial, swap, field notes and saved upgrades', (t) => {
+  let now = 45000;
+  t.mock.method(Date, 'now', () => now);
+  const s = M.start.almanac(),
+    keys = {},
+    frames = [],
+    surfaces = [];
+  const click = cabinet(A.get('almanac'), s, keys, frames, surfaces);
+  keys.w();
+  keys.w();
+  assert.equal(s.age[1], 12);
+  assert.equal(s.drops, 7);
+  now += 5000;
+  frames[0](0.1);
+  assert.equal(s.visits[0], 1);
+  assert.equal(s.pollen, 2);
+  now += 240000;
+  click('Album');
+  surfaces[0].onpointerdown([320, 40]);
+  assert.equal(s.page, 1);
+  click('Glass 1 · 20');
+  assert.equal(s.glass, 1);
+  click('Turn sky · 6');
+  assert.equal(s.tick, 6);
+  keys[3]();
+  keys.d();
+  keys.s();
+  keys[2]();
+  assert.equal(s.age[1], 0);
+  assert.equal(s.beds[1], 2);
+  assert.equal(s.age[2], 12);
+  assert.equal(s.beds[2], 0);
+});
+test('almanac preserves partial ticks, refuses clock rollback and caps offline time', () => {
+  const T = require('../arcade/packs/almanac.js'),
+    s = M.start.almanac(),
+    base = s.last;
+  assert.equal(T.settle(s, base - 2000), 0);
+  assert.equal(T.settle(s, base + 4999), 0);
+  assert.equal(T.settle(s, base + 5999), 1);
+  assert.equal(s.last, base + 5000);
+  assert.equal(T.settle(s, base + 1000 * 3600 * 20 + 333), 8640);
+  assert.equal(s.last, base + 1000 * 3600 * 20);
+  assert.equal(T.settle(s, s.last + 333), 0);
+  assert.ok(M.valid('almanac', s));
+  assert.equal(T.upgrade(s), true);
+  assert.equal(T.upgrade(s), true);
+  assert.equal(T.upgrade(s), true);
+  assert.equal(T.upgrade(s), false);
+});
+test('almanac rejects diagonals, revisits, immature trails, impossible ages and overspending', () => {
+  const T = require('../arcade/packs/almanac.js'),
+    s = M.start.almanac();
+  s.age.fill(12);
+  s.beds.fill(0);
+  for (const [end, pattern] of [
+    [4, 'PP'],
+    [0, 'PPP'],
+    [1, 'PPP'],
+  ])
+    assert.ok(T.trail(s, { start: 0, end, pattern }).length < pattern.length);
+  s.age[1] = 11;
+  assert.equal(T.trail(s, T.butterflies[0]).length, 1);
+  assert.equal(T.plant(s, 1, 0), false);
+  assert.equal(s.age[1], 11);
+  s.page = 1;
+  assert.equal(T.ring(s), false);
+  assert.equal(T.upgrade(s), false);
+  s.age[0] = 13;
+  assert.equal(M.valid('almanac', s), false);
+  s.age[0] = 0;
+  s.visits[0] = 2;
+  assert.equal(M.valid('almanac', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

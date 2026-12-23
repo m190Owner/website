@@ -3797,6 +3797,26 @@ function cover(canvas, id, color) {
     txt('★ 200 ★', 120, 25, 24, gold);
     return;
   }
+  if (id === 'almanac') {
+    for (let j = 0; j < 10; j++) {
+      const x = 9 + j * 25,
+        y = 88 + ((j * 7) % 19);
+      r(x, y, 3, 34, dark);
+      dot(x, y, 9, [lime, gold, pink][j % 3]);
+      dot(x, y, 3, white);
+    }
+    for (let dir of [-1, 1]) {
+      dot(120 + dir * 25, 62, 21, gold);
+      dot(120 + dir * 30, 35, 28, pink);
+      dot(120 + dir * 38, 31, 14, dark);
+      dot(120 + dir * 38, 31, 7, blue);
+      dot(120 + dir * 24, 64, 7, dark);
+      line(120, 36, 120 + dir * 11, 13, white, 2);
+    }
+    r(116, 29, 9, 42, dark);
+    dot(120, 30, 7, dark);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

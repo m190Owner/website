@@ -2211,6 +2211,17 @@
     '#ffda81',
     'showfloor',
   ]);
+  rows.push([
+    'almanac',
+    'The Butterfly Almanac',
+    'Idle',
+    'Tend nine pots from sunrise to moonrise. Grow trails for sixteen butterflies and collect pollen while away.',
+    'species',
+    16,
+    'Keeper of Wings',
+    '#aaf2b3',
+    'almanac',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

@@ -169,6 +169,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 198 | Tide Mail. Twenty hand-drawn sea stamps with line deduction, drag painting, guided hints, undo history and a collectible album. |
 | 199 | Neon Quartet. Ten original synth tracks with four playable pads, demonstrations, tempo practice, timing feedback and separate full-speed records. |
 | 200 | The 200 Club. Book all 197 non-secret titles from the first 199 games and three returning favorites across ten four-night venues. Forecast guests, inspect seating and replay the highest earning nights. Backup transfers cover games 196–200. |
+| 201 | The Butterfly Almanac. Sixteen flower trails, movable growing pots, a four-phase sky, greenhouse upgrades and up to twelve hours of offline visits. |
 
 ## First 35 concepts
 

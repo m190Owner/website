@@ -2,6 +2,17 @@
 (function (root) {
   const games = {};
   const start = {
+    almanac: () => ({
+      last: Date.now(),
+      tick: 0,
+      glass: 0,
+      pollen: 0,
+      drops: 9,
+      page: 0,
+      beds: [0, 0, 3, 2, 3, 0, 0, 3, 2],
+      age: [12, 4, 0, 0, 0, 0, 0, 0, 0],
+      visits: Array(16).fill(0),
+    }),
     showfloor: () => ({
       page: 0,
       orders: Array(10).fill(0),
@@ -3417,6 +3428,18 @@
                   r.every((n) => int(n, 79)),
               ),
           )
+        );
+      case 'almanac':
+        return (
+          int(s.tick, 23) &&
+          int(s.glass, 3) &&
+          int(s.pollen, 9999) &&
+          int(s.drops, 9) &&
+          int(s.page, 15) &&
+          list(s.beds, 9, 3) &&
+          list(s.age, 9, 12) &&
+          list(s.visits, 16, 14) &&
+          s.visits.every((v, i) => v <= [1, 2, 2, 2, 3, 3, 4, 4, 5, 5, 6, 7, 8, 9, 11, 14][i])
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
