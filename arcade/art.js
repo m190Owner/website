@@ -4660,6 +4660,26 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'hatpass') {
+    r(0, 0, 240, 120, dark);
+    for (let i = 0; i < 12; i++) {
+      r(i * 20, 0, 19, 84, i % 2 ? '#842a52' : '#652055');
+      dot(8 + i * 20, 8, 3, gold);
+    }
+    r(0, 81, 240, 4, gold);
+    for (let i = 0; i < 3; i++) {
+      const x = 44 + i * 76,
+        y = i === 1 ? 57 : 76;
+      r(x - 23, y - 37, 46, 34, dark);
+      r(x - 30, y - 4, 60, 7, dark);
+      r(x - 24, y - 14, 48, 8, [blue, pink, lime][i]);
+      r(x - 17, y - 33, 6, 15, '#4a3371');
+      r(x - 4, y - 14, 8, 8, gold);
+    }
+    dot(120, 89, 20, dark);
+    txt('★', 120, 100, 32, gold);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

@@ -2,6 +2,19 @@
 (function (root) {
   const games = {};
   const start = {
+    hatpass: () => ({
+      page: 0,
+      slow: false,
+      rounds: Array.from({ length: 12 }, (_, i) => ({
+        seed: (Date.now() + i * 7829) >>> 0,
+        index: 0,
+        help: 0,
+        picks: [],
+      })),
+      stars: Array(12).fill(0),
+      streak: 0,
+      record: 0,
+    }),
     tinparade: () => ({
       page: 0,
       motor: 0,
@@ -4411,6 +4424,30 @@
             (caps, i) =>
               list(s.stock[i], caps.length, 96) && caps.every((cap, j) => s.stock[i][j] <= cap),
           )
+        );
+      case 'hatpass':
+        return (
+          int(s.page, 11) &&
+          typeof s.slow === 'boolean' &&
+          list(s.stars, 12, 3) &&
+          int(s.streak) &&
+          int(s.record) &&
+          s.record >= s.streak &&
+          Array.isArray(s.rounds) &&
+          s.rounds.length === 12 &&
+          s.rounds.every((r, i) => {
+            const end = [3, 4, 5, 5, 5, 6, 5, 6, 7, 7, 8, 9][i];
+            return (
+              r &&
+              int(r.seed, 4294967295) &&
+              int(r.index, end) &&
+              int(r.help, 2) &&
+              Array.isArray(r.picks) &&
+              r.picks.length <= (r.index === end ? [1, 1, 1, 1, 1, 2, 1, 2, 2, 1, 2, 3][i] : 0) &&
+              new Set(r.picks).size === r.picks.length &&
+              r.picks.every((k) => int(k, i === 0 ? 2 : i < 7 ? 3 : 4))
+            );
+          })
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

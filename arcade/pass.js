@@ -2772,6 +2772,17 @@
     '#7aecc3',
     'tinparade',
   ]);
+  rows.push([
+    'hatpass',
+    'Hat Pass',
+    'Action',
+    'Follow hidden prizes through swaps, feints and secret handoffs. Find the right hats in order across twelve carnival acts.',
+    'stars',
+    27,
+    'Keeper of Secrets',
+    '#ff90b6',
+    'hatpass',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

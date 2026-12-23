@@ -17680,6 +17680,113 @@ test('tinparade hints work from any crew and an old medal survives retuning', ()
   s.stock[0][0] = 3;
   assert.ok(!M.valid('tinparade', s));
 });
+test('hatpass all twelve acts with a mid-shuffle reload and a reload between picks', () => {
+  const G = require('../arcade/packs/hatpass.js'),
+    keys = {},
+    frames = [],
+    pads = [];
+  let s = M.start.hatpass();
+  const restore = () => {
+    s = JSON.parse(JSON.stringify(s));
+    cabinet(A.get('hatpass'), s, keys, frames, pads);
+  };
+  restore();
+  for (const [i, f] of G.acts.entries()) {
+    const g = G.show(f, s.rounds[i].seed);
+    assert.equal((pads.at(-1)['aria-label'].match(/empty/g) || []).length, f.n - f.prizes);
+    keys.s();
+    keys['1']();
+    for (let j = 0; j < 30; j++) frames.at(-1)(0.05);
+    assert.equal(s.rounds[i].index, 1);
+    restore();
+    keys.p();
+    for (let j = 0; j < 240; j++) frames.at(-1)(0.05);
+    assert.equal(s.rounds[i].index, g.steps.length);
+    const solution = G.answer(g);
+    for (const [k, n] of solution.entries()) {
+      if (k) restore();
+      if (k % 2) keys[n + 1]();
+      else pads.at(-1).onpointerdown([400 + (n - (f.n - 1) / 2) * Math.min(202, 728 / f.n), 255]);
+    }
+    assert.equal(s.stars[i], 3);
+    assert.equal(s.streak, i + 1);
+    keys['1']();
+    keys.r();
+    assert.equal(s.streak, i + 1);
+    keys.n();
+  }
+  assert.equal(s.record, 12);
+});
+test('hatpass feints keep hats and prizes still, a pass leaves the hats, rotations carry the prizes', () => {
+  const G = require('../arcade/packs/hatpass.js');
+  const g = {
+    start: [0, 1, 2, 3],
+    steps: [
+      { kind: 'f', slots: [1, 0] },
+      { kind: 'p', slots: [2, 0] },
+      { kind: 'r', slots: [3, 0, 1] },
+      { kind: 's', slots: [1, 2] },
+    ],
+    ask: [0, 1, 2],
+  };
+  assert.deepEqual(G.state(g, 0), G.state(g, 1));
+  assert.deepEqual(G.state(g, 2), { hat: [0, 1, 2, 3], prize: [2, 1, 0, 3] });
+  assert.deepEqual(G.state(g, 3), { hat: [3, 0, 2, 1], prize: [3, 2, 0, 1] });
+  assert.deepEqual(G.answer(g), [1, 3, 2]);
+});
+test('hatpass slow motion, replay penalties, fresh shuffles and a broken streak', () => {
+  const G = require('../arcade/packs/hatpass.js'),
+    s = M.start.hatpass(),
+    k = {},
+    frames = [];
+  cabinet(A.get('hatpass'), s, k, frames);
+  function play() {
+    k.p();
+    for (let i = 0; i < 160; i++) frames[0](0.05);
+  }
+  k.m();
+  k.s();
+  for (let i = 0; i < 26; i++) frames[0](0.05);
+  const r = s.rounds[0];
+  assert.equal(r.index, 0);
+  k.m();
+  assert.equal(r.index, 0);
+  // Changing speed retains 650 ms of the 1150 ms move.
+  for (let i = 0; i < 10; i++) frames[0](0.05);
+  assert.equal(r.index, 1);
+  k.r();
+  play();
+  assert.equal(r.help, 1);
+  k[G.answer(G.show(G.acts[0], r.seed))[0] + 1]();
+  assert.equal(s.stars[0], 2);
+  k.d();
+  assert.notEqual(r.seed, s.rounds[0].seed);
+  play();
+  k[((G.answer(G.show(G.acts[0], s.rounds[0].seed))[0] + 1) % 3) + 1]();
+  assert.deepEqual([s.streak, s.record, s.stars[0]], [0, 1, 2]);
+});
+test('hatpass randomized shows keep one of each prize and reject duplicated picks', () => {
+  const G = require('../arcade/packs/hatpass.js'),
+    s = M.start.hatpass();
+  for (const f of G.acts) {
+    const outcomes = new Set();
+    for (let i = 0; i < 64; i++) {
+      const g = G.show(f, i),
+        a = G.answer(g);
+      assert.equal(new Set(a).size, f.count);
+      assert.ok(a.every((x) => x >= 0 && x < f.n));
+      outcomes.add(a.join());
+    }
+    assert.ok(outcomes.size >= f.n);
+  }
+  s.rounds[11].index = 9;
+  s.rounds[11].picks = [0, 0];
+  assert.ok(!M.valid('hatpass', s));
+  s.rounds[11].picks = [0, 2];
+  assert.ok(M.valid('hatpass', s));
+  s.rounds[11].index--;
+  assert.ok(!M.valid('hatpass', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();
