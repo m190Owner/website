@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 217);
+  assert.equal(A.games.length, 218);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -1440,6 +1440,57 @@ test('Arcade Pass restores linked beams, a partially built word, a moving wire a
   assert.equal(V.replay(V.pages[23], read('vanishing').logs[23]).built, 'S');
   assert.equal(H.replay(H.stages[11], read('highwire').logs[11]).angle, 7);
   assert.equal(T.solve(T.sites[11], T.replay(T.sites[11], read('tandem').logs[11])).value, 46);
+});
+test('Arcade Pass restores snow trails, a midair frog, pending bell changes and camped sled dogs', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['snowroll', 'wipers', 'belfry', 'mush'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  const S = require('../arcade/packs/snowroll.js'),
+    W = require('../arcade/packs/wipers.js'),
+    B = require('../arcade/packs/belfry.js'),
+    D = require('../arcade/packs/mush.js');
+  const route = Array.from('wwddwsddddwsaaaaaawwddddssddww', (k) => 'wdsa'.indexOf(k));
+  saves.snowroll.page = 13;
+  saves.snowroll.logs[13] = route.slice(0, 14);
+  saves.snowroll.best[0] = [1, 1, 1, 1, 1];
+  const f = W.trips[11],
+    r = W.start(f);
+  W.launch(f, r, 1);
+  for (let i = 0; i < 7; i++) W.tick(f, r);
+  saves.wipers.page = 11;
+  saves.wipers.runs[11] = r;
+  saves.wipers.slow = true;
+  saves.wipers.best[0] = 60;
+  saves.belfry.page = 11;
+  saves.belfry.logs[11] = [10, 21];
+  saves.belfry.pending[11] = 10;
+  saves.belfry.best[0] = [5, 18];
+  saves.mush.page = 11;
+  saves.mush.logs[11] = [1, 14, 6, 8, 13, 4, 16];
+  saves.mush.best[0] = [1, 6, 11, 12];
+  saves.mush.leads[11] = 3;
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, 3, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  assert.deepEqual(JSON.parse(dest.getItem(A.key)).installed, pass.installed);
+  assert.ok(S.replay(S.fields[13], [...read('snowroll').logs[13], ...route.slice(14)]).done);
+  const air = read('wipers').runs[11];
+  assert.equal(air.jump, 8);
+  for (let i = 0; i < 8; i++) W.tick(f, air);
+  assert.equal(air.pos, 32);
+  assert.equal(air.hit, false);
+  const tune = read('belfry');
+  assert.ok(B.replay(B.songs[11], [...tune.logs[11], tune.pending[11], 21, 10, 21]).done);
+  const team = read('mush');
+  assert.equal(D.medals(11, [...team.logs[11], team.leads[11] * 4, 2, 9, 7, 12, 11, 4, 2]), 3);
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),

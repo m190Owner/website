@@ -2,6 +2,13 @@
 (function (root) {
   const games = {};
   const start = {
+    mush: () => ({
+      page: 0,
+      leads: Array(12).fill(4),
+      rears: Array(12).fill(4),
+      logs: Array.from({ length: 12 }, () => []),
+      best: Array.from({ length: 12 }, () => []),
+    }),
     belfry: () => ({
       page: 0,
       mute: false,
@@ -3741,6 +3748,18 @@
               Array.isArray(rows) &&
               rows.length === 13 &&
               rows.every((r) => Array.isArray(r) && r.length <= 8 && r.every((n) => int(n, 31))),
+          )
+        );
+      case 'mush':
+        return (
+          int(s.page, 11) &&
+          list(s.leads, 12, 4) &&
+          list(s.rears, 12, 4) &&
+          [s.logs, s.best].every(
+            (rows) =>
+              Array.isArray(rows) &&
+              rows.length === 12 &&
+              rows.every((r) => Array.isArray(r) && r.length <= 15 && r.every((n) => int(n, 16))),
           )
         );
       case 'sand':

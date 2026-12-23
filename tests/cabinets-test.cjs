@@ -14762,6 +14762,91 @@ test('belfry studio plays a saved composition without awarding campaign stars', 
   s.pending[12] = 32;
   assert.ok(!M.valid('belfry', s));
 });
+test('mush completes all twelve races at proven gold pace with the keyboard', () => {
+  const G = require('../arcade/packs/mush.js'),
+    s = M.start.mush(),
+    keys = {},
+    paths = [
+      [1, 6, 11, 12],
+      [13, 6, 8, 3, 12],
+      [6, 8, 3, 13, 4],
+      [11, 12, 1, 6, 11, 12],
+      [1, 6, 8, 3, 9, 7, 12],
+      [13, 6, 8, 7, 3, 13, 2, 8],
+      [2, 13, 4, 2, 11, 13, 6, 12, 1],
+      [13, 8, 1, 7, 14, 9, 16, 12, 2, 9, 4],
+      [13, 1, 6, 11, 12, 3, 16, 6, 6, 11, 12, 1],
+      [3, 14, 9, 4, 16, 3, 14, 9, 4, 3, 14, 9, 4],
+      [6, 8, 3, 9, 7, 14, 16, 2, 7, 12, 1, 6, 11, 1],
+      [1, 14, 6, 8, 13, 4, 16, 12, 2, 9, 7, 12, 11, 4, 2],
+    ];
+  cabinet(A.get('mush'), s, keys);
+  for (const [i, path] of paths.entries()) {
+    const f = G.tracks[i];
+    assert.equal(G.solve(f).value, G.golds[i]);
+    for (const p of path) {
+      if (p === 16) keys.c();
+      else {
+        keys[1 + (p >> 2)]();
+        keys[1 + (p % 4)]();
+        keys.Enter();
+      }
+    }
+    assert.deepEqual(s.best[i], path);
+    assert.equal(G.medals(i, s.logs[i]), 3);
+    assert.equal(G.replay(f, path).total, G.golds[i]);
+    keys.n();
+  }
+});
+test('mush scores fresh teams and relay bonuses, rejects exhausted dogs and protects camp', () => {
+  const G = require('../arcade/packs/mush.js'),
+    f = G.tracks[0],
+    a = G.run(f, G.start(), 1);
+  assert.equal(a.total, 13);
+  assert.deepEqual(a.energy, [2, 3, 4, 4]);
+  const b = G.run(f, a, 6);
+  assert.equal(b.relay, 3);
+  assert.equal(b.steer, 5);
+  assert.equal(G.run(f, b, 4), null);
+  assert.equal(G.run(f, a, 16), null);
+  const camp = G.run(G.tracks[11], a, 16);
+  assert.equal(camp.total, 8);
+  assert.deepEqual(camp.energy, [3, 4, 4, 4]);
+  assert.equal(camp.wheel, -1);
+  assert.equal(G.run(G.tracks[11], camp, 16), null);
+  assert.equal(G.run(f, b, 5), null);
+});
+test('mush restores a half-picked pair and keeps a personal best separate from review', () => {
+  const s = M.start.mush(),
+    keys = {},
+    pads = [];
+  cabinet(A.get('mush'), s, keys, [], pads);
+  pads[0].onpointerdown([107, 301]);
+  const v = JSON.parse(JSON.stringify(s));
+  cabinet(A.get('mush'), v, keys);
+  for (const k of '2.23.34.41.') keys[k === '.' ? 'Enter' : k]();
+  assert.deepEqual(v.best[0], [1, 6, 11, 12]);
+  keys.r();
+  keys['3']();
+  keys.ArrowRight();
+  keys.v();
+  keys.ArrowRight();
+  keys.u();
+  keys.v();
+  assert.equal(v.leads[0], 2);
+  assert.deepEqual(v.logs[0], []);
+  assert.deepEqual(v.best[0], [1, 6, 11, 12]);
+});
+test('mush ignores illegal pairs and validates the whole team roster', () => {
+  const s = M.start.mush();
+  s.logs[0] = [1, 5, 11, 12];
+  s.best[0] = [1, 5, 11, 12];
+  cabinet(A.get('mush'), s);
+  assert.deepEqual(s.logs[0], [1]);
+  assert.deepEqual(s.best[0], []);
+  s.rears[0] = 5;
+  assert.ok(!M.valid('mush', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

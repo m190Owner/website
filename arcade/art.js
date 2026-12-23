@@ -4127,6 +4127,27 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'mush') {
+    r(0, 87, 240, 33, '#a8daed');
+    for (let i = 0; i < 2; i++) {
+      const x = 65 + 110 * i,
+        y = 59,
+        coat = i ? '#be734e' : '#657591';
+      for (const d of [-1, 1]) {
+        r(x + d * 27 - 10, y - 42, 20, 41, coat);
+        r(x + d * 27 - 5, y - 35, 10, 16, pink);
+      }
+      dot(x, y, 39, coat);
+      for (const d of [-1, 1]) {
+        dot(x + 15 * d, y + 8, 20, white);
+        dot(x + 15 * d, y, 6, dark);
+      }
+      dot(x, y + 10, 9, dark);
+      r(x - 28, y + 33, 56, 10, i ? lime : blue);
+      dot(x, y + 42, 7, gold);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

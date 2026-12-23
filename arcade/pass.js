@@ -2398,6 +2398,17 @@
     '#ffce6d',
     'belfry',
   ]);
+  rows.push([
+    'mush',
+    'Aurora Relay',
+    'Strategy',
+    'Manage a four-dog sled team across twelve races. Match terrain, promote your wheel dog and time your camp stop.',
+    'stars',
+    29,
+    'Trail Captain',
+    '#7be2b2',
+    'mush',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
