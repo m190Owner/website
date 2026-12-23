@@ -2365,6 +2365,17 @@
     '#85e5df',
     'tandem',
   ]);
+  rows.push([
+    'snowroll',
+    'Snowbound',
+    'Puzzle',
+    'Roll over fresh snow, freeze ponds and squeeze through narrow gates. Reach fourteen flags at the exact size.',
+    'stars',
+    33,
+    'Snow Roller',
+    '#8de9ff',
+    'snowroll',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

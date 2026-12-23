@@ -2,6 +2,11 @@
 (function (root) {
   const games = {};
   const start = {
+    snowroll: () => ({
+      page: 0,
+      logs: Array.from({ length: 14 }, () => []),
+      best: Array.from({ length: 14 }, () => []),
+    }),
     tandem: () => ({
       page: 0,
       logs: Array.from({ length: 12 }, () => []),
@@ -3687,6 +3692,16 @@
               Array.isArray(rows) &&
               rows.length === 12 &&
               rows.every((r) => Array.isArray(r) && r.length <= 57 && r.every((n) => int(n, 10))),
+          )
+        );
+      case 'snowroll':
+        return (
+          int(s.page, 13) &&
+          [s.logs, s.best].every(
+            (rows) =>
+              Array.isArray(rows) &&
+              rows.length === 14 &&
+              rows.every((r) => Array.isArray(r) && r.length <= 80 && r.every((n) => int(n, 3))),
           )
         );
       case 'sand':

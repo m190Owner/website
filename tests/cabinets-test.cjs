@@ -14499,6 +14499,91 @@ test('tandem touch controls, plan and validation handle interrupted journeys', (
   s.logs[0] = [11];
   assert.equal(M.valid('tandem', s), false);
 });
+test('snowroll solves every trail at par through keyboard controls and resumes mid-roll', () => {
+  const G = require('../arcade/packs/snowroll.js'),
+    keys = {},
+    wins = [
+      'ddddd',
+      'dwdddd',
+      'ddssadddwd',
+      'dddswdddsssad',
+      'ssddaawwdddsdd',
+      'sssddwdddaawsddww',
+      'wwdassdddwsdddwwww',
+      'ddaasssdsddwwdddww',
+      'dddddwsdaaaaaawwddwwaa',
+      'ddssssdawwwddwdasswwdd',
+      'sssddaawwwdsddwdddssswww',
+      'wwwwdassddsdsdawawwdwddd',
+      'sswwdddsssdsawwwdassdsddwwww',
+      'wwddwsddddwsaaaaaawwddddssddww',
+    ];
+  let s = M.start.snowroll();
+  cabinet(A.get('snowroll'), s, keys);
+  for (const [i, path] of wins.entries()) {
+    const f = G.fields[i];
+    assert.equal(G.solve(f).length, f.par);
+    for (let j = 0; j < path.length; j++) {
+      keys[path[j]]();
+      if (j === 3) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('snowroll'), s, keys);
+      }
+    }
+    assert.deepEqual(
+      s.best[i],
+      Array.from(path, (k) => 'wdsa'.indexOf(k)),
+    );
+    assert.equal(G.stars(f, s.best[i]), 3);
+    keys.n();
+  }
+  assert.equal(s.page, 0);
+});
+test('snowroll refreezing is free but the same snow cannot be harvested twice', () => {
+  const { field, replay, step } = require('../arcade/packs/snowroll.js'),
+    f = field(['test', ['S**2|F'], 1, 5]);
+  assert.equal(replay(f, [1, 3, 1]).mass, 2);
+  const a = replay(f, [1, 1, 1, 3, 1, 1]);
+  assert.equal(a.mass, 1);
+  assert.equal(step(f, { ...a, pos: 3, mass: 3 }, 1), null);
+  assert.equal(step(f, { ...a, pos: 2, mass: 2, used: 0 }, 1), null);
+  assert.equal(step(f, a, 1).done, true);
+});
+test('snowroll taps, hints and best roll review keep the active trail intact', () => {
+  const s = M.start.snowroll(),
+    keys = {},
+    surfaces = [];
+  cabinet(A.get('snowroll'), s, keys, [], surfaces);
+  for (let i = 0; i < 5; i++) {
+    keys.h();
+    surfaces[0].onpointerdown([790, 346]);
+  }
+  assert.equal(s.best[0].length, 5);
+  keys.u();
+  keys.v();
+  keys.ArrowRight();
+  keys.ArrowLeft();
+  keys.r();
+  keys.d();
+  assert.equal(s.logs[0].length, 4);
+  keys.v();
+  keys.r();
+  surfaces[0].onpointerdown([460, 233]);
+  assert.deepEqual(s.logs[0], [1]);
+  assert.equal(s.best[0].length, 5);
+});
+test('snowroll checks save bounds and discards impossible finishes', () => {
+  const s = M.start.snowroll();
+  s.logs[0] = [1, 0, 2];
+  s.best[0] = [0];
+  cabinet(A.get('snowroll'), s);
+  assert.deepEqual(s.logs[0], [1]);
+  assert.deepEqual(s.best[0], []);
+  s.logs[0] = [4];
+  assert.ok(!M.valid('snowroll', s));
+  s.logs[0] = Array(81).fill(0);
+  assert.ok(!M.valid('snowroll', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

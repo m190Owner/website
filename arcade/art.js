@@ -4074,6 +4074,25 @@ function cover(canvas, id, color) {
     r(48, 93, 10, 10, white);
     return;
   }
+  if (id === 'snowroll') {
+    r(0, 80, 240, 40, '#648bbb');
+    for (let i = 0; i < 5; i++) {
+      const x = 16 + 48 * i;
+      r(x - 3, 61, 6, 24, dark);
+      for (let j = 0; j < 3; j++) {
+        r(x - 16 + 4 * j, 50 - 12 * j, 32 - 8 * j, 13, j === 2 ? white : '#318278');
+      }
+    }
+    r(112, 88, 80, 28, blue);
+    for (let i = 0; i < 5; i++) r(120 + 14 * i, 96 + (i % 2) * 8, 9, 3, white);
+    dot(78, 63, 34, dark);
+    dot(78, 62, 31, white);
+    dot(90, 51, 6, blue);
+    txt('3', 76, 65, 24, dark);
+    r(205, 23, 4, 68, gold);
+    r(209, 23, 26, 18, pink);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
