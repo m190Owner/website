@@ -15526,6 +15526,83 @@ test('northend rejects corrupt channel codes and trims impossible transcripts', 
   s.logs[0] = [2];
   assert.ok(!M.valid('northend', s));
 });
+test('clothpull lands every setting on all coasters with saved momentum after the second tug', () => {
+  const G = require('../arcade/packs/clothpull.js'),
+    keys = {},
+    paths = [
+      '4444',
+      '214334',
+      '334412',
+      '214344',
+      '311443',
+      '1421434',
+      '13212244',
+      '24113214',
+      '24111434',
+      '14231414',
+      '213131244',
+      '34211313',
+    ];
+  let s = M.start.clothpull();
+  cabinet(A.get('clothpull'), s, keys);
+  for (const [i, path] of paths.entries()) {
+    const f = G.settings[i];
+    for (const [j, k] of [...path].entries()) {
+      keys[k]();
+      keys.Enter();
+      if (j === 1) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('clothpull'), s, keys);
+      }
+    }
+    const r = G.replay(f, s.best[i]);
+    assert.equal(G.grade(f, r), 3, f.name);
+    assert.ok(r.plates.every((p) => p.v === 0));
+    assert.ok(r.edge >= 24);
+    keys.n();
+  }
+});
+test('clothpull on bare wood slows independently of cloth speed and an overrun spills', () => {
+  const G = require('../arcade/packs/clothpull.js'),
+    f = G.settings[11];
+  const a = G.replay(f, [2, 3, 1, 0]);
+  assert.equal(a.plates[2].v, 1);
+  assert.equal(a.plates[0].v, 0);
+  assert.equal(G.tug(f, a, 3).plates[0].x, a.plates[0].x);
+  const b = G.replay(f, Array(24).fill(0));
+  assert.ok(b.fail);
+  assert.equal(G.tug(f, b, 0), null);
+  assert.equal(G.grade(f, b), 0);
+});
+test('clothpull tapping, undo, previews and a complete replay preserve the active pull', () => {
+  const s = M.start.clothpull(),
+    keys = {},
+    pads = [],
+    frames = [];
+  cabinet(A.get('clothpull'), s, keys, frames, pads);
+  pads[0].onpointerdown([719, 420]);
+  for (let i = 0; i < 4; i++) pads[0].onpointerdown([410, 200]);
+  assert.deepEqual(s.best[0], [3, 3, 3, 3]);
+  keys.u();
+  keys.g();
+  keys.v();
+  for (let i = 0; i < 80; i++) frames[0](0.05);
+  keys.Enter();
+  keys.r();
+  keys.v();
+  assert.deepEqual(s.logs[0], [3, 3, 3]);
+  assert.equal(s.guide, false);
+});
+test('clothpull trims post-finish tugs and rejects out-of-range speeds', () => {
+  const s = M.start.clothpull();
+  s.logs[0] = [3, 3, 3, 3, 1];
+  s.best[1] = [0];
+  cabinet(A.get('clothpull'), s);
+  assert.equal(s.logs[0].length, 4);
+  assert.equal(s.best[1].length, 0);
+  s.logs[1] = [4];
+  assert.ok(!M.valid('clothpull', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

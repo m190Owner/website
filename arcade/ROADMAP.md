@@ -195,6 +195,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 224 | Pogo District. Twelve skyline courses with momentum, ice, springs, live play and recorded jumps. |
 | 225 | Crossgrain. Twelve board-cutting duels, escalating opponents, one-use nail cuts and independent local matches. |
 | 226 | North End Radio. Fifteen interleaved calls, a winter train mystery and three replayable endings. |
+| 227 | The Tablecloth Trick. Twelve friction challenges with landing previews, multi-speed pulls and saved best performances. |
 
 ## First 35 concepts
 

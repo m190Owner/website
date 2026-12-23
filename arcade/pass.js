@@ -2497,6 +2497,17 @@
     '#ff9c95',
     'northend',
   ]);
+  rows.push([
+    'clothpull',
+    'The Tablecloth Trick',
+    'Sim',
+    'Whisk the cloth out from under the dishes. Balance grip and momentum to land every cup and plate on a coaster.',
+    'stars',
+    28,
+    'Sleight of Hand',
+    '#ffcd64',
+    'clothpull',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

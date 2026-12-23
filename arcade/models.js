@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    clothpull: () => ({
+      page: 0,
+      logs: Array.from({ length: 12 }, () => []),
+      best: Array.from({ length: 12 }, () => []),
+      guide: true,
+    }),
     northend: () => ({
       page: 0,
       logs: Array.from({ length: 15 }, () => []),
@@ -3909,6 +3915,17 @@
           Array.isArray(s.logs) &&
           s.logs.length === 15 &&
           s.logs.every((r) => Array.isArray(r) && r.length <= 12 && r.every((n) => int(n, 1)))
+        );
+      case 'clothpull':
+        return (
+          int(s.page, 11) &&
+          [s.logs, s.best].every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length === 12 &&
+              a.every((r) => Array.isArray(r) && r.length <= 24 && r.every((i) => int(i, 3))),
+          ) &&
+          typeof s.guide === 'boolean'
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

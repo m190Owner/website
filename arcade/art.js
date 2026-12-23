@@ -4273,6 +4273,23 @@ function cover(canvas, id, color) {
     txt('NORTH END', 66, 33, 16, white);
     return;
   }
+  if (id === 'clothpull') {
+    r(4, 12, 232, 94, '#804328');
+    r(88, 12, 148, 94, '#377898');
+    for (let x = 88; x < 236; x += 22) r(x, 12, 7, 94, '#68a0bb');
+    for (let y = 12; y < 106; y += 22) r(88, y, 148, 6, '#88b1c777');
+    for (let x of [66, 162]) {
+      dot(x, 59, 37, dark);
+      dot(x, 59, 33, white);
+      dot(x, 59, 28, blue);
+      dot(x, 59, 24, white);
+    }
+    dot(83, 59, 9, dark);
+    dot(66, 59, 20, dark);
+    dot(66, 59, 16, '#9e5837');
+    for (let j = 0; j < 3; j++) dot(151 + 11 * j, 55 + (j % 2) * 11, 9, pink);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
