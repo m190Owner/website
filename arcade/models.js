@@ -2,6 +2,11 @@
 (function (root) {
   const games = {};
   const start = {
+    crosskeep: () => ({
+      page: 0,
+      logs: Array.from({ length: 16 }, () => []),
+      best: Array.from({ length: 16 }, () => []),
+    }),
     almanac: () => ({
       last: Date.now(),
       tick: 0,
@@ -3440,6 +3445,16 @@
           list(s.age, 9, 12) &&
           list(s.visits, 16, 14) &&
           s.visits.every((v, i) => v <= [1, 2, 2, 2, 3, 3, 4, 4, 5, 5, 6, 7, 8, 9, 11, 14][i])
+        );
+      case 'crosskeep':
+        return (
+          int(s.page, 15) &&
+          [s.logs, s.best].every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length === 16 &&
+              a.every((r) => Array.isArray(r) && r.length <= 60 && r.every((n) => int(n, 4))),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

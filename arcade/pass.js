@@ -2222,6 +2222,17 @@
     '#aaf2b3',
     'almanac',
   ]);
+  rows.push([
+    'crosskeep',
+    'Crossfire Keep',
+    'Strategy',
+    'Bait castle cannons into firing at each other. Dodge the locked volleys and save a single reflection for the right moment.',
+    'stars',
+    36,
+    'Mirror Knight',
+    '#8cf4ce',
+    'crosskeep',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

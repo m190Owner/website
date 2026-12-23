@@ -13154,6 +13154,113 @@ test('almanac rejects diagonals, revisits, immature trails, impossible ages and 
   s.visits[0] = 2;
   assert.equal(M.valid('almanac', s), false);
 });
+test('crosskeep shortest paths clear all sixteen keeps with reloads and replay controls', () => {
+  const T = require('../arcade/packs/crosskeep.js'),
+    routes = [
+      '10000',
+      '40000',
+      '3330004',
+      '00022331',
+      '4003331',
+      '22033402',
+      '21001130004',
+      '4000023320',
+      '411122202331',
+      '0024322233120',
+      '2433100331002',
+      '41122220233302',
+      '1300223342221102',
+      '3313222040003302',
+      '43333002223111220',
+      '411000021303331302',
+    ],
+    keys = {};
+  let s = M.start.crosskeep(),
+    click = cabinet(A.get('crosskeep'), s, keys);
+  for (const [j, f] of T.fields.entries()) {
+    const path = [...routes[j]].map(Number);
+    assert.equal(T.solve(f).length, path.length);
+    for (const [i, d] of path.entries()) {
+      if (i === Math.floor(path.length / 2)) {
+        s = JSON.parse(JSON.stringify(s));
+        click = cabinet(A.get('crosskeep'), s, keys);
+      }
+      keys.h();
+      keys['wdsaf'[d]]();
+    }
+    assert.deepEqual(s.best[j], path);
+    keys.u();
+    keys.v();
+    for (const d of path) keys.ArrowRight();
+    keys.r();
+    keys.u();
+    keys.f();
+    assert.deepEqual(s.logs[j], path.slice(0, -1));
+    click('Return');
+    keys.r();
+    assert.deepEqual(s.logs[j], []);
+    assert.deepEqual(s.best[j], path);
+    keys.n();
+  }
+  assert.equal(s.page, 0);
+});
+test('crosskeep crossfire is simultaneous, blocked by stone and never wraps edges', () => {
+  const T = require('../arcade/packs/crosskeep.js');
+  const f = T.make('Block', ['..X...', '..#...', 'XX.@.X', '......', '...X..', '......']);
+  assert.equal(T.step(0, 3), -1);
+  assert.equal(T.step(5, 1), -1);
+  assert.deepEqual(
+    T.rays(f, f.start).map((v) => v.source),
+    [17, 27, 13],
+  );
+  const state = T.turn(f, f.start, 4);
+  assert.deepEqual(state.guns, [2, 12]);
+  assert.equal(state.shield, 0);
+  assert.equal(T.turn(f, state, 4), null);
+  const g = T.make('Wall', ['...X..', '...#..', '...@..', '......', '......', '......']);
+  assert.equal(T.rays(g, g.start).length, 0);
+  assert.equal(T.turn(g, g.start, 0), null);
+  assert.equal(T.turn(g, g.start, 4), null);
+});
+test('crosskeep stepping into a shot loses even when both guns fall', () => {
+  const T = require('../arcade/packs/crosskeep.js');
+  const f = T.make('Volley', ['......', '......', 'X..@.X', '......', '......', '......']);
+  const lost = T.turn(f, f.start, 3),
+    won = T.turn(f, f.start, 2);
+  assert.equal(lost.hit, true);
+  assert.deepEqual(lost.guns, []);
+  assert.equal(T.solve(f, lost), null);
+  assert.equal(won.hit, false);
+  assert.deepEqual(won.guns, []);
+  const keys = {},
+    surfaces = [],
+    s = M.start.crosskeep();
+  cabinet(A.get('crosskeep'), s, keys, [], surfaces);
+  keys.ArrowUp();
+  keys.ArrowRight();
+  assert.deepEqual(s.logs[0], [0]);
+  keys.u();
+  surfaces[0].onpointerdown([143, 500]);
+  for (let i = 0; i < 4; i++) keys.ArrowUp();
+  assert.deepEqual(s.best[0], [1, 0, 0, 0, 0]);
+  keys.n();
+  surfaces[0].onpointerdown([660, 329]);
+  assert.deepEqual(s.logs[1], [4]);
+});
+test('crosskeep validates saved moves and trims invalid endings without altering other keeps', () => {
+  const s = M.start.crosskeep();
+  s.logs[0] = [1, 0, 3, 2, 3];
+  s.best[0] = [1, 0];
+  s.logs[1] = [4];
+  cabinet(A.get('crosskeep'), s);
+  assert.deepEqual(s.best[0], []);
+  assert.deepEqual(s.logs[1], [4]);
+  assert.equal(s.logs[0].length, 4);
+  s.logs[0] = [5];
+  assert.equal(M.valid('crosskeep', s), false);
+  s.logs[0] = Array(61).fill(1);
+  assert.equal(M.valid('crosskeep', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

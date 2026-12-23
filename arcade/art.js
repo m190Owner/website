@@ -3817,6 +3817,24 @@ function cover(canvas, id, color) {
     dot(120, 30, 7, dark);
     return;
   }
+  if (id === 'crosskeep') {
+    r(7, 8, 226, 104, dark);
+    for (let i = 0; i < 5; i++)
+      for (let j = 0; j < 3; j++) r(12 + i * 44, 12 + j * 33, 40, 30, '#302f52');
+    line(31, 60, 208, 60, pink, 5);
+    for (let x of [31, 208]) {
+      dot(x, 60, 16, pink);
+      dot(x, 60, 9, dark);
+      r(x < 100 ? x : x - 26, 56, 26, 8, gold);
+    }
+    r(106, 46, 28, 28, lime);
+    r(102, 55, 36, 8, dark);
+    dot(115, 59, 2, white);
+    dot(125, 59, 2, white);
+    for (let d of [-1, 1]) line(120, 86, 120 + 7 * d, 94, blue, 4);
+    line(120, 86, 120, 106, blue, 4);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
