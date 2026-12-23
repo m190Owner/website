@@ -14678,6 +14678,90 @@ test('wipers validates flight state and does not grant a clear for an early exit
   G.tick(f, r);
   assert.equal(r.hit, true);
 });
+test('belfry independently checks par and completes each score through simultaneous changes', () => {
+  const G = require('../arcade/packs/belfry.js'),
+    s = M.start.belfry(),
+    keys = {},
+    paths = [
+      [5, 18],
+      [18, 8, 5],
+      [5, 10, 21],
+      [18, 9, 18],
+      [1, 5, 18, 21],
+      [10, 21, 9, 21],
+      [10, 18, 4, 2, 9],
+      [21, 18, 8, 5, 9],
+      [8, 16, 1, 10, 4, 18],
+      [8, 4, 2, 16, 9, 21],
+      [16, 4, 4, 4, 10, 21, 9],
+      [10, 21, 10, 21, 10, 21],
+    ];
+  cabinet(A.get('belfry'), s, keys);
+  for (const [i, path] of paths.entries()) {
+    const f = G.songs[i];
+    assert.equal(G.solve(f).cost, f.par);
+    for (const m of path) {
+      for (let j = 0; j < 5; j++) if (m & (1 << j)) keys[j + 1]();
+      keys.Enter();
+    }
+    assert.deepEqual(s.best[i], path);
+    assert.equal(G.replay(f, path).spent, f.par);
+    keys.n();
+  }
+  assert.equal(s.page, 12);
+});
+test('belfry detects an unreachable future cue even when the current row fits', () => {
+  const G = require('../arcade/packs/belfry.js'),
+    f = G.songs[2],
+    a = G.replay(f, [1]);
+  assert.equal(a.row, 'DCEGAB');
+  assert.equal(G.solve(f, a), null);
+  assert.ok(G.solve(f, G.replay(f, [5])));
+  assert.equal(G.replay(f, [3]).rows.length, 0);
+  assert.equal(G.replay(f, [0]).rows.length, 0);
+});
+test('belfry overlapping toggles replace a pair, preserve independent bells and survive reload', () => {
+  const s = M.start.belfry(),
+    keys = {},
+    pads = [];
+  cabinet(A.get('belfry'), s, keys, [], pads);
+  keys['2']();
+  keys['3']();
+  keys.Enter();
+  assert.deepEqual(s.logs[0], []);
+  pads[0].onpointerdown([107, 185]);
+  assert.equal(s.pending[0], 5);
+  const v = JSON.parse(JSON.stringify(s));
+  cabinet(A.get('belfry'), v, keys);
+  keys.Enter();
+  keys['2']();
+  keys['5']();
+  keys.Enter();
+  keys.u();
+  assert.deepEqual(v.logs[0], [5]);
+  assert.deepEqual(v.best[0], [5, 18]);
+  keys.r();
+  assert.deepEqual(v.best[0], [5, 18]);
+});
+test('belfry studio plays a saved composition without awarding campaign stars', () => {
+  const s = M.start.belfry(),
+    keys = {},
+    frames = [];
+  const click = cabinet(A.get('belfry'), s, keys, frames);
+  keys.j();
+  keys.m();
+  for (let i = 0; i < 8; i++) {
+    keys[1 + (i % 5)]();
+    keys.Enter();
+  }
+  click('Listen');
+  for (let i = 0; i < 260; i++) frames[0](0.05);
+  assert.equal(s.logs[12].length, 8);
+  assert.equal(s.best.flat().length, 0);
+  assert.equal(s.mute, true);
+  s.pending[12] = 32;
+  assert.ok(!M.valid('belfry', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

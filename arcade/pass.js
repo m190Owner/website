@@ -2387,6 +2387,17 @@
     '#b5fa76',
     'wipers',
   ]);
+  rows.push([
+    'belfry',
+    'Belfry',
+    'Puzzle',
+    'Weave six bells through twelve changing scores. Hear your best take or compose an original peal in the studio.',
+    'stars',
+    28,
+    'Bell Captain',
+    '#ffce6d',
+    'belfry',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

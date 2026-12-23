@@ -2,6 +2,13 @@
 (function (root) {
   const games = {};
   const start = {
+    belfry: () => ({
+      page: 0,
+      mute: false,
+      logs: Array.from({ length: 13 }, () => []),
+      best: Array.from({ length: 13 }, () => []),
+      pending: Array(13).fill(0),
+    }),
     wipers: () => ({ page: 0, slow: false, best: Array(12).fill(0), runs: Array(12).fill(null) }),
     snowroll: () => ({
       page: 0,
@@ -3722,6 +3729,18 @@
                 int(r.t, 27000) &&
                 int(r.bugs, 7) &&
                 typeof r.hit === 'boolean'),
+          )
+        );
+      case 'belfry':
+        return (
+          int(s.page, 12) &&
+          typeof s.mute === 'boolean' &&
+          list(s.pending, 13, 31) &&
+          [s.logs, s.best].every(
+            (rows) =>
+              Array.isArray(rows) &&
+              rows.length === 13 &&
+              rows.every((r) => Array.isArray(r) && r.length <= 8 && r.every((n) => int(n, 31))),
           )
         );
       case 'sand':

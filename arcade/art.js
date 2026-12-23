@@ -4112,6 +4112,21 @@ function cover(canvas, id, color) {
     line(133, 72, 120, 78, dark, 4);
     return;
   }
+  if (id === 'belfry') {
+    r(0, 12, 240, 7, gold);
+    for (let i = 0; i < 4; i++) {
+      const x = i * 57 + 34,
+        y = 44 + (i % 2) * 28,
+        col = [pink, blue, lime, gold][i];
+      r(x - 2, 17, 4, y - 15, white);
+      dot(x, y + 26, 7, gold);
+      dot(x, y, 18, col);
+      r(x - 18, y, 36, 18, col);
+      r(x - 22, y + 15, 44, 8, col);
+      r(x - 11, y - 6, 5, 10, white);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

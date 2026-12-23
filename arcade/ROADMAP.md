@@ -185,6 +185,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 214 | Tandem Salvage. Twelve shared-air dives, joint return costs, optimal haul planning and dive replays. Backup transfers cover games 211–214. |
 | 215 | Snowbound. Fourteen winter trails with one-use drifts, ice crossings, narrow gates and shortest routes. |
 | 216 | Wiper Rider. Twelve rainy drives with airborne dodges, landing forecasts, sheltered leaves and slow motion. |
+| 217 | Belfry. Twelve change-ringing scores with simultaneous swaps, audible replays and a free composition studio. |
 
 ## First 35 concepts
 
