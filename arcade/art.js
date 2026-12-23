@@ -4160,6 +4160,23 @@ function cover(canvas, id, color) {
     for (let j = 0; j < 4; j++) r(41 + j * 8, 61, 4, 35, '#504564');
     return;
   }
+  if (id === 'hoopjet') {
+    r(7, 6, 226, 108, dark);
+    r(14, 13, 212, 94, '#195373');
+    for (let i = 1; i <= 17; i++)
+      dot(19 + ((i * 97) % 200), 18 + ((i * 41) % 80), 2 + (i % 4), '#4d9dbc');
+    for (let x of [60, 173]) {
+      r(x - 4, 65, 8, 40, white);
+      dot(x, 65, 4, white);
+    }
+    for (let i = 0; i < 112; i++) {
+      const a = (i * Math.PI) / 56;
+      dot(97 + 42 * Math.cos(a), 44 + 14 * Math.sin(a), 4, gold);
+      dot(174 + 30 * Math.cos(a), 92 + 10 * Math.sin(a), 3, lime);
+    }
+    dot(186, 36, 13, pink);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

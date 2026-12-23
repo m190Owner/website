@@ -188,6 +188,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 217 | Belfry. Twelve change-ringing scores with simultaneous swaps, audible replays and a free composition studio. |
 | 218 | Aurora Relay. Twelve sled races with terrain specialists, energy management, camp stops and optimal pace targets. |
 | 219 | Darkroom. Fourteen light exposures, frame scanning, a spot filter and a permanent print album. |
+| 220 | Pocket Tide. Twelve water toys with fixed-step physics, forecasts, continuous play and best-run replays. |
 
 ## First 35 concepts
 

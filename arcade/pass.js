@@ -2420,6 +2420,17 @@
     '#ffb954',
     'darkroom',
   ]);
+  rows.push([
+    'hoopjet',
+    'Pocket Tide',
+    'Action',
+    'Pump two water jets to float a hoop onto pegs. Read the currents and bank off bumpers in twelve pocket tanks.',
+    'stars',
+    28,
+    'Ring Wrangler',
+    '#63dcf7',
+    'hoopjet',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

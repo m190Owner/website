@@ -14933,6 +14933,92 @@ test('darkroom rejects bad negatives and normalizes out-of-reel frames on load',
   s.logs[0] = [30];
   assert.ok(!M.valid('darkroom', s));
 });
+test('hoopjet lands every peg within par and resumes midflight on all twelve tanks', () => {
+  const G = require('../arcade/packs/hoopjet.js'),
+    keys = {},
+    wins = [
+      '030000',
+      '311013000',
+      '0222223000',
+      '0202000001010000',
+      '110000000111111000',
+      '010002000322122000',
+      '0202201000310113000',
+      '02011022000000222222002200',
+      '0300001111101100010100000',
+      '010001100120000133230000',
+      '20001301000020020000001010000',
+      '112222220000122202000011220000000000201000',
+    ];
+  let s = M.start.hoopjet();
+  cabinet(A.get('hoopjet'), s, keys);
+  for (const [i, code] of wins.entries()) {
+    const f = G.tanks[i];
+    for (let j = 0; j < code.length; j++) {
+      keys['sdaw'[code[j]]]();
+      if (j === 2) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('hoopjet'), s, keys);
+      }
+    }
+    const a = G.replay(f, s.logs[i]);
+    assert.equal(G.stars(f, a), 3, f.name);
+    assert.deepEqual(s.best[i], [...code].map(Number));
+    keys.n();
+  }
+});
+test('hoopjet catches from above only, counts each peg once and reflects off bumpers', () => {
+  const G = require('../arcade/packs/hoopjet.js'),
+    f = G.tanks[0];
+  const up = G.motion(f, G.start(f), 3);
+  assert.ok(up.y < 285);
+  assert.equal(up.filled, 0);
+  const down = G.motion(f, { ...up, y: 281, vy: 24 }, 0);
+  assert.equal(down.filled, 1);
+  assert.equal(G.motion(f, down, 0), null);
+  assert.equal(G.motion(f, { ...up, x: 380, y: 281, vy: 24 }, 0).filled, 0);
+  const hit = G.motion({ ...f, rocks: [[395, 254]] }, { ...up, x: 310, y: 254, vx: 55, vy: -7 }, 0);
+  assert.ok(hit.vx < 0);
+  assert.equal(G.motion(f, { ...up, t: 120 }, 0), null);
+});
+test('hoopjet continuous flow queues a stroke, plays a best run and keeps current shots', () => {
+  const s = M.start.hoopjet(),
+    keys = {},
+    frames = [],
+    pads = [];
+  cabinet(A.get('hoopjet'), s, keys, frames, pads);
+  const tick = () => {
+    for (let i = 0; i < 4; i++) frames[0](0.08);
+  };
+  pads[0].onpointerdown([401, 165]);
+  keys.p();
+  pads[0].onpointerdown([230, 410]);
+  tick();
+  assert.deepEqual(s.logs[0], [3]);
+  for (let i = 0; i < 5; i++) tick();
+  assert.deepEqual(s.best[0], [3, 0, 0, 0, 0, 0]);
+  keys.r();
+  keys.d();
+  keys.v();
+  for (let i = 0; i < 8; i++) tick();
+  keys.w();
+  keys.r();
+  keys.u();
+  keys.v();
+  assert.deepEqual(s.logs[0], [1]);
+});
+test('hoopjet checks input bounds and trims moves after a finish', () => {
+  const s = M.start.hoopjet();
+  s.logs[0] = [3, 0, 0, 0, 0, 0, 1];
+  s.best[0] = [1, 1];
+  cabinet(A.get('hoopjet'), s);
+  assert.equal(s.logs[0].length, 6);
+  assert.equal(s.best[0].length, 6);
+  s.logs[0] = [4];
+  assert.ok(!M.valid('hoopjet', s));
+  s.logs[0] = Array(121).fill(0);
+  assert.ok(!M.valid('hoopjet', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();
