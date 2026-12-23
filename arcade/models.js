@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    deeds: () => ({
+      page: 0,
+      logs: Array.from({ length: 16 }, () => []),
+      stars: Array(16).fill(0),
+      tips: Array(16).fill(0),
+    }),
     hatpass: () => ({
       page: 0,
       slow: false,
@@ -4448,6 +4454,15 @@
               r.picks.every((k) => int(k, i === 0 ? 2 : i < 7 ? 3 : 4))
             );
           })
+        );
+      case 'deeds':
+        return (
+          int(s.page, 15) &&
+          list(s.tips, 16, 2) &&
+          list(s.stars, 16, 3) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 16 &&
+          s.logs.every((a) => Array.isArray(a) && a.length <= 13 && a.every((n) => int(n, 4095)))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

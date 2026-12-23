@@ -221,6 +221,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 250 | The Lost Quarter. Ten tilt trays, 30 ticket pickups, moving bumpers, time bonuses, rewind and personal ghosts. All 250 points reachable. |
 | 251 | Tin Parade. Thirteen robot assembly orders, a hand crank, timed production, four motor upgrades and a full-batch challenge. |
 | 252 | Hat Pass. Twelve carnival acts with randomized shuffles, moving hats, secret handoffs, step controls and a running streak. |
+| 253 | Harvest Deeds. Sixteen uniquely partitioned apple orchards with double crops, fence correction and solver hints. |
 
 ## First 35 concepts
 

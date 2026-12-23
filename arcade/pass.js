@@ -2783,6 +2783,17 @@
     '#ff90b6',
     'hatpass',
   ]);
+  rows.push([
+    'deeds',
+    'Harvest Deeds',
+    'Puzzle',
+    'Fence sixteen orchards into rectangles. Give every barn its share of apples and leave no meadow outside the fences.',
+    'stars',
+    36,
+    'Orchard Keeper',
+    '#b5f39f',
+    'deeds',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

@@ -17787,6 +17787,119 @@ test('hatpass randomized shows keep one of each prize and reject duplicated pick
   s.rounds[11].index--;
   assert.ok(!M.valid('hatpass', s));
 });
+test('deeds all sixteen orchards have a unique tiling, including both apples on double trees', () => {
+  const G = require('../arcade/packs/deeds.js');
+  for (const [i, f] of G.farms.entries()) {
+    assert.equal(f.cells.length, f.n * f.n);
+    assert.equal(f.cells.includes(2), i >= 6);
+    const answers = G.solve(f);
+    assert.equal(answers.length, 1);
+    const q = G.replay(f, answers[0]);
+    assert.ok(q.done);
+    assert.equal(q.plots.length, f.barns.length);
+    assert.ok(q.plots.every((p) => p.fruit === p.need && p.barns.length === 1));
+    assert.ok(G.options(f).length > q.plots.length);
+  }
+});
+test('deeds all maps clear with drags and reverse taps over reloads, records survive undo', () => {
+  const G = require('../arcade/packs/deeds.js'),
+    keys = {},
+    pads = [],
+    solutions = [
+      [7, 525, 655],
+      [2, 269, 207, 398],
+      [131, 399, 268, 1, 333],
+      [15, 137, 1304, 787, 80],
+      [6, 135, 215, 270, 662, 1240],
+      [1176, 790, 20, 1045, 75, 206, 135],
+      [196, 329, 2, 856, 662],
+      [30, 1248, 80, 343, 1378, 1891],
+      [855, 30, 69, 1821, 2019, 1627, 459],
+      [201, 273, 981, 1431, 1568, 84, 18, 1763],
+      [261, 25, 529, 131, 1307, 1442, 1951, 2081, 1507],
+      [7, 2415, 1505, 107, 144, 938, 432, 211],
+      [36, 202, 262, 731, 1119, 2096, 2477, 2732, 165],
+      [5, 418, 2672, 2734, 1711, 1824, 460, 915, 1369, 2279],
+      [3901, 2619, 545, 3383, 4031, 3, 271, 659, 1319, 1699, 2863],
+      [2, 197, 391, 521, 651, 781, 911, 1471, 1572, 1044, 1405, 2618, 2812],
+    ];
+  let s = M.start.deeds();
+  function restore() {
+    s = JSON.parse(JSON.stringify(s));
+    cabinet(A.get('deeds'), s, keys, [], pads);
+  }
+  restore();
+  for (const [i, f] of G.farms.entries()) {
+    const pt = (k) => [
+      50 + (((k % f.n) + 0.5) * 560) / f.n,
+      45 + ((Math.floor(k / f.n) + 0.5) * 560) / f.n,
+    ];
+    for (const [j, n] of solutions[i].entries()) {
+      const c = pads.at(-1);
+      c.onpointerdown(pt(n % 64));
+      if (j % 2) {
+        c.onpointerup(pt(n % 64));
+        c.onpointerdown(pt(n >> 6));
+      } else c.onpointermove(pt(n >> 6));
+      c.onpointerup(pt(n >> 6));
+      assert.equal(s.logs[i].length, j + 1);
+      if (j === 1) restore();
+    }
+    assert.equal(s.stars[i], 3);
+    keys.u();
+    assert.equal(s.stars[i], 3);
+    keys.n();
+  }
+});
+test('deeds a tempting fence blocks a farm, removable with the keyboard after a hint', () => {
+  const G = require('../arcade/packs/deeds.js'),
+    keys = {},
+    s = M.start.deeds(),
+    pads = [];
+  cabinet(A.get('deeds'), s, keys, [], pads);
+  keys.Enter();
+  keys.ArrowDown();
+  keys.ArrowRight();
+  keys.ArrowRight();
+  keys.Enter();
+  assert.deepEqual(s.logs[0], [6]);
+  assert.deepEqual(G.solve(G.farms[0], G.replay(G.farms[0], [6]).plots), []);
+  keys.h();
+  assert.match(pads[0]['aria-label'], /Remove A1 to C2/);
+  keys.h();
+  assert.equal(s.tips[0], 1);
+  keys.Enter();
+  assert.deepEqual(s.logs[0], []);
+  keys.h();
+  keys.h();
+  assert.equal(s.tips[0], 2);
+  keys.Enter();
+  keys.ArrowDown();
+  keys.ArrowLeft();
+  keys.Enter();
+  assert.deepEqual(s.logs[0], [7]);
+  keys.r();
+  assert.equal(s.tips[0], 0);
+});
+test('deeds outside gestures, overlap and impossible saves cannot create land', () => {
+  const G = require('../arcade/packs/deeds.js'),
+    f = G.farms[0],
+    s = M.start.deeds(),
+    pads = [];
+  s.logs[0] = [7, 7];
+  cabinet(A.get('deeds'), s, {}, [], pads);
+  assert.deepEqual(s.logs[0], []);
+  assert.equal(G.lot(f, 4095), null);
+  assert.equal(G.replay(f, [7, 139]), null);
+  const pad = pads[0];
+  pad.onpointerdown([100, 100]);
+  pad.onpointerup([650, 100]);
+  pad.onpointerdown([100, 100]);
+  pad.onpointercancel();
+  assert.deepEqual(s.logs[0], []);
+  s.logs[2] = [4100];
+  assert.ok(!M.valid('deeds', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

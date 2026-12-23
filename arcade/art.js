@@ -4680,6 +4680,44 @@ function cover(canvas, id, color) {
     txt('★', 120, 100, 32, gold);
     return;
   }
+  if (id === 'deeds') {
+    r(0, 0, 240, 120, '#24533c');
+    for (let y = 0; y < 120; y += 30)
+      for (let x = 0; x < 240; x += 30) if ((x + y) % 60) r(x, y, 30, 30, '#326749');
+    for (let [x, y, w, h] of [
+      [5, 5, 102, 110],
+      [112, 5, 122, 54],
+      [112, 64, 122, 51],
+    ]) {
+      r(x, y, w, 3, white);
+      r(x, y + h - 3, w, 3, white);
+      r(x, y, 3, h, white);
+      r(x + w - 3, y, 3, h, white);
+    }
+    for (let [x, y, n] of [
+      [55, 58, 3],
+      [142, 32, 2],
+      [205, 90, 1],
+    ]) {
+      r(x - 14, y - 6, 28, 19, '#c43b39');
+      for (let j = 0; j < 5; j++) r(x - 18 + j * 3, y - 9 - j * 2, 36 - 6 * j, 3, '#ff9274');
+      txt(n, x, y + 10, 18, white);
+    }
+    for (let [x, y] of [
+      [29, 25],
+      [80, 32],
+      [52, 92],
+      [179, 35],
+      [211, 27],
+      [155, 91],
+    ]) {
+      dot(x, y, 10, dark);
+      dot(x, y, 8, '#ff805d');
+      dot(x - 2, y - 3, 3, white);
+      line(x, y - 8, x + 6, y - 13, lime, 4);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
