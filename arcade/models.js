@@ -2,6 +2,11 @@
 (function (root) {
   const games = {};
   const start = {
+    bootbunny: () => ({
+      page: 0,
+      logs: Array.from({ length: 16 }, () => []),
+      best: Array.from({ length: 16 }, () => []),
+    }),
     shortstrip: () => ({
       page: 0,
       logs: Array.from({ length: 12 }, () => []),
@@ -4218,6 +4223,16 @@
               a.every((r) => Array.isArray(r) && r.length <= 48 && r.every((i) => int(i, 2))),
           ) &&
           typeof s.guide === 'boolean'
+        );
+      case 'bootbunny':
+        return (
+          int(s.page, 15) &&
+          [s.logs, s.best].every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length === 16 &&
+              a.every((r) => Array.isArray(r) && r.length <= 96 && r.every((i) => int(i, 24))),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

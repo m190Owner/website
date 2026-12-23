@@ -2684,6 +2684,17 @@
     '#87cbe5',
     'shortstrip',
   ]);
+  rows.push([
+    'bootbunny',
+    'Borrowed Boots',
+    'Puzzle',
+    'Trade boots to change the way a rabbit moves. Collect every carrot and hop home on your own paws in sixteen gardens.',
+    'stars',
+    36,
+    'Garden Grandmaster',
+    '#89ffd5',
+    'bootbunny',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

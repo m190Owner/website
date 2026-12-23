@@ -16983,6 +16983,80 @@ test('shortstrip a short landing or an overrun scores nothing, invalid tails are
   s.logs[0] = [3];
   assert.ok(!M.valid('shortstrip', s));
 });
+test('bootbunny all gardens at par through taps, saves and a stepwise replay', () => {
+  const G = require('../arcade/packs/bootbunny.js'),
+    keys = {},
+    pads = [];
+  let s = M.start.bootbunny();
+  cabinet(A.get('bootbunny'), s, keys, [], pads);
+  for (const [i, f] of G.trails.entries()) {
+    const route = G.plan(f);
+    assert.equal(route.length, f.par);
+    if (i >= 3) assert.ok(f.shoes.every((p) => route.includes(p)));
+    for (let [j, p] of route.entries()) {
+      if (j === 2) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('bootbunny'), s, keys, [], pads);
+      }
+      pads.at(-1).onpointerdown([96 + 112 * (p % 5), 116 + 109 * Math.floor(p / 5)]);
+    }
+    assert.deepEqual(s.best[i], route);
+    assert.ok(G.won(f, G.replay(f, route)));
+    keys.r();
+    keys.v();
+    for (let p of route) keys.Enter();
+    keys.v();
+    assert.deepEqual(s.logs[i], []);
+    keys.n();
+  }
+});
+test('bootbunny swaps a pair into the rack and requires paws even with a full bag', () => {
+  const G = require('../arcade/packs/bootbunny.js'),
+    f = G.trails[0],
+    q = G.replay(f, [11, 14, 10]);
+  assert.equal(q.foot, 1);
+  assert.deepEqual(q.rack, [0]);
+  assert.equal(q.bag, 1);
+  assert.ok(!G.won(f, q));
+  assert.deepEqual(G.plan(f, q), [11, 10]);
+  assert.equal(G.replay(f, [11, 14, 11, 10, 5]), null);
+});
+test('bootbunny hints adapt after a detour and undo, keyboard can return to the hutch', () => {
+  const s = M.start.bootbunny(),
+    keys = {};
+  cabinet(A.get('bootbunny'), s, keys);
+  keys.ArrowUp();
+  keys.Enter();
+  keys.ArrowRight();
+  keys.Enter();
+  keys.u();
+  assert.deepEqual(s.logs[0], [5]);
+  for (let j = 0; j < 10 && !s.best[0].length; j++) {
+    keys.h();
+    keys.Enter();
+  }
+  assert.ok(s.best[0].length > 4);
+  keys.r();
+  keys.ArrowRight();
+  keys.Enter();
+  assert.deepEqual(s.logs[0], [11]);
+});
+test('bootbunny cannot step diagonally, jump onto a hedge or save a false win', () => {
+  const G = require('../arcade/packs/bootbunny.js'),
+    s = M.start.bootbunny();
+  assert.equal(G.replay(G.trails[0], [6]), null);
+  const f = G.trails[2],
+    q = G.replay(f, [17]);
+  assert.ok(G.options(f, q).includes(6));
+  assert.ok(!G.options(f, q).includes(11));
+  s.best[0] = [11, 14];
+  s.logs[0] = [8];
+  cabinet(A.get('bootbunny'), s);
+  assert.deepEqual(s.best[0], []);
+  assert.deepEqual(s.logs[0], []);
+  s.logs[0] = [25];
+  assert.ok(!M.valid('bootbunny', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

@@ -4524,6 +4524,21 @@ function cover(canvas, id, color) {
     dot(129, 74, 6, dark);
     return;
   }
+  if (id === 'bootbunny') {
+    r(0, 0, 240, 120, '#294c45');
+    for (let i = 0; i < 15; i++)
+      r(12 + (i % 5) * 44, 5 + Math.floor(i / 5) * 38, 40, 34, i % 2 ? '#528675' : '#46735b');
+    for (let i of [-1, 1]) r(58 + i * 10, 26, 10, 28, white);
+    dot(63, 63, 20, white);
+    dot(55, 59, 3, dark);
+    dot(71, 59, 3, dark);
+    r(100, 41, 40, 39, dark);
+    txt('K', 120, 61, 24, pink);
+    line(169, 78, 191, 44, gold, 12);
+    line(191, 44, 186, 29, lime, 7);
+    line(191, 44, 207, 36, lime, 7);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
