@@ -17057,6 +17057,81 @@ test('bootbunny cannot step diagonally, jump onto a hedge or save a false win', 
   s.logs[0] = [25];
   assert.ok(!M.valid('bootbunny', s));
 });
+test('allrise all dozen maximum shifts through the oven controls and a mid-bake save', () => {
+  const G = require('../arcade/packs/allrise.js'),
+    keys = {},
+    pads = [];
+  let s = M.start.allrise();
+  cabinet(A.get('allrise'), s, keys, [], pads);
+  for (const [i, f] of G.shifts.entries()) {
+    const a = G.plan(f);
+    assert.equal(a.gain, f.target);
+    for (const [j, k] of a.path.entries()) {
+      if (j === 2) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('allrise'), s, keys, [], pads);
+        keys.h();
+      }
+      if (j % 2) pads.at(-1).onpointerdown([70 + k * 130, 474]);
+      else keys[k + 1]();
+    }
+    assert.deepEqual(s.best[i], a.path);
+    assert.equal(G.stars(f, G.replay(f, s.best[i])), 3);
+    keys.r();
+    keys.v();
+    for (let k of a.path) keys.Enter();
+    keys.v();
+    assert.deepEqual(s.logs[i], []);
+    keys.n();
+  }
+});
+test('allrise the order bonus stacks with the set only on a fully baked tray', () => {
+  const G = require('../arcade/packs/allrise.js'),
+    f = G.shifts[0],
+    b = (r) => G.replay(f, r);
+  assert.equal(b([2, 1, 0, 3]).score, -3);
+  assert.deepEqual(b([2, 1, 0, 5]).tray, [2, 3, 4]);
+  assert.equal(b([2, 1, 0, 5, 3]).score, 3 * 5 + 4 + 6);
+  assert.equal(b([2, 1, 0, 5, 5]).score, -3);
+  assert.equal(b([0, 5, 5, 3]).score, 3);
+  assert.equal(b([0, 5, 5, 5, 3]).score, -1);
+});
+test('allrise steam replaces a cold beat once and undo returns the charge', () => {
+  const G = require('../arcade/packs/allrise.js'),
+    s = M.start.allrise(),
+    keys = {},
+    pads = [];
+  s.page = 3;
+  cabinet(A.get('allrise'), s, keys, [], pads);
+  pads[0].onpointerdown([645, 285]);
+  keys['5']();
+  keys['5']();
+  assert.deepEqual(s.logs[3], [2, 4]);
+  assert.equal(G.replay(G.shifts[3], s.logs[3]).tray[2], 3);
+  keys.u();
+  keys['6']();
+  assert.equal(G.replay(G.shifts[3], s.logs[3]).steam, 1);
+  assert.equal(G.replay(G.shifts[3], s.logs[3]).tray[2], 1);
+});
+test('allrise invalid repeated loaves and unfinished records do not displace other shifts', () => {
+  const s = M.start.allrise();
+  s.logs[1] = [1, 1];
+  s.best[2] = [1];
+  s.best[0] = [2, 1, 0, 5, 3];
+  cabinet(A.get('allrise'), s);
+  assert.deepEqual(s.logs[1], []);
+  assert.deepEqual(s.best[2], []);
+  assert.equal(s.best[0].length, 5);
+  s.logs[2] = [6];
+  assert.ok(!M.valid('allrise', s));
+});
+test('allrise six-heat loaves burn after eight heat like every other recipe', () => {
+  const G = require('../arcade/packs/allrise.js'),
+    f = G.shifts[11],
+    q = G.replay(f, [2, 5, 5, 5, 5, 5, 5, 5, 5]);
+  assert.equal(q.tray[2], 8);
+  assert.equal(G.turn(f, q, 3).slip, -1);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

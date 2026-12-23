@@ -2,6 +2,11 @@
 (function (root) {
   const games = {};
   const start = {
+    allrise: () => ({
+      page: 0,
+      logs: Array.from({ length: 12 }, () => []),
+      best: Array.from({ length: 12 }, () => []),
+    }),
     bootbunny: () => ({
       page: 0,
       logs: Array.from({ length: 16 }, () => []),
@@ -4232,6 +4237,16 @@
               Array.isArray(a) &&
               a.length === 16 &&
               a.every((r) => Array.isArray(r) && r.length <= 96 && r.every((i) => int(i, 24))),
+          )
+        );
+      case 'allrise':
+        return (
+          int(s.page, 11) &&
+          [s.logs, s.best].every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length === 12 &&
+              a.every((r) => Array.isArray(r) && r.length <= 16 && r.every((i) => int(i, 5))),
           )
         );
       case 'sand':

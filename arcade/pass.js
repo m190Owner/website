@@ -2695,6 +2695,17 @@
     '#89ffd5',
     'bootbunny',
   ]);
+  rows.push([
+    'allrise',
+    'All Rise',
+    'Strategy',
+    'Run one oven through twelve bakery rushes. Stagger three loaves, time a burst of steam and serve the entire tray at once.',
+    'stars',
+    27,
+    'Head Baker',
+    '#ffca66',
+    'allrise',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

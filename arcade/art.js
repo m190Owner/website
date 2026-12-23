@@ -4539,6 +4539,17 @@ function cover(canvas, id, color) {
     line(191, 44, 207, 36, lime, 7);
     return;
   }
+  if (id === 'allrise') {
+    r(0, 0, 240, 120, '#623b39');
+    r(9, 12, 222, 92, dark);
+    r(15, 90, 210, 9, gold);
+    for (let j of [43, 118, 193]) {
+      dot(j, 68, 23, '#e9934c');
+      for (let k of [-1, 0, 1]) line(j - 4 + k * 10, 56, j + 1 + k * 10, 68, white, 3);
+      line(j, 35, j + 5, 19, white, 3);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

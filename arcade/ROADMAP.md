@@ -213,6 +213,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 242 | Twin Wake. Pair ships for crossfire or race the far shore against ten captains or a second local player. |
 | 243 | Short Final. Touch down on twelve windy runways and brake on target with instant forecasts, live control and saved flights. |
 | 244 | Borrowed Boots. Swap movement rules with the racks, gather carrots and return home in sixteen gardens with shortest-route hints. |
+| 245 | All Rise. Stagger three bakes across twelve ovens with changing heat and order bonuses. Review the best shift one beat at a time. |
 
 ## First 35 concepts
 
