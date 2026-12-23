@@ -182,6 +182,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 211 | Nestfall. Fourteen gravity puzzles with linked supports, fall previews, shortest safe solutions and rescue replays. |
 | 212 | Vanishing Ink. Twenty-four shrinking word puzzles with a final anagram, individual cut hints and best proof playback. |
 | 213 | Highwire Heights. Twelve gust patterns, momentum-based balancing, live and step modes, bell challenges and best walk replays. |
+| 214 | Tandem Salvage. Twelve shared-air dives, joint return costs, optimal haul planning and dive replays. Backup transfers cover games 211–214. |
 
 ## First 35 concepts
 

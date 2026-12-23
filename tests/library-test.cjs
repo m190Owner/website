@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 213);
+  assert.equal(A.games.length, 214);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -1402,6 +1402,44 @@ test('Arcade Pass restores a wave, a theater cast, a tied bird match and a soda 
   assert.deepEqual(B.replay(B.rivals[9], read('roost').logs[9]).r.score, [4, 4]);
   const soda = read('decant');
   assert.ok(D.replay(D.racks[0], [...soda.logs[0], (soda.pick[0] - 1) * 4, 16]).done);
+});
+test('Arcade Pass restores linked beams, a partially built word, a moving wire and a loaded dive', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['nestfall', 'vanishing', 'highwire', 'tandem'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  saves.nestfall.page = 13;
+  saves.nestfall.logs[13] = [0, 1, 4, 6];
+  saves.nestfall.best[0] = [0, 1, 3];
+  saves.vanishing.page = 23;
+  saves.vanishing.logs[23] = [4, 4, 4, 4, 0, 3];
+  saves.vanishing.best[0] = [5, 5, 0, 2, 2, 2, 0, 0];
+  saves.vanishing.medals[0] = 3;
+  saves.highwire.page = 11;
+  saves.highwire.logs[11] = [2, 1, 0, 0, 1, 1, 1, 2, 2, 2, 0, 0];
+  saves.highwire.best[0] = [2, 1, 0, 0, 1, 0, 1, 2, 2, 2, 0, 0];
+  saves.tandem.page = 11;
+  saves.tandem.logs[11] = [0, 1, 6, 1, 6, 1, 6, 1, 4];
+  saves.tandem.best[0] = [0, 4, 6, 6, 9, 8, 2, 9, 8, 10];
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, 3, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  assert.deepEqual(JSON.parse(dest.getItem(A.key)).installed, pass.installed);
+  const N = require('../arcade/packs/nestfall.js'),
+    V = require('../arcade/packs/vanishing.js'),
+    H = require('../arcade/packs/highwire.js'),
+    T = require('../arcade/packs/tandem.js');
+  assert.ok(N.replay(N.trees[13], [...read('nestfall').logs[13], 3, 7, 10, 11]).done);
+  assert.equal(V.replay(V.pages[23], read('vanishing').logs[23]).built, 'S');
+  assert.equal(H.replay(H.stages[11], read('highwire').logs[11]).angle, 7);
+  assert.equal(T.solve(T.sites[11], T.replay(T.sites[11], read('tandem').logs[11])).value, 46);
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),

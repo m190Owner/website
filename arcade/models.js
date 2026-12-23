@@ -2,6 +2,11 @@
 (function (root) {
   const games = {};
   const start = {
+    tandem: () => ({
+      page: 0,
+      logs: Array.from({ length: 12 }, () => []),
+      best: Array.from({ length: 12 }, () => []),
+    }),
     highwire: () => ({
       page: 0,
       fast: 0,
@@ -3672,6 +3677,16 @@
               Array.isArray(rows) &&
               rows.length === 12 &&
               rows.every((r) => Array.isArray(r) && r.length <= 28 && r.every((n) => int(n, 2))),
+          )
+        );
+      case 'tandem':
+        return (
+          int(s.page, 11) &&
+          [s.logs, s.best].every(
+            (rows) =>
+              Array.isArray(rows) &&
+              rows.length === 12 &&
+              rows.every((r) => Array.isArray(r) && r.length <= 57 && r.every((n) => int(n, 10))),
           )
         );
       case 'sand':

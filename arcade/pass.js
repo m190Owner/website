@@ -2354,6 +2354,17 @@
     '#8ceaf1',
     'highwire',
   ]);
+  rows.push([
+    'tandem',
+    'Tandem Salvage',
+    'Strategy',
+    'Share one tank between two divers. Manage the tether and the weight of each find to get both divers home.',
+    'stars',
+    28,
+    'Salvage Captain',
+    '#85e5df',
+    'tandem',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

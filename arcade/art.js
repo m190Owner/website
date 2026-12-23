@@ -4054,6 +4054,26 @@ function cover(canvas, id, color) {
     dot(175, 31, 5, gold);
     return;
   }
+  if (id === 'tandem') {
+    for (let i = 0; i < 6; i++) r(0, i * 22, 240, 22, '#0d2d493a');
+    line(81, 34, 157, 79, lime, 4);
+    for (const [x, y, d, col] of [
+      [81, 34, 1, blue],
+      [157, 79, -1, gold],
+    ]) {
+      line(x, y, x - 35 * d, y, dark, 20);
+      line(x - 18 * d, y - 10, x - 37 * d, y - 10, col, 8);
+      for (const j of [-1, 1]) line(x - 36 * d, y, x - 57 * d, y + j * 9, col, 8);
+      dot(x, y, 21, col);
+      dot(x + 3 * d, y, 16, dark);
+      dot(x + 8 * d, y - 5, 5, white);
+    }
+    r(29, 84, 47, 27, dark);
+    r(32, 87, 41, 21, gold);
+    r(32, 94, 41, 5, dark);
+    r(48, 93, 10, 10, white);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

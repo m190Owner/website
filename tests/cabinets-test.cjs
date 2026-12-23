@@ -14394,6 +14394,111 @@ test('highwire trims a fall and rejects corrupt records and unsupported input', 
   s.logs[1] = [3];
   assert.equal(M.valid('highwire', s), false);
 });
+test('tandem dives reach all twelve optimum hauls through controls with mid-dive restores', () => {
+  const T = require('../arcade/packs/tandem.js'),
+    keys = {},
+    frames = [],
+    g = A.get('tandem');
+  let s = M.start.tandem();
+  cabinet(g, s, keys, frames);
+  for (const [i, seq] of [
+    'qtssgfegfx',
+    'qwtaqtrrgagfx',
+    'qwawswterrrdfx',
+    'wswswtrrfrfx',
+    'qwswswtrrffetrx',
+    'qtqtsssgfrgffx',
+    'qwswtetrragfgdx',
+    'wswswswtrrfrfrgfx',
+    'qwswswtetrrrgfgfx',
+    'qwswswtrterdrgdgfx',
+    'qtawtsqsgagfrfrgfx',
+    'qwswswswtrrrfffterx',
+  ].entries()) {
+    const f = T.sites[i];
+    assert.equal(T.solve(f).value, f.target);
+    const deepOnly = { ...f, cache: f.cache.slice(-1) };
+    assert.ok(T.solve(deepOnly));
+    for (const [j, k] of [...seq].entries()) {
+      if (j === 6) {
+        s = JSON.parse(JSON.stringify(s));
+        frames.length = 0;
+        cabinet(g, s, keys, frames);
+      }
+      keys[k]();
+      frames[0](0.08);
+      frames[0](0.2);
+      const r = T.replay(f, s.logs[i]);
+      assert.equal(r.count, j + 1);
+      assert.ok(T.reserve(f, r) <= r.air);
+    }
+    assert.equal(T.stars(f, T.replay(f, s.best[i])), 3);
+    keys.v();
+    keys.ArrowRight();
+    keys.u();
+    keys.z();
+    keys.s();
+    keys.v();
+    assert.deepEqual(s.logs[i], s.best[i]);
+    keys.u();
+    assert.ok(!T.replay(f, s.logs[i]).done);
+    keys.z();
+    assert.deepEqual(s.logs[i], []);
+    keys.n();
+  }
+});
+test('tandem reserve agrees with independent joint ascent costs on loaded routes', () => {
+  const T = require('../arcade/packs/tandem.js');
+  function cost(f, a, b, u, v) {
+    if (a + b === 0) return 0;
+    let best = Infinity;
+    for (let d = 1; d <= 2; d++) {
+      if (a >= d && Math.abs(a - d - b) <= f.rope)
+        best = Math.min(best, d + u + Number(b > 0) + cost(f, a - d, b, u, v));
+      if (b >= d && Math.abs(b - d - a) <= f.rope)
+        best = Math.min(best, d + v + Number(a > 0) + cost(f, a, b - d, u, v));
+    }
+    return best;
+  }
+  for (const f of T.sites) {
+    const a = f.rope + 1,
+      b = 3;
+    assert.equal(T.reserve(f, { ...T.start(f), pos: [a, b], loads: [1, 2] }), cost(f, a, b, 1, 2));
+  }
+});
+test('tandem rope, cargo, lifting, unloading, and safe docking rules are enforced', () => {
+  const T = require('../arcade/packs/tandem.js'),
+    f = T.sites[0];
+  const a = T.replay(f, [1]);
+  assert.equal(T.swim(f, a, 1), null);
+  const b = T.swim(f, a, 4);
+  assert.equal(T.swim(f, b, 4), null);
+  assert.equal(T.swim(f, b, 10), null);
+  assert.equal(T.swim(f, { ...a, loads: [3, 0] }, 4), null);
+  const c = T.swim(f, b, 3);
+  assert.equal(c.air, b.air - 3);
+  assert.deepEqual(c.loads, [0, 0]);
+  assert.equal(T.stars(f, T.swim(f, c, 10)), 1);
+  assert.equal(T.solve(f, { ...b, air: 0 }), null);
+});
+test('tandem touch controls, plan and validation handle interrupted journeys', () => {
+  const keys = {},
+    s = M.start.tandem(),
+    surfaces = [];
+  s.logs[0] = [1, 1];
+  s.best[0] = [1];
+  cabinet(A.get('tandem'), s, keys, [], surfaces);
+  assert.deepEqual(s.logs[0], [1]);
+  assert.deepEqual(s.best[0], []);
+  keys.z();
+  keys.p();
+  const tap = surfaces[0].onpointerdown;
+  tap([550, 150]);
+  tap([399, 91]);
+  assert.deepEqual(s.logs[0], [0, 4]);
+  s.logs[0] = [11];
+  assert.equal(M.valid('tandem', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();
