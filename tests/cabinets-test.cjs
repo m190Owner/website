@@ -17584,6 +17584,102 @@ test('quarter incomplete records and invalid commands cannot award credit', () =
   cabinet(A.get('quarter'), s);
   assert.deepEqual(s.best[0], []);
 });
+test('tinparade all 13 crews reach gold with mixed touch and key controls, reloads and four upgrades', () => {
+  const G = require('../arcade/packs/tinparade.js'),
+    keys = {},
+    pads = [],
+    solutions = [
+      '01200',
+      '001222',
+      '022122',
+      '012222',
+      '012112',
+      '021122',
+      '0121202',
+      '0222122',
+      '0111112',
+      '0222221',
+      '00222221',
+      '01112102',
+      '02222221',
+    ];
+  let s = M.start.tinparade();
+  const restore = () => {
+    s = JSON.parse(JSON.stringify(s));
+    cabinet(A.get('tinparade'), s, keys, [], pads);
+  };
+  restore();
+  for (const [i, f] of G.jobs.entries()) {
+    const base = 400 - (f.size - 1) * 47;
+    assert.equal(s.page, i);
+    for (const [j, n] of [...solutions[i]].entries()) {
+      const turns = (+n - s.belts[i][j] + 3) % 3;
+      for (let z = 0; z < turns; z++)
+        if (j % 2) keys[j + 1]();
+        else pads.at(-1).onpointerdown([base + j * 94, 309]);
+    }
+    pads.at(-1).onpointerdown([base, 431]);
+    assert.equal(G.efficiency(f, s.belts[i]), f.goal);
+    keys.c();
+    restore();
+    for (let r = 1; r < f.lots; r++) keys.c();
+    assert.equal(G.grade(s, i), 3);
+    const old = s.bolts;
+    keys.c();
+    assert.equal(s.bolts, old);
+    keys.m();
+    keys.n();
+  }
+  assert.equal(s.motor, 4);
+  assert.equal(s.page, 0);
+});
+test('tinparade idle production preserves the fraction, pays once and stops at the order cap', () => {
+  const G = require('../arcade/packs/tinparade.js'),
+    s = M.start.tinparade();
+  s.belts[0][2] = 2;
+  s.last = 1000;
+  const tick = G.period(s);
+  assert.equal(G.settle(s, 1000 + tick + 77), 2);
+  assert.equal(s.last, 1000 + tick);
+  assert.equal(G.settle(s, 1000 + tick + 77), 0);
+  assert.equal(G.settle(s, 999), 0);
+  assert.equal(G.settle(s, 1000 + 2 * tick), 2);
+  assert.equal(G.settle(s, 86400000), 0);
+  assert.equal(s.bolts, 4);
+  assert.ok(!G.upgrade(s, 86400000));
+  assert.equal(s.motor, 0);
+  assert.ok(M.valid('tinparade', s));
+});
+test('tinparade motor upgrades preserve fractional progress and charge once', () => {
+  const G = require('../arcade/packs/tinparade.js'),
+    s = M.start.tinparade();
+  s.belts[0][2] = 2;
+  s.last = 10000;
+  s.bolts = 3;
+  assert.ok(G.upgrade(s, 21250));
+  assert.equal(s.motor, 1);
+  assert.equal(s.bolts, 0);
+  assert.equal(G.settle(s, 23999), 0);
+  assert.equal(G.settle(s, 24000), 2);
+  s.belts[4].pop();
+  assert.ok(!M.valid('tinparade', s));
+});
+test('tinparade hints work from any crew and an old medal survives retuning', () => {
+  const G = require('../arcade/packs/tinparade.js'),
+    s = M.start.tinparade();
+  for (const [i, f] of G.jobs.entries()) {
+    s.page = i;
+    const b = G.best(f, s.belts[i]);
+    assert.equal(G.efficiency(f, b), f.goal);
+    s.belts[i] = b;
+    G.run(s, 100);
+    s.belts[i].fill(0);
+    G.run(s, 1);
+    assert.equal(G.grade(s, i), 3);
+  }
+  s.stock[0][0] = 3;
+  assert.ok(!M.valid('tinparade', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

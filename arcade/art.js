@@ -4636,6 +4636,30 @@ function cover(canvas, id, color) {
     txt('250', 109, 105, 16, white);
     return;
   }
+  if (id === 'tinparade') {
+    r(0, 0, 240, 120, dark);
+    r(0, 93, 240, 20, '#32435c');
+    for (let i = 0; i < 12; i++) dot(10 + i * 20, 103, 6, dark);
+    for (let i = 0; i < 3; i++) {
+      const x = 46 + i * 74,
+        a = [pink, gold, blue][i],
+        b = [gold, blue, pink][i],
+        d = [blue, pink, gold][i];
+      r(x - 2, 10, 4, 20, white);
+      dot(x, 10, 4, a);
+      r(x - 21, 20, 42, 24, a);
+      r(x - 15, 25, 30, 13, dark);
+      for (let k of [-1, 1]) {
+        r(x + k * 8 - 3, 28, 6, 7, white);
+        r(x + k * 11 - 8, 79, 16, 11, d);
+        r(x + k * 24 - 4, 49, 8, 17, b);
+      }
+      r(x - 17, 48, 34, 28, b);
+      r(x - 10, 54, 20, 14, dark);
+      txt('★', x, 66, 14, white);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

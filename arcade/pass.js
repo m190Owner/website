@@ -2761,6 +2761,17 @@
     '#ffd55c',
     'quarter',
   ]);
+  rows.push([
+    'tinparade',
+    'Tin Parade',
+    'Idle',
+    'Build tiny robots from a looping paint belt. Fill thirteen orders, upgrade the motor and let your crew work while you’re away.',
+    'stars',
+    30,
+    'Toy Engineer',
+    '#7aecc3',
+    'tinparade',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

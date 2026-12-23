@@ -2,6 +2,43 @@
 (function (root) {
   const games = {};
   const start = {
+    tinparade: () => ({
+      page: 0,
+      motor: 0,
+      bolts: 0,
+      last: Date.now(),
+      ribbon: Array(13).fill(0),
+      belts: [
+        [0, 1, 1, 0, 0],
+        [0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, 0, 0, 0],
+      ],
+      stock: [
+        [0, 0],
+        [0, 0],
+        [0, 0, 0],
+        [0, 0, 0],
+        [0, 0, 0],
+        [0, 0, 0, 0],
+        [0, 0, 0],
+        [0, 0, 0, 0],
+        [0, 0, 0, 0],
+        [0, 0, 0, 0, 0],
+        [0, 0, 0, 0],
+        [0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0],
+      ],
+    }),
     quarter: () => ({
       page: 0,
       logs: Array.from({ length: 10 }, () => []),
@@ -4344,6 +4381,36 @@
           ) &&
           typeof s.slow === 'boolean' &&
           typeof s.ghost === 'boolean'
+        );
+      case 'tinparade':
+        return (
+          int(s.page, 12) &&
+          int(s.motor, 4) &&
+          int(s.bolts, 99999) &&
+          list(s.ribbon, 13, 2) &&
+          Array.isArray(s.belts) &&
+          s.belts.length === 13 &&
+          s.belts.every((a, i) => list(a, [5, 6, 6, 6, 6, 6, 7, 7, 7, 7, 8, 8, 8][i], 2)) &&
+          Array.isArray(s.stock) &&
+          s.stock.length === 13 &&
+          [
+            [2, 2],
+            [3, 3],
+            [5, 5, 5],
+            [6, 6, 12],
+            [8, 8, 8],
+            [10, 10, 10, 10],
+            [12, 12, 24],
+            [28, 14, 14, 14],
+            [17, 17, 34, 17],
+            [40, 20, 20, 20, 20],
+            [48, 48, 24, 24],
+            [27, 27, 54, 27, 27],
+            [96, 32, 32, 32, 32],
+          ].every(
+            (caps, i) =>
+              list(s.stock[i], caps.length, 96) && caps.every((cap, j) => s.stock[i][j] <= cap),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

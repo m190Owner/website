@@ -219,6 +219,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 248 | Closing Time. Spend time on jewelry orders, rush a gem and complete sets against ten rivals or a second player. |
 | 249 | Two North Stars. Plot field notes and find a unique position and heading on sixteen maps. |
 | 250 | The Lost Quarter. Ten tilt trays, 30 ticket pickups, moving bumpers, time bonuses, rewind and personal ghosts. All 250 points reachable. |
+| 251 | Tin Parade. Thirteen robot assembly orders, a hand crank, timed production, four motor upgrades and a full-batch challenge. |
 
 ## First 35 concepts
 
