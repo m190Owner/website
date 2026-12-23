@@ -2,6 +2,11 @@
 (function (root) {
   const games = {};
   const start = {
+    leadtype: () => ({
+      page: 0,
+      logs: Array.from({ length: 16 }, () => []),
+      best: Array.from({ length: 16 }, () => []),
+    }),
     fieldglass: () => ({
       page: 0,
       logs: Array.from({ length: 12 }, () => []),
@@ -3995,6 +4000,16 @@
               Array.isArray(a) &&
               a.length === 12 &&
               a.every((r) => Array.isArray(r) && r.length <= 4 && r.every((i) => int(i, 800))),
+          )
+        );
+      case 'leadtype':
+        return (
+          int(s.page, 15) &&
+          [s.logs, s.best].every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length === 16 &&
+              a.every((r) => Array.isArray(r) && r.length <= 18 && r.every((i) => int(i, 14))),
           )
         );
       case 'sand':

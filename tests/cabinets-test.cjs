@@ -15944,6 +15944,91 @@ test('fieldglass discards an impossible album entry and rejects nonnumeric coord
   s.logs[1] = [NaN];
   assert.ok(!M.valid('fieldglass', s));
 });
+test('leadtype prints all 48 answers at minimum switch cost after resuming each edition', () => {
+  const G = require('../arcade/packs/leadtype.js'),
+    keys = {},
+    paths = [
+      'c1c3c4c1b5b2b4b4a5a3a2a3',
+      'a4a5a3a2b4b1b5b1c2c3c5c4',
+      'c4a4a2a3a5b2b3b4b1c1c1c5',
+      'a1a5a3a5b2b1c3c2c5c4b4b2',
+      'a3b2b4b4c4c1c3c5a5a3a2a1b2',
+      'a5a4b5c2c1c5c1c4b1b2a2a4a3b3b3',
+      'b2a2a1a3c2c4c1c5c1b5b3b5b4a3a4',
+      'a1c2c5c1c2b3b5a5a2a4a1b3b4b3c4',
+      'b3c2c5c3c3c1a4a1a5b1b5b4a4a2b2',
+      'a4a5b4a4a5a2c3c3c3c1b1b5b1b2c2',
+      'c5c3a2a5b3b5b2b3c2c4a4a1a1b1c4',
+      'a1c1a1c4c1c3c5c2b2b5a3a5a5a4b4b3b4',
+      'b1b2c5c1a1a3a1a4b4b3b5a5c4c2c2c5b2',
+      'a4a5a2b4b4b2c4c1a1a2a5c1c3b1b3b3c2c3',
+      'a2b4b3c1c4c1c2b2b3a2a5a3a4a5b4b3c5c5',
+      'a1b1a1a2a4a1a5c5c3c5b5b2b3b4c2c4c4c2',
+    ];
+  let s = M.start.leadtype();
+  cabinet(A.get('leadtype'), s, keys);
+  for (const [i, path] of paths.entries()) {
+    const f = G.packs[i];
+    assert.equal(f.par, G.solve(f).cost);
+    for (const [k, v] of [...path].entries()) {
+      keys[v]();
+      if (k === 9) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('leadtype'), s, keys);
+      }
+    }
+    const r = G.replay(f, s.best[i]);
+    assert.deepEqual(r.words, f.answers);
+    assert.equal(r.changes, f.par);
+    assert.equal(G.stars(f, r), 3);
+    assert.ok(r.piles.every((p) => p === ''));
+    keys.n();
+  }
+});
+test('leadtype checks dead ends and preserves both the buried letter and answer on undo', () => {
+  const G = require('../arcade/packs/leadtype.js'),
+    s = M.start.leadtype(),
+    keys = {},
+    pads = [];
+  cabinet(A.get('leadtype'), s, keys, [], pads);
+  pads[0].onpointerdown([240, 80]);
+  pads[0].onpointerdown([82, 350]);
+  assert.equal(G.solve(G.packs[0], G.replay(G.packs[0], s.logs[0])), null);
+  keys.x();
+  keys.h();
+  keys.u();
+  keys.h();
+  keys['1']();
+  assert.deepEqual(s.logs[0], [10]);
+  assert.equal(G.replay(G.packs[0], s.logs[0]).piles[0], 'D');
+});
+test('leadtype a review cannot edit the active print or increase its cost', () => {
+  const s = M.start.leadtype(),
+    keys = {};
+  cabinet(A.get('leadtype'), s, keys);
+  for (let v of 'c1341b5244a5323') keys[v]();
+  keys.u();
+  const saved = s.logs[0].slice();
+  keys.v();
+  for (let i = 0; i < 16; i++) {
+    keys.Enter();
+    keys['1']();
+    keys.r();
+  }
+  keys.v();
+  assert.equal(s.best[0].length, 12);
+  assert.deepEqual(s.logs[0], saved);
+});
+test('leadtype trims impossible takes from an empty pile and discards false records', () => {
+  const s = M.start.leadtype();
+  s.logs[0] = [0, 0, 0, 0];
+  s.best[0] = [0];
+  cabinet(A.get('leadtype'), s);
+  assert.deepEqual(s.logs[0], [0, 0]);
+  assert.deepEqual(s.best[0], []);
+  s.logs[1] = [15];
+  assert.ok(!M.valid('leadtype', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

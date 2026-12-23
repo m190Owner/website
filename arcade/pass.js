@@ -2552,6 +2552,17 @@
     '#8dffe2',
     'fieldglass',
   ]);
+  rows.push([
+    'leadtype',
+    'Lead Type',
+    'Puzzle',
+    'Solve three clues from five stacks of letters. Save switches by finishing one answer before starting the next.',
+    'stars',
+    35,
+    'Typesetter',
+    '#ffd586',
+    'leadtype',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

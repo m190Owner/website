@@ -4351,6 +4351,16 @@ function cover(canvas, id, color) {
     for (const y of [33, 88]) r(45, y, 145, 4, white);
     return;
   }
+  if (id === 'leadtype') {
+    for (let i = 0; i < 5; i++) {
+      let x = 19 + 42 * i;
+      for (let j = 0; j < 3; j++) {
+        r(x, 9 + 34 * j, 34, 31, j ? blue : gold);
+        txt('PRINTEDITIONABC'[i + 5 * j], x + 17, 24 + j * 34, 23, dark);
+      }
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
