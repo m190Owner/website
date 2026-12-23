@@ -2288,6 +2288,17 @@
     '#77e8f5',
     'swell',
   ]);
+  rows.push([
+    'understudy',
+    'The Understudy',
+    'Sim',
+    'Play four roles in a theater where the sea has gone missing. Save your entrances, follow prop cues and uncover twelve endings.',
+    'endings',
+    9,
+    'Curtain Call',
+    '#efacc9',
+    'understudy',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

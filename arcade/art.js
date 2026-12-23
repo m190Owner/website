@@ -3939,6 +3939,29 @@ function cover(canvas, id, color) {
     dot(109, 34, 9, dark);
     return;
   }
+  if (id === 'understudy') {
+    r(0, 0, 240, 120, dark);
+    for (let i = 0; i < 13; i++) dot(i * 20, 0, 17, i % 2 ? '#913756' : '#66233d');
+    for (let j = 0; j < 4; j++) {
+      const x = 40 + 53 * j,
+        t = [gold, pink, blue, '#bcb5ff'][j];
+      if (j === 2) for (let d of [-1, 1]) line(x + 14 * d, 63, x + 20 * d, 43, t, 9);
+      dot(x, 65, 22, t);
+      if (!j) {
+        r(x - 16, 39, 32, 12, gold);
+        for (let k = -1; k <= 1; k++) dot(x + k * 14, 36, 5, white);
+      }
+      if (j === 1) r(x - 24, 54, 48, 14, dark);
+      if (j === 3) dot(x + 10, 58, 16, dark);
+      for (const d of [-1, 1]) {
+        if (j === 3 && d === 1) continue;
+        dot(x + 10 * d, 60, 5, white);
+        dot(x + 10 * d, 60, 3, dark);
+      }
+    }
+    for (let i = 0; i < 11; i++) dot(i * 23 + 5, 108, 3, gold);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

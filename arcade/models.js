@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    understudy: () => ({ path: [], ends: Array.from({ length: 12 }, () => []) }),
     swell: () => ({
       page: 0,
       shadow: 1,
@@ -3559,6 +3560,18 @@
               Array.isArray(rows) &&
               rows.length === 12 &&
               rows.every((r) => Array.isArray(r) && r.length <= 50 && r.every((n) => int(n, 2))),
+          )
+        );
+      case 'understudy':
+        return (
+          Array.isArray(s.ends) &&
+          s.ends.length === 12 &&
+          [s.path, ...s.ends].every(
+            (a, i) =>
+              Array.isArray(a) &&
+              a.length <= 8 &&
+              (!i || !a.length || a.length === 8) &&
+              a.every((p) => int(p, 3) && a.filter((k) => k === p).length <= 2),
           )
         );
       case 'sand':

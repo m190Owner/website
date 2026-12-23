@@ -13793,6 +13793,105 @@ test('swell discards an unfinished record and trims moves after a wipeout', () =
   s.logs[1] = [3];
   assert.equal(M.valid('swell', s), false);
 });
+test('understudy all 2520 legal shows finish, every prop cue and all endings are reachable', () => {
+  const T = require('../arcade/packs/understudy.js'),
+    totals = Array(12).fill(0),
+    seen = new Set();
+  function visit(path) {
+    const r = T.play(path);
+    assert.equal(r.lines.length, path.length);
+    if (path.length === 8) {
+      assert.ok(T.endings[r.result]);
+      totals[r.result]++;
+      for (const [i, l] of r.lines.entries()) {
+        assert.ok(l.text && l.label);
+        if (i < 7) assert.ok(T.props[l.item]);
+        seen.add([i, l.p, l.linked].join('/'));
+      }
+      return;
+    }
+    for (let p = 0; p < 4; p++) if (path.filter((k) => k === p).length < 2) visit([...path, p]);
+  }
+  visit([]);
+  assert.equal(
+    totals.reduce((a, b) => a + b),
+    2520,
+  );
+  assert.ok(totals.every((n) => n > 0));
+  T.script.forEach((s, i) =>
+    s[2].forEach((c, p) => {
+      assert.ok(seen.has(i + '/' + p + '/false'));
+      if (c[3]) assert.ok(seen.has(i + '/' + p + '/true'));
+    }),
+  );
+});
+test('understudy finishes every play through keyboard controls and archives the first cast', () => {
+  const T = require('../arcade/packs/understudy.js'),
+    keys = {},
+    g = A.get('understudy');
+  let s = M.start.understudy();
+  cabinet(g, s, keys);
+  for (const [j, cast] of [
+    '12243431',
+    '22313441',
+    '12233441',
+    '11334422',
+    '11332442',
+    '11233442',
+    '11232443',
+    '11223443',
+    '11422343',
+    '33112244',
+    '41312234',
+    '11223344',
+  ].entries()) {
+    keys.r();
+    for (const k of cast) {
+      keys[k]();
+      s = JSON.parse(JSON.stringify(s));
+      cabinet(g, s, keys);
+    }
+    assert.equal(T.play(s.path).result, j);
+    assert.deepEqual(s.ends[j], s.path);
+  }
+  keys.v();
+  keys.ArrowLeft();
+  keys.g();
+  assert.deepEqual(s.path, s.ends[11]);
+  keys.u();
+  assert.equal(s.path.length, 7);
+  assert.equal(s.ends[11].length, 8);
+  keys.r();
+  keys.v();
+  keys.g();
+  assert.deepEqual(s.path, s.ends[0]);
+});
+test('understudy limited entrances and playbill protect unfinished work', () => {
+  const keys = {},
+    s = M.start.understudy(),
+    surfaces = [];
+  cabinet(A.get('understudy'), s, keys, [], surfaces);
+  const tap = surfaces[0].onpointerdown;
+  tap([500, 40]);
+  tap([500, 40]);
+  keys[3]();
+  assert.deepEqual(s.path, [2, 2]);
+  keys.v();
+  keys[4]();
+  keys.g();
+  keys.r();
+  keys.u();
+  assert.deepEqual(s.path, [2, 2]);
+  keys.v();
+  keys.u();
+  assert.deepEqual(s.path, [2]);
+  s.path = [0, 0, 0];
+  assert.equal(M.valid('understudy', s), false);
+  s.path = [];
+  s.ends[0] = [0, 0, 1, 1, 2, 2, 3, 3];
+  cabinet(A.get('understudy'), s);
+  assert.deepEqual(s.ends[0], []);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();
