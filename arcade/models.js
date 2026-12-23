@@ -2,6 +2,13 @@
 (function (root) {
   const games = {};
   const start = {
+    penplot: () => ({
+      page: 0,
+      back: 0,
+      won: Array(12).fill(0),
+      logs: Array.from({ length: 13 }, () => [5, 2, 0]),
+      layers: [],
+    }),
     windfall: () => ({
       page: 0,
       logs: Array.from({ length: 12 }, () => []),
@@ -4107,6 +4114,19 @@
           Array.isArray(s.local) &&
           s.local.length === 12 &&
           s.local.every((a) => Array.isArray(a) && a.length <= 12 && a.every((v) => int(v, 9)))
+        );
+      case 'penplot':
+        return (
+          int(s.page, 12) &&
+          int(s.back, 11) &&
+          list(s.won, 12, 1) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 13 &&
+          Array.isArray(s.layers) &&
+          s.layers.length <= 6 &&
+          [...s.logs, ...s.layers].every(
+            (a) => Array.isArray(a) && a.length === 3 && int(a[0], 9) && int(a[1], 4) && int(a[2], 11),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

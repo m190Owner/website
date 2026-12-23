@@ -4441,6 +4441,22 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'penplot') {
+    for (let i = 0; i < 720; i++) {
+      let t = (i * Math.PI) / 360;
+      dot(
+        120 + 30 * Math.cos(t) + 21 * Math.cos(5 * t),
+        60 + 30 * Math.sin(t) - 21 * Math.sin(5 * t),
+        2,
+        blue,
+      );
+    }
+    line(120, 60, 150, 60, white, 5);
+    line(150, 60, 171, 60, gold, 5);
+    dot(171, 60, 6, pink);
+    dot(150, 60, 4, dark);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

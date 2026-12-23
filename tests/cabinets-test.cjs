@@ -16522,6 +16522,87 @@ test('fieldglass rejects an exposure outside the time limit and a second shot wi
   cabinet(A.get('fieldglass'), s);
   assert.equal(s.pairs[0].length, 4);
 });
+test('penplot every design has a unique winning curve and accepts the arm settings after reload', () => {
+  const G = require('../arcade/packs/penplot.js'),
+    keys = {};
+  let s = M.start.penplot();
+  cabinet(A.get('penplot'), s, keys);
+  for (const [i, a] of [
+    [6, 2, 0],
+    [4, 3, 0],
+    [2, 1, 0],
+    [7, 2, 3],
+    [3, 4, 8],
+    [5, 3, 9],
+    [1, 4, 2],
+    [8, 1, 1],
+    [0, 3, 7],
+    [7, 0, 10],
+    [9, 2, 6],
+    [0, 4, 2],
+  ].entries()) {
+    const f = G.plates[i];
+    assert.deepEqual(G.possible(f), [a]);
+    for (let k = 0; k < 3; k++) {
+      while (s.logs[i][k] !== a[k]) keys[2 * k + 2]();
+      if (k === 1) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('penplot'), s, keys);
+      }
+    }
+    keys.Enter();
+    assert.equal(s.won[i], 1);
+    keys.n();
+  }
+});
+test('penplot the pen returns to its start and crossing red invalidates a full gold set', () => {
+  const G = require('../arcade/packs/penplot.js'),
+    a = [0, 4, 2],
+    path = G.trace(a);
+  const end = G.tip(a, 360);
+  assert.ok(end.every((x, i) => Math.abs(x - path[0][i]) < 1e-6));
+  let f = {
+    dots: [
+      [...path[0].slice(0, 2), 0],
+      [...path[98].slice(0, 2), 1],
+    ],
+  };
+  assert.deepEqual(G.read(f, path), { pass: [true, true], hit: 1, burn: 1, total: 1, done: false });
+});
+test('penplot layer drawings save independently of arm edits and cannot award puzzle credit', () => {
+  const keys = {},
+    frames = [],
+    pads = [],
+    s = M.start.penplot();
+  cabinet(A.get('penplot'), s, keys, frames, pads);
+  keys.s();
+  for (let j = 0; j < 7; j++) {
+    keys.Enter();
+    keys['6']();
+  }
+  assert.equal(s.layers.length, 6);
+  assert.deepEqual(s.layers[0], [5, 2, 0]);
+  assert.equal(
+    s.won.reduce((a, b) => a + b),
+    0,
+  );
+  keys.u();
+  keys.s();
+  assert.equal(s.page, 0);
+  assert.equal(s.layers.length, 5);
+  pads[0].onpointerdown([738, 135]);
+  pads[0].onpointerdown([639, 455]);
+  for (let j = 0; j < 90; j++) frames[0](0.05);
+  assert.equal(s.won[0], 1);
+});
+test('penplot invalid phases and excessive layers fail validation', () => {
+  const s = M.start.penplot();
+  s.logs[1][2] = 12;
+  assert.ok(!M.valid('penplot', s));
+  s.logs[1][2] = 0;
+  s.layers = Array(7).fill([0, 0, 0]);
+  assert.ok(!M.valid('penplot', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

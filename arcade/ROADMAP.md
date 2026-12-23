@@ -206,6 +206,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 235 | Clockwork Orbit. Twelve races on concentric tracks with a moving dock, optional live timing and shortest routes. |
 | 236 | Swatch Detective. Fourteen uniquely recoverable textiles with missing stitches, loom keys and undoable settings. |
 | 237 | Windfall. Twelve harvest duels with spreading growth, a single frost per side, computer rivals and separate local games. |
+| 238 | Petal Plotter. Twelve unique arm settings, moving pen previews and a six-layer free drawing studio. |
 
 ## First 35 concepts
 

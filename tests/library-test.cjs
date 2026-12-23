@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 237);
+  assert.equal(A.games.length, 238);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -1698,6 +1698,63 @@ test('Arcade Pass restores a camera roll, buried type, spent reserve and partial
     ).fit,
     100,
   );
+});
+test('Arcade Pass preserves a moving dock, loom, two orchards, double exposure and ink layers', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['clockrace', 'swatch', 'windfall', 'fieldglass', 'penplot'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  const O = require('../arcade/packs/clockrace.js'),
+    S = require('../arcade/packs/swatch.js'),
+    W = require('../arcade/packs/windfall.js'),
+    F = require('../arcade/packs/fieldglass.js'),
+    P = require('../arcade/packs/penplot.js');
+  saves.clockrace.page = 11;
+  saves.clockrace.logs[11] = [0, 3, 0, 0, 0, 1];
+  saves.clockrace.best[0] = [1, 0, 2, 0, 0, 0, 1, 1, 0];
+  saves.swatch.page = 13;
+  saves.swatch.logs[13] = [2, 4, 3, 2, 1, 4, 1, 3].map((v, i) => 6 * i + v);
+  saves.windfall.page = 11;
+  saves.windfall.logs[11] = [1, 0, 8, 1];
+  saves.windfall.local[11] = [9];
+  saves.windfall.duo = true;
+  saves.fieldglass.pairs[0] = [200, 420, 377, 2, 200];
+  saves.fieldglass.best[0] = [189, 236, 269, 2];
+  saves.penplot.page = 12;
+  saves.penplot.back = 11;
+  saves.penplot.layers = [
+    [6, 2, 0],
+    [0, 4, 2],
+  ];
+  saves.penplot.won[0] = 1;
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, 1, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  assert.deepEqual(JSON.parse(dest.getItem(A.key)).installed, pass.installed);
+
+  const race = O.races[11],
+    o = read('clockrace').logs[11];
+  assert.equal(O.replay(race, o).boost, 1);
+  assert.equal(O.stars(race, O.replay(race, o.concat([1, 0, 0, 0, 2, 3, 1]))), 3);
+  const f = S.cloths[13],
+    a = read('swatch').logs[13];
+  assert.ok(S.replay(f, a.concat([2, 1, 5, 2, 1, 4, 3].map((v, i) => 6 * (8 + i) + v))).done);
+  const g = W.orchards[11],
+    w = read('windfall');
+  assert.equal(W.replay(g, w.local[11]).ice, 2);
+  assert.deepEqual(W.replay(g, w.logs[11]).score, [18, 6]);
+  const pair = read('fieldglass').pairs[0];
+  pair[0] = 243;
+  assert.equal(F.doubleRate(F.sites[0], pair), 3);
+  assert.equal(F.rate(F.sites[0], read('fieldglass').best[0]), 3);
+  assert.ok(P.read(P.plates[11], P.trace(read('penplot').layers[1])).done);
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),

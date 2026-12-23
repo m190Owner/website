@@ -2618,6 +2618,17 @@
     '#aff79a',
     'windfall',
   ]);
+  rows.push([
+    'penplot',
+    'Petal Plotter',
+    'Sim',
+    'Tune a pair of spinning arms to draw twelve precise curves. Layer six inks in a free drawing studio.',
+    'prints',
+    9,
+    'Curve Artist',
+    '#81f1de',
+    'penplot',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
