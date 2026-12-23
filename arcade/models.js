@@ -2,6 +2,13 @@
 (function (root) {
   const games = {};
   const start = {
+    truenorth: () => ({
+      page: 0,
+      fixes: Array(16).fill(0),
+      errors: Array(16).fill(0),
+      solved: Array(16).fill(0),
+      stamps: Array(16).fill(0),
+    }),
     gemtime: () => ({
       page: 0,
       duo: false,
@@ -4310,6 +4317,14 @@
               a.length === 10 &&
               a.every((r) => Array.isArray(r) && r.length <= 14 && r.every((v) => int(v, 6))),
           )
+        );
+      case 'truenorth':
+        return (
+          int(s.page, 15) &&
+          list(s.fixes, 16, 511) &&
+          list(s.errors, 16, 2) &&
+          list(s.solved, 16, 1) &&
+          list(s.stamps, 16, 3)
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

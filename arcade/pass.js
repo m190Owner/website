@@ -2739,6 +2739,17 @@
     '#9cdbff',
     'gemtime',
   ]);
+  rows.push([
+    'truenorth',
+    'Two North Stars',
+    'Puzzle',
+    'Find a missing surveyor on sixteen maps. Plot bearings, measure distances and recover a lost heading from a trail of field notes.',
+    'stars',
+    36,
+    'Pathfinder',
+    '#9df0cd',
+    'truenorth',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

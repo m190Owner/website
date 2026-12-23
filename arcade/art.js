@@ -4590,6 +4590,25 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'truenorth') {
+    r(0, 0, 240, 120, '#eddfb5');
+    for (let i = 0; i < 12; i++) r(20 * i, 0, 1, 120, '#c5b48a');
+    for (let j = 0; j < 6; j++) r(0, j * 20, 240, 1, '#c5b48a');
+    for (let [x, y] of [
+      [38, 88],
+      [195, 37],
+      [45, 30],
+    ]) {
+      line(x, y, 127, 68, '#508f85', 3);
+      dot(x, y, 11, dark);
+      dot(x, y, 5, lime);
+    }
+    dot(127, 68, 26, dark);
+    line(115, 80, 139, 56, pink, 8);
+    line(139, 56, 139, 70, white, 4);
+    line(139, 56, 125, 56, white, 4);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

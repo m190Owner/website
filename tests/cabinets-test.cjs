@@ -17419,6 +17419,68 @@ test('gemtime local taps alternate by time and leave the solo match alone', () =
   s.wins[1] = 2;
   assert.ok(!M.valid('gemtime', s));
 });
+test('truenorth each survey has one solution and every observation is necessary', () => {
+  const G = require('../arcade/packs/truenorth.js');
+  for (const f of G.maps) {
+    assert.equal(new Set(f.sites).size, 5);
+    assert.equal(G.candidates(f).length, 1);
+    for (let i = 0; i < f.logs.length; i++) assert.ok(G.candidates(f, i).length > 1);
+  }
+});
+test('truenorth recover the survey across reloads using coordinates and compass controls', () => {
+  const keys = {},
+    pads = [],
+    answers = [28, 62, 45, 61, 29, 41, 19, 4, 98, 204, 159, 504, 335, 275, 69, 353];
+  let s = M.start.truenorth();
+  cabinet(A.get('truenorth'), s, keys, [], pads);
+  for (const [i, n] of answers.entries()) {
+    pads.at(-1).onpointerdown([60 + 60 * (n % 8), 83 + 60 * (Math.floor(n / 8) % 8)]);
+    for (let j = 0; j < Math.floor(n / 64); j++) keys.e();
+    s = JSON.parse(JSON.stringify(s));
+    cabinet(A.get('truenorth'), s, keys, [], pads);
+    assert.equal(s.fixes[i], n);
+    if (i === 15) assert.match(pads.at(-1)['aria-label'], /B5 facing SW/);
+    keys.Enter();
+    assert.equal(s.stamps[i], 3);
+    assert.equal(s.solved[i], 1);
+    keys.n();
+  }
+});
+test('truenorth free overlays, bad guesses, landmarks and retry maintain the correct best', () => {
+  const s = M.start.truenorth(),
+    keys = {},
+    pads = [];
+  cabinet(A.get('truenorth'), s, keys, [], pads);
+  keys.e();
+  keys['1']();
+  keys['1']();
+  keys.Enter();
+  assert.equal(s.errors[0], 1);
+  pads[0].onpointerdown([240, 323]);
+  keys.Enter();
+  assert.equal(s.errors[0], 1);
+  keys.ArrowRight();
+  keys.ArrowUp();
+  keys.Enter();
+  assert.equal(s.stamps[0], 2);
+  keys.r();
+  assert.equal(s.stamps[0], 2);
+  assert.equal(s.solved[0], 0);
+  pads[0].onpointerdown([300, 263]);
+  keys.Enter();
+  assert.equal(s.stamps[0], 3);
+});
+test('truenorth compass bearings, distance rounding and invalid headings', () => {
+  const G = require('../arcade/packs/truenorth.js');
+  assert.equal(G.bearing(27, 19), 0);
+  assert.equal(G.bearing(27, 20), 1);
+  assert.equal(G.bearing(27, 18), 7);
+  assert.equal(G.range(0, 63), 10);
+  assert.equal(G.range(0, 9), 1);
+  const s = M.start.truenorth();
+  s.fixes[9] = 512;
+  assert.ok(!M.valid('truenorth', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();
