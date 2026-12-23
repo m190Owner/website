@@ -2156,6 +2156,17 @@
     '#ffda75',
     'atlasair',
   ]);
+  rows.push([
+    'vaulting',
+    'Over the Bar',
+    'Action',
+    'Plant a flexing pole, release into the wind and tuck over the bar. Chase perfect landings in ten meets.',
+    'stars',
+    24,
+    'Vault Champion',
+    '#ff99b3',
+    'vaulting',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

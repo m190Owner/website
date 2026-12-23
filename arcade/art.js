@@ -3713,6 +3713,22 @@ function cover(canvas, id, color) {
     for (const k of [-1, 1]) line(185, 76, 185 + 18 * k, 62, dark, 2);
     return;
   }
+  if (id === 'vaulting') {
+    dot(183, 41, 29, '#ffae70');
+    r(0, 96, 240, 24, '#693b65');
+    r(0, 100, 240, 3, white);
+    r(138, 27, 4, 71, blue);
+    r(117, 34, 47, 4, gold);
+    r(172, 87, 58, 11, lime);
+    for (let i = 0; i < 64; i++) dot(99 - i * 0.58, 96 - i, 2, white);
+    line(83, 27, 105, 16, pink, 10);
+    dot(114, 15, 7, white);
+    line(85, 27, 71, 18, blue, 6);
+    line(71, 18, 62, 29, blue, 6);
+    line(102, 18, 116, 26, white, 5);
+    line(83, 27, 70, 33, lime, 6);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

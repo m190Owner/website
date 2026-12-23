@@ -2,6 +2,14 @@
 (function (root) {
   const games = {};
   const start = {
+    vaulting: () => ({
+      page: 0,
+      logs: Array.from({ length: 10 }, () => []),
+      records: Array.from({ length: 10 }, () => []),
+      ticks: Array(10).fill(0),
+      points: Array(10).fill(0),
+      trace: false,
+    }),
     atlasair: () => ({
       page: 0,
       logs: Array.from({ length: 12 }, () => []),
@@ -3309,6 +3317,21 @@
               Array.isArray(rows) &&
               rows.length === 12 &&
               rows.every((row) => Array.isArray(row) && row.length <= 22 && row.every((n) => int(n, 3))),
+          )
+        );
+      case 'vaulting':
+        return (
+          int(s.page, 9) &&
+          typeof s.trace === 'boolean' &&
+          list(s.points, 10, 100) &&
+          list(s.ticks, 10, 160) &&
+          [s.logs, s.records].every(
+            (rows) =>
+              Array.isArray(rows) &&
+              rows.length === 10 &&
+              rows.every(
+                (row) => Array.isArray(row) && row.length <= 3 && row.every((n) => int(n, 160)),
+              ),
           )
         );
       case 'sand':

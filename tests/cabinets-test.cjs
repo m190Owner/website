@@ -12403,6 +12403,120 @@ test('atlasair pointer previews, undo after drift, hints and retry cannot overwr
   s.logs[0] = [4];
   assert.equal(M.valid('atlasair', s), false);
 });
+test('vaulting gold on ten meets through timing controls including after restoring mid-swing', () => {
+  const G = require('../arcade/packs/vaulting.js'),
+    plans = [
+      [52, 19, 33],
+      [51, 24, 26],
+      [52, 19, 34],
+      [48, 24, 32],
+      [48, 21, 36],
+      [48, 22, 35],
+      [44, 29, 29],
+      [44, 23, 37],
+      [44, 25, 35],
+      [44, 23, 36],
+    ];
+  let s = M.start.vaulting(),
+    keys = {};
+  cabinet(A.get('vaulting'), s, keys);
+  function step(n) {
+    while (n >= 5) {
+      keys.ArrowUp();
+      n -= 5;
+    }
+    while (n-- > 0) keys.ArrowRight();
+  }
+  for (const [i, [a, b, k]] of plans.entries()) {
+    const f = G.meets[i];
+    step(a);
+    keys.g();
+    step(8);
+    s = JSON.parse(JSON.stringify(s));
+    cabinet(A.get('vaulting'), s, keys);
+    step(b - 8);
+    keys.g();
+    step(k);
+    keys.g();
+    keys.g();
+    assert.deepEqual(s.records[i], [a, b, k]);
+    assert.ok(s.points[i] >= 90);
+    assert.equal(G.evaluate(f, s.records[i]).result, 'clear');
+    keys.r();
+    keys.v();
+    for (let j = 0; j < 4; j++) keys.ArrowRight();
+    keys.g();
+    keys.u();
+    keys.v();
+    assert.equal(s.ticks[i], 0);
+    assert.deepEqual(s.logs[i], []);
+    keys.n();
+  }
+  assert.equal(s.page, 0);
+  assert.equal(s.points.reduce((a, b) => a + b) > 980, true);
+});
+test('vaulting higher bars demand tuck timing and landing unfolded', () => {
+  const G = require('../arcade/packs/vaulting.js');
+  const f = G.meets[9];
+  assert.equal(G.evaluate(f, [44, 23]).result, 'bar');
+  assert.equal(G.evaluate(f, [44, 23, 0]).result, 'bar');
+  assert.equal(G.evaluate(f, [44, 23, 36]).points, 100);
+  assert.equal(G.evaluate(G.meets[0], [52, 1]).result, 'short');
+  assert.equal(G.evaluate(G.meets[0], [52, 19, 80]).result, 'roll');
+  assert.equal(G.evaluate(G.meets[0], [30]).result, 'box');
+  assert.equal(G.evaluate(G.meets[0], [52, 65]).result, 'late');
+  assert.equal(G.evaluate({ ...G.meets[0], mat: 100 }, [52, 19]).result, 'mat');
+});
+test('vaulting ruler can correct a miss, finish with no tuck, and restore a two-input replay', () => {
+  const s = M.start.vaulting(),
+    keys = {},
+    surfaces = [],
+    G = require('../arcade/packs/vaulting.js');
+  cabinet(A.get('vaulting'), s, keys, [], surfaces);
+  function drag(t) {
+    const max = G.stopAt(G.meets[0], s.logs[0]);
+    const c = surfaces[0];
+    c.onpointerdown([22, 459]);
+    c.onpointermove([22 + (t / max) * 856, 459]);
+    c.onpointerup();
+  }
+  drag(32);
+  keys.g();
+  keys.u();
+  drag(52);
+  keys.g();
+  drag(19);
+  keys.g();
+  drag(84);
+  assert.deepEqual(s.records[0], [52, 19]);
+  assert.equal(s.points[0], 99);
+  keys.r();
+  keys.v();
+  keys.ArrowRight();
+  keys.ArrowRight();
+  keys.ArrowRight();
+  keys.v();
+  assert.deepEqual(s.logs[0], []);
+  s.ticks[0] = 161;
+  assert.equal(M.valid('vaulting', s), false);
+});
+test('vaulting a real-time run pauses and does not keep advancing, bad partial saves recover', () => {
+  const s = M.start.vaulting(),
+    k = {},
+    frames = [];
+  s.logs[0] = [5, 47, 72];
+  s.ticks[0] = 93;
+  cabinet(A.get('vaulting'), s, k, frames);
+  assert.deepEqual(s.logs[0], [5]);
+  k.r();
+  k.p();
+  frames[0](0.05, performance.now() + 800);
+  k.p();
+  const t = s.ticks[0];
+  assert.ok(t >= 18 && t <= 21);
+  frames[0](0.08, performance.now() + 5000);
+  assert.equal(s.ticks[0], t);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

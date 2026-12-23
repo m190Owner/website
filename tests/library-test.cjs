@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 195);
+  assert.equal(A.games.length, 196);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -1183,6 +1183,53 @@ test('Arcade Pass restores a garden, skating replay, cliff history, boomerang th
   const P = require('../arcade/packs/poise.js');
   assert.ok(P.level(P.rigs[0], P.replay(P.rigs[0], read('poise').records[0]).row));
   assert.equal(P.replay(P.rigs[13], read('poise').logs[13]).used, 3);
+});
+test('Arcade Pass restores an alien order, harp, balloon route, vault and windy bay across saves', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['boomerang', 'saucer', 'harp', 'atlasair', 'vaulting'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  saves.saucer.tests[0] = [4, 9];
+  saves.saucer.trays[0] = 16;
+  saves.harp.ear = true;
+  saves.harp.logs[12] = [1, 1, 2];
+  saves.harp.best[0] = [1, 1, 2, 4];
+  saves.harp.medals[0] = 3;
+  saves.atlasair.page = 11;
+  saves.atlasair.logs[11] = [0, 1, 1, 3, 2, 2, 3, 2];
+  saves.vaulting.page = 9;
+  saves.vaulting.logs[9] = [44, 23];
+  saves.vaulting.ticks[9] = 36;
+  saves.vaulting.records[0] = [52, 19];
+  saves.vaulting.points[0] = 99;
+  saves.boomerang.page = 11;
+  saves.boomerang.best[11] = [5, 8, 0, 8, 4];
+  saves.boomerang.points[11] = 93;
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, 0, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  assert.deepEqual(JSON.parse(dest.getItem(A.key)).installed, pass.installed);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  const S = require('../arcade/packs/saucer.js'),
+    H = require('../arcade/packs/harp.js');
+  assert.equal(S.grade(S.diners[0], S.first[0], read('saucer').tests[0], read('saucer').trays[0], 0), 3);
+  assert.deepEqual(H.replay(H.songs[0], read('harp').best[0]).pegs, H.solve(H.songs[0]));
+  assert.equal(H.replay(H.songs[0], read('harp').logs[12]).used, 3);
+  const B = require('../arcade/packs/boomerang.js'),
+    V = require('../arcade/packs/vaulting.js'),
+    F = require('../arcade/packs/atlasair.js');
+  assert.equal(B.judge(B.bays[11], read('boomerang').best[11]).points, 93);
+  const v = read('vaulting');
+  assert.equal(V.evaluate(V.meets[0], v.records[0]).points, 99);
+  assert.equal(V.evaluate(V.meets[9], [...v.logs[9], v.ticks[9]]).points, 100);
+  const flight = F.replay(F.fields[11], read('atlasair').logs[11]).at(-1);
+  assert.equal(F.solve(F.fields[11], flight).length, 9);
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),
