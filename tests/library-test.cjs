@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 245);
+  assert.equal(A.games.length, 246);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -1804,6 +1804,58 @@ test('Arcade Pass restores court replays, wet ice, translations and separate fle
   assert.ok(f.duo);
   assert.deepEqual(T.replay(T.fields[0], f.local[0].concat(22)).ash, [18, 12]);
   assert.deepEqual(T.replay(T.fields[0], f.logs[0].concat(67)).points, [3, 1]);
+});
+test('Arcade Pass restores an approach, swapped boots, heated loaves and a studio phrase', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['shortstrip', 'bootbunny', 'allrise', 'knockback'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  const F = require('../arcade/packs/shortstrip.js'),
+    B = require('../arcade/packs/bootbunny.js'),
+    A1 = require('../arcade/packs/allrise.js'),
+    K = require('../arcade/packs/knockback.js');
+  saves.shortstrip.page = 11;
+  saves.shortstrip.logs[11] = [1, 1, 0, 0, 0, 0];
+  saves.shortstrip.best[0] = [...F.lessons[0]].map(Number);
+  saves.bootbunny.page = 15;
+  saves.bootbunny.logs[15] = [8, 13, 12];
+  saves.bootbunny.best[0] = [11, 14, 11, 10];
+  saves.allrise.page = 11;
+  saves.allrise.logs[11] = [2, 5, 1, 5, 5, 0, 3, 2, 1, 0, 4];
+  saves.allrise.best[0] = [2, 1, 0, 5, 3];
+  saves.knockback.page = 16;
+  saves.knockback.pattern = [3, 2, 1, 1, 2];
+  saves.knockback.best[16] = [600, 400, 200, 200, 400];
+  saves.knockback.logs[0] = [201, 226, 209];
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, 1, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  assert.deepEqual(JSON.parse(dest.getItem(A.key)).installed, pass.installed);
+
+  const x = read('shortstrip'),
+    o = F.fields[11];
+  assert.equal(
+    F.grade(o, F.replay(o, x.logs[11].concat([2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 1, 1, 2, 2]))),
+    3,
+  );
+  const t = B.trails[15],
+    q = B.replay(t, read('bootbunny').logs[15]);
+  assert.equal(q.foot, 1);
+  assert.equal(B.plan(t, q).length, 14);
+  const g = A1.shifts[11],
+    v = A1.replay(g, read('allrise').logs[11]);
+  assert.equal(v.steam, 0);
+  assert.equal(v.score + A1.plan(g, v).gain, 60);
+  const k = read('knockback');
+  assert.equal(K.rate({ rhythm: k.pattern }, k.best[16]).pct, 100);
+  assert.equal(K.rate(K.songs[0], k.logs[0]).stars, 3);
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),

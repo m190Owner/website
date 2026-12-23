@@ -2,6 +2,16 @@
 (function (root) {
   const games = {};
   const start = {
+    knockback: () => ({
+      page: 0,
+      logs: Array.from({ length: 17 }, () => []),
+      best: Array.from({ length: 17 }, () => []),
+      pattern: [1, 2, 1, 1],
+      back: 0,
+      mute: false,
+      chart: false,
+      slow: false,
+    }),
     allrise: () => ({
       page: 0,
       logs: Array.from({ length: 12 }, () => []),
@@ -4248,6 +4258,22 @@
               a.length === 12 &&
               a.every((r) => Array.isArray(r) && r.length <= 16 && r.every((i) => int(i, 5))),
           )
+        );
+      case 'knockback':
+        return (
+          int(s.page, 16) &&
+          [s.logs, s.best].every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length === 17 &&
+              a.every((r) => Array.isArray(r) && r.length <= 10 && r.every((i) => int(i, 4000))),
+          ) &&
+          int(s.back, 15) &&
+          [s.mute, s.chart, s.slow].every((v) => typeof v === 'boolean') &&
+          Array.isArray(s.pattern) &&
+          s.pattern.length >= 3 &&
+          s.pattern.length <= 10 &&
+          s.pattern.every((v) => int(v, 3) && v > 0)
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

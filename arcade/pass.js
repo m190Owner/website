@@ -2706,6 +2706,17 @@
     '#ffca66',
     'allrise',
   ]);
+  rows.push([
+    'knockback',
+    'Knock Back',
+    'Action',
+    'Echo sixteen drum calls at your own tempo. Compare timing, replay your best takes and compose a rhythm in the studio.',
+    'stars',
+    36,
+    'Pocket Percussionist',
+    '#ee98ac',
+    'knockback',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

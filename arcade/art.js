@@ -4550,6 +4550,20 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'knockback') {
+    r(0, 0, 240, 120, '#1a1d37');
+    for (let x of [57, 181]) {
+      let c = x === 57 ? gold : lime;
+      dot(x, 66, 42, c);
+      dot(x, 66, 35, dark);
+      dot(x, 66, 28, c);
+      dot(x, 66, 24, dark);
+      line(x, 66, x + 28, 16, white, 5);
+      dot(x, 66, 7, white);
+    }
+    for (let x of [109, 121, 133]) r(x, 50 + (x % 5) * 4, 5, 29, pink);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

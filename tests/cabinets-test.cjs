@@ -17132,6 +17132,131 @@ test('allrise six-heat loaves burn after eight heat like every other recipe', ()
   assert.equal(q.tray[2], 8);
   assert.equal(G.turn(f, q, 3).slip, -1);
 });
+test('knockback all sixteen calls accept a different tempo and restore recordings', () => {
+  const G = require('../arcade/packs/knockback.js'),
+    keys = {},
+    frames = [],
+    pads = [];
+  let s = M.start.knockback();
+  cabinet(A.get('knockback'), s, keys, frames, pads);
+  for (const [i, f] of G.songs.entries()) {
+    keys.l();
+    keys.t();
+    for (let j = 0; j < 180; j++) frames.at(-1)(0.05);
+    const unit = 4 + (i % 5);
+    pads.at(-1).onpointerdown([580, 316]);
+    for (const n of f.rhythm) {
+      for (let j = 0; j < unit * n; j++) frames.at(-1)(0.05);
+      keys.Enter();
+    }
+    const v = f.rhythm.map((k) => k * unit * 50);
+    assert.deepEqual(s.logs[i], v);
+    assert.equal(G.rate(f, v).pct, 100);
+    s = JSON.parse(JSON.stringify(s));
+    cabinet(A.get('knockback'), s, keys, frames, pads);
+    assert.deepEqual(s.best[i], v);
+    keys.b();
+    keys.n();
+  }
+});
+test('knockback flat tapping loses sync on a varied call and misses are signed', () => {
+  const G = require('../arcade/packs/knockback.js'),
+    f = G.songs[15],
+    a = G.rate(
+      f,
+      f.rhythm.map(() => 320),
+    );
+  assert.ok(a.stars < 2);
+  assert.ok(a.errors[0] > 0 && a.errors[2] < 0);
+  assert.equal(G.rate(f, [200]), null);
+  assert.equal(G.rate(G.songs[0], [60, 80, 90]), null);
+});
+test('knockback double hits are ignored and timeout preserves the last complete phrase', () => {
+  const keys = {},
+    s = M.start.knockback(),
+    frames = [];
+  s.logs[0] = [200, 210, 190];
+  cabinet(A.get('knockback'), s, keys, frames);
+  keys.t();
+  keys.t();
+  for (let j = 0; j < 85; j++) frames[0](0.05);
+  assert.deepEqual(s.logs[0], [200, 210, 190]);
+  keys.t();
+  keys.t();
+  for (let i = 0; i < 3; i++) {
+    for (let j = 0; j < 6; j++) frames[0](0.05);
+    keys.t();
+  }
+  assert.deepEqual(s.best[0], [300, 300, 300]);
+});
+test('knockback studio edits are separate from tour scores and keep gap counts bounded', () => {
+  const s = M.start.knockback(),
+    keys = {},
+    frames = [];
+  s.best[0] = [300, 300, 300];
+  const click = cabinet(A.get('knockback'), s, keys, frames);
+  keys.e();
+  keys['3']();
+  click('Add gap');
+  assert.deepEqual(s.pattern, [3, 2, 1, 1, 1]);
+  keys.t();
+  for (let n of s.pattern) {
+    for (let j = 0; j < n * 4; j++) frames[0](0.05);
+    keys.t();
+  }
+  assert.deepEqual(s.best[16], [600, 400, 200, 200, 200]);
+  click('Remove gap');
+  assert.deepEqual(s.best[16], []);
+  keys.e();
+  assert.deepEqual(s.best[0], [300, 300, 300]);
+  assert.equal(s.page, 0);
+  s.pattern[0] = 0;
+  assert.ok(!M.valid('knockback', s));
+});
+test('knockback plays two drum voices per hit, doubles the final gap and honors mute', () => {
+  const saved = global.AudioContext;
+  const starts = [],
+    frames = [],
+    keys = {},
+    env = { setValueAtTime: noop, exponentialRampToValueAtTime: noop };
+  let t = 0;
+  try {
+    global.AudioContext = class {
+      get currentTime() {
+        return t;
+      }
+      createOscillator() {
+        return {
+          connect: noop,
+          frequency: env,
+          start: (time) => starts.push(Math.round(time * 1000)),
+          stop: noop,
+        };
+      }
+      createGain() {
+        return { gain: env, connect: noop };
+      }
+    };
+    const s = M.start.knockback();
+    s.page = 1;
+    cabinet(A.get('knockback'), s, keys, frames);
+    function run() {
+      keys.l();
+      for (let i = 0; i < 200; i++) {
+        t += 0.01;
+        frames[0](0.01);
+      }
+    }
+    run();
+    assert.deepEqual(starts, [0, 0, 330, 330, 660, 660, 1320, 1320]);
+    keys.m();
+    run();
+    assert.equal(starts.length, 8);
+  } finally {
+    if (saved) global.AudioContext = saved;
+    else delete global.AudioContext;
+  }
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();
