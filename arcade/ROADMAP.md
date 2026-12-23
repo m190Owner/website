@@ -161,6 +161,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 190 | Shadow Skates. Ten rinks with delayed shadows, charge pickups, timed runs, best replays and separate turn-by-turn practice. |
 | 191 | Written in Stone. Fourteen uniquely solvable cliff histories with event previews, layer inspection, branching timelines and independent star records. |
 | 192 | Boomerang Bay. Twelve curved flights with segmented winds, precision medals, aiming previews and best-throw replays. Backup transfers cover games 188–192. |
+| 193 | Flying Saucer Café. Twelve alien diners with changeable preferences, tasting notebooks, rule predictions and special orders. |
 
 ## First 35 concepts
 

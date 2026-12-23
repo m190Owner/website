@@ -2123,6 +2123,17 @@
     '#8bffd9',
     'boomerang',
   ]);
+  rows.push([
+    'saucer',
+    'Flying Saucer Café',
+    'Strategy',
+    'Taste-test a menu for twelve alien diners. Prove their secret preferences, then serve a fresh plate to order.',
+    'stars',
+    30,
+    'Galactic Chef',
+    '#c6a8ff',
+    'saucer',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

@@ -11989,6 +11989,141 @@ test('boomerang a dropped frame still resolves the catch once and restores the e
   k.ArrowLeft();
   assert.equal(s.plans[0][1], 3);
 });
+test('saucer proves and serves all 106 rules for gold through the actual tray controls', () => {
+  const G = require('../arcade/packs/saucer.js'),
+    k = {};
+  let s = M.start.saucer();
+  cabinet(A.get('saucer'), s, k);
+  let rounds = 0;
+  function fill(n) {
+    G.unpack(n).forEach((count, i) => {
+      for (let j = 0; j < count; j++) k[i + 1]();
+    });
+    assert.equal(s.trays[s.page], n);
+  }
+  for (const [i, f] of G.diners.entries()) {
+    const seen = new Set();
+    for (let round = 0; round < f.rules.length; round++) {
+      assert.equal(s.page, i);
+      assert.equal(s.rounds[i], round);
+      const secret = (G.first[i] + round) % f.rules.length;
+      let group = G.live(f, secret, []);
+      while (group.length > 1) {
+        const n = G.sample(f, group);
+        fill(n);
+        k.t();
+        k.g();
+        const smaller = G.live(f, secret, s.tests[i]);
+        assert.ok(smaller.length < group.length && smaller.includes(secret));
+        group = smaller;
+      }
+      assert.ok(s.tests[i].length <= f.par);
+      s = JSON.parse(JSON.stringify(s));
+      cabinet(A.get('saucer'), s, k);
+      const order = G.order(f, secret, s.tests[i]);
+      assert.ok(order.allowed.length > 0);
+      for (const n of order.allowed) {
+        assert.ok(G.legal(n) && f.results[n][secret]);
+        assert.equal(G.grade(f, secret, s.tests[i], n, 1), 1);
+      }
+      fill(order.allowed[0]);
+      k.g();
+      assert.equal(s.done[i], 3);
+      seen.add(secret);
+      rounds++;
+      k.m();
+      assert.equal(s.done[i], 0);
+      assert.equal(s.tests[i].length, 0);
+      assert.equal(s.stars[i], 3);
+    }
+    assert.equal(seen.size, f.rules.length);
+    assert.equal(s.rounds[i], 0);
+    k.n();
+  }
+  assert.equal(rounds, 106);
+  assert.equal(
+    s.stars.reduce((a, b) => a + b),
+    36,
+  );
+});
+test('saucer every rule has a distinct yes/no pattern, with singletons, ties and parity evaluated on zero counts', () => {
+  const G = require('../arcade/packs/saucer.js');
+  assert.equal(G.menu.length, 65);
+  for (const f of G.diners) {
+    const signatures = f.rules.map((rule, i) => G.menu.map((n) => Number(f.results[n][i])).join(''));
+    assert.equal(new Set(signatures).size, signatures.length);
+    assert.ok(signatures.every((str) => str.includes('1') && str.includes('0')));
+  }
+  assert.equal(G.diners[3].results[9][6], true);
+  assert.equal(G.diners[5].results[4][0], false);
+  assert.equal(G.diners[8].results[5][2], true);
+  assert.equal(G.diners[4].results[13][7], true);
+  assert.equal(G.diners[4].results[67][7], false);
+});
+test('saucer notebook protects a new tray and blocks repeated and uninformative tastings', () => {
+  const s = M.start.saucer(),
+    keys = {},
+    surfaces = [];
+  cabinet(A.get('saucer'), s, keys, [], surfaces);
+  const tap = surfaces[0].onpointerdown;
+  for (let i = 0; i < 4; i++) tap([291 + i * 117, 110]);
+  keys.g();
+  assert.equal(s.tests[0].length, 0);
+  keys.c();
+  tap([291, 180]);
+  tap([408, 180]);
+  keys.g();
+  assert.deepEqual(s.tests[0], [4]);
+  keys[1]();
+  keys[2]();
+  keys.g();
+  assert.deepEqual(s.tests[0], [4]);
+  keys.v();
+  keys.c();
+  keys[2]();
+  keys.g();
+  keys.ArrowLeft();
+  keys.ArrowRight();
+  assert.equal(s.trays[0], 4);
+  keys.v();
+  keys.c();
+  keys[3]();
+  keys.g();
+  keys[3]();
+  keys.g();
+  assert.equal(s.done[0], 0);
+  keys.c();
+  for (const n of '1223') keys[n]();
+  keys.g();
+  assert.equal(s.done[0], 3);
+  keys.r();
+  assert.equal(s.stars[0], 3);
+});
+test('saucer assisted run can be improved and pantry validation rejects oversized plates', () => {
+  const s = M.start.saucer(),
+    k = {};
+  cabinet(A.get('saucer'), s, k);
+  for (let i = 0; i < 3; i++) {
+    k.h();
+    k.g();
+  }
+  assert.equal(s.done[0], 1);
+  k.r();
+  for (const v of '1g2g3g1223g') k[v]();
+  assert.equal(s.done[0], 2);
+  k.r();
+  for (const v of '12g3g1223g') k[v]();
+  assert.equal(s.done[0], 3);
+  k.n();
+  for (const n of '11223') k[n]();
+  k[4]();
+  assert.equal(s.trays[1], 17);
+  s.trays[1] = 80;
+  assert.equal(M.valid('saucer', s), false);
+  s.trays[1] = 0;
+  s.tests[1] = [1, 1];
+  assert.equal(M.valid('saucer', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

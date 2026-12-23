@@ -3647,6 +3647,34 @@ function cover(canvas, id, color) {
     dot(156, 82, 7, white);
     return;
   }
+  if (id === 'saucer') {
+    for (const k of [-1, 1]) {
+      line(115, 50, 116 + k * 31, 14, lime, 4);
+      dot(116 + k * 31, 14, 6, gold);
+    }
+    dot(115, 57, 41, lime);
+    for (const x of [96, 115, 134]) {
+      dot(x, 49, 9, white);
+      dot(x + 2, 49, 6, dark);
+    }
+    for (let j = -12; j <= 12; j++) dot(115 + j, 71 - (j * j) / 21, 2, dark);
+    r(50, 80, 130, 13, '#a686ff');
+    r(65, 93, 100, 9, '#877deb');
+    for (let i = 0; i < 5; i++) dot(65 + i * 25, 86, 4, gold);
+    dot(36, 49, 18, '#c6a8ff');
+    dot(43, 45, 15, '#302653');
+    for (let i = 0; i < 8; i++)
+      line(
+        202,
+        45,
+        202 + 21 * Math.cos((i * Math.PI) / 4),
+        45 + 21 * Math.sin((i * Math.PI) / 4),
+        pink,
+        5,
+      );
+    dot(202, 45, 13, gold);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

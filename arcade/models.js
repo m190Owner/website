@@ -2,6 +2,15 @@
 (function (root) {
   const games = {};
   const start = {
+    saucer: () => ({
+      page: 0,
+      trays: Array(12).fill(0),
+      tests: Array.from({ length: 12 }, () => []),
+      stars: Array(12).fill(0),
+      done: Array(12).fill(0),
+      help: Array(12).fill(0),
+      rounds: Array(12).fill(0),
+    }),
     boomerang: () => ({
       page: 0,
       plans: Array.from({ length: 12 }, () => [0, 0, 4, 4, 4]),
@@ -3233,6 +3242,27 @@
                   ((i === 1 && v.length === 0) ||
                     (v.length === 5 &&
                       v.every((n, k) => int(n, k < 2 ? 12 : 8) && (k < 2 || j >= 3 || n === 4)))),
+              ),
+          )
+        );
+      case 'saucer':
+        return (
+          int(s.page, 11) &&
+          list(s.stars, 12, 3) &&
+          list(s.done, 12, 3) &&
+          list(s.help, 12, 1) &&
+          list(s.rounds, 12, 11) &&
+          list(s.trays, 12, 80) &&
+          Array.isArray(s.tests) &&
+          s.tests.length === 12 &&
+          s.tests.every(
+            (row, i) =>
+              Array.isArray(row) &&
+              row.length <= 11 &&
+              new Set(row).size === row.length &&
+              row.every((n) => int(n, 80) && n > 0) &&
+              [...row, s.trays[i]].every(
+                (n) => [1, 3, 9, 27].reduce((v, d) => v + (Math.floor(n / d) % 3), 0) <= 5,
               ),
           )
         );
