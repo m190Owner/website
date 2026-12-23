@@ -2717,6 +2717,17 @@
     '#ee98ac',
     'knockback',
   ]);
+  rows.push([
+    'wirewalk',
+    'Wire Walk',
+    'Action',
+    'Trace twelve twisting wires without a buzz. Widen your ring at tight joints and weave through crossings to beat the clock.',
+    'stars',
+    27,
+    'Steady Hand',
+    '#ffda77',
+    'wirewalk',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

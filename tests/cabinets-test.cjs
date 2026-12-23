@@ -17257,6 +17257,88 @@ test('knockback plays two drum voices per hit, doubles the final gap and honors 
     else delete global.AudioContext;
   }
 });
+test('wirewalk all circuits finish clean through taps, drags and mid-crossing reloads', () => {
+  const G = require('../arcade/packs/wirewalk.js'),
+    keys = {},
+    pads = [];
+  let s = M.start.wirewalk();
+  cabinet(A.get('wirewalk'), s, keys, [], pads);
+  for (const [i, f] of G.circuits.entries()) {
+    for (let j = 1; j < f.nodes.length; j++) {
+      const pad = pads.at(-1);
+      if (j % 2) pad.onpointerdown(f.nodes[j]);
+      else {
+        pad.onpointerdown(f.nodes[j - 1]);
+        pad.onpointermove(f.nodes[j]);
+        pad.onpointerup(f.nodes[j]);
+      }
+      if (j === 2) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('wirewalk'), s, keys, [], pads);
+      }
+    }
+    const q = G.unpack(f, s.logs[i]);
+    assert.equal(G.stars(f, q), 3, f.name);
+    assert.deepEqual(s.best[i], s.logs[i]);
+    keys.r();
+    assert.ok(G.unpack(f, s.best[i]).done);
+    keys.n();
+  }
+});
+test('wirewalk interpolation catches a jump to every finish and prevents changing wires at crossings', () => {
+  const G = require('../arcade/packs/wirewalk.js');
+  for (let f of G.circuits) {
+    const q = G.move(f, G.start(f), f.nodes.at(-1), false);
+    assert.equal(q.hits, 1);
+    assert.ok(!q.done);
+  }
+  const f = G.circuits[8];
+  let q = G.move(f, G.start(f), f.nodes[1], false);
+  q = G.move(f, q, [400, 227], false);
+  assert.equal(q.hits, 0);
+  q = G.move(f, q, f.nodes[4], false);
+  assert.equal(q.hits, 1);
+  assert.ok(q.d < f.dist[2]);
+});
+test('wirewalk extra width costs time and a buzz does not erase a clean record', () => {
+  const G = require('../arcade/packs/wirewalk.js'),
+    f = G.circuits[0],
+    s = M.start.wirewalk(),
+    keys = {},
+    pads = [];
+  assert.equal(G.move(f, G.start(f), [110, 285], false).hits, 1);
+  assert.equal(G.move(f, G.start(f), [110, 285], true).hits, 0);
+  cabinet(A.get('wirewalk'), s, keys, [], pads);
+  const tap = pads[0].onpointerdown;
+  for (const p of f.nodes.slice(1)) tap(p);
+  const high = s.best[0].slice();
+  keys.r();
+  tap([110, 285]);
+  keys.w();
+  for (const p of f.nodes.slice(1)) tap(p);
+  assert.equal(G.stars(f, G.unpack(f, s.logs[0])), 2);
+  assert.deepEqual(s.best[0], high);
+});
+test('wirewalk loading a bad position does not finish a course', () => {
+  const G = require('../arcade/packs/wirewalk.js'),
+    s = M.start.wirewalk();
+  s.best[0] = [10, 20, 1000, 1000, 0, 800, 1];
+  s.logs[0] = [500];
+  cabinet(A.get('wirewalk'), s);
+  assert.deepEqual(s.best[0], []);
+  assert.equal(G.unpack(G.circuits[0], s.logs[0]).d, 0);
+  s.logs[0].push(0);
+  assert.ok(!M.valid('wirewalk', s));
+});
+test('wirewalk a near miss on the last contact still seats the ring', () => {
+  const G = require('../arcade/packs/wirewalk.js'),
+    f = G.circuits[0],
+    s = M.start.wirewalk(),
+    pads = [];
+  cabinet(A.get('wirewalk'), s, {}, [], pads);
+  for (const [x, y] of f.nodes.slice(1)) pads[0].onpointerdown([x - 14, y - 6]);
+  assert.ok(G.unpack(f, s.logs[0]).done);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

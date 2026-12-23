@@ -4564,6 +4564,17 @@ function cover(canvas, id, color) {
     for (let x of [109, 121, 133]) r(x, 50 + (x % 5) * 4, 5, 29, pink);
     return;
   }
+  if (id === 'wirewalk') {
+    r(0, 0, 240, 120, '#121e33');
+    for (let i = 0; i < 6; i++) line(9 + 37 * i, i % 2 ? 35 : 76, 46 + 37 * i, i % 2 ? 76 : 35, blue, 6);
+    dot(83, 76, 9, pink);
+    dot(120, 35, 21, gold);
+    dot(120, 35, 15, dark);
+    line(120, 54, 120, 87, gold, 7);
+    dot(120, 35, 5, white);
+    dot(231, 76, 9, lime);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

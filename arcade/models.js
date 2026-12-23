@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    wirewalk: () => ({
+      page: 0,
+      logs: Array.from({ length: 12 }, () => []),
+      best: Array.from({ length: 12 }, () => []),
+      wide: false,
+    }),
     knockback: () => ({
       page: 0,
       logs: Array.from({ length: 17 }, () => []),
@@ -4274,6 +4280,17 @@
           s.pattern.length >= 3 &&
           s.pattern.length <= 10 &&
           s.pattern.every((v) => int(v, 3) && v > 0)
+        );
+      case 'wirewalk':
+        return (
+          int(s.page, 11) &&
+          [s.logs, s.best].every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length === 12 &&
+              a.every((r) => Array.isArray(r) && r.length <= 7 && r.every((i) => int(i, 1000000000))),
+          ) &&
+          typeof s.wide === 'boolean'
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
