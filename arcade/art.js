@@ -4260,6 +4260,19 @@ function cover(canvas, id, color) {
     line(129, 50, 135, 50, dark, 2);
     return;
   }
+  if (id === 'northend') {
+    dot(200, 34, 19, white);
+    r(0, 95, 240, 25, dark);
+    for (let i = 0; i < 3; i++) {
+      const x = 10 + i * 75;
+      r(x, 49, 71, 45, dark);
+      for (let j = 0; j < 4; j++) r(x + 5 + j * 16, 56, 12, 19, j === 1 ? pink : gold);
+      r(x + 3, 81, 65, 5, blue);
+    }
+    r(14, 14, 105, 27, dark);
+    txt('NORTH END', 66, 33, 16, white);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

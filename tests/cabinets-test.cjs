@@ -15447,6 +15447,85 @@ test('crossgrain checks extra turns when no vertical cuts remain and guards save
   s.local[0] = [50];
   assert.ok(!M.valid('crossgrain', s));
 });
+test('northend restores all fifteen radio calls and unlocks three independent endings', () => {
+  const G = require('../arcade/packs/northend.js'),
+    keys = {},
+    paths = [
+      'bbaabaab',
+      'abbabbaaba',
+      'bababaabba',
+      'aabbabaabb',
+      'bbabbaabaa',
+      'abbabbaaba',
+      'bbabbaabbaa',
+      'aababbabbab',
+      'bababbababa',
+      'ababababba',
+      'bbaabbabaa',
+      'abbaababba',
+      'babaabaabbb',
+      'aabbaabaabbb',
+      'bbabbababaa',
+    ];
+  let s = M.start.northend();
+  cabinet(A.get('northend'), s, keys);
+  keys['2']();
+  assert.deepEqual(s.ends, [0, 0, 0]);
+  for (const [i, path] of paths.entries()) {
+    for (let j = 0; j < path.length; j++) {
+      keys[path[j]]();
+      if (j === 4) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('northend'), s, keys);
+      }
+    }
+    assert.equal(s.heard[i], 1);
+    assert.deepEqual(G.decode(G.calls[i], s.logs[i]).words, G.calls[i].lines);
+    keys.n();
+  }
+  for (let k = 1; k <= 3; k++) {
+    keys[k]();
+    keys.Escape();
+  }
+  assert.deepEqual(s.ends, [1, 1, 1]);
+  assert.equal(s.page, 0);
+  keys.r();
+  keys.v();
+  assert.ok(G.decode(G.calls[0], s.logs[0]).done);
+});
+test('northend repeated words permit either valid routing of the same cat', () => {
+  const G = require('../arcade/packs/northend.js'),
+    f = G.calls[3];
+  for (const side of [0, 1]) {
+    const prefix = [0, 0, 1, 1, side];
+    assert.ok(G.decode(f, prefix.concat(G.solve(f, prefix))).done);
+  }
+  assert.equal(G.solve(f, [1]), null);
+});
+test('northend limits channel capacity, accepts taps, and rewinds without granting false credit', () => {
+  const keys = {},
+    s = M.start.northend(),
+    pads = [];
+  cabinet(A.get('northend'), s, keys, [], pads);
+  for (let i = 0; i < 5; i++) pads[0].onpointerdown([130, 195]);
+  assert.equal(s.logs[0].length, 4);
+  for (let i = 0; i < 4; i++) keys.b();
+  keys.h();
+  assert.equal(s.heard[0], 0);
+  keys.u();
+  assert.equal(s.logs[0].length, 7);
+  keys.r();
+  pads[0].onpointerdown([134, 276]);
+  assert.deepEqual(s.logs[0], [1]);
+});
+test('northend rejects corrupt channel codes and trims impossible transcripts', () => {
+  const s = M.start.northend();
+  s.logs[0] = [0, 0, 0, 0, 0, 1];
+  cabinet(A.get('northend'), s);
+  assert.deepEqual(s.logs[0], [0, 0, 0, 0]);
+  s.logs[0] = [2];
+  assert.ok(!M.valid('northend', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

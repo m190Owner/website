@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 225);
+  assert.equal(A.games.length, 226);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -1545,6 +1545,52 @@ test('Arcade Pass restores a negative, a drifting ring, a spent seal and piped d
     I.rate(I.cakes[cake.last], cake.logs[cake.last].concat(I.cakes[cake.last].plan.slice(4))).stars,
     3,
   );
+});
+test('Arcade Pass restores a planted garden, pogo momentum, separate mill games and a partial transmission', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['daylight', 'pogo', 'crossgrain', 'northend'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  const S = require('../arcade/packs/daylight.js'),
+    P = require('../arcade/packs/pogo.js'),
+    C = require('../arcade/packs/crossgrain.js'),
+    N = require('../arcade/packs/northend.js');
+  saves.daylight.page = 15;
+  saves.daylight.logs[15] = [1, 4, 7, 10, 14];
+  saves.daylight.hour = 1;
+  saves.daylight.won[0] = 1;
+  saves.pogo.page = 11;
+  saves.pogo.logs[11] = [3, 1, 1, 2];
+  saves.pogo.best[0] = [3, 2, 2];
+  saves.crossgrain.page = 11;
+  saves.crossgrain.logs[11] = [5, 11, 13, 46];
+  saves.crossgrain.local[11] = [0, 32];
+  saves.crossgrain.duo = true;
+  saves.crossgrain.best[0] = [4, 2, 10, 3, 0, 8];
+  saves.northend.page = 14;
+  saves.northend.logs[14] = [1, 1, 0, 1, 1];
+  saves.northend.heard[0] = 1;
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, 1, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  assert.deepEqual(JSON.parse(dest.getItem(A.key)).installed, pass.installed);
+  assert.ok(S.replay(S.gardens[15], [...read('daylight').logs[15], 20, 29]).done);
+  const route = read('pogo').logs[11],
+    park = P.parks[11];
+  assert.equal(P.replay(park, route).v, 2);
+  assert.equal(P.medals(park, P.replay(park, route.concat([3, 0, 2, 2]))), 3);
+  const board = read('crossgrain'),
+    f = C.mills[11];
+  assert.deepEqual(C.replay(f, board.local[11]).score, [9, 2]);
+  assert.equal(C.stars(f, C.replay(f, board.logs[11].concat([23, 4, 2, 15, 0, 17, 32]))), 3);
+  assert.ok(N.decode(N.calls[14], read('northend').logs[14].concat([0, 1, 0, 1, 0, 0])).done);
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),

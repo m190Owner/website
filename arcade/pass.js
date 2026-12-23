@@ -2486,6 +2486,17 @@
     '#ffca79',
     'crossgrain',
   ]);
+  rows.push([
+    'northend',
+    'North End Radio',
+    'Puzzle',
+    'Untangle two radio messages at a station that closed last winter. Find the missing train and choose between three endings.',
+    'discoveries',
+    16,
+    'Station Keeper',
+    '#ff9c95',
+    'northend',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
