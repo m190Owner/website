@@ -4020,6 +4020,21 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'vanishing') {
+    r(22, 13, 196, 99, dark);
+    r(19, 10, 196, 98, white);
+    for (let j = 0; j < 4; j++) r(19, 31 + j * 22, 196, 1, '#8495ba');
+    r(37, 11, 2, 97, pink);
+    txt('BREADTH', 117, 52, 29, dark);
+    line(157, 44, 183, 44, pink, 5);
+    for (let j = 0; j < 4; j++) {
+      r(55 + j * 35, 67, 30, 30, dark);
+      txt('BATH'[j], 70 + j * 35, 90, 22, gold);
+    }
+    line(171, 48, 201, 18, pink, 21);
+    line(171, 48, 181, 38, blue, 21);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

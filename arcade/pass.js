@@ -2332,6 +2332,17 @@
     '#ffcf74',
     'nestfall',
   ]);
+  rows.push([
+    'vanishing',
+    'Vanishing Ink',
+    'Puzzle',
+    'Erase letters to solve a shrinking chain of clues. Rearrange every scrap to find the last word on each of 24 pages.',
+    'stars',
+    54,
+    'Copy Chief',
+    '#ffc392',
+    'vanishing',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

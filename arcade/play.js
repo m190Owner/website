@@ -16,7 +16,7 @@
   try {
     if (['island', 'tree', 'bottles', 'aquarium', 'tower'].includes(g.id))
       await import('./coast.js?v=2');
-    if (g.id === 'museum') await import('./art.js?v=176');
+    if (g.id === 'museum') await import('./art.js?v=177');
     if (g.pack) {
       const version = ['aquarium', 'tower', 'walker', 'haul'].includes(g.id) ? 3 : 2;
       await import('./packs/' + g.pack + '.js?v=' + version);

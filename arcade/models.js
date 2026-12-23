@@ -2,6 +2,14 @@
 (function (root) {
   const games = {};
   const start = {
+    vanishing: () => ({
+      page: 0,
+      hints: Array(24).fill(0),
+      errors: Array(24).fill(0),
+      medals: Array(24).fill(0),
+      logs: Array.from({ length: 24 }, () => []),
+      best: Array.from({ length: 24 }, () => []),
+    }),
     nestfall: () => ({
       page: 0,
       peek: 1,
@@ -3634,6 +3642,19 @@
                   new Set(r).size === r.length &&
                   r.every((n) => int(n, 11)),
               ),
+          )
+        );
+      case 'vanishing':
+        return (
+          int(s.page, 23) &&
+          list(s.hints, 24, 1) &&
+          list(s.errors, 24, 1) &&
+          list(s.medals, 24, 3) &&
+          [s.logs, s.best].every(
+            (rows) =>
+              Array.isArray(rows) &&
+              rows.length === 24 &&
+              rows.every((r) => Array.isArray(r) && r.length <= 10 && r.every((n) => int(n, 7))),
           )
         );
       case 'sand':

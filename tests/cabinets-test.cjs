@@ -14211,6 +14211,111 @@ test('nestfall rejects duplicate beams and trims nonexistent supports', () => {
   assert.deepEqual(s.logs[0], [0]);
   assert.deepEqual(s.best[1], []);
 });
+test('vanishing all 24 proof sheets solve at full marks, with restores across the anagram boundary', () => {
+  const T = require('../arcade/packs/vanishing.js'),
+    keys = {},
+    g = A.get('vanishing');
+  let s = M.start.vanishing();
+  cabinet(g, s, keys);
+  assert.equal(new Set(T.pages.map((f) => f.words[0])).size, 24);
+  for (const [i, f] of T.pages.entries()) {
+    const seq = [
+      '66133311',
+      '66133321',
+      '66331211',
+      '75514211',
+      '73321311',
+      '75514221',
+      '73542311',
+      '71142221',
+      '44414311',
+      '74441221',
+      '55521111',
+      '66524321',
+      '44431221',
+      '55521221',
+      '73312221',
+      '75513221',
+      '66143121',
+      '2554442121',
+      '6662334321',
+      '2255311121',
+      '6622231211',
+      '5555112111',
+      '6661221321',
+      '5555141211',
+    ][i];
+    assert.equal(f.clues.length, f.words.length - 1);
+    assert.equal([...f.words[0]].sort().join(''), [...f.words.slice(-2).join('')].sort().join(''));
+    for (const n of seq) {
+      const a = T.replay(f, s.logs[i]);
+      assert.equal(T.suggest(f, a), Number(n) - 1);
+      if (a.strip === a.bag) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(g, s, keys);
+      }
+      keys[n]();
+    }
+    assert.equal(s.medals[i], 3);
+    assert.deepEqual(s.logs[i], s.best[i]);
+    assert.equal(T.replay(f, s.best[i]).built, f.words.at(-1));
+    keys.v();
+    keys.ArrowRight();
+    keys.r();
+    keys.u();
+    keys[1]();
+    keys.v();
+    assert.deepEqual(s.logs[i], s.best[i]);
+    keys.r();
+    assert.deepEqual(s.logs[i], []);
+    keys.n();
+  }
+  assert.equal(
+    s.medals.reduce((a, b) => a + b),
+    72,
+  );
+});
+test('vanishing pointer erases exactly one tile and undo retains wrong-word and hint flags for the attempt', () => {
+  const s = M.start.vanishing(),
+    keys = {},
+    surfaces = [],
+    frames = [];
+  cabinet(A.get('vanishing'), s, keys, frames, surfaces);
+  surfaces[0].onpointerdown([128, 158]);
+  assert.deepEqual(s.logs[0], [0]);
+  keys.h();
+  keys[1]();
+  frames[0](0.05);
+  assert.equal(s.errors[0], 1);
+  keys[1]();
+  assert.equal(s.logs[0].length, 2);
+  keys.u();
+  keys.u();
+  for (const k of '66133311') keys[k]();
+  assert.equal(s.medals[0], 1);
+  keys.r();
+  for (const k of '66133311') keys[k]();
+  assert.equal(s.medals[0], 3);
+});
+test('vanishing duplicate tiles can be removed in either valid order, misplaced scraps can be undone', () => {
+  const T = require('../arcade/packs/vanishing.js'),
+    f = T.pages[0];
+  const r = T.replay(f, [6, 5, 0, 2]);
+  assert.equal(r.strip, 'HTBA');
+  assert.equal(T.suggest(f, T.act(f, r, 0)), -1);
+  assert.equal(T.replay(f, [6, 5, 0, 2, 2, 2, 1, 0]).done, true);
+});
+test('vanishing stale proof sheets do not grant stars or allow invalid indexes', () => {
+  const s = M.start.vanishing();
+  s.logs[0] = [7];
+  s.medals[0] = 3;
+  s.best[0] = [7];
+  cabinet(A.get('vanishing'), s);
+  assert.deepEqual(s.logs[0], []);
+  assert.equal(s.medals[0], 0);
+  s.logs[0] = [8];
+  assert.equal(M.valid('vanishing', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();
