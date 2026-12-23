@@ -218,6 +218,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 247 | Wire Walk. Trace twelve continuous wires with changing clearance, crossing checks and time records. |
 | 248 | Closing Time. Spend time on jewelry orders, rush a gem and complete sets against ten rivals or a second player. |
 | 249 | Two North Stars. Plot field notes and find a unique position and heading on sixteen maps. |
+| 250 | The Lost Quarter. Ten tilt trays, 30 ticket pickups, moving bumpers, time bonuses, rewind and personal ghosts. All 250 points reachable. |
 
 ## First 35 concepts
 

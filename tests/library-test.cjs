@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 249);
+  assert.equal(A.games.length, 250);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -1856,6 +1856,74 @@ test('Arcade Pass restores an approach, swapped boots, heated loaves and a studi
   const k = read('knockback');
   assert.equal(K.rate({ rhythm: k.pattern }, k.best[16]).pct, 100);
   assert.equal(K.rate(K.songs[0], k.logs[0]).stars, 3);
+});
+test('Arcade Pass restores a wire crossing, jewelry duel, compass heading and rolling quarter', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['wirewalk', 'gemtime', 'truenorth', 'quarter'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  const W = require('../arcade/packs/wirewalk.js'),
+    C = require('../arcade/packs/gemtime.js'),
+    T = require('../arcade/packs/truenorth.js'),
+    Q = require('../arcade/packs/quarter.js');
+  const f = W.circuits[0];
+  saves.wirewalk.logs[0] = W.pack(W.move(f, W.start(f), f.nodes[1], false));
+  saves.gemtime.logs[0] = [2, 2];
+  saves.gemtime.local[0] = [5, 1];
+  saves.gemtime.duo = true;
+  saves.truenorth.page = 15;
+  saves.truenorth.fixes[15] = 353;
+  saves.truenorth.stamps[0] = 3;
+  saves.truenorth.fixes[0] = 28;
+  saves.truenorth.solved[0] = 1;
+  const track = [
+    [2, 1, 9],
+    [3, 1, 7],
+    [4, 1, 7],
+    [3, 1, 10],
+    [2, 1, 7],
+    [2, 2, 9],
+    [2, 3, 7],
+    [2, 4, 7],
+    [3, 5, 10],
+    [4, 4, 11],
+    [5, 3, 10],
+    [6, 3, 8],
+    [7, 2, 10],
+    [8, 1, 9],
+    [9, 0, 10],
+    [10, 1, 11],
+    [10, 2, 8],
+    [10, 3, 7],
+    [10, 4, 7],
+    [9, 5, 8],
+  ].flatMap(([x, y, t]) => Array(t).fill(Q.target(x * 256 + 128, y * 256 + 128)));
+  saves.quarter.best[0] = track;
+  saves.quarter.logs[0] = track.slice(0, 79);
+  saves.quarter.slow = true;
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, 1, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  assert.deepEqual(JSON.parse(dest.getItem(A.key)).installed, pass.installed);
+
+  let q = W.unpack(f, read('wirewalk').logs[0]);
+  for (const p of f.nodes.slice(2)) q = W.move(f, q, p, false);
+  assert.equal(W.stars(f, q), 3);
+  const v = read('gemtime');
+  assert.deepEqual(C.replay(C.shops[0], v.logs[0].concat([0, 1, 1, 2, 0, 3, 2])).points, [34, 27]);
+  assert.equal(C.replay(C.shops[0], v.local[0]).turn, 1);
+  assert.ok(T.match(T.maps[15], read('truenorth').fixes[15]));
+  const r = read('quarter'),
+    g = Q.trays[0];
+  assert.equal(Q.value(g, Q.replay(g, r.logs[0].concat(r.best[0].slice(79)))), 25);
+  assert.ok(r.slow);
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),

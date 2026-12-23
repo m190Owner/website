@@ -4609,6 +4609,33 @@ function cover(canvas, id, color) {
     line(139, 56, 125, 56, white, 4);
     return;
   }
+  if (id === 'quarter') {
+    r(0, 0, 240, 120, dark);
+    r(6, 6, 228, 108, pink);
+    r(9, 9, 222, 102, '#27204b');
+    for (let x = 16; x < 230; x += 14) for (let y = 15; y < 110; y += 14) r(x, y, 2, 2, '#55467e');
+    for (let x of [22, 48, 146, 172, 198]) {
+      let y = x < 100 ? 25 : 74;
+      r(x, y, 24, 24, blue);
+      r(x + 2, y + 3, 20, 18, '#514087');
+      dot(x + 12, y + 11, 3, dark);
+    }
+    r(178, 19, 44, 40, lime);
+    txt('IN', 200, 37, 16, dark);
+    r(182, 42, 36, 9, dark);
+    for (let i = 0; i < 6; i++) dot(35 + i * 12, 88 - i * 5, 2 + i, '#df7339');
+    dot(110, 55, 36, dark);
+    dot(110, 57, 33, '#db7036');
+    dot(110, 53, 32, white);
+    dot(110, 53, 29, gold);
+    dot(110, 53, 25, '#c5612c');
+    dot(110, 53, 22, gold);
+    txt('25', 110, 62, 27, dark);
+    r(26, 56, 29, 18, pink);
+    txt('★', 40, 70, 16, white);
+    txt('250', 109, 105, 16, white);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

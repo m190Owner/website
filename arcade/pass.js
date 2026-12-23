@@ -2750,6 +2750,17 @@
     '#9df0cd',
     'truenorth',
   ]);
+  rows.push([
+    'quarter',
+    'The Lost Quarter',
+    'Action',
+    'Tilt ten arcade trays to roll a quarter into the slot. Hunt tickets, dodge red sliders and race your best run for a perfect 250.',
+    'points',
+    190,
+    'High Roller',
+    '#ffd55c',
+    'quarter',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

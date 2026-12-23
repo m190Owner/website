@@ -17481,6 +17481,109 @@ test('truenorth compass bearings, distance rounding and invalid headings', () =>
   s.fixes[9] = 512;
   assert.ok(!M.valid('truenorth', s));
 });
+// Each triple encodes column, row, and the number of frames to tilt toward that tile.
+const quarterRoutes = [
+  '219 317 417 31a 217 229 237 247 35a 44b 53a 638 72a 819 90a a1b a28 a37 a47 958',
+  '15b 249 348 447 55a 66a 55d 449 438 427 417 407 309 207 30a 407 507 61a 729 828 927 a27 a19 a05',
+  '019 027 037 047 15a 168 269 367 467 567 559 547 537 527 517 507 609 707 807 907 919 a2a a38 a47 a57 96a 866',
+  '058 14a 248 239 12a 118 107 209 307 407 507 519 527 63a 74a 83b 92a a28 a19 a05',
+  'a19 a27 a37 a47 a57 a67 969 867 767 667 659 647 549 43a 428 417 30a 208 30a 319 42a 438 447 457 465',
+  'a58 a47 93a 838 829 817 919 81a 829 729 63a 538 42a 418 319 217 229 22g 22g 13b 22d 218 207 109 005',
+  '809 907 a07 90a 807 707 719 727 629 527 519 507 409 307 40a 507 519 527 629 53c 548 557 567 469 367 267 259 247 33a 22b 128 03a 048 057 065',
+  '139 02c 018 007 109 207 307 407 51a 60b 71b 728 829 927 a27 93c 84a 748 759 659 557 46a 368 267 36a 467 55a 548 535',
+  '019 027 129 139 12a 229 12a 027 019 007 109 207 307 41a 50b 608 707 807 70a 607 507 519 527 629 73a 838 849 84g 859 96a a65',
+  '058 047 037 12a 118 00a 01a 12a 239 248 349 447 55a 568 55a 64a 73a 838 937 a2a 92a 83a 738 62a 528 519 505',
+];
+test('quarter all 250 points via taps and drags, with a reload on each tray and a ghost replay', () => {
+  const G = require('../arcade/packs/quarter.js'),
+    keys = {},
+    frames = [],
+    pads = [];
+  let s = M.start.quarter();
+  function restart() {
+    s = JSON.parse(JSON.stringify(s));
+    cabinet(A.get('quarter'), s, keys, frames, pads);
+  }
+  restart();
+  for (const [i, f] of G.trays.entries()) {
+    assert.equal(f.stubs.length, 3);
+    assert.ok(f.rows.every((r) => r.length === 11));
+    for (const [j, str] of quarterRoutes[i].split(' ').entries()) {
+      const [x, y, t] = [...str].map((c) => parseInt(c, 36));
+      if (j === 7) {
+        keys.p();
+        restart();
+      }
+      const pad = pads.at(-1);
+      if (j === 0 || j === 7) pad.onpointerdown([60 + x * 64, 94 + y * 64]);
+      else pad.onpointermove([60 + x * 64, 94 + y * 64]);
+      for (let z = 0; z < t; z++) frames.at(-1)(1 / 30);
+    }
+    pads.at(-1).onpointerup();
+    const q = G.replay(f, s.logs[i]);
+    assert.equal(G.value(f, q), 25, f.name);
+    assert.deepEqual(s.best[i], s.logs[i]);
+    const prior = JSON.stringify(s);
+    keys.v();
+    for (let t = 0; t < q.t + 3; t++) frames.at(-1)(1 / 30);
+    assert.equal(JSON.stringify(s), prior);
+    keys.p();
+    keys.g();
+    keys.g();
+    keys.n();
+  }
+  assert.equal(s.page, 0);
+});
+test('quarter keyboard tilt, half speed, pause and rewind preserve a saved best', () => {
+  const G = require('../arcade/packs/quarter.js'),
+    s = M.start.quarter(),
+    keys = {},
+    frames = [];
+  cabinet(A.get('quarter'), s, keys, frames);
+  keys.m();
+  keys.ArrowRight();
+  for (let j = 0; j < 48; j++) frames[0](1 / 15);
+  assert.equal(s.logs[0].length, 48);
+  assert.equal(G.replay(G.trays[0], s.logs[0]).mask, 2);
+  keys.p();
+  frames[0](1 / 15);
+  assert.equal(s.logs[0].length, 48);
+  keys.ArrowDown();
+  for (let j = 0; j < 48; j++) frames[0](1 / 15);
+  const prior = s.logs[0].slice();
+  keys.u();
+  assert.deepEqual(s.logs[0], prior.slice(0, -60));
+  keys.u();
+  assert.deepEqual(s.logs[0], []);
+  keys.r();
+  keys.j();
+  assert.equal(s.page, 9);
+});
+test('quarter collisions with walls, timed bumpers, drains and the closing clock', () => {
+  const G = require('../arcade/packs/quarter.js'),
+    [a, b, , d] = G.trays;
+  let q = G.replay(a, Array(22).fill(5).concat(Array(35).fill(7)));
+  assert.ok(q.y < 512);
+  assert.ok(q.x > 512 && q.x < 1536);
+  assert.equal(G.replay(b, Array(14).fill(G.target(384, 1152))).end, 'Drain');
+  assert.equal(G.next(d, { ...G.start(d), x: 384, y: 640 }, 4).end, 'Bumper');
+  assert.equal(G.replay(a, Array(3600).fill(4)).end, 'Time');
+  assert.equal(G.replay(a, Array(3601).fill(4)), null);
+  assert.equal(G.value(a, { end: 'Paid', mask: 7, t: 361 }), 22);
+  assert.equal(G.value(a, { end: 'Paid', mask: 0, t: 360 }), 13);
+});
+test('quarter incomplete records and invalid commands cannot award credit', () => {
+  const s = M.start.quarter();
+  s.best[0] = [5, 5, 5];
+  s.logs[1] = [19721];
+  assert.ok(!M.valid('quarter', s));
+  s.logs[1] = [4];
+  s.logs[0] = Array(3601).fill(4);
+  assert.ok(!M.valid('quarter', s));
+  s.logs[0] = [];
+  cabinet(A.get('quarter'), s);
+  assert.deepEqual(s.best[0], []);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

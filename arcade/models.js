@@ -2,6 +2,13 @@
 (function (root) {
   const games = {};
   const start = {
+    quarter: () => ({
+      page: 0,
+      logs: Array.from({ length: 10 }, () => []),
+      best: Array.from({ length: 10 }, () => []),
+      slow: false,
+      ghost: true,
+    }),
     truenorth: () => ({
       page: 0,
       fixes: Array(16).fill(0),
@@ -4325,6 +4332,18 @@
           list(s.errors, 16, 2) &&
           list(s.solved, 16, 1) &&
           list(s.stamps, 16, 3)
+        );
+      case 'quarter':
+        return (
+          int(s.page, 9) &&
+          [s.logs, s.best].every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length === 10 &&
+              a.every((r) => Array.isArray(r) && r.length <= 3600 && r.every((i) => int(i, 19720))),
+          ) &&
+          typeof s.slow === 'boolean' &&
+          typeof s.ghost === 'boolean'
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
