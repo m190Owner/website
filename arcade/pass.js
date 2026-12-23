@@ -2189,6 +2189,17 @@
     '#80f3d6',
     'tidemail',
   ]);
+  rows.push([
+    'quartet',
+    'Neon Quartet',
+    'Action',
+    'Play ten original synth tracks on four pads. Learn each hook at practice speed and chase a perfect take.',
+    'stars',
+    22,
+    'House Headliner',
+    '#87e7fb',
+    'quartet',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

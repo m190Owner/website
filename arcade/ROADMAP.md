@@ -167,6 +167,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 196 | Over the Bar. Ten pole vault meets with wind, three pole lengths, real-time and precision controls, best jump review and landing scores. Backup transfers cover games 192–196. |
 | 197 | Ribbon Type. Eighteen double-ended word chains with optimal printing proofs, contextual hints and best prints. |
 | 198 | Tide Mail. Twenty hand-drawn sea stamps with line deduction, drag painting, guided hints, undo history and a collectible album. |
+| 199 | Neon Quartet. Ten original synth tracks with four playable pads, demonstrations, tempo practice, timing feedback and separate full-speed records. |
 
 ## First 35 concepts
 

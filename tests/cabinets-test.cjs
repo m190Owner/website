@@ -12769,6 +12769,135 @@ test('tidemail rejects damaged grids, misplaced histories and invalid help count
   s.help[18] = 3;
   assert.equal(M.valid('tidemail', s), false);
 });
+test('quartet ten scores share their beat grid with the bass and the melody at both tempos', () => {
+  const T = require('../arcade/packs/quartet.js');
+  assert.equal(new Set(T.tracks.map((t) => t.pattern)).size, 10);
+  for (const f of T.tracks)
+    for (const slow of [true, false]) {
+      const data = T.chart(f, slow),
+        r = T.session(data);
+      assert.equal(f.pattern.length, 64);
+      assert.equal(new Set(data.notes.map((n) => n.lane)).size, 4);
+      assert.ok(data.notes.length >= 28);
+      for (let i = -8; i < 64; i++) {
+        const sounds = T.music(f, i);
+        for (const [hz, length, volume] of sounds)
+          assert.ok(hz > 0 && hz < 10000 && length > 0 && volume > 0);
+        if (i >= 0) {
+          const note = data.notes.find((n) => n.time === (i * data.beat) / 2);
+          assert.equal(
+            !!note,
+            sounds.some((v) => v[2] === 0.125),
+          );
+          if (note) T.strike(r, note.lane, note.time);
+        }
+      }
+      T.expire(r, data.span);
+      assert.equal(T.accuracy(r), 100);
+      assert.equal(r.peak, data.notes.length);
+    }
+});
+test('quartet timing boundaries, wrong lanes, misses and mashing affect the report', () => {
+  const T = require('../arcade/packs/quartet.js'),
+    data = T.chart(T.tracks[0]),
+    r = T.session(data);
+  T.strike(r, 0, -1);
+  assert.equal(r.wrong, 0);
+  T.strike(r, 0, -0.14);
+  T.strike(r, 0, 0.03);
+  assert.equal(r.wrong, 1);
+  assert.equal(r.combo, 0);
+  T.strike(r, 1, data.beat + 0.09);
+  T.strike(r, 2, data.beat * 2 + 0.02);
+  T.expire(r, 3.5 * data.beat);
+  assert.deepEqual(r.marks.slice(0, 4), [45, 75, 100, 0]);
+  assert.equal(r.peak, 2);
+  assert.equal(r.combo, 0);
+  assert.equal(T.accuracy(r), 6);
+  const spam = T.session(data);
+  for (const { time } of data.notes) for (let j = 0; j < 4; j++) T.strike(spam, j, time);
+  assert.equal(T.accuracy(spam), 0);
+  assert.deepEqual([54, 55, 74, 75, 89, 90].map(T.medal), [0, 1, 1, 2, 2, 3]);
+});
+test('quartet play actual controls on ten tracks, listen without credit and retain a separate practice record', (t) => {
+  let now = 10000;
+  t.mock.method(performance, 'now', () => now);
+  const T = require('../arcade/packs/quartet.js'),
+    s = M.start.quartet(),
+    keys = {},
+    frames = [],
+    surfaces = [];
+  let click = cabinet(A.get('quartet'), s, keys, frames, surfaces);
+  function play(demo = false) {
+    const { beat, notes, span } = T.chart(T.tracks[s.page], s.slow);
+    const base = now + beat * 4000;
+    if (demo) click('Listen');
+    else keys.p();
+    const until = (at) => {
+      const target = base + at * 1000;
+      while (now + 200 < target) {
+        now += 200;
+        frames[0]();
+      }
+      now = target;
+      frames[0]();
+    };
+    for (const [i, n] of notes.entries()) {
+      until(n.time);
+      if (!demo) {
+        if (i % 2) surfaces[0].onpointerdown([75 + 124 * n.lane, 430]);
+        else keys['dfjk'[n.lane]]();
+      }
+    }
+    until(span + 0.03);
+  }
+  play(true);
+  assert.equal(s.best[0], 0);
+  keys.t();
+  play();
+  assert.equal(s.best[10], 100);
+  assert.equal(s.best[0], 0);
+  keys.t();
+  for (let i = 0; i < 10; i++) {
+    play();
+    assert.equal(s.best[i], 100);
+    keys.n();
+  }
+  assert.equal(s.page, 0);
+  const restored = JSON.parse(JSON.stringify(s));
+  cabinet(A.get('quartet'), restored);
+  assert.deepEqual(restored, s);
+});
+test('quartet pauses on stalls and prevents accidental track changes or scoring in a countdown', (t) => {
+  let now = 2000;
+  t.mock.method(performance, 'now', () => now);
+  const keys = {},
+    s = M.start.quartet(),
+    frames = [];
+  const click = cabinet(A.get('quartet'), s, keys, frames);
+  click('Play');
+  keys.n();
+  keys.t();
+  assert.equal(s.page, 0);
+  assert.equal(s.slow, false);
+  now += 2000;
+  frames[0]();
+  click('Resume');
+  keys.d();
+  keys.p();
+  click('Resume');
+  click('Reset track');
+  keys.n();
+  keys.m();
+  assert.equal(s.page, 1);
+  assert.equal(s.mute, true);
+  assert.ok(s.best.every((n) => n === 0));
+  s.slow = 1;
+  assert.equal(M.valid('quartet', s), false);
+  s.slow = false;
+  s.best[19] = 101;
+  assert.equal(M.valid('quartet', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

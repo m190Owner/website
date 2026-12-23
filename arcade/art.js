@@ -3765,6 +3765,21 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'quartet') {
+    r(20, 4, 200, 112, dark);
+    [pink, gold, lime, blue].forEach((col, i) => {
+      const x = 27 + i * 48;
+      r(x, 9, 44, 101, col + '22');
+      r(x, 94, 44, 15, col);
+      for (const j of [0, 1]) {
+        const y = 9 + ((i * 19 + j * 32) % 73);
+        r(x + 5, y, 34, 8, col);
+        r(x + 5, y, 34, 2, white);
+      }
+    });
+    r(24, 86, 192, 3, white);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

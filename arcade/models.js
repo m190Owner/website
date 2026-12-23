@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    quartet: () => ({ page: 0, slow: false, mute: false, best: Array(20).fill(0) }),
     tidemail: () => ({
       page: 0,
       grids: Array(20).fill(''),
@@ -3386,6 +3387,13 @@
               row.every(ok)
             );
           })
+        );
+      case 'quartet':
+        return (
+          int(s.page, 9) &&
+          typeof s.slow === 'boolean' &&
+          typeof s.mute === 'boolean' &&
+          list(s.best, 20, 100)
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
