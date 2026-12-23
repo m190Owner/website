@@ -210,6 +210,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 239 | Nothing but Net. Swishes, banks and trick shots across twelve courts with wind, bumpers and saved replays. |
 | 240 | Ice Crew. Brush both sides of a truck, lift the brushes to corner and clear twelve rinks at par. |
 | 241 | The Third Ring. Infer word order, number, tense and negation in a radio drama with twenty-four transmissions. |
+| 242 | Twin Wake. Pair ships for crossfire or race the far shore against ten captains or a second local player. |
 
 ## First 35 concepts
 

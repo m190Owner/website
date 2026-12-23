@@ -2662,6 +2662,17 @@
     '#7bf7c1',
     'starlingo',
   ]);
+  rows.push([
+    'twinwake',
+    'Twin Wake',
+    'Strategy',
+    'Sail through ten rival fleets. Line up two ships for crossfire or slip through for a crossing bonus. Play solo or with a friend.',
+    'wins',
+    7,
+    'Fleet Captain',
+    '#67eaff',
+    'twinwake',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

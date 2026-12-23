@@ -2,6 +2,14 @@
 (function (root) {
   const games = {};
   const start = {
+    twinwake: () => ({
+      page: 0,
+      duo: false,
+      sight: true,
+      wins: Array(10).fill(0),
+      logs: Array.from({ length: 10 }, () => []),
+      local: Array.from({ length: 10 }, () => []),
+    }),
     starlingo: () => ({
       page: 0,
       logs: Array.from({ length: 24 }, () => []),
@@ -4180,6 +4188,19 @@
           list(s.cost, 24, 2) &&
           list(s.sent, 24, 1) &&
           list(s.stamps, 24, 3)
+        );
+      case 'twinwake':
+        return (
+          int(s.page, 9) &&
+          typeof s.duo === 'boolean' &&
+          typeof s.sight === 'boolean' &&
+          list(s.wins, 10, 1) &&
+          [s.logs, s.local].every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length === 10 &&
+              a.every((r) => Array.isArray(r) && r.length <= 32 && r.every((v) => int(v, 89))),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 241);
+  assert.equal(A.games.length, 242);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -1755,6 +1755,55 @@ test('Arcade Pass preserves a moving dock, loom, two orchards, double exposure a
   assert.equal(F.doubleRate(F.sites[0], pair), 3);
   assert.equal(F.rate(F.sites[0], read('fieldglass').best[0]), 3);
   assert.ok(P.read(P.plates[11], P.trace(read('penplot').layers[1])).done);
+});
+test('Arcade Pass restores court replays, wet ice, translations and separate fleets', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['cleanhoops', 'icecrew', 'starlingo', 'twinwake'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  const G = require('../arcade/packs/cleanhoops.js'),
+    I = require('../arcade/packs/icecrew.js'),
+    L = require('../arcade/packs/starlingo.js'),
+    T = require('../arcade/packs/twinwake.js');
+  saves.cleanhoops.page = 11;
+  saves.cleanhoops.logs[11] = [G.code(34, 147)];
+  saves.cleanhoops.best[0] = [G.code(66, 72) + 1, G.code(59, 77) + 1, 0];
+  saves.icecrew.page = 1;
+  saves.icecrew.logs[1] = [5, 2];
+  saves.icecrew.best[0] = [1, 1, 1, 1, 3, 3, 3, 3];
+  saves.starlingo.page = 22;
+  saves.starlingo.logs[22] = [2, 7, 3];
+  saves.starlingo.stamps[0] = 3;
+  saves.starlingo.logs[0] = [3, 1, 4];
+  saves.starlingo.sent[0] = 1;
+  saves.twinwake.logs[0] = [62, 22];
+  saves.twinwake.local[0] = [61, 16, 66, 27, 72];
+  saves.twinwake.duo = true;
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, 1, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  assert.deepEqual(JSON.parse(dest.getItem(A.key)).installed, pass.installed);
+
+  const x = read('cleanhoops');
+  assert.equal(G.classify(G.courts[11], G.flight(G.courts[11], ...G.unpack(x.logs[11][0]))), 2);
+  assert.deepEqual(G.unpack(x.best[0][1] - 1), [59, 77]);
+  const r = read('icecrew');
+  assert.deepEqual(I.replay(I.rinks[1], r.logs[1]).wet, [19, 21]);
+  assert.ok(I.done(I.rinks[0], I.replay(I.rinks[0], r.best[0])));
+  const l = read('starlingo');
+  assert.equal(L.check(22, l.logs[22].concat([1, 5, 9, 0, 6, 8])), 9);
+  assert.equal(l.sent[0], 1);
+  const f = read('twinwake');
+  assert.ok(f.duo);
+  assert.deepEqual(T.replay(T.fields[0], f.local[0].concat(22)).ash, [18, 12]);
+  assert.deepEqual(T.replay(T.fields[0], f.logs[0].concat(67)).points, [3, 1]);
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),

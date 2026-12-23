@@ -4492,6 +4492,23 @@ function cover(canvas, id, color) {
     txt('lu vi lo', 120, 103, 16, white);
     return;
   }
+  if (id === 'twinwake') {
+    r(0, 0, 240, 120, '#194764');
+    for (let i = 0; i < 24; i++) r((i * 41) % 226, 11 + ((i * 47) % 99), 14, 3, '#367194');
+    for (let [x, y, t] of [
+      [73, 84, 1],
+      [153, 84, 1],
+      [113, 30, -1],
+    ]) {
+      const c = t === 1 ? blue : pink;
+      for (let j = 0; j < 6; j++) r(x - 3 - j * 2, y - t * (20 - j * 4), 6 + j * 4, 5, c);
+      r(x - 13, y + (t === 1 ? 0 : -16), 26, 16, c);
+      r(x - 7, y - 4, 14, 10, dark);
+    }
+    line(81, 64, 106, 40, gold, 3);
+    line(145, 64, 120, 40, gold, 3);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

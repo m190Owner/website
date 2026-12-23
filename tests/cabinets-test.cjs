@@ -16801,6 +16801,106 @@ test('starlingo reused tiles and invalid completion flags do not lock a line', (
   s.cost[3] = 3;
   assert.ok(!M.valid('starlingo', s));
 });
+test('twinwake all ten captains can be beaten through the helm after a midgame restore', () => {
+  const G = require('../arcade/packs/twinwake.js'),
+    keys = {},
+    routes = [
+      [62, 22, 67, 16, 49, 31, 33, 46, 16, 61, 51, 27, 72, 39, 33, 51, 16, 63, 54, 36, 18],
+      [65, 17, 66, 23, 70, 28, 51, 33, 16, 48, 31, 16, 54, 42, 36, 54, 18, 66],
+      [72, 16, 61, 32, 46, 26, 65, 48, 31, 61, 53, 43, 56, 57, 16, 69, 39, 21, 42, 24],
+      [68, 16, 65, 31, 56, 25, 72, 46, 42, 61, 51, 18, 33, 31, 16, 46, 24, 61, 54, 36, 18],
+      [
+        65, 26, 53, 17, 39, 33, 62, 46, 49, 61, 33, 19, 16, 33, 21, 46, 69, 61, 51, 42, 33, 54, 16, 66,
+        72, 27, 54, 39, 36, 51, 18, 63,
+      ],
+      [
+        61, 16, 67, 19, 52, 31, 69, 21, 53, 46, 36, 61, 18, 33, 39, 46, 21, 61, 73, 27, 39, 57, 51, 39,
+        63, 21,
+      ],
+      [
+        61, 20, 46, 21, 31, 33, 64, 25, 16, 46, 68, 61, 48, 40, 31, 54, 16, 66, 70, 27, 54, 40, 36, 54,
+        18, 66,
+      ],
+      [
+        61, 24, 64, 17, 71, 21, 57, 34, 39, 48, 47, 61, 33, 36, 16, 48, 21, 61, 73, 27, 58, 39, 42, 51,
+        24, 63,
+      ],
+      [
+        67, 16, 63, 19, 70, 21, 52, 25, 36, 31, 18, 46, 54, 61, 36, 40, 18, 33, 46, 61, 54, 72, 66, 54,
+        36, 18,
+      ],
+      [65, 16, 61, 19, 70, 31, 51, 46, 33, 61, 16, 25, 73, 27, 55, 39, 21, 57, 39, 21],
+    ];
+  let s = M.start.twinwake();
+  cabinet(A.get('twinwake'), s, keys);
+  for (const [i, f] of G.fields.entries()) {
+    const path = routes[i];
+    let n = 0;
+    while (s.logs[i].length < path.length) {
+      const q = G.replay(f, s.logs[i]),
+        d = path[s.logs[i].length];
+      assert.equal(q.turn, 0);
+      keys[q.boats[0].indexOf(Math.floor(d / 3)) + 1]();
+      keys[['ArrowLeft', 'ArrowUp', 'ArrowRight'][d % 3]]();
+      assert.deepEqual(s.logs[i], path.slice(0, s.logs[i].length));
+      assert.ok(++n <= 32);
+      if (n === 2) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('twinwake'), s, keys);
+        keys.h();
+      }
+    }
+    const z = G.replay(f, s.logs[i]);
+    assert.ok(z.points[0] > z.points[1]);
+    assert.deepEqual(G.moves(f, z), []);
+    assert.equal(s.wins[i], 1);
+    keys.u();
+    assert.ok(s.logs[i].length < path.length);
+    assert.equal(s.wins[i], 1);
+    keys.n();
+  }
+});
+test('twinwake simultaneous crossfire keeps the coin and gives both captains a sinking', () => {
+  const G = require('../arcade/packs/twinwake.js'),
+    q = G.replay(G.fields[0], [61, 16, 66, 27, 72, 22]);
+  assert.deepEqual(q.ash, [18, 12]);
+  assert.deepEqual(q.points, [6, 3]);
+  assert.deepEqual(q.bonus, []);
+});
+test('twinwake taps, solo answers and local turns have independent histories', () => {
+  const s = M.start.twinwake(),
+    keys = {},
+    pads = [];
+  cabinet(A.get('twinwake'), s, keys, [], pads);
+  const tap = pads[0].onpointerdown;
+  tap([84, 435]);
+  tap([182, 350]);
+  assert.deepEqual(s.logs[0], [62, 22]);
+  keys.m();
+  keys['1']();
+  keys.ArrowUp();
+  keys['1']();
+  keys.ArrowDown();
+  keys.u();
+  assert.deepEqual(s.local[0], [61]);
+  keys.m();
+  keys['2']();
+  keys.ArrowUp();
+  assert.deepEqual(s.logs[0], [62, 22, 67, 16]);
+  keys.u();
+  assert.deepEqual(s.logs[0], [62, 22]);
+});
+test('twinwake no wraps, reef collisions or invalid duplicate ship moves', () => {
+  const G = require('../arcade/packs/twinwake.js'),
+    s = M.start.twinwake();
+  assert.equal(G.replay(G.fields[0], [60]), null);
+  assert.equal(G.replay(G.fields[1], [63]), null);
+  s.logs[0] = [62, 22, 62];
+  cabinet(A.get('twinwake'), s);
+  assert.deepEqual(s.logs[0], []);
+  s.local[0] = [90];
+  assert.ok(!M.valid('twinwake', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();
