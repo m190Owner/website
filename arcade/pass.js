@@ -2629,6 +2629,17 @@
     '#81f1de',
     'penplot',
   ]);
+  rows.push([
+    'cleanhoops',
+    'Nothing but Net',
+    'Action',
+    'Make three clean shots on each of twelve courts. Bank off glass, bounce off the floor and deflect off bumpers.',
+    'shots',
+    24,
+    'Street Legend',
+    '#ffbb79',
+    'cleanhoops',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

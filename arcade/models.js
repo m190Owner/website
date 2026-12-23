@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    cleanhoops: () => ({
+      page: 0,
+      logs: Array.from({ length: 12 }, () => []),
+      best: Array.from({ length: 12 }, () => [0, 0, 0]),
+      preview: false,
+    }),
     penplot: () => ({
       page: 0,
       back: 0,
@@ -4127,6 +4133,17 @@
           [...s.logs, ...s.layers].every(
             (a) => Array.isArray(a) && a.length === 3 && int(a[0], 9) && int(a[1], 4) && int(a[2], 11),
           )
+        );
+      case 'cleanhoops':
+        return (
+          int(s.page, 11) &&
+          typeof s.preview === 'boolean' &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 12 &&
+          s.logs.every((a) => Array.isArray(a) && a.length <= 1 && a.every((i) => int(i, 12993))) &&
+          Array.isArray(s.best) &&
+          s.best.length === 12 &&
+          s.best.every((a) => list(a, 3, 12994))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

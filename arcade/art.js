@@ -4457,6 +4457,16 @@ function cover(canvas, id, color) {
     dot(150, 60, 4, dark);
     return;
   }
+  if (id === 'cleanhoops') {
+    r(183, 19, 10, 84, white);
+    for (let j = 0; j < 6; j++) line(124 + j * 11, 56, 135 + j * 7, 95, white, 2);
+    r(121, 52, 64, 7, pink);
+    dot(84, 41, 26, gold);
+    line(59, 42, 108, 42, dark, 4);
+    line(84, 16, 84, 66, dark, 4);
+    for (let i = 0; i < 5; i++) dot(12 + i * 10, 89 - 12 * i, 3, blue);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

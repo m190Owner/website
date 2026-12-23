@@ -16603,6 +16603,70 @@ test('penplot invalid phases and excessive layers fail validation', () => {
   s.layers = Array(7).fill([0, 0, 0]);
   assert.ok(!M.valid('penplot', s));
 });
+test('cleanhoops all 36 shots register via pointer aim and survive reopening each court', () => {
+  const G = require('../arcade/packs/cleanhoops.js'),
+    pads = [],
+    frames = [],
+    keys = {};
+  let s = M.start.cleanhoops();
+  cabinet(A.get('cleanhoops'), s, keys, frames, pads);
+  for (const [i, f] of G.courts.entries()) {
+    for (const [k, [a, p]] of G.examples[i].entries()) {
+      const pad = pads.at(-1),
+        t = (a * Math.PI) / 180;
+      pad.onpointerdown([f.start + 1.25 * p * Math.cos(t), 330 - 1.25 * p * Math.sin(t)]);
+      pad.onpointerup();
+      assert.deepEqual(G.unpack(s.logs[i][0]), [a, p]);
+      keys.Enter();
+      if (k === 2) {
+        for (let j = 0; j < 150; j++) frames.at(-1)(0.05);
+      } else keys.Enter();
+      assert.equal(s.best[i][k], G.code(a, p) + 1);
+    }
+    s = JSON.parse(JSON.stringify(s));
+    cabinet(A.get('cleanhoops'), s, keys, frames, pads);
+    assert.ok(s.best[i].every(Boolean));
+    keys.n();
+  }
+});
+test('cleanhoops a rimmed basket and a clean shot off the wrong surface earn no credit', () => {
+  const G = require('../arcade/packs/cleanhoops.js'),
+    f = G.courts[0];
+  const dirty = G.flight(f, 51, 75);
+  assert.ok(dirty.quality && dirty.rim);
+  assert.equal(G.classify(f, dirty), -1);
+  const bank = G.flight(f, 59, 77);
+  assert.ok(bank.glass && !bank.rim);
+  assert.equal(G.classify(f, bank), 1);
+  const floor = G.flight(G.courts[1], -60, 88);
+  assert.equal(floor.bounces, 1);
+  assert.equal(G.classify(f, floor), -1);
+});
+test('cleanhoops keyboard replay restores the prior aim and guide without scoring twice', () => {
+  const G = require('../arcade/packs/cleanhoops.js'),
+    s = M.start.cleanhoops(),
+    keys = {};
+  cabinet(A.get('cleanhoops'), s, keys);
+  for (let i = 0; i < 6; i++) keys.ArrowRight();
+  keys.Enter();
+  keys.Enter();
+  keys.ArrowDown();
+  keys.g();
+  keys['1']();
+  keys.Enter();
+  assert.equal(s.preview, true);
+  assert.deepEqual(G.unpack(s.logs[0][0]), [66, 71]);
+  assert.deepEqual(s.best[0], [G.code(66, 72) + 1, 0, 0]);
+});
+test('cleanhoops rejects out-of-range shots and clears records filed under the wrong shot type', () => {
+  const G = require('../arcade/packs/cleanhoops.js'),
+    s = M.start.cleanhoops();
+  s.best[0].fill(G.code(66, 72) + 1);
+  cabinet(A.get('cleanhoops'), s);
+  assert.deepEqual(s.best[0], [G.code(66, 72) + 1, 0, 0]);
+  s.logs[0][0] = 12994;
+  assert.ok(!M.valid('cleanhoops', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();
