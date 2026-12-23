@@ -14107,6 +14107,110 @@ test('decant best records need a solved order and invalid moves are trimmed on r
   s.logs[0] = [15];
   assert.equal(M.valid('decant', s), false);
 });
+test('nestfall every tree can be rescued at par through controls and saved mid-flight', () => {
+  const T = require('../arcade/packs/nestfall.js'),
+    g = A.get('nestfall'),
+    keys = {},
+    frames = [];
+  let s = M.start.nestfall();
+  cabinet(g, s, keys, frames);
+  for (const [i, f] of T.trees.entries()) {
+    const route = T.solve(f);
+    assert.equal(route.length, f.par);
+    for (const [j, id] of route.entries()) {
+      if (j === 2) {
+        s = JSON.parse(JSON.stringify(s));
+        frames.length = 0;
+        cabinet(g, s, keys, frames);
+      }
+      keys['abcdefghijkl'[id]]();
+      keys[' ']();
+      frames[0](0.12);
+      frames[0](0.22);
+    }
+    assert.equal(T.stars(f, s.logs[i]), 3);
+    assert.deepEqual(s.best[i], route);
+    keys.v();
+    keys.ArrowRight();
+    keys.r();
+    keys.u();
+    keys.a();
+    keys.v();
+    assert.deepEqual(s.logs[i], route);
+    keys.u();
+    assert.equal(s.logs[i].length, f.par - 1);
+    keys.r();
+    assert.deepEqual(s.logs[i], []);
+    keys.n();
+  }
+});
+test('nestfall handles cantilevers, double drops, cracks and already settled eggs', () => {
+  const T = require('../arcade/packs/nestfall.js');
+  const a = T.make([
+    'Tower',
+    [
+      [0, 1],
+      [0, 1],
+      [0, 4],
+    ],
+    [3],
+    1,
+  ]);
+  const broken = T.move(a, a.start, 2);
+  assert.equal(broken.home, 1);
+  assert.ok(broken.broken);
+  assert.equal(T.solve(a, broken), null);
+  assert.equal(T.stars(a, [2]), 0);
+  assert.equal(T.replay(a, [1, 2]).done, true);
+  const b = T.make([
+    'Pair',
+    [
+      [0, 1],
+      [0, 1],
+      [0, 1],
+      [0, 2],
+    ],
+    [0, 1],
+    2,
+    [[0, 1]],
+  ]);
+  assert.deepEqual(T.move(b, b.start, 0), T.move(b, b.start, 1));
+  const c = T.replay(b, [1, 3, 2]);
+  assert.equal(c.home, 2);
+  assert.equal(c.done, true);
+});
+test('nestfall pointer previews, hints and resets keep only committed pulls', () => {
+  const T = require('../arcade/packs/nestfall.js'),
+    s = M.start.nestfall(),
+    keys = {},
+    frames = [],
+    surfaces = [];
+  cabinet(A.get('nestfall'), s, keys, frames, surfaces);
+  const tap = surfaces[0].onpointerdown;
+  tap([310, 432]);
+  keys.p();
+  assert.equal(s.peek, 0);
+  keys.u();
+  assert.deepEqual(s.logs[0], []);
+  tap([660, 93]);
+  tap([660, 93]);
+  assert.deepEqual(s.logs[0], [0]);
+  keys.m();
+  keys[' ']();
+  keys.m();
+  keys[' ']();
+  assert.ok(T.replay(T.trees[0], s.logs[0]).done);
+});
+test('nestfall rejects duplicate beams and trims nonexistent supports', () => {
+  const s = M.start.nestfall();
+  s.logs[0] = [0, 0];
+  assert.equal(M.valid('nestfall', s), false);
+  s.logs[0] = [0, 11];
+  s.best[1] = [2, 4];
+  cabinet(A.get('nestfall'), s);
+  assert.deepEqual(s.logs[0], [0]);
+  assert.deepEqual(s.best[1], []);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

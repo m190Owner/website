@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    nestfall: () => ({
+      page: 0,
+      peek: 1,
+      logs: Array.from({ length: 14 }, () => []),
+      best: Array.from({ length: 14 }, () => []),
+    }),
     decant: () => ({
       page: 0,
       pick: Array(16).fill(0),
@@ -3610,6 +3616,23 @@
                   Array.isArray(r) &&
                   r.length <= 60 &&
                   r.every((n) => int(n, 16) && (n === 16 || n % 5 !== 0)),
+              ),
+          )
+        );
+      case 'nestfall':
+        return (
+          int(s.page, 13) &&
+          int(s.peek, 1) &&
+          [s.logs, s.best].every(
+            (rows) =>
+              Array.isArray(rows) &&
+              rows.length === 14 &&
+              rows.every(
+                (r) =>
+                  Array.isArray(r) &&
+                  r.length <= 12 &&
+                  new Set(r).size === r.length &&
+                  r.every((n) => int(n, 11)),
               ),
           )
         );

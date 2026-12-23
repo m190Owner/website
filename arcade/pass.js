@@ -2321,6 +2321,17 @@
     '#9be9c0',
     'decant',
   ]);
+  rows.push([
+    'nestfall',
+    'Nestfall',
+    'Puzzle',
+    'Pull beams from fourteen treetop towers. Settle every egg into its nest without a long drop.',
+    'stars',
+    33,
+    'Nest Keeper',
+    '#ffcf74',
+    'nestfall',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

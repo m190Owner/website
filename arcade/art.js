@@ -3998,6 +3998,28 @@ function cover(canvas, id, color) {
     line(185, 21, 196, 14, white, 3);
     return;
   }
+  if (id === 'nestfall') {
+    for (const [x, y, w, col] of [
+      [17, 93, 104, pink],
+      [142, 93, 72, gold],
+      [58, 71, 122, blue],
+      [48, 49, 75, gold],
+      [160, 49, 57, pink],
+    ]) {
+      r(x, y, w, 21, dark);
+      r(x + 3, y + 2, w - 6, 15, col);
+      dot(x + 8, y + 8, 2, dark);
+      dot(x + w - 9, y + 8, 2, dark);
+    }
+    for (const x of [88, 180]) {
+      dot(x, 31, 16, white);
+      dot(x, 22, 12, white);
+      dot(x - 5, 30, 2, dark);
+      dot(x + 5, 30, 2, dark);
+      r(x - 3, 36, 6, 3, gold);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
