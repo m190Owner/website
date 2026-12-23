@@ -12898,6 +12898,148 @@ test('quartet pauses on stalls and prevents accidental track changes or scoring 
   s.best[19] = 101;
   assert.equal(M.valid('quartet', s), false);
 });
+test('showfloor uses the public catalogue and has verified optimal four-night schedules', () => {
+  const T = require('../arcade/packs/showfloor.js'),
+    tour = T.tour(A.games),
+    pool = tour.flatMap((f) => f.cards);
+  assert.equal(pool.length, 200);
+  assert.deepEqual(
+    new Set(pool.map((c) => c.name)),
+    new Set(
+      A.games
+        .slice(0, 199)
+        .filter((g) => g.type !== 'Secret')
+        .map((g) => g.name),
+    ),
+  );
+  for (const f of tour) {
+    let states = new Map([['0,1,2,3', 0]]);
+    for (let night = 0; night < 4; night++) {
+      const next = new Map();
+      for (const [code, total] of states) {
+        const floor = code.split(',').map(Number);
+        for (let i = 0; i <= 16; i++) {
+          const layout = floor.slice();
+          if (i) layout[Math.floor((i - 1) / 4)] = 4 + night * 4 + ((i - 1) % 4);
+          const { total: base, uses } = T.opening(f, layout, night, 0);
+          const gain = base - uses[0] + Math.max(...uses);
+          next.set(layout.join(), Math.max(total + gain, next.get(layout.join()) || 0));
+        }
+      }
+      states = next;
+    }
+    assert.equal(Math.max(...states.values()), f.gold);
+    assert.ok(T.replay(f, [0, 0, 0, 0]).total < f.gold);
+  }
+});
+test('showfloor play ten gold runs, restore each booking and review without overwriting the draft', () => {
+  const routes = [
+    [16, 6, 39, 20],
+    [46, 71, 38, 12],
+    [17, 13, 4, 12],
+    [16, 23, 71, 3],
+    [14, 9, 0, 21],
+    [9, 36, 20, 36],
+    [8, 71, 27, 16],
+    [11, 77, 52, 67],
+    [2, 11, 9, 1],
+    [37, 18, 33, 61],
+  ];
+  const T = require('../arcade/packs/showfloor.js'),
+    venues = T.tour(A.games),
+    keys = {};
+  let s = M.start.showfloor(),
+    click = cabinet(A.get('showfloor'), s, keys);
+  for (const [j, route] of routes.entries()) {
+    for (const move of route) {
+      const { pick, bay, spot } = T.decode(move);
+      keys['kabcd'[pick]]();
+      keys[bay + 1]();
+      for (let z = 0; z < spot; z++) keys.s();
+      s = JSON.parse(JSON.stringify(s));
+      click = cabinet(A.get('showfloor'), s, keys);
+      assert.equal(s.orders[j], move);
+      keys.g();
+    }
+    assert.deepEqual(s.best[j], route);
+    assert.equal(T.replay(venues[j], s.best[j]).total, venues[j].gold);
+    keys.u();
+    assert.deepEqual(s.logs[j], route.slice(0, 3));
+    keys.v();
+    click('Step');
+    click('Step');
+    keys.ArrowRight();
+    keys.g();
+    keys.u();
+    keys.r();
+    assert.deepEqual(s.logs[j], route.slice(0, 3));
+    click('Return');
+    keys.g();
+    assert.deepEqual(s.logs[j], route);
+    keys.r();
+    assert.deepEqual(s.logs[j], []);
+    assert.deepEqual(s.best[j], route);
+    keys.n();
+  }
+  assert.equal(s.page, 0);
+});
+test('showfloor fills seats in queue order, handles wildcards, tips, spotlights and missed visits', () => {
+  const T = require('../arcade/packs/showfloor.js');
+  const f = {
+    cards: [
+      { cap: 2, genre: 0 },
+      { cap: 3, genre: 1 },
+      { cap: 2, genre: 0 },
+      { cap: 3, genre: 2 },
+    ],
+    crowds: [['P*', 'AP', 'PAT', 'PA']],
+  };
+  const r = T.opening(f, [0, 1, 2, 3], 0, 1);
+  assert.deepEqual(r.uses, [2, 3, 2, 1]);
+  assert.deepEqual(
+    r.paths.map((p) => p.path),
+    [[0, 1], [1, 2], [0, 1, 3], [2]],
+  );
+  assert.deepEqual(
+    r.paths.map((p) => p.coins),
+    [11, 11, 13, 3],
+  );
+  assert.equal(r.total, 38);
+  assert.deepEqual(
+    [74, 75, 90, 100].map((n) => T.medal({ gold: 100 }, n)),
+    [0, 1, 2, 3],
+  );
+});
+test('showfloor pointer choices, forecast, undo and save validation', () => {
+  const s = M.start.showfloor(),
+    keys = {},
+    surfaces = [];
+  const click = cabinet(A.get('showfloor'), s, keys, [], surfaces),
+    c = surfaces[0];
+  c.onpointerdown([284, 460]);
+  c.onpointerdown([716, 140]);
+  assert.equal(s.orders[0], 16);
+  c.onpointerdown([45, 245]);
+  click('Forecast');
+  keys.g();
+  keys.s();
+  assert.deepEqual(s.logs[0], []);
+  assert.equal(s.orders[0], 16);
+  c.onpointerdown([234, 78]);
+  click('Open +35');
+  assert.deepEqual(s.logs[0], [16]);
+  keys.u();
+  assert.deepEqual(s.logs[0], []);
+  assert.equal(s.orders[0], 16);
+  s.orders[0] = 80;
+  assert.equal(M.valid('showfloor', s), false);
+  s.orders[0] = 0;
+  s.best[0] = [16];
+  assert.equal(M.valid('showfloor', s), false);
+  s.best[0] = [];
+  s.logs[0] = [1, 2, 3, 4, 5];
+  assert.equal(M.valid('showfloor', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

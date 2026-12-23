@@ -2200,6 +2200,17 @@
     '#87e7fb',
     'quartet',
   ]);
+  rows.push([
+    'showfloor',
+    'The 200 Club',
+    'Strategy',
+    'Run a traveling arcade. Pick tonight’s lineup, study the queues and book real Micro Arcade titles for ten venues.',
+    'stars',
+    22,
+    'Arcade Impresario',
+    '#ffda81',
+    'showfloor',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

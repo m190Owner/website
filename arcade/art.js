@@ -3780,6 +3780,23 @@ function cover(canvas, id, color) {
     r(24, 86, 192, 3, white);
     return;
   }
+  if (id === 'showfloor') {
+    r(0, 92, 240, 28, dark);
+    [blue, pink, gold, lime].forEach((col, j) => {
+      const x = 15 + 54 * j;
+      r(x, 34, 48, 70, dark);
+      r(x + 3, 37, 42, 64, col);
+      r(x + 6, 46, 36, 27, dark);
+      r(x + 10, 50, 28, 18, col + '66');
+      r(x + 5, 77, 38, 6, dark);
+      dot(x + 12, 74, 3, pink);
+      dot(x + 35, 77, 2, white);
+      r(x + 18, 87, 12, 10, dark);
+    });
+    r(61, 2, 118, 29, dark);
+    txt('★ 200 ★', 120, 25, 24, gold);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

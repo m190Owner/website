@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 199);
+  assert.equal(A.games.length, 200);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -1230,6 +1230,58 @@ test('Arcade Pass restores an alien order, harp, balloon route, vault and windy 
   assert.equal(V.evaluate(V.meets[9], [...v.logs[9], v.ticks[9]]).points, 100);
   const flight = F.replay(F.fields[11], read('atlasair').logs[11]).at(-1);
   assert.equal(F.solve(F.fields[11], flight).length, 9);
+});
+test('Arcade Pass restores tour bookings, rhythm scores, stamps, type and a vault', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['vaulting', 'ribbon', 'tidemail', 'quartet', 'showfloor'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  saves.vaulting.page = 9;
+  saves.vaulting.logs[9] = [44, 23];
+  saves.vaulting.ticks[9] = 36;
+  saves.ribbon.logs[0] = [0, 10, 2];
+  saves.ribbon.best[0] = [1, 0, 2, 3];
+  saves.ribbon.stars[0] = 3;
+  saves.tidemail.page = 19;
+  saves.tidemail.grids[19] = '2' + '0'.repeat(80);
+  saves.tidemail.books[19] = ['0'.repeat(81)];
+  saves.tidemail.stars[0] = 3;
+  saves.tidemail.grids[0] = '0010000100111110111011011';
+  saves.quartet.best[0] = 100;
+  saves.quartet.best[19] = 88;
+  saves.quartet.slow = true;
+  saves.quartet.page = 9;
+  saves.showfloor.logs[0] = [16, 6, 39];
+  saves.showfloor.orders[0] = 20;
+  saves.showfloor.best[9] = [37, 18, 33, 61];
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, 0, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  assert.deepEqual(JSON.parse(dest.getItem(A.key)).installed, pass.installed);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  const R = require('../arcade/packs/ribbon.js'),
+    T = require('../arcade/packs/tidemail.js'),
+    V = require('../arcade/packs/vaulting.js');
+  const Q = require('../arcade/packs/quartet.js'),
+    F = require('../arcade/packs/showfloor.js'),
+    stops = F.tour(A.games),
+    sf = read('showfloor');
+  assert.equal(F.replay(stops[0], [...sf.logs[0], sf.orders[0]]).total, 160);
+  assert.equal(F.replay(stops[9], sf.best[9]).total, 166);
+  assert.equal(Q.medal(read('quartet').best[0]), 3);
+  assert.equal(Q.medal(read('quartet').best[19]), 2);
+  const v = read('vaulting');
+  assert.equal(V.evaluate(V.meets[9], [...v.logs[9], v.ticks[9]]).points, 100);
+  assert.deepEqual(R.replay(R.rolls[0], read('ribbon').logs[0]), [1, 0, 2]);
+  assert.equal(R.measure(R.rolls[0], read('ribbon').best[0]).used, 17);
+  assert.equal(T.solved(T.stamps[0], [...read('tidemail').grids[0]].map(Number)), true);
+  assert.equal(read('tidemail').books[19][0], '0'.repeat(81));
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),

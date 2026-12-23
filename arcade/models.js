@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    showfloor: () => ({
+      page: 0,
+      orders: Array(10).fill(0),
+      logs: Array.from({ length: 10 }, () => []),
+      best: Array.from({ length: 10 }, () => []),
+    }),
     quartet: () => ({ page: 0, slow: false, mute: false, best: Array(20).fill(0) }),
     tidemail: () => ({
       page: 0,
@@ -3394,6 +3400,23 @@
           typeof s.slow === 'boolean' &&
           typeof s.mute === 'boolean' &&
           list(s.best, 20, 100)
+        );
+      case 'showfloor':
+        return (
+          int(s.page, 9) &&
+          list(s.orders, 10, 79) &&
+          [s.logs, s.best].every(
+            (rows, j) =>
+              Array.isArray(rows) &&
+              rows.length === 10 &&
+              rows.every(
+                (r) =>
+                  Array.isArray(r) &&
+                  r.length <= 4 &&
+                  (!j || !r.length || r.length === 4) &&
+                  r.every((n) => int(n, 79)),
+              ),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
