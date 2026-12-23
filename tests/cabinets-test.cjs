@@ -15603,6 +15603,87 @@ test('clothpull trims post-finish tugs and rejects out-of-range speeds', () => {
   s.logs[1] = [4];
   assert.ok(!M.valid('clothpull', s));
 });
+test('brickbond has one solution per wall, playable from a partial save with arrow keys', () => {
+  const G = require('../arcade/packs/brickbond.js'),
+    keys = {};
+  let s = M.start.brickbond();
+  cabinet(A.get('brickbond'), s, keys);
+  for (const [k, f] of G.walls.entries()) {
+    const answers = G.solve(
+      f,
+      f.rows.map(() => 0),
+      2,
+    );
+    assert.equal(answers.length, 1);
+    const moves = answers[0].flatMap((m, i) =>
+      G.gaps(f.w).flatMap((b, j) => (m & b ? [10 * i + j] : [])),
+    );
+    let row = 0,
+      col = 0;
+    for (const [i, v] of moves.entries()) {
+      while (row < Math.floor(v / 10)) {
+        keys.ArrowDown();
+        row++;
+      }
+      while (col !== v % 10) {
+        keys.ArrowRight();
+        col = (col + 1) % (f.w - 1);
+      }
+      keys.Enter();
+      if (i === 1) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('brickbond'), s, keys);
+        row = col = 0;
+      }
+    }
+    assert.deepEqual(s.logs[k], moves);
+    assert.equal(s.won[k], 1);
+    keys.n();
+  }
+});
+test('brickbond marks adjacent cracks even in rows with correct brick sizes', () => {
+  const G = require('../arcade/packs/brickbond.js'),
+    f = G.walls[0];
+  const r = G.inspect(f, [1, 11, 23]);
+  assert.ok(r.full.every(Boolean));
+  assert.deepEqual(r.cracks, [2, 2, 0]);
+  assert.equal(r.done, false);
+  assert.ok(G.inspect(f, [1, 13, 21]).done);
+});
+test('brickbond pencil is reversible across a save and tapping a joint erases its cross', () => {
+  const G = require('../arcade/packs/brickbond.js'),
+    s = M.start.brickbond(),
+    keys = {},
+    pads = [];
+  cabinet(A.get('brickbond'), s, keys, [], pads);
+  keys.p();
+  pads[0].onpointerdown([206, 174]);
+  keys.p();
+  pads[0].onpointerdown([206, 174]);
+  assert.deepEqual(s.logs[0], [101, 1]);
+  assert.equal(G.inspect(G.walls[0], s.logs[0]).pencil[0], 0);
+  cabinet(A.get('brickbond'), s, keys);
+  keys.u();
+  assert.equal(G.inspect(G.walls[0], s.logs[0]).pencil[0], 2);
+});
+test('brickbond hints remove a misplaced joint before suggesting new cuts', () => {
+  const s = M.start.brickbond(),
+    keys = {};
+  cabinet(A.get('brickbond'), s, keys);
+  keys.Enter();
+  keys.h();
+  keys.Enter();
+  assert.deepEqual(s.logs[0], [0, 0]);
+  for (let i = 0; i < 3; i++) {
+    keys.h();
+    keys.Enter();
+  }
+  assert.equal(s.won[0], 1);
+  keys.u();
+  assert.equal(s.won[0], 1);
+  s.logs[0].push(201);
+  assert.ok(!M.valid('brickbond', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

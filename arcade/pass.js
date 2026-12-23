@@ -2508,6 +2508,17 @@
     '#ffcd64',
     'clothpull',
   ]);
+  rows.push([
+    'brickbond',
+    'Brick Bonds',
+    'Puzzle',
+    'Chisel thirteen walls into bricks of the right lengths. Stagger every joint and match the column counts.',
+    'walls',
+    10,
+    'Master Mason',
+    '#ffbb86',
+    'brickbond',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

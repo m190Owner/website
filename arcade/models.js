@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    brickbond: () => ({
+      page: 0,
+      logs: Array.from({ length: 13 }, () => []),
+      won: Array(13).fill(0),
+      pen: false,
+    }),
     clothpull: () => ({
       page: 0,
       logs: Array.from({ length: 12 }, () => []),
@@ -3926,6 +3932,17 @@
               a.every((r) => Array.isArray(r) && r.length <= 24 && r.every((i) => int(i, 3))),
           ) &&
           typeof s.guide === 'boolean'
+        );
+      case 'brickbond':
+        return (
+          int(s.page, 12) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 13 &&
+          s.logs.every((a) => Array.isArray(a) && a.length <= 300 && a.every((i) => int(i, 168))) &&
+          Array.isArray(s.won) &&
+          s.won.length === 13 &&
+          s.won.every((v) => int(v, 1)) &&
+          typeof s.pen === 'boolean'
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

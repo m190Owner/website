@@ -4290,6 +4290,22 @@ function cover(canvas, id, color) {
     for (let j = 0; j < 3; j++) dot(151 + 11 * j, 55 + (j % 2) * 11, 9, pink);
     return;
   }
+  if (id === 'brickbond') {
+    r(19, 13, 202, 94, dark);
+    for (let y = 0; y < 4; y++) {
+      for (let x = 0; x < 4; x++) {
+        let a = Math.max(24, 24 + x * 64 - (y % 2) * 32),
+          b = Math.min(216, 24 + x * 64 + 64 - (y % 2) * 32);
+        if (a < b) {
+          r(a, 18 + y * 22, b - a - 4, 18, y === 2 ? gold : pink);
+          r(a, 18 + y * 22, b - a - 4, 3, white);
+        }
+      }
+    }
+    line(172, 9, 147, 53, blue, 9);
+    line(153, 8, 190, 27, white, 10);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
