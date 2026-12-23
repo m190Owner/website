@@ -2640,6 +2640,17 @@
     '#ffbb79',
     'cleanhoops',
   ]);
+  rows.push([
+    'icecrew',
+    'Ice Crew',
+    'Puzzle',
+    'Drive a twin-brush resurfacer across twelve rinks. Clean the scratches and get home without turning onto wet ice.',
+    'stars',
+    27,
+    'Smooth Operator',
+    '#6de6e1',
+    'icecrew',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

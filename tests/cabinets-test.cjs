@@ -16667,6 +16667,74 @@ test('cleanhoops rejects out-of-range shots and clears records filed under the w
   s.logs[0][0] = 12994;
   assert.ok(!M.valid('cleanhoops', s));
 });
+test('icecrew all twelve shortest routes work through the controls after a mid-shift reload', () => {
+  const G = require('../arcade/packs/icecrew.js'),
+    keys = {};
+  let s = M.start.icecrew();
+  cabinet(A.get('icecrew'), s, keys);
+  for (const [i, f] of G.rinks.entries()) {
+    const path = G.plan(f);
+    assert.equal(path.length, f.par);
+    for (const [j, d] of path.entries()) {
+      if (j === 3) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('icecrew'), s, keys);
+        keys.h();
+      }
+      if (s.up !== d >= 4) keys.b();
+      keys[['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'][d % 4]]();
+    }
+    assert.deepEqual(s.best[i], path);
+    keys.r();
+    keys.v();
+    keys.ArrowDown();
+    keys.v();
+    assert.deepEqual(s.logs[i], []);
+    keys.n();
+  }
+});
+test('icecrew a lateral pass cleans both sides and locks even a raised turn for one step', () => {
+  const G = require('../arcade/packs/icecrew.js'),
+    f = G.rinks[0],
+    q = G.replay(f, [1]);
+  assert.deepEqual(q.wet, [38, 20]);
+  assert.equal(q.ice, 1);
+  assert.equal(G.sweep(f, q, 0), null);
+  assert.equal(G.sweep(f, q, 4), null);
+  assert.deepEqual(G.replay(f, [5, 4]), { p: 20, ice: 0, wet: [] });
+  assert.equal(G.replay(f, [1, 1, 1, 1, 3, 3, 3, 3, 0]), null);
+});
+test('icecrew tap truck to raise, undo and restore its tools', () => {
+  const s = M.start.icecrew(),
+    keys = {},
+    pads = [];
+  cabinet(A.get('icecrew'), s, keys, [], pads);
+  const tap = pads[0].onpointerdown;
+  tap([72, 288]);
+  tap([172, 288]);
+  tap([172, 288]);
+  tap([172, 192]);
+  keys.u();
+  keys.u();
+  assert.deepEqual(s.logs[0], []);
+  assert.ok(s.up);
+  tap([72, 288]);
+  tap([172, 288]);
+  tap([172, 192]);
+  assert.deepEqual(s.logs[0], [1]);
+});
+test('icecrew removes broken routes without losing an earned record', () => {
+  const s = M.start.icecrew();
+  s.logs[0] = [1, 0];
+  s.best[1] = [5];
+  s.best[0] = [1, 1, 1, 1, 3, 3, 3, 3];
+  cabinet(A.get('icecrew'), s);
+  assert.deepEqual(s.logs[0], []);
+  assert.deepEqual(s.best[1], []);
+  assert.equal(s.best[0].length, 8);
+  s.logs[3] = [8];
+  assert.ok(!M.valid('icecrew', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

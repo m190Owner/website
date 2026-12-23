@@ -208,6 +208,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 237 | Windfall. Twelve harvest duels with spreading growth, a single frost per side, computer rivals and separate local games. |
 | 238 | Petal Plotter. Twelve unique arm settings, moving pen previews and a six-layer free drawing studio. |
 | 239 | Nothing but Net. Swishes, banks and trick shots across twelve courts with wind, bumpers and saved replays. |
+| 240 | Ice Crew. Brush both sides of a truck, lift the brushes to corner and clear twelve rinks at par. |
 
 ## First 35 concepts
 

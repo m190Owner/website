@@ -4467,6 +4467,20 @@ function cover(canvas, id, color) {
     for (let i = 0; i < 5; i++) dot(12 + i * 10, 89 - 12 * i, 3, blue);
     return;
   }
+  if (id === 'icecrew') {
+    r(0, 12, 240, 96, '#c4eaf9');
+    r(117, 12, 6, 96, pink);
+    for (let x of [34, 184])
+      for (let i = 0; i < 3; i++) line(x + i * 9, 78, x + i * 9 + 16, 40, pink, 4);
+    r(88, 34, 64, 50, dark);
+    r(94, 40, 52, 38, gold);
+    r(125, 43, 14, 32, dark);
+    for (let y of [24, 84]) {
+      r(92, y, 56, 10, dark);
+      r(96, y + 2, 48, 6, lime);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
