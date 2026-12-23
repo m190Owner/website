@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    boomerang: () => ({
+      page: 0,
+      plans: Array.from({ length: 12 }, () => [0, 0, 4, 4, 4]),
+      best: Array.from({ length: 12 }, () => []),
+      points: Array(12).fill(0),
+    }),
     strata: () => ({
       page: 0,
       paths: Array.from({ length: 14 }, () => []),
@@ -3211,6 +3217,23 @@
               row.length <= 8 &&
               row.every((n) => int(n, 7)) &&
               new Set(row).size === row.length,
+          )
+        );
+      case 'boomerang':
+        return (
+          int(s.page, 11) &&
+          list(s.points, 12, 100) &&
+          [s.plans, s.best].every(
+            (a, i) =>
+              Array.isArray(a) &&
+              a.length === 12 &&
+              a.every(
+                (v, j) =>
+                  Array.isArray(v) &&
+                  ((i === 1 && v.length === 0) ||
+                    (v.length === 5 &&
+                      v.every((n, k) => int(n, k < 2 ? 12 : 8) && (k < 2 || j >= 3 || n === 4)))),
+              ),
           )
         );
       case 'sand':

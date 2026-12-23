@@ -160,6 +160,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 189 | Root Rivals. Ten gardens with solo opponents, move previews, spring bonuses, match review and local two-player duels. |
 | 190 | Shadow Skates. Ten rinks with delayed shadows, charge pickups, timed runs, best replays and separate turn-by-turn practice. |
 | 191 | Written in Stone. Fourteen uniquely solvable cliff histories with event previews, layer inspection, branching timelines and independent star records. |
+| 192 | Boomerang Bay. Twelve curved flights with segmented winds, precision medals, aiming previews and best-throw replays. Backup transfers cover games 188–192. |
 
 ## First 35 concepts
 

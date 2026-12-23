@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 191);
+  assert.equal(A.games.length, 192);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -1132,6 +1132,57 @@ test('Arcade Pass restores a drilling roll, a whale route, separate ink strokes,
   assert.equal(P.replay(P.rigs[13], read('poise').logs[13]).used, 3);
   const T = require('../arcade/packs/tethers.js');
   assert.equal(T.judge(T.sheets[13], T.unpack(T.sheets[13], read('tethers').best[13])).stars, 3);
+});
+test('Arcade Pass restores a garden, skating replay, cliff history, boomerang throw and mobile', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['roots', 'skates', 'poise', 'boomerang', 'strata'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  saves.roots.page = 3;
+  saves.roots.logs[3] = [2];
+  saves.roots.logs[13] = [0, 6];
+  saves.roots.local = true;
+  saves.skates.speed = 0;
+  saves.skates.page = 2;
+  saves.skates.logs[2] = [0, 0, 0, 2, 6];
+  saves.skates.best[0] = Array.from('00000000111122222222', Number);
+  saves.boomerang.page = 11;
+  saves.boomerang.plans[11] = [5, 8, 0, 8, 5];
+  saves.boomerang.best[11] = [5, 8, 0, 8, 4];
+  saves.boomerang.points[11] = 93;
+  saves.strata.page = 13;
+  saves.strata.paths[13] = [4, 1, 0, 3];
+  saves.strata.paths[0] = [2, 1, 0];
+  saves.strata.medals[0] = 2;
+  saves.poise.page = 13;
+  saves.poise.logs[13] = [14, 23, 29];
+  saves.poise.records[0] = [19];
+  saves.poise.best[0] = 1;
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, 0, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  assert.deepEqual(JSON.parse(dest.getItem(A.key)).installed, pass.installed);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  const R = require('../arcade/packs/roots.js'),
+    S = require('../arcade/packs/skates.js');
+  assert.ok(R.replay(R.boards[3], read('roots').logs[3]).r.bonus);
+  assert.equal(R.replay(R.boards[3], read('roots').logs[13]).history.length, 2);
+  assert.equal(S.replay(S.fields[0], read('skates').best[0]).end, 'win');
+  assert.equal(S.replay(S.fields[2], read('skates').logs[2]).spent, 1);
+  const B = require('../arcade/packs/boomerang.js'),
+    C = require('../arcade/packs/strata.js');
+  assert.equal(B.judge(B.bays[11], read('boomerang').best[11]).points, 93);
+  assert.equal(C.advice(C.cliffs[13], read('strata').paths[13]).pick, 6);
+  assert.deepEqual(C.rewind(C.cliffs[0], read('strata').paths[0]).row, C.cliffs[0].goal);
+  const P = require('../arcade/packs/poise.js');
+  assert.ok(P.level(P.rigs[0], P.replay(P.rigs[0], read('poise').records[0]).row));
+  assert.equal(P.replay(P.rigs[13], read('poise').logs[13]).used, 3);
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),

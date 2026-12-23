@@ -3617,6 +3617,36 @@ function cover(canvas, id, color) {
     for (let i = 0; i < 4; i++) r(125 + i * 12, 82 + i * 5, 9, 2, white);
     return;
   }
+  if (id === 'boomerang') {
+    r(0, 0, 240, 120, '#174767');
+    for (let i = 0; i < 28; i++)
+      line((i * 41) % 240, (i * 33) % 120, ((i * 41) % 240) + 10, ((i * 33) % 120) - 2, '#287592');
+    for (let i = 0; i < 45; i++) {
+      const t = i * 0.135;
+      dot(
+        120 + 93 * Math.sin(t),
+        63 + 44 * Math.cos(t),
+        2,
+        ['#8bffd9', '#d4a0ff', '#ffac78'][Math.floor(i / 15)],
+      );
+    }
+    for (const [x, y] of [
+      [29, 57],
+      [194, 90],
+      [84, 22],
+    ]) {
+      dot(x, y, 13, gold);
+      dot(x, y, 9, '#174767');
+    }
+    line(86, 77, 134, 42, dark, 19);
+    line(134, 42, 156, 82, dark, 19);
+    line(86, 77, 134, 42, gold, 13);
+    line(134, 42, 156, 82, gold, 13);
+    dot(134, 42, 7, gold);
+    dot(86, 77, 7, white);
+    dot(156, 82, 7, white);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

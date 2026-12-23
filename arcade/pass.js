@@ -2112,6 +2112,17 @@
     '#ffd47b',
     'strata',
   ]);
+  rows.push([
+    'boomerang',
+    'Boomerang Bay',
+    'Action',
+    'Thread a boomerang through every ring and catch it on the beach. Bend each third of the flight through changing winds.',
+    'stars',
+    24,
+    'Return Ticket',
+    '#8bffd9',
+    'boomerang',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

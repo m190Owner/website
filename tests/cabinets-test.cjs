@@ -11855,6 +11855,140 @@ test('strata surface erosion and basal subsidence act on opposite ends and flood
   s.paths[0] = [1, 1];
   assert.equal(M.valid('strata', s), false);
 });
+test('boomerang every bay can earn gold through the dials, with the plan saved before launch', () => {
+  const G = require('../arcade/packs/boomerang.js'),
+    throws = [
+      [0, 5, 4, 4, 4],
+      [0, 3, 4, 4, 4],
+      [6, 4, 4, 4, 4],
+      [2, 8, 5, 3, 4],
+      [6, 6, 4, 1, 6],
+      [4, 9, 4, 2, 7],
+      [1, 6, 1, 8, 1],
+      [1, 9, 2, 4, 8],
+      [2, 7, 5, 8, 0],
+      [3, 9, 4, 3, 6],
+      [0, 8, 8, 6, 0],
+      [5, 8, 0, 8, 4],
+    ];
+  let s = M.start.boomerang(),
+    k = {},
+    frames = [];
+  cabinet(A.get('boomerang'), s, k, frames);
+  for (const [i, a] of throws.entries()) {
+    const f = G.bays[i];
+    assert.equal(G.judge(f, G.initial()).points, 0);
+    for (let j = 0; j < f.open; j++) {
+      k[j + 1]();
+      const delta = a[j] - s.plans[i][j];
+      for (let n = 0; n < Math.abs(delta); n++) k[delta < 0 ? 'ArrowLeft' : 'ArrowRight']();
+    }
+    s = JSON.parse(JSON.stringify(s));
+    cabinet(A.get('boomerang'), s, k, frames);
+    assert.deepEqual(s.plans[i], a);
+    assert.equal(s.points[i], 0);
+    k.g();
+    k.ArrowLeft();
+    k.r();
+    for (let j = 0; j < 26; j++) frames.at(-1)(0.08);
+    assert.equal(G.stars(s.points[i]), 3);
+    assert.deepEqual(s.best[i], a);
+    const record = s.points[i];
+    k.r();
+    k.v();
+    k.b();
+    k.g();
+    assert.deepEqual(s.plans[i], G.initial());
+    k.g();
+    k.g();
+    assert.equal(s.points[i], record);
+    k.l();
+    assert.deepEqual(s.plans[i], a);
+    k.n();
+  }
+  assert.equal(
+    s.points.map(G.stars).reduce((a, b) => a + b),
+    36,
+  );
+});
+test('boomerang catches alone and rings alone earn nothing, rocks and shoreline stop the throw', () => {
+  const G = require('../arcade/packs/boomerang.js');
+  for (const [i, a, reason] of [
+    [0, [0, 0, 4, 4, 4], 'Missed a ring'],
+    [0, [9, 11, 4, 4, 4], 'Out of bounds'],
+    [1, [3, 0, 4, 4, 4], 'Hit a rock'],
+    [4, [5, 8, 4, 4, 4], 'Out of reach'],
+  ]) {
+    const r = G.judge(G.bays[i], a);
+    assert.equal(r.reason, reason);
+    assert.equal(r.points, 0);
+  }
+  const f = { ...G.bays[8], rings: [[380, 408]] },
+    run = G.judge(f, G.initial());
+  assert.equal(run.count, 1);
+  assert.equal(run.reason, 'Out of reach');
+  assert.equal(run.points, 0);
+  assert.deepEqual([0, 1, 74, 75, 89, 90, 100].map(G.stars), [0, 1, 1, 2, 2, 3, 3]);
+});
+test('boomerang bend changes only affect their own and later segments and calm courses mirror correctly', () => {
+  const G = require('../arcade/packs/boomerang.js'),
+    a = G.initial(),
+    f = G.bays[0],
+    path = G.arc(f, a),
+    other = G.arc({ ...f, left: false }, a);
+  for (let i = 0; i < path.length; i++) {
+    assert.ok(Math.abs(path[i][0] + other[i][0] - 760) < 1e-8);
+    assert.equal(path[i][1], other[i][1]);
+  }
+  for (let j = 0; j < 3; j++) {
+    const b = a.slice();
+    b[j + 2]++;
+    const p = G.arc(f, b);
+    assert.deepEqual(p.slice(0, j * 60 + 1), path.slice(0, j * 60 + 1));
+    assert.notDeepEqual(p[j * 60 + 1], path[j * 60 + 1]);
+  }
+});
+test('boomerang dragging is bounded and changing bay cancels pending credit', () => {
+  const s = M.start.boomerang(),
+    k = {},
+    frames = [],
+    surfaces = [];
+  cabinet(A.get('boomerang'), s, k, frames, surfaces);
+  const c = surfaces[0];
+  c.onpointerdown([380, 408]);
+  c.onpointermove([174, 408]);
+  c.onpointerup();
+  assert.deepEqual(s.plans[0], [0, 5, 4, 4, 4]);
+  k.g();
+  k.n();
+  for (let i = 0; i < 35; i++) frames[0](0.08);
+  assert.equal(s.points[0], 0);
+  c.onpointerdown([381, 0]);
+  c.onpointercancel();
+  assert.deepEqual(s.plans[1], [12, 12, 4, 4, 4]);
+  k[3]();
+  k.ArrowRight();
+  assert.equal(s.plans[1][2], 4);
+  s.plans[1][2] = 3;
+  assert.equal(M.valid('boomerang', s), false);
+});
+test('boomerang a dropped frame still resolves the catch once and restores the edited plan after replay', () => {
+  const s = M.start.boomerang(),
+    k = {},
+    frames = [];
+  s.plans[0] = [0, 5, 4, 4, 4];
+  cabinet(A.get('boomerang'), s, k, frames);
+  k.g();
+  frames[0](0.08, performance.now() + 1700);
+  assert.equal(s.points[0], 99);
+  k.ArrowLeft();
+  k.b();
+  frames[0](0.08, performance.now() + 1700);
+  assert.equal(s.plans[0][1], 4);
+  assert.equal(s.best[0][1], 5);
+  k.ArrowLeft();
+  assert.equal(s.plans[0][1], 3);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();
