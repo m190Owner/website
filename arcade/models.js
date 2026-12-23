@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    daylight: () => ({
+      page: 0,
+      hour: 0,
+      logs: Array.from({ length: 16 }, () => []),
+      won: Array(16).fill(0),
+    }),
     icingwheel: () => ({
       page: 0,
       last: 0,
@@ -3841,6 +3847,15 @@
               rows.length === 12 &&
               rows.every((r) => Array.isArray(r) && r.length <= 28 && r.every((i) => int(i, 3))),
           )
+        );
+      case 'daylight':
+        return (
+          int(s.page, 15) &&
+          int(s.hour, 4) &&
+          list(s.won, 16, 1) &&
+          Array.isArray(s.logs) &&
+          s.logs.length === 16 &&
+          s.logs.every((a) => Array.isArray(a) && a.length <= 80 && a.every((n) => int(n, 29)))
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

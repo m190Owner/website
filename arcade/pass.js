@@ -2453,6 +2453,17 @@
     '#ff84ab',
     'icingwheel',
   ]);
+  rows.push([
+    'daylight',
+    'Hours of Sun',
+    'Puzzle',
+    'Plant oaks and firs to cast moving shadows. Give every flower precisely the daylight it needs in sixteen gardens.',
+    'gardens',
+    12,
+    'Sun Gardener',
+    '#98f5a6',
+    'daylight',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

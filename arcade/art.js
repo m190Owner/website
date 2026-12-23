@@ -4212,6 +4212,23 @@ function cover(canvas, id, color) {
     dot(117, 57, 4, white);
     return;
   }
+  if (id === 'daylight') {
+    r(0, 80, 240, 40, '#385c45');
+    dot(201, 27, 17, gold);
+    line(80, 92, 23, 108, dark, 10);
+    r(75, 52, 10, 41, '#804736');
+    dot(80, 41, 30, '#287144');
+    dot(72, 34, 23, lime);
+    for (let i = 0; i < 3; i++) {
+      let x = 125 + i * 36,
+        y = 80 + (i % 2) * 13;
+      r(x - 2, y, 4, 20, lime);
+      for (let j = 0; j < 6; j++)
+        dot(x + Math.cos((j * Math.PI) / 3) * 10, y + Math.sin((j * Math.PI) / 3) * 10, 6, pink);
+      dot(x, y, 6, gold);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

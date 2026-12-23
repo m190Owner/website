@@ -15180,6 +15180,89 @@ test('icingwheel supports slower play and does not keep spinning on a different 
   for (let i = 0; i < 30; i++) frames[0](0.06);
   assert.equal(s.logs[1].length, 0);
 });
+test('daylight has exactly one planting plan per garden and grants each garden once', () => {
+  const G = require('../arcade/packs/daylight.js'),
+    s = M.start.daylight(),
+    keys = {},
+    plans = [
+      '1',
+      '2',
+      'dd1d1',
+      'd1d2',
+      'dddd1d2',
+      'dd2d1d1',
+      'dd2d2d1',
+      'd2d1d2dd1',
+      '2dd2d1dd2',
+      'd2ddd2d1dd1',
+      'ddd2dd1d2d1d1',
+      '1dd2ddd1dd2d2',
+      'ddd2d2d1d1d1d2',
+      '2d1dddd2d1d1dd2',
+      '2dddd2d1d1d1d2',
+      '1d1d1d1d2dd2ddd2',
+    ];
+  cabinet(A.get('daylight'), s, keys);
+  for (const [i, path] of plans.entries()) {
+    for (const k of path) keys[k]();
+    const f = G.gardens[i],
+      r = G.replay(f, s.logs[i]);
+    assert.ok(r.done, f.name);
+    assert.deepEqual(G.possible(f, [], true), [r.row]);
+    keys.r();
+    assert.equal(s.won[i], 1);
+    keys.n();
+  }
+  assert.equal(s.page, 0);
+  assert.equal(
+    s.won.reduce((sum, v) => sum + v),
+    16,
+  );
+});
+test('daylight ray lengths, board edges and overlapping shade count hours correctly', () => {
+  const G = require('../arcade/packs/daylight.js');
+  assert.equal(G.shadow(4, 5, 2), 0);
+  assert.equal(G.shadow(0, 12, 1), 0);
+  assert.equal(G.shadow(0, 12, 2), 2);
+  assert.equal(G.shadow(1, 11, 2), 4);
+  assert.equal(G.read({ plots: [0, 6], beds: [[12, 4]], stock: [1, 1] }, [2, 1]).done, true);
+  assert.equal(G.hours(31), 0);
+});
+test('daylight restores partial planting, a chosen hour and undo for a replaced tree', () => {
+  const s = M.start.daylight(),
+    keys = {},
+    pads = [],
+    frames = [];
+  cabinet(A.get('daylight'), s, keys, frames, pads);
+  keys.j();
+  keys.p();
+  frames[0](1.21);
+  keys.p();
+  pads[0].onpointerdown([566, 348]);
+  keys['2']();
+  const v = JSON.parse(JSON.stringify(s));
+  cabinet(A.get('daylight'), v, keys);
+  assert.equal(v.hour, 1);
+  assert.deepEqual(v.logs[15], [1, 2]);
+  keys.u();
+  assert.deepEqual(v.logs[15], [1]);
+  for (const k of 'd1d1d1d2dd2ddd2') keys[k]();
+  assert.equal(v.won[15], 1);
+});
+test('daylight hints repair mistakes and impossible saved actions are trimmed', () => {
+  const s = M.start.daylight(),
+    keys = {};
+  s.logs[0] = [4, 1, 29];
+  cabinet(A.get('daylight'), s, keys);
+  assert.deepEqual(s.logs[0], [4]);
+  keys.h();
+  keys['0']();
+  keys.h();
+  keys['1']();
+  assert.equal(s.won[0], 1);
+  s.logs[1] = [30];
+  assert.ok(!M.valid('daylight', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();
