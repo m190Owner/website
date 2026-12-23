@@ -1,0 +1,93 @@
+#atlas-gate {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #ffe1a6;
+  border: 1px solid #f9d69360;
+  border-radius: 50px;
+  padding: 10px 18px;
+  font: 600 14px system-ui;
+  text-decoration: none;
+  margin: 16px 0;
+  background: #10192bcc;
+  transition: box-shadow 0.24s;
+}
+#atlas-gate:hover {
+  box-shadow: 0 0 30px #ffc78350;
+}
+#atlas-gate img {
+  width: 25px;
+}
+#atlas-fold {
+  --fold: 54px;
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  width: var(--fold);
+  height: var(--fold);
+  z-index: 66;
+  touch-action: none;
+  clip-path: polygon(0 100%, 100% 0, 100% 100%);
+  background: linear-gradient(135deg, #fbc57f 66%, #845575 70%, #1a2d46 71%);
+  transition:
+    height 0.25s,
+    width 0.25s;
+}
+#atlas-fold:hover,
+#atlas-fold:focus-visible {
+  --fold: 106px;
+}
+#atlas-fold img {
+  position: absolute;
+  width: 28%;
+  bottom: 3%;
+  right: 3%;
+}
+#atlas-depth {
+  position: relative;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  min-height: 76vh;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(174deg, #13182e00 0 12%, #ffba860a 12% 19%),
+    linear-gradient(#071125ee, #533251, #9e494c);
+  z-index: 2;
+}
+#atlas-depth a {
+  position: relative;
+  color: #fff0d1;
+  font:
+    clamp(36px, 5vw, 80px)/1.1 Georgia,
+    serif;
+  text-decoration: none;
+  padding: 30px;
+}
+#atlas-depth small {
+  display: block;
+  letter-spacing: 0.14em;
+  font: 14px monospace;
+  margin: 20px;
+}
+#atlas-depth:before {
+  content: '</>    ▧   ✧    ⚙    ▤     ◇     ✦';
+  position: absolute;
+  inset: 15% -10% auto;
+  color: #f5c78455;
+  font: 7vw monospace;
+  white-space: pre;
+  transform: rotate(-6deg);
+}
+#atlas-depth:after {
+  content: '';
+  position: absolute;
+  width: 46vw;
+  height: 46vw;
+  top: 82%;
+  left: 27%;
+  border-radius: 50%;
+  background: #ffc37d;
+  box-shadow: 0 0 80px #ed7b63;
+  pointer-events: none;
+}

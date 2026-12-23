@@ -78,3 +78,7 @@ owner/data/*
 # Shared arcade saves belong to the live installation
 arcade/data/*
 !arcade/data/.htaccess
+
+# Multiverse visitor stars, community builds and explicitly shared drawings
+multiverse/data/*
+!multiverse/data/.htaccess

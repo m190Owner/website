@@ -1,5 +1,17 @@
 const $ = (id) => document.getElementById(id);
 const programs = {
+  multiverse: [
+    'Multiverse',
+    '/multiverse/',
+    '#ffcc78',
+    '<circle cx="24" cy="24" r="13"/><ellipse cx="24" cy="24" rx="22" ry="7" transform="rotate(-30 24 24)"/><path d="M36 4v8m-4-4h8"/>',
+  ],
+  receiver: [
+    'The Signal',
+    '/multiverse/#radio',
+    '#ffa082',
+    '<rect x="5" y="14" width="38" height="26" rx="4"/><circle cx="31" cy="27" r="7"/><path d="M10 21h9m-9 6h9m-9 6h9m-2-19L36 4"/>',
+  ],
   zoom: [
     'Infinite Zoom',
     '/zoom/',

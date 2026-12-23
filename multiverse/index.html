@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>m190 Multiverse · The night atlas</title>
+    <meta name="theme-color" content="#0a1324" />
+    <meta
+      name="description"
+      content="Explore thirteen connected worlds behind Logan Sandivar’s website. Find your star, build a city and tune in to the signal."
+    />
+    <link rel="icon" href="seal.svg" />
+    <link rel="stylesheet" href="atlas.css?v=1" />
+    <script defer src="/arcade/pass.js?v=219"></script>
+    <script defer src="model.js?v=1"></script>
+    <script defer src="paint.js?v=1"></script>
+    <script defer src="atlas.js?v=1"></script>
+    <script defer src="worlds.js?v=1"></script>
+    <script defer src="machines.js?v=1"></script>
+    <script defer src="social.js?v=1"></script>
+    <script defer src="bridge.js?v=1"></script>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <a class="brand" href="#atlas"
+          ><img src="seal.svg" width="38" height="38" alt="" />m190 <span>Multiverse</span></a
+        >
+        <nav>
+          <a href="#atlas">Atlas</a><a href="/os/" target="_top">m190 OS</a
+          ><a href="/arcade/" target="_top">Arcade</a><a href="/" target="_top">Home ↗</a>
+        </nav>
+        <button id="passport" aria-label="Open passport">
+          <canvas width="80" height="70" aria-hidden="true"></canvas><span id="count">0 / 13</span>
+        </button>
+      </div>
+    </header>
+    <main id="atlas">
+      <section id="panorama">
+        <canvas
+          id="mural"
+          role="img"
+          aria-label="A winged archivist watches the lantern city and the floating observatory at sunset."
+        ></canvas>
+        <div class="welcome">
+          <div class="eyebrow"><i></i> Field guide &nbsp; / &nbsp; Vol. 01</div>
+          <h1>The m190<br /><em>Multiverse</em></h1>
+          <p>
+            Thirteen worlds share one sky. Start with a star, follow a stray signal or take the lift
+            beneath the website.
+          </p>
+          <div class="row">
+            <a class="solid" id="go" href="#sky">Find my star <span>→</span></a
+            ><a class="secondary" href="#index">All worlds ↓</a>
+          </div>
+        </div>
+        <div class="caption" id="weather">The lantern coast &nbsp; · &nbsp; 01</div>
+      </section>
+      <div class="subhead" id="index">
+        <div>
+          <div class="eyebrow">Travel by illustration</div>
+          <h2>World index</h2>
+        </div>
+        <div class="filters" id="filters"></div>
+      </div>
+      <div id="cards"></div>
+    </main>
+    <main id="room" hidden>
+      <div class="roomtitle">
+        <a href="#index">← World index</a><span id="folio"></span><span id="stamp"></span>
+      </div>
+      <div id="layout">
+        <div id="stage">
+          <canvas id="view" width="900" height="506" tabindex="0"></canvas>
+          <div id="extra"></div>
+        </div>
+        <aside>
+          <div class="eyebrow" id="group"></div>
+          <h2 id="title"></h2>
+          <p id="intro"></p>
+          <div id="controls"></div>
+          <div id="status" role="status"></div>
+        </aside>
+      </div>
+      <div class="route"><span id="quest"></span><a id="next"></a></div>
+    </main>
+    <footer>
+      <span id="live">Connecting to the shared sky…</span
+      ><button id="privacy">How saves & sharing work</button
+      ><a href="/projects/" target="_top">Logan Sandivar ↗</a>
+    </footer>
+    <dialog id="journal">
+      <form method="dialog"><button aria-label="Close" class="close">×</button></form>
+      <div id="pages"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <noscript>JavaScript is needed to draw the atlas. <a href="/">Return home</a></noscript>
+  </body>
+</html>
