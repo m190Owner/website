@@ -3962,6 +3962,25 @@ function cover(canvas, id, color) {
     for (let i = 0; i < 11; i++) dot(i * 23 + 5, 108, 3, gold);
     return;
   }
+  if (id === 'roost') {
+    for (let i = 0; i < 3; i++) {
+      let x = 48 + i * 72,
+        y = 82 - [0, 2, 1][i] * 16,
+        t = i === 1 ? gold : blue,
+        a = i === 2 ? -1 : 1;
+      for (let j = 0; j <= [0, 2, 1][i]; j++) {
+        r(x - 30, 89 - 16 * j, 60, 16, dark);
+        r(x - 27, 92 - 16 * j, 54, 10, t);
+      }
+      dot(x, y - 11, 26, dark);
+      dot(x, y - 11, 22, t);
+      line(x + 20 * a, y - 13, x + 34 * a, y - 10, pink, 8);
+      dot(x + 10 * a, y - 17, 7, white);
+      dot(x + 11 * a, y - 17, 4, dark);
+      line(x - 6 * a, y - 31, x - 19 * a, y - 40, t, 6);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

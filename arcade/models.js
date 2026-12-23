@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    roost: () => ({
+      page: 0,
+      local: 0,
+      logs: Array.from({ length: 20 }, () => []),
+      best: Array.from({ length: 10 }, () => []),
+    }),
     understudy: () => ({ path: [], ends: Array.from({ length: 12 }, () => []) }),
     swell: () => ({
       page: 0,
@@ -3572,6 +3578,17 @@
               a.length <= 8 &&
               (!i || !a.length || a.length === 8) &&
               a.every((p) => int(p, 3) && a.filter((k) => k === p).length <= 2),
+          )
+        );
+      case 'roost':
+        return (
+          int(s.page, 9) &&
+          int(s.local, 1) &&
+          [s.logs, s.best].every(
+            (rows, j) =>
+              Array.isArray(rows) &&
+              rows.length === (j ? 10 : 20) &&
+              rows.every((r) => Array.isArray(r) && r.length <= 23 && r.every((n) => int(n, 624))),
           )
         );
       case 'sand':

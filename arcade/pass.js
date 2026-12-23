@@ -2299,6 +2299,17 @@
     '#efacc9',
     'understudy',
   ]);
+  rows.push([
+    'roost',
+    'Roost Raiders',
+    'Strategy',
+    'Jump stacks of birds to steal the flock. Send four flying to score against ten rivals or a friend.',
+    'wins',
+    8,
+    'Flock Captain',
+    '#85e4ff',
+    'roost',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

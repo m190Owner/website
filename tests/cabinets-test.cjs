@@ -13892,6 +13892,127 @@ test('understudy limited entrances and playbill protect unfinished work', () => 
   cabinet(A.get('understudy'), s);
   assert.deepEqual(s.ends[0], []);
 });
+test('roost real coordinates beat all ten bird rivals, undo back to a human move, and replay wins', () => {
+  const T = require('../arcade/packs/roost.js'),
+    keys = {},
+    g = A.get('roost');
+  let s = M.start.roost();
+  cabinet(g, s, keys);
+  for (const [i, seq] of [
+    'c1c2c2c4a3a4c3d3b4b3a4c4d4d3b3d3',
+    'c4c3c2c1b2c3d3d4b1a1d4b4',
+    'd1c1c4d4d4b2b4a4a1b2a4a2a2d2',
+    'a1a2d4c4b1c2d2d1a3a2c2a2',
+    'a1b1e1d1b1d1a3a4a4a2b2c2d2c1a2a5c2c4c4c1',
+    'a1a2a2c2e1e2e2c2a5b5d4d5e3d2e5d5b5d5',
+    'b1c1a1b2d3d2b2d2d5c5b4a4c5e5e5b5c2c1',
+    'd3e3e3e5e1e2a5a4a4a2a2d2e5b5e2e4a3b2d4e4',
+    'd1d2a1b1c2b3b5b4b1b3d3d4d2d4b4e4',
+    'a1a2a2a4d1d2a3a4c2c1c1e1e1b4a5b5e2e3',
+  ].entries()) {
+    const f = T.rivals[i];
+    assert.equal(
+      f.board.reduce((s, v) => s + v, 0),
+      0,
+    );
+    for (let k = 0; k < seq.length; k += 4) {
+      const prior = s.logs[i].slice();
+      for (const c of seq.slice(k, k + 4)) keys[c]();
+      const added = s.logs[i].length - prior.length;
+      assert.ok(added > 0);
+      if (k === 0) {
+        keys.u();
+        assert.deepEqual(s.logs[i], prior);
+        for (const c of seq.slice(k, k + 4)) keys[c]();
+      }
+      if (k === 8) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(g, s, keys);
+      }
+    }
+    const a = T.replay(f, s.logs[i]);
+    assert.equal(a.r.player, 0);
+    assert.ok(T.margin(a.r) > 0);
+    assert.deepEqual(s.best[i], s.logs[i]);
+    keys.v();
+    keys.ArrowRight();
+    keys.g();
+    keys.u();
+    keys.r();
+    keys.v();
+    assert.deepEqual(s.logs[i], s.best[i]);
+    keys.r();
+    assert.deepEqual(s.logs[i], []);
+    keys.n();
+  }
+  // Deliberately give Pip two consecutive turns. Winning lines can
+  // avoid this situation entirely.
+  for (const c of 'a1a2a2a4b2b3d2d1') keys[c]();
+  const before = s.logs[0].slice();
+  for (const c of 'a3a4') keys[c]();
+  assert.deepEqual(s.logs[0].slice(before.length), [212, 388, 363]);
+  keys.u();
+  assert.deepEqual(s.logs[0], before);
+});
+test('roost jumps exact heights, requires a star to move diagonally and banks the entire flock', () => {
+  const T = require('../arcade/packs/roost.js'),
+    f = T.rivals[1],
+    r = T.start(f);
+  assert.equal(T.moves(f, r).includes(5), false);
+  r.board[5] = 2;
+  r.board[15] = -3;
+  assert.ok(T.moves(f, r).includes(5 * 25 + 15));
+  assert.ok(!T.moves(f, r).includes(5 * 25 + 6));
+  const q = T.apply(f, r, 5 * 25 + 15);
+  assert.equal(q.board[5], 0);
+  assert.equal(q.board[15], 0);
+  assert.deepEqual(q.score, [5, 0]);
+  assert.equal(r.board[5], 2);
+  const a = T.apply(f, r, 1);
+  assert.equal(a.board[1], 2);
+});
+test('roost local pointer and keyboard battles have separate save slots and cannot award wins', () => {
+  const s = M.start.roost(),
+    keys = {},
+    surfaces = [],
+    T = require('../arcade/packs/roost.js');
+  cabinet(A.get('roost'), s, keys, [], surfaces);
+  keys.m();
+  const tap = surfaces[0].onpointerdown;
+  tap([100, 100]);
+  tap([210, 100]);
+  assert.deepEqual(s.logs[10], [1]);
+  keys.u();
+  const f = T.rivals[0];
+  let r = T.start(f);
+  while (r.player) {
+    const move = T.moves(f, r).at(-1);
+    for (const i of [Math.floor(move / 25), move % 25]) {
+      keys['abcd'[i % 4]]();
+      keys[Math.floor(i / 4) + 1]();
+    }
+    r = T.apply(f, r, move);
+    assert.equal(r.board.reduce((sum, v) => sum + Math.abs(v), 0) + r.score[0] + r.score[1], 16);
+  }
+  assert.equal(T.replay(f, s.logs[10]).r.player, 0);
+  assert.deepEqual(s.best[0], []);
+  keys.m();
+  keys.h();
+  keys.g();
+  assert.ok(s.logs[0].length >= 2);
+  keys.u();
+  assert.deepEqual(s.logs[0], []);
+});
+test('roost drops illegal jumps and unfinished records', () => {
+  const s = M.start.roost();
+  s.logs[0] = [1, 624];
+  s.best[0] = [1];
+  cabinet(A.get('roost'), s);
+  assert.deepEqual(s.logs[0], []);
+  assert.deepEqual(s.best[0], []);
+  s.logs[0] = [625];
+  assert.equal(M.valid('roost', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

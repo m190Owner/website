@@ -177,6 +177,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 206 | A Toast to Ghosts. Sixteen uniquely solvable banquets with a continuing ghost story and minimum-swap medals. |
 | 207 | Breakwater. Twelve surf breaks with momentum, shifting foam, live and step controls, coaching and ghost runs. |
 | 208 | The Understudy. Eight original scenes and twelve endings, with reusable casts and all 2,520 casting orders tested. |
+| 209 | Roost Raiders. Ten bird-stacking rivals, starred diagonal jumps, forced passes, local duels and best game playback. |
 
 ## First 35 concepts
 
