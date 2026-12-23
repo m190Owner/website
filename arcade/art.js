@@ -3675,6 +3675,22 @@ function cover(canvas, id, color) {
     dot(202, 45, 13, gold);
     return;
   }
+  if (id === 'harp') {
+    line(42, 17, 204, 17, '#905440', 12);
+    line(27, 93, 215, 93, '#905440', 13);
+    for (let i = 0; i < 5; i++) {
+      const x = 50 + 35 * i;
+      dot(x, 17, 8, gold);
+      for (let j = 0; j < 72; j++) {
+        const v = (k) => x + Math.sin((k * Math.PI) / 72) * Math.sin((k * Math.PI) / 18 + i) * 9;
+        line(v(j), j + 21, v(j + 1), j + 22, [pink, gold, '#86ffcf', blue, white][i], 3);
+      }
+      dot(x, 93, 11, gold);
+      dot(x, 93, 8, '#493355');
+      line(x, 93, x + i * 3 - 6, 87, white, 3);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

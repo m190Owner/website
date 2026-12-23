@@ -2,6 +2,14 @@
 (function (root) {
   const games = {};
   const start = {
+    harp: () => ({
+      page: 0,
+      ear: false,
+      logs: Array.from({ length: 24 }, () => []),
+      best: Array.from({ length: 24 }, () => []),
+      medals: Array(24).fill(0),
+      help: Array(24).fill(0),
+    }),
     saucer: () => ({
       page: 0,
       trays: Array(12).fill(0),
@@ -3263,6 +3271,24 @@
               row.every((n) => int(n, 80) && n > 0) &&
               [...row, s.trays[i]].every(
                 (n) => [1, 3, 9, 27].reduce((v, d) => v + (Math.floor(n / d) % 3), 0) <= 5,
+              ),
+          )
+        );
+      case 'harp':
+        return (
+          int(s.page, 11) &&
+          typeof s.ear === 'boolean' &&
+          list(s.medals, 24, 3) &&
+          list(s.help, 24, 1) &&
+          [s.logs, s.best].every(
+            (rows) =>
+              Array.isArray(rows) &&
+              rows.length === 24 &&
+              rows.every(
+                (row, i) =>
+                  Array.isArray(row) &&
+                  row.length <= 100 &&
+                  row.every((n) => int(n, 5 + 2 * Math.floor((i % 12) / 4))),
               ),
           )
         );

@@ -12124,6 +12124,159 @@ test('saucer assisted run can be improved and pantry validation rejects oversize
   s.tests[1] = [1, 1];
   assert.equal(M.valid('saucer', s), false);
 });
+test('harp all 12 instruments have a unique reachable tuning and no shorter setting', () => {
+  const G = require('../arcade/packs/harp.js');
+  for (const f of G.songs) {
+    const matches = [];
+    function visit(a) {
+      if (a.length === f.names.length) {
+        if (G.errors(f, a).every((x) => x === 0)) matches.push(a);
+        return;
+      }
+      for (let j = -4; j <= 4; j++) visit([...a, j]);
+    }
+    visit([]);
+    assert.deepEqual(matches, [G.solve(f)]);
+    assert.ok(
+      G.dist(
+        matches[0],
+        f.hz.map(() => 0),
+      ) >= 4,
+    );
+    assert.ok(f.phrase.every((i) => i >= 0 && i < f.names.length));
+  }
+});
+test('harp earns all 72 stars, including by ear, after a reload and with independent best review', () => {
+  const G = require('../arcade/packs/harp.js'),
+    keys = {},
+    frames = [];
+  let s = M.start.harp();
+  cabinet(A.get('harp'), s, keys, frames);
+  for (let m = 0; m < 2; m++) {
+    for (const [i, f] of G.songs.entries()) {
+      const slot = i + 12 * m;
+      const a = G.solve(f);
+      for (const [j, n] of a.entries()) {
+        if (j === 1) {
+          s = JSON.parse(JSON.stringify(s));
+          cabinet(A.get('harp'), s, keys, frames);
+        }
+        keys[j + 1]();
+        for (let t = 0; t < Math.abs(n); t++) keys[n > 0 ? 'ArrowUp' : 'ArrowDown']();
+      }
+      assert.equal(s.medals[slot], 3);
+      assert.deepEqual(G.replay(f, s.best[slot]).pegs, a);
+      keys.r();
+      keys.ArrowDown();
+      const log = s.logs[slot].slice();
+      keys.v();
+      for (let j = 0; j < s.best[slot].length; j++) keys.ArrowRight();
+      keys.g();
+      frames.at(-1)(0.04);
+      keys.u();
+      keys.r();
+      keys.ArrowUp();
+      keys.ArrowLeft();
+      keys.v();
+      assert.deepEqual(s.logs[slot], log);
+      assert.equal(s.medals[slot], 3);
+      keys.n();
+    }
+    keys.m();
+  }
+  assert.equal(
+    s.medals.reduce((a, b) => a + b),
+    72,
+  );
+});
+test('harp waveforms are bounded with quiet edges, reference A4 and beat periods match pitch', () => {
+  const G = require('../arcade/packs/harp.js');
+  assert.equal(G.pitch('A4'), 440);
+  assert.equal(G.pitch('A3'), 220);
+  assert.equal(G.shift(440, 300), 880);
+  assert.equal(G.pulse(440, 0, 0.68), 1);
+  const delta = G.shift(440, 4) - 440;
+  assert.ok(G.pulse(440, 4, 0.5 / delta) < 1e-10);
+  for (const f of G.songs) {
+    const target = G.solve(f);
+    for (const m of ['pair', 'duet', 'song']) {
+      const out = G.render(f, target, m, 0, 12000);
+      assert.ok(out.every((v) => Math.abs(v) < 1));
+      assert.ok(out.some((v) => Math.abs(v) > 0.1));
+      assert.equal(Math.abs(out[0]), 0);
+      assert.equal(Math.abs(out.at(-1)), 0);
+    }
+  }
+});
+test('harp pointer drag, limits, retries, invalid inputs and assisted awards', () => {
+  const s = M.start.harp(),
+    k = {},
+    surfaces = [];
+  cabinet(A.get('harp'), s, k, [], surfaces);
+  const c = surfaces[0];
+  c.onpointerdown([242, 360]);
+  c.onpointermove([242, 300]);
+  c.onpointerup();
+  assert.deepEqual(s.logs[0], [1, 1]);
+  k.a();
+  k.d();
+  k.Escape();
+  k.h();
+  k.ArrowDown();
+  k.h();
+  k.ArrowDown();
+  assert.equal(s.medals[0], 1);
+  k.r();
+  for (let i = 0; i < 8; i++) k.ArrowDown();
+  assert.equal(s.logs[0].length, 4);
+  s.logs[0].push(8);
+  assert.equal(M.valid('harp', s), false);
+});
+test('harp cancels queued playback when changing instruments and stops a playing note on demand', async (t) => {
+  let resumed,
+    played = 0,
+    stopped = 0;
+  const old = global.AudioContext;
+  global.AudioContext = class {
+    sampleRate = 12000;
+    resume() {
+      return new Promise((resolve) => {
+        resumed = resolve;
+      });
+    }
+    createBuffer(n, size) {
+      return { getChannelData: () => new Float32Array(size) };
+    }
+    createBufferSource() {
+      return {
+        connect() {},
+        start() {
+          played++;
+        },
+        stop() {
+          stopped++;
+        },
+      };
+    }
+  };
+  t.after(() => {
+    if (old) global.AudioContext = old;
+    else delete global.AudioContext;
+  });
+  const keys = {};
+  cabinet(A.get('harp'), M.start.harp(), keys);
+  keys.a();
+  keys.n();
+  resumed();
+  await Promise.resolve();
+  assert.equal(played, 0);
+  keys.g();
+  resumed();
+  await Promise.resolve();
+  assert.equal(played, 1);
+  keys.Escape();
+  assert.equal(stopped, 1);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

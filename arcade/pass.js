@@ -2134,6 +2134,17 @@
     '#c6a8ff',
     'saucer',
   ]);
+  rows.push([
+    'harp',
+    'The Tangled Harp',
+    'Puzzle',
+    'Tune a harp whose pegs pull several strings at once. Watch the beats settle and hear twelve original melodies.',
+    'stars',
+    36,
+    'Concert Ready',
+    '#86ffcf',
+    'harp',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
