@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    swell: () => ({
+      page: 0,
+      shadow: 1,
+      logs: Array.from({ length: 12 }, () => []),
+      best: Array.from({ length: 12 }, () => []),
+    }),
     toast: () => ({
       page: 0,
       mark: Array(16).fill(0),
@@ -3542,6 +3548,17 @@
                   r.length <= 60 &&
                   r.every((n) => int(n, 55) && Math.floor(n / 8) < n % 8 && n % 8 < (i < 6 ? 6 : 8)),
               ),
+          )
+        );
+      case 'swell':
+        return (
+          int(s.page, 11) &&
+          int(s.shadow, 1) &&
+          [s.logs, s.best].every(
+            (rows) =>
+              Array.isArray(rows) &&
+              rows.length === 12 &&
+              rows.every((r) => Array.isArray(r) && r.length <= 50 && r.every((n) => int(n, 2))),
           )
         );
       case 'sand':

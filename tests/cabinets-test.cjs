@@ -13698,6 +13698,101 @@ test('toast rejects impossible chair pairs and drops unfinished records', () => 
     assert.equal(M.valid('toast', s), false);
   }
 });
+test('swell reaches every ring on all twelve breaks through step controls, resumes and shows ghosts', () => {
+  const T = require('../arcade/packs/swell.js'),
+    g = A.get('swell'),
+    keys = {};
+  let s = M.start.swell();
+  cabinet(g, s, keys);
+  for (const [j, f] of T.beaches.entries()) {
+    const path = T.solve(f).path;
+    assert.equal(path.length, f.end);
+    assert.equal(T.stars(f, T.replay(f, Array(f.end).fill(1))), 0);
+    for (const [t, n] of path.entries()) {
+      if (t === 8) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(g, s, keys);
+      }
+      keys['sdw'[n]]();
+    }
+    assert.deepEqual(s.best[j], path);
+    const r = T.replay(f, s.logs[j]);
+    assert.equal(r.rings, f.marks.length);
+    assert.equal(T.stars(f, r), 3);
+    keys.u();
+    assert.equal(s.logs[j].length, f.end - 1);
+    keys.v();
+    keys.r();
+    keys.v();
+    assert.deepEqual(s.best[j], path);
+    assert.deepEqual(s.logs[j], []);
+    keys.n();
+  }
+});
+test('swell live queue lasts a single beat, pauses, and avoids advancing on reload', () => {
+  const s = M.start.swell(),
+    keys = {},
+    frames = [],
+    surfaces = [];
+  cabinet(A.get('swell'), s, keys, frames, surfaces);
+  keys.g();
+  surfaces[0].onpointerdown([100, 425]);
+  for (let i = 0; i < 14; i++) frames[0](0.08);
+  assert.deepEqual(s.logs[0], [0, 1]);
+  keys.g();
+  frames[0](1);
+  assert.deepEqual(s.logs[0], [0, 1]);
+  keys.g();
+  keys.ArrowUp();
+  frames[0](0.55);
+  assert.deepEqual(s.logs[0], [0, 1, 2]);
+  const more = [];
+  cabinet(A.get('swell'), s, keys, more);
+  more[0](1);
+  assert.deepEqual(s.logs[0], [0, 1, 2]);
+  keys.r();
+  keys.h();
+  keys.ArrowRight();
+  keys.ArrowDown();
+  assert.deepEqual(s.logs[0], [1, 0]);
+});
+test('swell tracks energy, hazards, streaks, scoring cutoffs and wipeouts', () => {
+  const T = require('../arcade/packs/swell.js'),
+    f = T.beaches[0],
+    r = T.start();
+  assert.ok(T.surf(f, r, 0).speed > T.surf(f, r, 2).speed);
+  for (const [n, reason] of [
+    [0, 'Caught the flats'],
+    [2, 'Over the lip'],
+  ]) {
+    const end = T.replay(f, [n, n, n, n]);
+    assert.equal(end.out, reason);
+    assert.equal(T.surf(f, end, 1), null);
+  }
+  const last = T.beaches.at(-1);
+  assert.equal(T.replay(last, Array(50).fill(1)).out, 'Foam caught up');
+  for (const h of [0, 100])
+    assert.ok(
+      T.beaches.some((f) => Array.from({ length: f.end }, (_, j) => j).some((t) => T.hazard(f, t, h))),
+    );
+  for (const [rings, stars] of [
+    [2, 0],
+    [3, 1],
+    [5, 2],
+    [7, 3],
+  ])
+    assert.equal(T.stars(f, { ...r, t: f.end, rings }), stars);
+});
+test('swell discards an unfinished record and trims moves after a wipeout', () => {
+  const s = M.start.swell();
+  s.best[0] = [2];
+  s.logs[0] = [2, 2, 2, 2, 1];
+  cabinet(A.get('swell'), s);
+  assert.deepEqual(s.best[0], []);
+  assert.deepEqual(s.logs[0], [2, 2, 2]);
+  s.logs[1] = [3];
+  assert.equal(M.valid('swell', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

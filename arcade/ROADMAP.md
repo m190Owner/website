@@ -175,6 +175,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 204 | The Crown Quarry. Ten rivals, three scoring rules, shuffled practice and local two-player games. Backup transfers cover games 200–204. |
 | 205 | Hitch Shift. Twelve parking yards, steering previews, coaching and personal best replays. |
 | 206 | A Toast to Ghosts. Sixteen uniquely solvable banquets with a continuing ghost story and minimum-swap medals. |
+| 207 | Breakwater. Twelve surf breaks with momentum, shifting foam, live and step controls, coaching and ghost runs. |
 
 ## First 35 concepts
 

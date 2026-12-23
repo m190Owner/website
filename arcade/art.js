@@ -3919,6 +3919,26 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'swell') {
+    r(0, 0, 240, 120, '#f48c80');
+    dot(191, 43, 32, white);
+    for (let x = 0; x < 240; x += 3) {
+      let y = 26 + 52 / (1 + Math.exp(-(x - 80) / 17)) + Math.sin(x / 7) * 2;
+      r(x, y, 3, 102, white);
+      r(x, y + 7, 3, 100, blue);
+      r(x, y + 15, 3, 90, '#197a9e');
+      r(x, y + 26, 3, 80, '#1b588a');
+    }
+    for (let i = 0; i < 8; i++)
+      dot(81 + Math.cos(i * 0.45 - 1.9) * 39, 60 + Math.sin(i * 0.45 - 1.9) * 31, 9, white);
+    line(103, 82, 156, 63, gold, 7);
+    line(114, 77, 122, 57, dark, 6);
+    line(122, 57, 137, 69, dark, 6);
+    line(122, 57, 111, 44, pink, 11);
+    line(96, 55, 136, 39, dark, 4);
+    dot(109, 34, 9, dark);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

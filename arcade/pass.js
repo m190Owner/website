@@ -2277,6 +2277,17 @@
     '#f6accc',
     'toast',
   ]);
+  rows.push([
+    'swell',
+    'Breakwater',
+    'Action',
+    'Dive for speed and carve up the face of twelve waves. Race the foam live or plan one beat at a time.',
+    'stars',
+    27,
+    'Wave Rider',
+    '#77e8f5',
+    'swell',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
