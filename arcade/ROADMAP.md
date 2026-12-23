@@ -197,6 +197,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 226 | North End Radio. Fifteen interleaved calls, a winter train mystery and three replayable endings. |
 | 227 | The Tablecloth Trick. Twelve friction challenges with landing previews, multi-speed pulls and saved best performances. |
 | 228 | Brick Bonds. Build thirteen walls with staggered joints, column clues and a pencil for notes. |
+| 229 | Bubble Opera. Ten moving choirs with a frame-by-frame rehearsal mode, optional sound and best-chain replays. |
 
 ## First 35 concepts
 

@@ -15684,6 +15684,91 @@ test('brickbond hints remove a misplaced joint before suggesting new cuts', () =
   s.logs[0].push(201);
   assert.ok(!M.valid('brickbond', s));
 });
+test('opera every song reaches a perfect chain after restoring a selection made with the controls', () => {
+  const G = require('../arcade/packs/opera.js'),
+    keys = {},
+    pads = [];
+  let s = M.start.opera();
+  cabinet(A.get('opera'), s, keys, [], pads);
+  for (const [i, [t, id]] of [
+    [0, 3],
+    [66, 3],
+    [90, 0],
+    [84, 0],
+    [150, 3],
+    [120, 2],
+    [222, 1],
+    [126, 3],
+    [42, 2],
+    [24, 1],
+  ].entries()) {
+    pads.at(-1).onpointerdown([((t + 0.5) * 800) / 240, 460]);
+    for (let j = 0; j < id; j++) keys.ArrowRight();
+    s = JSON.parse(JSON.stringify(s));
+    const frames = [];
+    cabinet(A.get('opera'), s, keys, frames, pads);
+    keys.Enter();
+    for (let j = 0; j < 100; j++) frames[0](0.05);
+    const f = G.songs[i],
+      r = G.unpack(f, s.best[i][0]);
+    assert.equal(G.stars(f, r), 3);
+    assert.equal(r.value, f.n);
+    assert.equal(new Set(r.bursts.map((b) => b.id)).size, f.n);
+    assert.equal(r.red, 0);
+    keys.n();
+  }
+});
+test('opera a red cross takes three voices and cannot start its own wave', () => {
+  const G = require('../arcade/packs/opera.js'),
+    f = G.songs[9],
+    r = G.sing(f, 0, 0);
+  assert.equal(r.red, 1);
+  assert.equal(r.value, 17);
+  assert.equal(G.stars(f, r), 2);
+  assert.equal(G.sing(f, 0, 20), null);
+  const voices = [0, 1, 2].map((id) => ({
+    path: Array(240).fill({ x: id * 90, y: 0 }),
+    r: 100,
+    id,
+    mute: id === 1,
+  }));
+  assert.deepEqual(
+    G.sing({ voices, n: 1 }, 239, 0).bursts.map((b) => b.id),
+    [0, 1],
+  );
+});
+test('opera pointer, wraparound, freeze and replay preserve the last live shot', () => {
+  const s = M.start.opera(),
+    keys = {},
+    frames = [],
+    pads = [];
+  cabinet(A.get('opera'), s, keys, frames, pads);
+  pads[0].onpointerdown([511, 191]);
+  assert.deepEqual(s.best[0], [3]);
+  keys.r();
+  keys.ArrowDown();
+  assert.deepEqual(s.logs[0], [239 * 32 + 3]);
+  keys.p();
+  frames[0](0.5);
+  keys.p();
+  assert.deepEqual(s.logs[0], [11 * 32 + 3]);
+  keys.Enter();
+  keys.v();
+  for (let i = 0; i < 70; i++) frames[0](0.05);
+  keys.r();
+  assert.deepEqual(s.logs[0], [11 * 32 + 3]);
+  assert.deepEqual(s.best[0], [3]);
+});
+test('opera refuses invalid beat and voice numbers', () => {
+  const s = M.start.opera();
+  s.best[0] = [31];
+  s.logs[1] = [30];
+  cabinet(A.get('opera'), s);
+  assert.deepEqual(s.best[0], []);
+  assert.deepEqual(s.logs[1], []);
+  s.logs[1] = [240 * 32];
+  assert.ok(!M.valid('opera', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

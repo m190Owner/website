@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    opera: () => ({
+      page: 0,
+      logs: Array.from({ length: 10 }, () => []),
+      best: Array.from({ length: 10 }, () => []),
+      sound: false,
+    }),
     brickbond: () => ({
       page: 0,
       logs: Array.from({ length: 13 }, () => []),
@@ -3943,6 +3949,17 @@
           s.won.length === 13 &&
           s.won.every((v) => int(v, 1)) &&
           typeof s.pen === 'boolean'
+        );
+      case 'opera':
+        return (
+          int(s.page, 9) &&
+          [s.logs, s.best].every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length === 10 &&
+              a.every((r) => Array.isArray(r) && r.length <= 1 && r.every((i) => int(i, 7679))),
+          ) &&
+          typeof s.sound === 'boolean'
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);

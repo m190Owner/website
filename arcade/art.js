@@ -4306,6 +4306,23 @@ function cover(canvas, id, color) {
     line(153, 8, 190, 27, white, 10);
     return;
   }
+  if (id === 'opera') {
+    for (const [x, y, size, col] of [
+      [65, 60, 39, blue],
+      [120, 39, 27, gold],
+      [152, 79, 24, lime],
+      [200, 38, 15, pink],
+      [26, 22, 11, lime],
+    ]) {
+      dot(x, y, size, col);
+      dot(x, y, size - 4, dark);
+      dot(x - size * 0.42, y - size * 0.5, 3, white);
+    }
+    line(65, 44, 65, 73, white, 4);
+    line(65, 44, 80, 49, white, 4);
+    dot(59, 73, 7, white);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

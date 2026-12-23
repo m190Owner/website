@@ -2519,6 +2519,17 @@
     '#ffbb86',
     'brickbond',
   ]);
+  rows.push([
+    'opera',
+    'Bubble Opera',
+    'Action',
+    'Start a chain reaction in a moving choir. Catch the golden basses and keep the red voices quiet.',
+    'stars',
+    22,
+    'Conductor',
+    '#72ffe1',
+    'opera',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
