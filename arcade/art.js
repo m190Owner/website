@@ -4035,6 +4035,25 @@ function cover(canvas, id, color) {
     line(171, 48, 181, 38, blue, 21);
     return;
   }
+  if (id === 'highwire') {
+    dot(174, 48, 32, gold);
+    for (let i = 0; i < 10; i++) {
+      const x = i * 25,
+        y = 66 + ((i * 17) % 34);
+      r(x, y, 23, 55, dark);
+      r(x + 5, y + 6, 4, 7, white);
+      r(x + 14, y + 6, 4, 7, pink);
+    }
+    line(119, 78, 119, 120, white, 3);
+    line(108, 36, 119, 82, dark, 9);
+    line(109, 34, 113, 57, blue, 12);
+    dot(106, 24, 10, dark);
+    line(53, 57, 174, 32, dark, 6);
+    line(53, 56, 174, 31, white, 3);
+    dot(52, 56, 5, gold);
+    dot(175, 31, 5, gold);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

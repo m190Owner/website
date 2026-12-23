@@ -14316,6 +14316,84 @@ test('vanishing stale proof sheets do not grant stars or allow invalid indexes',
   s.logs[0] = [8];
   assert.equal(M.valid('vanishing', s), false);
 });
+test('highwire every bell can be rung on all twelve crossings with saved controls', () => {
+  const T = require('../arcade/packs/highwire.js'),
+    g = A.get('highwire'),
+    keys = {},
+    frames = [];
+  let s = M.start.highwire();
+  cabinet(g, s, keys, frames);
+  for (const [i, f] of T.stages.entries()) {
+    assert.equal(f.bells.length, f.end);
+    assert.equal(T.replay(f, Array(f.end).fill(1)).out, true);
+    const solution = T.solve(f);
+    for (const [k, d] of solution.path.entries()) {
+      if (k === 5) {
+        s = JSON.parse(JSON.stringify(s));
+        frames.length = 0;
+        cabinet(g, s, keys, frames);
+      }
+      keys['asd'[d]]();
+      frames[0](0.06);
+      frames[0](0.23);
+    }
+    assert.equal(T.replay(f, s.logs[i]).bells, f.total);
+    assert.equal(T.stars(f, solution.r), 3);
+    assert.deepEqual(s.best[i], solution.path);
+    keys.v();
+    keys.ArrowRight();
+    keys.r();
+    keys.u();
+    keys.a();
+    keys.g();
+    keys.v();
+    assert.deepEqual(s.logs[i], s.best[i]);
+    keys.u();
+    assert.equal(s.logs[i].length, f.end - 1);
+    keys.r();
+    assert.deepEqual(s.logs[i], []);
+    keys.n();
+  }
+});
+test('highwire drift, recovery, falls, thresholds and live input', () => {
+  const T = require('../arcade/packs/highwire.js'),
+    f = T.stages[0],
+    a = T.walk(f, T.start(), 2),
+    b = T.walk(f, a, 1);
+  assert.ok(b.angle > a.angle);
+  assert.ok(T.walk(f, b, 0).angle < b.angle);
+  const fall = T.replay(f, [0, 0, 0, 0]);
+  assert.equal(fall.out, true);
+  assert.equal(T.solve(f, fall), null);
+  assert.equal(T.stars(f, { step: 12, bells: 1 }), 1);
+  assert.equal(T.stars(f, { step: 12, bells: 2 }), 2);
+  const keys = {},
+    s = M.start.highwire(),
+    frames = [],
+    surfaces = [];
+  cabinet(A.get('highwire'), s, keys, frames, surfaces);
+  keys.p();
+  keys.g();
+  surfaces[0].onpointerdown([779, 455]);
+  for (let i = 0; i < 17; i++) frames[0](0.08);
+  assert.deepEqual(s.logs[0], [2, 1]);
+  keys.g();
+  frames[0](2);
+  assert.deepEqual(s.logs[0], [2, 1]);
+  keys.h();
+  keys.a();
+  assert.deepEqual(s.logs[0], [2, 1, 0]);
+});
+test('highwire trims a fall and rejects corrupt records and unsupported input', () => {
+  const s = M.start.highwire();
+  s.logs[0] = [0, 0, 0, 0];
+  s.best[0] = [1, 0];
+  cabinet(A.get('highwire'), s);
+  assert.deepEqual(s.logs[0], [0, 0]);
+  assert.deepEqual(s.best[0], []);
+  s.logs[1] = [3];
+  assert.equal(M.valid('highwire', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

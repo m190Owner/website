@@ -2343,6 +2343,17 @@
     '#ffc392',
     'vanishing',
   ]);
+  rows.push([
+    'highwire',
+    'Highwire Heights',
+    'Action',
+    'Balance over the skyline. Lean into gusts and ring the bells on twelve wires, live or one step at a time.',
+    'stars',
+    27,
+    'Sky Walker',
+    '#8ceaf1',
+    'highwire',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

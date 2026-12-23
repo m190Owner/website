@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    highwire: () => ({
+      page: 0,
+      fast: 0,
+      logs: Array.from({ length: 12 }, () => []),
+      best: Array.from({ length: 12 }, () => []),
+    }),
     vanishing: () => ({
       page: 0,
       hints: Array(24).fill(0),
@@ -3655,6 +3661,17 @@
               Array.isArray(rows) &&
               rows.length === 24 &&
               rows.every((r) => Array.isArray(r) && r.length <= 10 && r.every((n) => int(n, 7))),
+          )
+        );
+      case 'highwire':
+        return (
+          int(s.page, 11) &&
+          int(s.fast, 1) &&
+          [s.logs, s.best].every(
+            (rows) =>
+              Array.isArray(rows) &&
+              rows.length === 12 &&
+              rows.every((r) => Array.isArray(r) && r.length <= 28 && r.every((n) => int(n, 2))),
           )
         );
       case 'sand':

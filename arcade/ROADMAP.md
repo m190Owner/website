@@ -181,6 +181,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 210 | Flip & Fizz. Sixteen reversible soda orders with shortest-route coaching and best mix replays. Arcade Pass backup transfers tested through game 210. |
 | 211 | Nestfall. Fourteen gravity puzzles with linked supports, fall previews, shortest safe solutions and rescue replays. |
 | 212 | Vanishing Ink. Twenty-four shrinking word puzzles with a final anagram, individual cut hints and best proof playback. |
+| 213 | Highwire Heights. Twelve gust patterns, momentum-based balancing, live and step modes, bell challenges and best walk replays. |
 
 ## First 35 concepts
 
