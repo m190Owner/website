@@ -2145,6 +2145,17 @@
     '#86ffcf',
     'harp',
   ]);
+  rows.push([
+    'atlasair',
+    'Balloon Atlas',
+    'Strategy',
+    'Ride five layers of wind across twelve mail routes. Trade fuel and sandbags for altitude, then find a safe landing.',
+    'stars',
+    24,
+    'Air Post',
+    '#ffda75',
+    'atlasair',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

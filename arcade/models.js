@@ -2,6 +2,13 @@
 (function (root) {
   const games = {};
   const start = {
+    atlasair: () => ({
+      page: 0,
+      logs: Array.from({ length: 12 }, () => []),
+      best: Array.from({ length: 12 }, () => []),
+      stars: Array(12).fill(0),
+      help: Array(12).fill(0),
+    }),
     harp: () => ({
       page: 0,
       ear: false,
@@ -3290,6 +3297,18 @@
                   row.length <= 100 &&
                   row.every((n) => int(n, 5 + 2 * Math.floor((i % 12) / 4))),
               ),
+          )
+        );
+      case 'atlasair':
+        return (
+          int(s.page, 11) &&
+          list(s.stars, 12, 3) &&
+          list(s.help, 12, 1) &&
+          [s.logs, s.best].every(
+            (rows) =>
+              Array.isArray(rows) &&
+              rows.length === 12 &&
+              rows.every((row) => Array.isArray(row) && row.length <= 22 && row.every((n) => int(n, 3))),
           )
         );
       case 'sand':

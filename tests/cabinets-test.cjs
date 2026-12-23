@@ -12277,6 +12277,132 @@ test('harp cancels queued playback when changing instruments and stops a playing
   keys.Escape();
   assert.equal(stopped, 1);
 });
+test('atlasair all twelve gold deliveries survive a mid-route restore and best flight playback', () => {
+  const G = require('../arcade/packs/atlasair.js'),
+    routes = [
+      '112002',
+      '010112202',
+      '3110220022',
+      '0010132222',
+      '310102222',
+      '03030002222',
+      '010010322202',
+      '03112120020220',
+      '033222010120202',
+      '121003102220212',
+      '0311202032200202',
+      '01132232222112200',
+    ];
+  let s = M.start.atlasair(),
+    k = {};
+  cabinet(A.get('atlasair'), s, k);
+  for (const [i, line] of routes.entries()) {
+    const f = G.fields[i];
+    for (const [j, v] of [...line].entries()) {
+      if (j === 3) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('atlasair'), s, k);
+      }
+      k[+v + 1]();
+      assert.equal(s.logs[i].length, j);
+      k.g();
+    }
+    assert.equal(s.stars[i], 3);
+    assert.equal(s.logs[i].length, f.par);
+    assert.deepEqual(s.best[i], s.logs[i]);
+    assert.equal(G.replay(f, s.logs[i]).at(-1).ended, 'landed');
+    k.r();
+    k.v();
+    for (let j = 0; j < line.length; j++) k.ArrowRight();
+    k.u();
+    k.g();
+    k.h();
+    k.ArrowLeft();
+    k.v();
+    assert.deepEqual(s.logs[i], []);
+    assert.equal(s.best[i].length, line.length);
+    k.n();
+  }
+  assert.equal(
+    s.stars.reduce((a, b) => a + b),
+    36,
+  );
+});
+test('atlasair independent reachability layers rule out faster deliveries, with wind phase and remaining stores', () => {
+  const G = require('../arcade/packs/atlasair.js');
+  for (const f of G.fields) {
+    assert.equal(G.solve(f).length, f.par);
+    let layer = [G.start(f)];
+    for (let t = 1; t <= f.par; t++) {
+      const all = new Map();
+      let landed = false;
+      for (const r of layer)
+        for (let i = 0; i < 4; i++) {
+          const b = G.move(f, r, i);
+          if (!b) continue;
+          if (b.ended === 'landed') landed = true;
+          if (!b.ended) all.set([b.x, b.h, b.sacks, b.gas, b.bags].join(','), b);
+        }
+      assert.equal(landed, t === f.par, f.name);
+      layer = [...all.values()];
+    }
+  }
+});
+test('atlasair wind and sandbags check intermediate squares and never pass a storm', () => {
+  const G = require('../arcade/packs/atlasair.js'),
+    f = { ...G.fields[0], mail: [12, 13], bags: 1 },
+    r = G.start(f);
+  assert.equal(G.move(f, r, 1).sacks, 3);
+  const b = G.move(f, r, 3);
+  assert.equal(b.sacks, 1);
+  assert.equal(b.gas, r.gas);
+  assert.equal(b.bags, 0);
+  assert.equal(G.move(f, b, 3), null);
+  for (const code of [1, 3]) assert.equal(G.move({ ...f, storm: [12] }, r, code).ended, 'storm');
+  assert.equal(G.move({ ...f, storm: [13] }, r, 1).ended, 'storm');
+  assert.equal(G.move(f, { ...r, gas: 0 }, 1), null);
+  assert.equal(G.move(f, r, 2), null);
+  assert.equal(G.move(f, { ...r, x: 10 }, 0).ended, 'boundary');
+  const end = { ...r, x: 8, t: f.limit - 1 };
+  assert.equal(G.move(f, end, 0).ended, 'night');
+  assert.equal(G.move(f, { ...end, sacks: 3 }, 0).ended, 'landed');
+});
+test('atlasair pointer previews, undo after drift, hints and retry cannot overwrite a better record', () => {
+  const s = M.start.atlasair(),
+    k = {},
+    surfaces = [];
+  cabinet(A.get('atlasair'), s, k, [], surfaces);
+  const tap = surfaces[0].onpointerdown;
+  tap([648, 267]);
+  k.Escape();
+  k.g();
+  assert.deepEqual(s.logs[0], []);
+  tap([400, 267]);
+  tap([400, 267]);
+  assert.deepEqual(s.logs[0], [1]);
+  k.u();
+  for (let i = 0; i < 10; i++) {
+    k[1]();
+    k.g();
+  }
+  k.h();
+  k.g();
+  assert.equal(s.logs[0].length, 10);
+  k.r();
+  for (let i = 0; i < 6; i++) {
+    k.h();
+    k.g();
+  }
+  assert.equal(s.stars[0], 1);
+  k.r();
+  for (const code of '223113') {
+    k[code]();
+    k.g();
+  }
+  assert.equal(s.stars[0], 3);
+  s.logs[0] = [4];
+  assert.equal(M.valid('atlasair', s), false);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

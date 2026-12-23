@@ -163,6 +163,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 192 | Boomerang Bay. Twelve curved flights with segmented winds, precision medals, aiming previews and best-throw replays. Backup transfers cover games 188–192. |
 | 193 | Flying Saucer Café. Twelve alien diners with changeable preferences, tasting notebooks, rule predictions and special orders. |
 | 194 | The Tangled Harp. Twelve coupled instruments with original melodies, beat displays, synthesized pitch comparisons and independent by-ear saves. |
+| 195 | Balloon Atlas. Twelve balloon mail routes with five wind bands, changing forecasts, full crossing checks, flight previews and shortest-route playback. |
 
 ## First 35 concepts
 

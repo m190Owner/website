@@ -3691,6 +3691,28 @@ function cover(canvas, id, color) {
     }
     return;
   }
+  if (id === 'atlasair') {
+    for (let i = 0; i < 5; i++)
+      r(0, i * 24, 240, 24, ['#252e57', '#383f70', '#4c426b', '#775373', '#a86674'][i]);
+    for (const x of [36, 154, 207]) {
+      const y = (x % 61) + 24;
+      line(x - 21, y, x + 15, y, white, 3);
+      line(x + 9, y - 6, x + 15, y, white, 3);
+      line(x + 9, y + 6, x + 15, y, white, 3);
+    }
+    for (const k of [-1, 1]) line(92 + k * 27, 54, 92 + k * 10, 96, white, 3);
+    dot(92, 43, 35, white);
+    dot(92, 43, 32, pink);
+    for (let j = -31; j <= 31; j++) {
+      const w = 15 * Math.sqrt(1 - (j * j) / 1024);
+      r(92 - w, 43 + j, 2 * w, 1, gold);
+    }
+    r(80, 88, 24, 16, '#d88955');
+    r(78, 88, 28, 4, white);
+    r(166, 61, 38, 24, gold);
+    for (const k of [-1, 1]) line(185, 76, 185 + 18 * k, 62, dark, 2);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
