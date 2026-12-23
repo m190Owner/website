@@ -2167,6 +2167,17 @@
     '#ff99b3',
     'vaulting',
   ]);
+  rows.push([
+    'ribbon',
+    'Ribbon Type',
+    'Puzzle',
+    'Print a chain from either end. Share letters across word blocks to fit eighteen rolls of paper.',
+    'stars',
+    42,
+    'Master Typesetter',
+    '#ffbf92',
+    'ribbon',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

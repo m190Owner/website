@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    ribbon: () => ({
+      page: 0,
+      logs: Array.from({ length: 18 }, () => []),
+      best: Array.from({ length: 18 }, () => []),
+      stars: Array(18).fill(0),
+    }),
     vaulting: () => ({
       page: 0,
       logs: Array.from({ length: 10 }, () => []),
@@ -3332,6 +3338,26 @@
               rows.every(
                 (row) => Array.isArray(row) && row.length <= 3 && row.every((n) => int(n, 160)),
               ),
+          )
+        );
+      case 'ribbon':
+        return (
+          int(s.page, 17) &&
+          list(s.stars, 18, 3) &&
+          [s.logs, s.best].every(
+            (rows, j) =>
+              Array.isArray(rows) &&
+              rows.length === 18 &&
+              rows.every((row, i) => {
+                const size = [4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 9, 9, 9][i];
+                return (
+                  Array.isArray(row) &&
+                  row.length <= size &&
+                  (!j || !row.length || row.length === size) &&
+                  row.every((n) => int(n, j ? 8 : 17) && n % 9 < size) &&
+                  new Set(row.map((n) => n % 9)).size === row.length
+                );
+              }),
           )
         );
       case 'sand':

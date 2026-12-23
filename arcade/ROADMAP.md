@@ -165,6 +165,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 194 | The Tangled Harp. Twelve coupled instruments with original melodies, beat displays, synthesized pitch comparisons and independent by-ear saves. |
 | 195 | Balloon Atlas. Twelve balloon mail routes with five wind bands, changing forecasts, full crossing checks, flight previews and shortest-route playback. |
 | 196 | Over the Bar. Ten pole vault meets with wind, three pole lengths, real-time and precision controls, best jump review and landing scores. Backup transfers cover games 192–196. |
+| 197 | Ribbon Type. Eighteen double-ended word chains with optimal printing proofs, contextual hints and best prints. |
 
 ## First 35 concepts
 

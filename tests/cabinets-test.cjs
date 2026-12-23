@@ -12517,6 +12517,121 @@ test('vaulting a real-time run pauses and does not keep advancing, bad partial s
   frames[0](0.08, performance.now() + 5000);
   assert.equal(s.ticks[0], t);
 });
+test('ribbon shortest prints agree with independent enumeration and hints work from the middle', () => {
+  const G = require('../arcade/packs/ribbon.js');
+  let branches = 0;
+  for (const words of G.rolls) {
+    const paths = [];
+    function enumerate(path, len) {
+      if (path.length === words.length) {
+        paths.push({ path, len });
+        return;
+      }
+      words.forEach((w, i) => {
+        if (path.includes(i)) return;
+        let k = 0;
+        if (path.length) {
+          const prev = words[path.at(-1)];
+          for (let j = 1; j <= w.length; j++) if (prev.endsWith(w.slice(0, j))) k = j;
+          if (!k) return;
+        }
+        enumerate([...path, i], len + w.length - k);
+      });
+    }
+    enumerate([], 0);
+    const target = Math.min(...paths.map((v) => v.len));
+    assert.equal(G.measure(words, G.solve(words)).used, target);
+    if (paths.some((v) => v.len > target)) branches++;
+    for (const { path, len } of paths.filter((v) => v.len === target)) {
+      for (const first of path) {
+        const log = [first];
+        while (log.length < words.length) {
+          const move = G.hint(words, G.replay(words, log), len);
+          assert.ok(move >= 0);
+          log.push(move);
+        }
+        const final = G.replay(words, log);
+        assert.equal(final.length, words.length);
+        assert.equal(G.measure(words, final).used, len);
+      }
+    }
+  }
+  assert.ok(branches >= 14);
+});
+test('ribbon play all eighteen rolls with restored drafts, records and both ends', () => {
+  const G = require('../arcade/packs/ribbon.js'),
+    keys = {};
+  let s = M.start.ribbon(),
+    click = cabinet(A.get('ribbon'), s, keys);
+  for (const [i, w] of G.rolls.entries()) {
+    const path = G.solve(w);
+    keys[path[1] + 1]();
+    keys.f();
+    keys[path[0] + 1]();
+    s = JSON.parse(JSON.stringify(s));
+    click = cabinet(A.get('ribbon'), s, keys);
+    for (const n of path.slice(2)) keys[n + 1]();
+    assert.deepEqual(s.best[i], path);
+    assert.equal(s.stars[i], 3);
+    click('Clear roll');
+    click('Best print');
+    keys[1]();
+    assert.deepEqual(s.logs[i], []);
+    click('My draft');
+    keys.n();
+  }
+  assert.equal(s.page, 0);
+  assert.equal(
+    s.stars.reduce((a, b) => a + b),
+    54,
+  );
+});
+test('ribbon rejects gaps and duplicates and protects records after undo and longer reprints', () => {
+  const G = require('../arcade/packs/ribbon.js'),
+    keys = {},
+    s = M.start.ribbon(),
+    click = cabinet(A.get('ribbon'), s, keys);
+  keys[2]();
+  keys[2]();
+  keys[4]();
+  keys[8]();
+  assert.deepEqual(s.logs[0], [1]);
+  keys.n();
+  keys.n();
+  for (const k of '24513') keys[k]();
+  assert.equal(s.stars[2], 1);
+  keys.u();
+  keys.h();
+  assert.equal(G.hint(G.rolls[2], s.logs[2], 26), -1);
+  keys.u();
+  keys.u();
+  keys[1]();
+  keys[3]();
+  keys[5]();
+  assert.equal(s.stars[2], 3);
+  click('Clear roll');
+  for (const k of '24513') keys[k]();
+  assert.deepEqual(s.best[2], [1, 3, 0, 2, 4]);
+  keys.n();
+  for (const k of '15432') keys[k]();
+  assert.equal(s.stars[3], 2);
+  keys.j();
+  assert.deepEqual(s.logs[2], [1, 3, 4, 0, 2]);
+});
+test('ribbon validation and replay handle corrupt or truncated print jobs', () => {
+  const G = require('../arcade/packs/ribbon.js'),
+    s = M.start.ribbon();
+  for (const row of [[0, 9], [4], [-1], [18], null, [3.1]]) {
+    s.logs[0] = row;
+    assert.equal(M.valid('ribbon', s), false);
+  }
+  s.logs[0] = [1, 3];
+  cabinet(A.get('ribbon'), s);
+  assert.deepEqual(s.logs[0], [1]);
+  s.best[0] = [1, 2];
+  assert.equal(M.valid('ribbon', s), false);
+  assert.equal(G.solve(['COAT', 'HAT']), null);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

@@ -3729,6 +3729,22 @@ function cover(canvas, id, color) {
     line(83, 27, 70, 33, lime, 6);
     return;
   }
+  if (id === 'ribbon') {
+    r(8, 12, 224, 98, dark);
+    r(14, 17, 212, 88, white);
+    for (let i = 0; i < 9; i++) {
+      dot(20, 23 + i * 9, 2, dark);
+      dot(220, 23 + i * 9, 2, dark);
+    }
+    for (const [i, w] of ['STAR', 'ARTS'].entries())
+      w.split('').forEach((ch, j) => {
+        const x = 45 + 30 * (j + 2 * i),
+          y = 31 + 30 * i;
+        r(x - 14, y, 28, 28, (i ? j < 2 : j >= 2) ? pink : gold);
+        txt(ch, x, y + 23, 24, dark);
+      });
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
