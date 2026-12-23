@@ -2,6 +2,7 @@
 (function (root) {
   const games = {};
   const start = {
+    wipers: () => ({ page: 0, slow: false, best: Array(12).fill(0), runs: Array(12).fill(null) }),
     snowroll: () => ({
       page: 0,
       logs: Array.from({ length: 14 }, () => []),
@@ -3702,6 +3703,25 @@
               Array.isArray(rows) &&
               rows.length === 14 &&
               rows.every((r) => Array.isArray(r) && r.length <= 80 && r.every((n) => int(n, 3))),
+          )
+        );
+      case 'wipers':
+        return (
+          int(s.page, 11) &&
+          typeof s.slow === 'boolean' &&
+          list(s.best, 12, 27000) &&
+          Array.isArray(s.runs) &&
+          s.runs.length === 12 &&
+          s.runs.every(
+            (r) =>
+              r === null ||
+              (r &&
+                int(r.pos, 34) &&
+                int(r.to, 34) &&
+                int(r.jump, 15) &&
+                int(r.t, 27000) &&
+                int(r.bugs, 7) &&
+                typeof r.hit === 'boolean'),
           )
         );
       case 'sand':

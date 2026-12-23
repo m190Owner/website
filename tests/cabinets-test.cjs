@@ -14584,6 +14584,100 @@ test('snowroll checks save bounds and discards impossible finishes', () => {
   s.logs[0] = Array(81).fill(0);
   assert.ok(!M.valid('snowroll', s));
 });
+test('wipers lets the frog finish all twelve drives at par through real controls', () => {
+  const G = require('../arcade/packs/wipers.js'),
+    s = M.start.wipers(),
+    frames = [],
+    keys = {},
+    paths = [
+      'wwww',
+      'wwddww',
+      'dawawaaawwdaa',
+      'dwddaawdwwdddswd',
+      'aawwwdddsddsawawwa',
+      'eaaawdwwwdddaaeaa',
+      'wswswdwwwssdddedwwa',
+      'wwsadsddwedwwwaaaaaa',
+      'wwwwdswdddddssseawwwa',
+      'wwwwaaaaasasedddswaww',
+      'addadddaaaadadaawwwwdddswddd',
+      'dawsddewdwsseaaawwsswsaawawwweddd',
+    ];
+  cabinet(A.get('wipers'), s, keys, frames);
+  for (const [i, path] of paths.entries()) {
+    const f = G.trips[i],
+      r = s.runs[i];
+    for (const k of path) {
+      assert.equal(G.forecast(f, r, 'wdsae'.indexOf(k)), true);
+      keys[k]();
+      for (let j = 0; j < 15; j++) frames[0](1 / 30);
+    }
+    assert.ok(G.won(f, r), f.name);
+    assert.equal(s.best[i], path.length * 15);
+    assert.ok(s.best[i] <= f.par * 30);
+    keys.n();
+  }
+});
+test('wipers blade contacts depend on cover and airborne timing', () => {
+  const G = require('../arcade/packs/wipers.js'),
+    f = G.trips[1],
+    r = G.start(f);
+  G.launch(f, r, 0);
+  for (let i = 0; i < 30; i++) G.tick(f, r);
+  assert.equal(r.hit, true);
+  assert.equal(r.pos, 23);
+  const a = G.start(f);
+  for (let i = 0; i < 400; i++) G.tick(f, a);
+  assert.equal(a.hit, false);
+  assert.equal(G.contact([10, 10], [0, 0, 10, 10]), true);
+  assert.equal(G.contact([70, 70], [0, 0, 10, 10]), false);
+  assert.equal(G.target(f, 6, 1), -1);
+  assert.equal(G.target(G.trips[2], 12, 2), -1);
+});
+test('wipers restores midair, pauses until resumed and buffers one touch direction', () => {
+  const s = M.start.wipers(),
+    frames = [],
+    keys = {},
+    pads = [];
+  cabinet(A.get('wipers'), s, keys, frames, pads);
+  pads[0].onpointerdown([380, 300]);
+  for (let i = 0; i < 6; i++) frames[0](1 / 30);
+  const copy = JSON.parse(JSON.stringify(s)),
+    frames2 = [];
+  cabinet(A.get('wipers'), copy, keys, frames2);
+  assert.deepEqual(copy, s);
+  keys.p();
+  keys.w();
+  for (let i = 0; i < 24; i++) frames2[0](1 / 30);
+  assert.equal(copy.runs[0].pos, 17);
+  assert.equal(copy.runs[0].bugs, 3);
+  keys.p();
+  frames2[0](0.05);
+  assert.equal(copy.runs[0].t, 30);
+  keys.f();
+  keys.p();
+  frames2[0](2 / 30);
+  assert.equal(copy.runs[0].t, 31);
+  keys.r();
+  assert.equal(copy.runs[0].t, 0);
+});
+test('wipers validates flight state and does not grant a clear for an early exit', () => {
+  const s = M.start.wipers(),
+    G = require('../arcade/packs/wipers.js'),
+    f = G.trips[0];
+  const r = (s.runs[0] = G.start(f));
+  r.pos = r.to = f.home;
+  assert.ok(!G.won(f, r));
+  r.jump = 16;
+  assert.equal(M.valid('wipers', s), false);
+  r.jump = 0;
+  r.bugs = 8;
+  assert.equal(M.valid('wipers', s), false);
+  r.bugs = 0;
+  r.t = 26999;
+  G.tick(f, r);
+  assert.equal(r.hit, true);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

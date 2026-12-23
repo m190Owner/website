@@ -184,6 +184,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 213 | Highwire Heights. Twelve gust patterns, momentum-based balancing, live and step modes, bell challenges and best walk replays. |
 | 214 | Tandem Salvage. Twelve shared-air dives, joint return costs, optimal haul planning and dive replays. Backup transfers cover games 211–214. |
 | 215 | Snowbound. Fourteen winter trails with one-use drifts, ice crossings, narrow gates and shortest routes. |
+| 216 | Wiper Rider. Twelve rainy drives with airborne dodges, landing forecasts, sheltered leaves and slow motion. |
 
 ## First 35 concepts
 

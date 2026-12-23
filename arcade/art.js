@@ -4093,6 +4093,25 @@ function cover(canvas, id, color) {
     r(209, 23, 26, 18, pink);
     return;
   }
+  if (id === 'wipers') {
+    for (let i = 0; i < 60; i++) {
+      const x = (i * 79) % 240,
+        y = (i * 47) % 120;
+      line(x, y, x - 5, y + 11, '#6398a9', 2);
+    }
+    for (const d of [-1, 1]) {
+      line(120 + d * 35, 120, 120 + d * 84, 15, dark, 13);
+      line(120 + d * 35, 120, 120 + d * 84, 15, pink, 4);
+      dot(120 + d * 33, 86, 14, lime);
+      dot(120 + d * 21, 39, 18, lime);
+      dot(120 + d * 21, 39, 12, white);
+      dot(120 + d * 21, 39, 6, dark);
+    }
+    dot(120, 66, 31, lime);
+    line(107, 72, 120, 78, dark, 4);
+    line(133, 72, 120, 78, dark, 4);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

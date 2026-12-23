@@ -2376,6 +2376,17 @@
     '#8de9ff',
     'snowroll',
   ]);
+  rows.push([
+    'wipers',
+    'Wiper Rider',
+    'Action',
+    'Jump a tiny frog over swinging windshield wipers. Hunt three flies and escape the glass on twelve rainy drives.',
+    'stars',
+    27,
+    'Road Toad',
+    '#b5fa76',
+    'wipers',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,
