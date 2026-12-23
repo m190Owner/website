@@ -216,6 +216,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 245 | All Rise. Stagger three bakes across twelve ovens with changing heat and order bonuses. Review the best shift one beat at a time. |
 | 246 | Knock Back. Echo sixteen drum phrases at any tempo, compare the gaps, replay takes and compose a custom call. |
 | 247 | Wire Walk. Trace twelve continuous wires with changing clearance, crossing checks and time records. |
+| 248 | Closing Time. Spend time on jewelry orders, rush a gem and complete sets against ten rivals or a second player. |
 
 ## First 35 concepts
 

@@ -2728,6 +2728,17 @@
     '#ffda77',
     'wirewalk',
   ]);
+  rows.push([
+    'gemtime',
+    'Closing Time',
+    'Strategy',
+    'Race another jeweler to closing time. Work fewer hours to play again or rush an order to complete a set. Face ten rivals or a friend.',
+    'wins',
+    7,
+    'Master Jeweler',
+    '#9cdbff',
+    'gemtime',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

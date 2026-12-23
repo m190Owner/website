@@ -4575,6 +4575,21 @@ function cover(canvas, id, color) {
     dot(231, 76, 9, lime);
     return;
   }
+  if (id === 'gemtime') {
+    r(0, 0, 240, 120, '#182039');
+    for (let i = 0; i < 3; i++) {
+      let x = 42 + i * 78,
+        c = [pink, lime, blue][i];
+      r(x - 32, 16, 64, 87, '#364664');
+      for (let j = 0; j < 11; j++) {
+        let w = j < 3 ? 16 + j * 3 : 22 - (j - 3) * 3;
+        r(x - w, 33 + j * 4, 2 * w, 4, c);
+      }
+      line(x - 19, 45, x + 19, 45, dark, 2);
+      r(x - 22, 86, 42 - i * 8, 6, gold);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

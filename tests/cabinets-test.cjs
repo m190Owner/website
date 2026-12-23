@@ -17339,6 +17339,86 @@ test('wirewalk a near miss on the last contact still seats the ring', () => {
   for (const [x, y] of f.nodes.slice(1)) pads[0].onpointerdown([x - 14, y - 6]);
   assert.ok(G.unpack(f, s.logs[0]).done);
 });
+test('gemtime all ten rivals lose to a legal sequence of controls across reloads', () => {
+  const G = require('../arcade/packs/gemtime.js'),
+    keys = {},
+    orders = [
+      '201032',
+      '3212',
+      '300102',
+      '421011',
+      '10105',
+      '10250',
+      '2002520',
+      '002122',
+      '0024210',
+      '1220511',
+    ];
+  let s = M.start.gemtime();
+  cabinet(A.get('gemtime'), s, keys);
+  for (const [i, f] of G.shops.entries()) {
+    assert.equal(new Set(f.deck).size, 12);
+    for (const [j, k] of [...orders[i]].entries()) {
+      if (j === 2) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('gemtime'), s, keys);
+        keys.h();
+      }
+      keys[+k + 1]();
+    }
+    const q = G.replay(f, s.logs[i]);
+    assert.deepEqual(G.moves(f, q), []);
+    assert.ok(q.points[0] > q.points[1]);
+    assert.equal(s.wins[i], 1);
+    keys.u();
+    assert.equal(G.replay(f, s.logs[i]).turn, 0);
+    assert.equal(s.wins[i], 1);
+    keys.n();
+  }
+});
+test('gemtime trailing hours play twice, a tie passes and rush cannot be spent twice', () => {
+  const G = require('../arcade/packs/gemtime.js'),
+    f = G.shops[0];
+  assert.equal(G.replay(f, [2, 1]).turn, 1);
+  assert.equal(G.replay(f, [2, 2]).turn, 0);
+  const q = G.replay(f, [5, 1]);
+  assert.deepEqual(q.points, [5, 1]);
+  assert.deepEqual(q.fast, [0, 1]);
+  assert.equal(G.replay(f, [5, 1, 0, 3]), null);
+  assert.equal(G.replay(f, [4]), null);
+});
+test('gemtime a full trio pays once and exact closing stacks with the set', () => {
+  const G = require('../arcade/packs/gemtime.js'),
+    f = G.shops[0],
+    r = [2, 2, 0, 1, 1, 2, 0, 3];
+  const q = G.replay(f, r),
+    z = G.work(f, q, 2);
+  assert.equal(q.bag[0], 5);
+  assert.equal(z.bag[0], 0);
+  assert.deepEqual(z.points, [34, 27]);
+  assert.equal(z.points[0] - q.points[0], 10);
+});
+test('gemtime local taps alternate by time and leave the solo match alone', () => {
+  const s = M.start.gemtime(),
+    pads = [],
+    keys = {};
+  cabinet(A.get('gemtime'), s, keys, [], pads);
+  keys['3']();
+  keys.m();
+  const tap = pads[0].onpointerdown;
+  tap([660, 390]);
+  tap([400, 305]);
+  assert.deepEqual(s.local[0], [5, 1]);
+  keys.m();
+  assert.deepEqual(s.logs[0], [2, 2]);
+  keys.r();
+  assert.deepEqual(s.local[0], [5, 1]);
+  s.logs[2] = [6];
+  cabinet(A.get('gemtime'), s);
+  assert.deepEqual(s.logs[2], []);
+  s.wins[1] = 2;
+  assert.ok(!M.valid('gemtime', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

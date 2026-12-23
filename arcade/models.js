@@ -2,6 +2,13 @@
 (function (root) {
   const games = {};
   const start = {
+    gemtime: () => ({
+      page: 0,
+      duo: false,
+      logs: Array.from({ length: 10 }, () => []),
+      local: Array.from({ length: 10 }, () => []),
+      wins: Array(10).fill(0),
+    }),
     wirewalk: () => ({
       page: 0,
       logs: Array.from({ length: 12 }, () => []),
@@ -4291,6 +4298,18 @@
               a.every((r) => Array.isArray(r) && r.length <= 7 && r.every((i) => int(i, 1000000000))),
           ) &&
           typeof s.wide === 'boolean'
+        );
+      case 'gemtime':
+        return (
+          int(s.page, 9) &&
+          typeof s.duo === 'boolean' &&
+          list(s.wins, 10, 1) &&
+          [s.local, s.logs].every(
+            (a) =>
+              Array.isArray(a) &&
+              a.length === 10 &&
+              a.every((r) => Array.isArray(r) && r.length <= 14 && r.every((v) => int(v, 6))),
+          )
         );
       case 'sand':
         return (list(s.world, 0, 11) || list(s.world, 160 * 88, 11)) && int(s.discoveries, 255);
