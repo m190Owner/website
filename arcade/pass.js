@@ -2530,6 +2530,17 @@
     '#72ffe1',
     'opera',
   ]);
+  rows.push([
+    'jackal',
+    'Jackal Steps',
+    'Strategy',
+    'Raid twelve ruins with a shared jackal. Every jewel sets the next player’s range. Trap a rival or a friend.',
+    'stars',
+    22,
+    'Vault Keeper',
+    '#ffdb84',
+    'jackal',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

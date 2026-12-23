@@ -4323,6 +4323,19 @@ function cover(canvas, id, color) {
     dot(59, 73, 7, white);
     return;
   }
+  if (id === 'jackal') {
+    for (let i = 0; i < 4; i++)
+      for (let j = 0; j < 2; j++) r(15 + 54 * i, 10 + j * 53, 49, 49, i % 3 ? dark : blue);
+    dot(120, 60, 51, dark);
+    for (let d of [-1, 1]) {
+      line(120 + d * 31, 59, 120 + d * 29, 24, gold, 12);
+      line(120 + d * 29, 24, 120 + d * 10, 51, gold, 12);
+      line(120 + d * 31, 59, 120, 92, gold, 17);
+      dot(120 + d * 15, 60, 5, lime);
+    }
+    dot(120, 91, 6, white);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

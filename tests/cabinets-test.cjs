@@ -15769,6 +15769,99 @@ test('opera refuses invalid beat and voice numbers', () => {
   s.logs[1] = [240 * 32];
   assert.ok(!M.valid('opera', s));
 });
+test('jackal every ruin can be won by eight or more against its rival after reloading', () => {
+  const G = require('../arcade/packs/jackal.js'),
+    keys = {},
+    pads = [];
+  let s = M.start.jackal();
+  cabinet(A.get('jackal'), s, keys, [], pads);
+  for (const [i, path] of [
+    [12, 13, 14, 9, 10, 6, 2, 1, 5, 4, 0],
+    [12, 13, 1, 0, 4, 5, 6, 11, 7, 3, 2, 10, 9],
+    [9, 10, 0, 5, 6, 2, 3, 7, 11, 15, 13, 14],
+    [13, 8, 7, 19, 24, 23, 22, 20, 15, 10, 11, 21, 16, 18, 14, 9, 4, 3, 0, 2, 1, 6, 5],
+    [13, 14, 22, 10, 15, 17, 19, 24, 23, 18, 3, 8, 7, 2, 1, 0, 5, 6, 11, 21, 16],
+    [7, 1, 3, 8, 18, 17, 16, 15, 0, 5, 6, 11, 14, 24, 23, 22, 21, 20, 10],
+    [11, 15, 20, 21, 17, 22, 24, 14, 13, 8, 3, 2, 1, 0, 5, 10],
+    [7, 6, 11, 17, 22, 21, 20, 10, 5, 0, 1, 2, 3, 18, 19, 9, 4, 14, 13, 8, 16, 15],
+    [7, 6, 0, 15, 16, 8, 18, 17, 22, 23, 24, 19, 14, 13, 3, 2, 1, 11, 10, 5],
+    [7, 6, 10, 5, 0, 1, 2, 3, 4, 9, 8, 13, 23, 18, 19, 14, 11, 16, 21, 22, 17, 15, 20],
+    [13, 8, 6, 2, 7, 17, 22, 21, 23, 18, 14, 4, 3, 1, 0, 5, 10, 11, 16, 15, 20],
+    [13, 18, 23, 21, 22, 17, 11, 15, 0, 2, 7, 6, 5, 10, 20],
+  ].entries()) {
+    const f = G.ruins[i],
+      n = 440 / f.w;
+    for (let k = 0; k < path.length; k += 2) {
+      const j = path[k];
+      pads.at(-1).onpointerdown([40 + ((j % f.w) + 0.5) * n, 44 + (Math.floor(j / f.w) + 0.5) * n]);
+      keys.Enter();
+      assert.deepEqual(s.logs[i], path.slice(0, k + 2));
+      if (k === 2) {
+        s = JSON.parse(JSON.stringify(s));
+        cabinet(A.get('jackal'), s, keys, [], pads);
+      }
+    }
+    assert.equal(G.medals(G.replay(f, s.best[i])), 3);
+    keys.u();
+    keys.v();
+    for (let n = 0; n <= path.length; n++) keys.Enter();
+    keys.v();
+    assert.ok(s.logs[i].length < path.length);
+    assert.deepEqual(s.best[i], path);
+    keys.n();
+  }
+});
+test('jackal each player spends one diagonal and cannot revisit a tile', () => {
+  const G = require('../arcade/packs/jackal.js'),
+    f = G.ruins[11];
+  const r = G.replay(f, [13, 18, 23, 21, 22, 17, 11, 15]);
+  assert.equal(r.boots, 0);
+  assert.ok(G.options(f, r).every((v) => !v.leap && !r.history.includes(v.j)));
+  assert.equal(G.replay(f, [13, 18, 13]).history.length, 2);
+});
+test('jackal solo and two player use different undo lengths and preserve the other game', () => {
+  const s = M.start.jackal(),
+    keys = {};
+  cabinet(A.get('jackal'), s, keys);
+  keys.j();
+  keys.h();
+  keys.Enter();
+  assert.deepEqual(s.logs[11], [13, 18]);
+  keys.d();
+  keys.ArrowRight();
+  keys.Enter();
+  keys.Enter();
+  keys.u();
+  assert.deepEqual(s.local[11], [17]);
+  keys.d();
+  keys.u();
+  assert.deepEqual(s.logs[11], []);
+  assert.deepEqual(s.local[11], [17]);
+  s.local[0] = [25];
+  assert.ok(!M.valid('jackal', s));
+});
+test('jackal a trap ends immediately with three extra loot and can be undone', () => {
+  const G = require('../arcade/packs/jackal.js'),
+    s = M.start.jackal(),
+    keys = {};
+  s.duo = true;
+  s.local[0] = [12, 13, 14, 9, 10, 6, 2, 1, 5, 4];
+  cabinet(A.get('jackal'), s, keys);
+  const before = G.replay(G.ruins[0], s.local[0]);
+  keys.Enter();
+  const open = G.replay(G.ruins[0], s.local[0]);
+  assert.equal(open.done, false);
+  assert.equal(open.loot[0] - before.loot[0], 7);
+  keys.u();
+  keys.ArrowRight();
+  keys.Enter();
+  const r = G.replay(G.ruins[0], s.local[0]);
+  assert.equal(r.loot[0] - before.loot[0], 3 + G.ruins[0].tiles[0].value);
+  assert.equal(r.done, true);
+  assert.deepEqual(s.best[0], []);
+  keys.u();
+  assert.deepEqual(G.replay(G.ruins[0], s.local[0]), before);
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

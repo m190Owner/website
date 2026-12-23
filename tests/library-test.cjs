@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 229);
+  assert.equal(A.games.length, 230);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -1591,6 +1591,54 @@ test('Arcade Pass restores a planted garden, pogo momentum, separate mill games 
   assert.deepEqual(C.replay(f, board.local[11]).score, [9, 2]);
   assert.equal(C.stars(f, C.replay(f, board.logs[11].concat([23, 4, 2, 15, 0, 17, 32]))), 3);
   assert.ok(N.decode(N.calls[14], read('northend').logs[14].concat([0, 1, 0, 1, 0, 0])).done);
+});
+test('Arcade Pass restores sliding dishes, pencilled joints, choir timing and both jackal modes', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh();
+  pass.installed = ['clothpull', 'brickbond', 'opera', 'jackal'];
+  const saves = Object.fromEntries(pass.installed.map((id) => [id, M.start[id]()]));
+  const G = require('../arcade/packs/clothpull.js'),
+    B = require('../arcade/packs/brickbond.js'),
+    O = require('../arcade/packs/opera.js'),
+    J = require('../arcade/packs/jackal.js');
+  saves.clothpull.page = 11;
+  saves.clothpull.logs[11] = [2, 3, 1, 0];
+  saves.clothpull.best[0] = [3, 3, 3, 3];
+  saves.brickbond.logs[0] = [1, 13, 121];
+  saves.brickbond.pen = true;
+  saves.opera.page = 9;
+  saves.opera.logs[9] = [24 * 32 + 1];
+  saves.opera.best[0] = [3];
+  saves.jackal.page = 11;
+  saves.jackal.logs[11] = [13, 18, 23, 21];
+  saves.jackal.local[11] = [17];
+  saves.jackal.duo = true;
+  for (const [id, v] of Object.entries(saves)) {
+    A.advance(pass, id, 1, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  assert.deepEqual(JSON.parse(dest.getItem(A.key)).installed, pass.installed);
+
+  const f = G.settings[11],
+    row = read('clothpull').logs[11];
+  assert.equal(G.replay(f, row).plates[2].v, 1);
+  assert.equal(G.grade(f, G.replay(f, row.concat([0, 2, 0, 2]))), 3);
+  const a = read('brickbond').logs[0];
+  assert.equal(B.inspect(B.walls[0], a).pencil[2], 2);
+  assert.ok(B.inspect(B.walls[0], a.concat(21)).done);
+  const song = O.songs[9];
+  assert.equal(O.stars(song, O.unpack(song, read('opera').logs[9][0])), 3);
+  const vault = J.ruins[11],
+    r = read('jackal');
+  assert.equal(J.replay(vault, r.local[11]).turn, 1);
+  assert.deepEqual(J.replay(vault, r.logs[11]).loot, [14, 15]);
+  assert.equal(J.medals(J.replay(vault, r.logs[11].concat([22, 17, 11, 15, 0, 2, 7, 6, 5, 10, 20]))), 3);
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),
