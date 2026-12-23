@@ -2541,6 +2541,17 @@
     '#ffdb84',
     'jackal',
   ]);
+  rows.push([
+    'fieldglass',
+    'Fieldglass',
+    'Action',
+    'Catch two woodland animals in the same photograph. Wait for a clear frame and fill a twelve-print album.',
+    'stars',
+    25,
+    'Trail Camera',
+    '#8dffe2',
+    'fieldglass',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

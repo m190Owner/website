@@ -199,6 +199,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 228 | Brick Bonds. Build thirteen walls with staggered joints, column clues and a pencil for notes. |
 | 229 | Bubble Opera. Ten moving choirs with a frame-by-frame rehearsal mode, optional sound and best-chain replays. |
 | 230 | Jackal Steps. Twelve shared-piece duels, solo and two-player saves, reply previews and turn-by-turn review. |
+| 231 | Fieldglass. Twelve wildlife photographs with moving subjects, three lens sizes, a scrubber and a print album. |
 
 ## First 35 concepts
 

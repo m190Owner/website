@@ -15862,6 +15862,88 @@ test('jackal a trap ends immediately with three extra loot and can be undone', (
   keys.u();
   assert.deepEqual(G.replay(G.ruins[0], s.local[0]), before);
 });
+test('fieldglass photographs every pair at full zoom through the play screen and restores paused shots', () => {
+  const G = require('../arcade/packs/fieldglass.js'),
+    keys = {},
+    pads = [];
+  let s = M.start.fieldglass();
+  cabinet(A.get('fieldglass'), s, keys, [], pads);
+  const shots = [
+    [189, 236, 269, 2],
+    [266, 584, 192, 2],
+    [238, 157, 279, 2],
+    [33, 286, 151, 2],
+    [240, 481, 278, 2],
+    [311, 648, 255, 2],
+    [232, 540, 309, 2],
+    [81, 612, 327, 2],
+    [35, 653, 196, 2],
+    [214, 548, 215, 2],
+    [147, 477, 155, 2],
+    [259, 619, 256, 2],
+  ];
+  for (const [i, row] of shots.entries()) {
+    const [t, x, y] = row,
+      p = pads.at(-1);
+    p.onpointerdown([((t + 0.5) * 800) / 360, 505]);
+    p.onpointerup();
+    keys.z();
+    keys.z();
+    p.onpointerdown([400, 235]);
+    p.onpointermove([x, y]);
+    p.onpointerup();
+    assert.deepEqual(s.logs[i], row);
+    s = JSON.parse(JSON.stringify(s));
+    cabinet(A.get('fieldglass'), s, keys, [], pads);
+    keys.Enter();
+    assert.equal(G.rate(G.sites[i], s.best[i]), 3);
+    keys.ArrowRight();
+    keys.z();
+    keys.a();
+    assert.deepEqual(s.logs[i], row);
+    keys.n();
+  }
+});
+test('fieldglass rejects clipped subjects, overlapping animals and visitors at the edge', () => {
+  const G = require('../arcade/packs/fieldglass.js');
+  const rate = (x, y, z) =>
+    G.assess({ paths: [x, y, z].map((x) => [{ x, y: 220 }]) }, 0, G.box(400, 220, 2)).stars;
+  assert.equal(rate(320, 470, 600), 3);
+  assert.equal(rate(310, 470, 600), 0);
+  assert.equal(rate(320, 380, 600), 0);
+  assert.equal(rate(320, 470, 547), 0);
+});
+test('fieldglass a wider shot does not replace a zoomed print and the timeline wraps both ways', () => {
+  const s = M.start.fieldglass(),
+    keys = {},
+    frames = [];
+  s.logs[0] = [189, 236, 269, 2];
+  cabinet(A.get('fieldglass'), s, keys, frames);
+  keys.Enter();
+  keys.a();
+  keys.z();
+  keys.Enter();
+  assert.deepEqual(s.best[0], [189, 236, 269, 2]);
+  keys.n();
+  keys[',']();
+  assert.equal(s.logs[1][0], 359);
+  keys.p();
+  frames[0](0.1);
+  keys.p();
+  assert.equal(s.logs[1][0], 1);
+  keys['.']();
+  assert.equal(s.logs[1][0], 2);
+});
+test('fieldglass discards an impossible album entry and rejects nonnumeric coordinates', () => {
+  const s = M.start.fieldglass();
+  s.best[0] = [400, 80, 44, 1];
+  s.logs[0] = [12];
+  cabinet(A.get('fieldglass'), s);
+  assert.deepEqual(s.best[0], []);
+  assert.deepEqual(s.logs[0], [0, 400, 235, 0]);
+  s.logs[1] = [NaN];
+  assert.ok(!M.valid('fieldglass', s));
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

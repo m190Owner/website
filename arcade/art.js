@@ -4336,6 +4336,21 @@ function cover(canvas, id, color) {
     dot(120, 91, 6, white);
     return;
   }
+  if (id === 'fieldglass') {
+    r(25, 24, 190, 77, dark);
+    dot(148, 46, 18, gold);
+    r(31, 66, 178, 31, lime);
+    for (const x of [75, 138]) {
+      dot(x, 69, 16, x === 75 ? pink : white);
+      for (let d of [-1, 1]) {
+        line(x + 8 * d, 62, x + 13 * d, x === 75 ? 48 : 39, x === 75 ? pink : white, 7);
+        dot(x + 6 * d, 67, 3, dark);
+      }
+    }
+    for (const x of [45, 186]) r(x, 33, 4, 58, white);
+    for (const y of [33, 88]) r(45, y, 145, 4, white);
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,
