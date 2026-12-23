@@ -13580,6 +13580,124 @@ test('hitch trims broken routes and rejects invalid gears and overlong logs', ()
   s.logs[0] = Array(61).fill(1);
   assert.equal(M.valid('hitch', s), false);
 });
+test('toast verifies the unique seating and minimum swaps in all 16 banquets', () => {
+  const T = require('../arcade/packs/toast.js');
+  for (const f of T.dinners) {
+    const possible = [],
+      n = f.start.length,
+      seats = f.start.slice();
+    const check = (p, [rule, b, c]) => {
+      const i = seats.indexOf(p),
+        cw = [...seats.slice(i + 1), ...seats.slice(0, i)],
+        near = [cw[0], cw.at(-1)];
+      switch (rule) {
+        case 'seat':
+          return i === b;
+        case 'next':
+          return near.includes(b);
+        case 'after':
+          return cw.at(-1) === b;
+        case 'face':
+          return cw[n / 2 - 1] === b;
+        case 'apart':
+          return !near.includes(b);
+        case 'two':
+          return cw[1] === b || cw.at(-2) === b;
+        case 'window':
+          return i === b || i === c;
+        case 'either':
+          return near.includes(b) || near.includes(c);
+        case 'flank':
+          return near.includes(b) && near.includes(c);
+        case 'arc':
+          return cw.indexOf(b) < cw.indexOf(c);
+        default:
+          assert.fail(rule);
+      }
+    };
+    function visit(i) {
+      if (i === n) {
+        if (f.clues.every((c, p) => check(p, c))) possible.push(seats.slice());
+        return;
+      }
+      for (let j = i; j < n; j++) {
+        [seats[i], seats[j]] = [seats[j], seats[i]];
+        visit(i + 1);
+        [seats[i], seats[j]] = [seats[j], seats[i]];
+      }
+    }
+    visit(0);
+    assert.deepEqual(possible, [f.target], f.name);
+    const seen = new Set();
+    let cycles = 0;
+    for (let p of seats) {
+      if (seen.has(p)) continue;
+      cycles++;
+      while (!seen.has(p)) {
+        seen.add(p);
+        p = f.target[f.start.indexOf(p)];
+      }
+    }
+    assert.equal(T.route(f.start, f.target).length, n - cycles);
+  }
+});
+test('toast perfect dinners survive mid-swap saves, hints and undo through real controls', () => {
+  const T = require('../arcade/packs/toast.js'),
+    keys = {},
+    frames = [],
+    g = A.get('toast');
+  let s = M.start.toast();
+  cabinet(g, s, keys, frames);
+  for (const [j, f] of T.dinners.entries()) {
+    const path = T.route(f.start, f.target);
+    for (const move of path) {
+      keys.h();
+      assert.equal(s.mark[j], Math.floor(move / 8) + 1);
+      s = JSON.parse(JSON.stringify(s));
+      frames.length = 0;
+      cabinet(g, s, keys, frames);
+      keys[(move % 8) + 1]();
+      frames[0](0.1);
+      frames[0](0.2);
+    }
+    assert.deepEqual(s.best[j], path);
+    assert.equal(T.points(f, s.best[j].length), 3);
+    keys.u();
+    assert.deepEqual(s.logs[j], path.slice(0, -1));
+    keys.r();
+    assert.deepEqual(s.logs[j], []);
+    assert.deepEqual(s.best[j], path);
+    keys.n();
+  }
+});
+test('toast taps on wishes and spirits share a selection and slower wins preserve records', () => {
+  const T = require('../arcade/packs/toast.js'),
+    s = M.start.toast(),
+    surfaces = [],
+    keys = {};
+  cabinet(A.get('toast'), s, keys, [], surfaces);
+  const tap = surfaces[0].onpointerdown;
+  tap([512, 29]);
+  assert.equal(s.mark[0], 3);
+  tap(T.places(6)[2]);
+  assert.equal(s.mark[0], 0);
+  for (const k of '1523') keys[k]();
+  assert.equal(s.best[0].length, 2);
+  keys.r();
+  for (const k of '12121523') keys[k]();
+  assert.equal(T.points(T.dinners[0], s.logs[0].length), 2);
+  assert.equal(s.best[0].length, 2);
+});
+test('toast rejects impossible chair pairs and drops unfinished records', () => {
+  const s = M.start.toast();
+  s.best[0] = [3];
+  cabinet(A.get('toast'), s);
+  assert.deepEqual(s.best[0], []);
+  for (let bad of [0, 6, 8, 18, 45, 60, -1]) {
+    s.logs[0] = [bad];
+    assert.equal(M.valid('toast', s), false);
+  }
+});
 test('the hotel lift completes ten shifts at the shortest time and resumes after every pickup', () => {
   const L = require('../arcade/packs/lift.js');
   let s = M.start.lift();

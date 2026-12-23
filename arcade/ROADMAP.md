@@ -174,6 +174,7 @@ The playable catalogue in `pass.js` is the source of the game count. Each number
 | 203 | Big Top Bounce. Twelve seesaw routines with alternating acrobats, landing-dependent launch height, next-leap previews, fireworks and best-show review. |
 | 204 | The Crown Quarry. Ten rivals, three scoring rules, shuffled practice and local two-player games. Backup transfers cover games 200–204. |
 | 205 | Hitch Shift. Twelve parking yards, steering previews, coaching and personal best replays. |
+| 206 | A Toast to Ghosts. Sixteen uniquely solvable banquets with a continuing ghost story and minimum-swap medals. |
 
 ## First 35 concepts
 

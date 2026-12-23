@@ -3898,6 +3898,27 @@ function cover(canvas, id, color) {
     dot(150, 60, 5, white);
     return;
   }
+  if (id === 'toast') {
+    dot(120, 88, 72, gold);
+    dot(120, 88, 68, '#693056');
+    for (let j = 0; j < 4; j++) {
+      const x = 39 + 54 * j,
+        y = j === 0 || j === 3 ? 71 : 28,
+        c = [blue, white, lime, pink][j];
+      dot(x, y, 22, c);
+      r(x - 22, y, 44, 19, c);
+      for (let k = -1; k <= 1; k++) dot(x + k * 15, y + 18, 7, c);
+      for (let k of [-1, 1]) r(x + k * 9 - 3, y - 4, 6, 10, dark);
+      dot(x, y + 8, 3, dark);
+    }
+    for (const x of [100, 120, 140]) {
+      const y = x === 120 ? 74 : 83;
+      r(x - 4, y, 8, 29, white);
+      dot(x, y - 7, 6, gold);
+      dot(x, y - 6, 3, white);
+    }
+    return;
+  }
   if (id === 'liquid') {
     for (let i = 0; i < 3; i++) {
       let x = 30 + i * 47,

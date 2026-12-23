@@ -2,6 +2,12 @@
 (function (root) {
   const games = {};
   const start = {
+    toast: () => ({
+      page: 0,
+      mark: Array(16).fill(0),
+      logs: Array.from({ length: 16 }, () => []),
+      best: Array.from({ length: 16 }, () => []),
+    }),
     hitch: () => ({
       page: 0,
       gears: Array(12).fill(4),
@@ -3520,6 +3526,22 @@
               Array.isArray(rows) &&
               rows.length === 12 &&
               rows.every((r) => Array.isArray(r) && r.length <= 60 && r.every((n) => int(n, 5))),
+          )
+        );
+      case 'toast':
+        return (
+          int(s.page, 15) &&
+          list(s.mark, 16, 8) &&
+          [s.logs, s.best].every(
+            (rows) =>
+              Array.isArray(rows) &&
+              rows.length === 16 &&
+              rows.every(
+                (r, i) =>
+                  Array.isArray(r) &&
+                  r.length <= 60 &&
+                  r.every((n) => int(n, 55) && Math.floor(n / 8) < n % 8 && n % 8 < (i < 6 ? 6 : 8)),
+              ),
           )
         );
       case 'sand':

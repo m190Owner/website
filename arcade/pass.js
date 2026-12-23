@@ -2266,6 +2266,17 @@
     '#ffcc68',
     'hitch',
   ]);
+  rows.push([
+    'toast',
+    'A Toast to Ghosts',
+    'Puzzle',
+    'Seat eight opinionated spirits at a midnight feast. Read their wishes and swap guests to unravel a ghost story.',
+    'stars',
+    36,
+    'Ghost Host',
+    '#f6accc',
+    'toast',
+  ]);
   const games = rows.map(([id, name, type, info, unit, target, badge, color, pack], i) => ({
     id,
     pack,

@@ -8,7 +8,7 @@ global.MicroChess = require('../arcade/chess/engine.js');
 require('../arcade/backups.js');
 for (const group of ['sim', 'physics', 'puzzle', 'action']) require('../arcade/' + group + '.js');
 test('every catalogue link has an implementation', () => {
-  assert.equal(A.games.length, 205);
+  assert.equal(A.games.length, 206);
   for (const key of ['name', 'id', 'url'])
     assert.equal(new Set(A.games.map((g) => g[key])).size, A.games.length, key);
   assert.equal(A.games.filter((g) => g.type === 'Secret').length, 2);
@@ -1331,6 +1331,40 @@ test('Arcade Pass restores an arcade season, a growing garden and a knight, a se
   assert.equal(G.settle(s, s.last + 5000), 1);
   assert.equal(s.visits[0], 1);
   assert.equal(s.pollen, 100);
+});
+test('Arcade Pass transfers a reversing trailer and a half-finished ghost seating swap', () => {
+  const src = storage(),
+    dest = storage(),
+    pass = A.fresh(),
+    truck = M.start.hitch(),
+    dinner = M.start.toast();
+  pass.installed = ['hitch', 'toast'];
+  truck.logs[0] = [4, 4, 4];
+  truck.best[0] = [4, 4, 4, 4, 4, 4];
+  truck.page = 11;
+  const H = require('../arcade/packs/hitch.js'),
+    T = require('../arcade/packs/toast.js');
+  truck.logs[11] = H.lots[11].route.slice(0, 18);
+  truck.gears[11] = 0;
+  dinner.logs[15] = [7, 10, 20];
+  dinner.best[0] = [4, 10];
+  dinner.page = 15;
+  dinner.mark[15] = 4;
+  for (const [id, v] of Object.entries({ hitch: truck, toast: dinner })) {
+    A.advance(pass, id, 3, 1);
+    src.setItem(A.file(id), JSON.stringify(v));
+  }
+  src.setItem(A.key, JSON.stringify(pass));
+  const data = Backups.collect(src);
+  Backups.restore(dest, data);
+  assert.equal(Backups.collect(dest), data);
+  const read = (id) => JSON.parse(dest.getItem(A.file(id)));
+  const restored = read('hitch'),
+    guests = read('toast');
+  assert.equal(H.stars(H.lots[0], restored.best[0]), 3);
+  assert.equal(Math.ceil(H.replay(H.lots[11], restored.logs[11]).dist), 183);
+  assert.equal(T.replay(T.dinners[15], guests.logs[15]).a[guests.mark[15] - 1], 2);
+  assert.equal(T.replay(T.dinners[0], guests.best[0]).done, true);
 });
 test('reject damaged backups and restore prior contents if storage fills during import', () => {
   const to = storage(),
